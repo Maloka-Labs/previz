@@ -1,0 +1,5 @@
+cap/
+frames/
+track-b/node_modules/
+*.mp4
+*.wav

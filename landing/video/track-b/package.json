@@ -1,0 +1,9 @@
+{
+  "name": "fangz-campfire-track-b",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Code-only Campfire Screening: Fangz Shui as a three.js origami model, rendered frame by frame",
+  "dependencies": {
+    "three": "^0.170.0"
+  }
+}
