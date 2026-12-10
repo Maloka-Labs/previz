@@ -180,15 +180,21 @@ function bladeGeometry() {
   const pos = [], col = [], nrm = [], idx = [];
   const root = new THREE.Color(0x2f5b21), mid = new THREE.Color(0x62a036), tip = new THREE.Color(0xdcd57c);
   const c = new THREE.Color();
+  // three verts per row: edges forward, midrib back → a V-folded blade; normals fan out across
+  // the width so it shades round up close instead of reading as a flat green triangle
+  const nL = new THREE.Vector3(-0.42, 1, 0.12).normalize(), nM = new THREE.Vector3(0, 1, 0.2).normalize(), nR = new THREE.Vector3(0.42, 1, 0.12).normalize();
   for (let i = 0; i <= segs; i++) {
     const t = i / segs, w = W * Math.pow(1 - t, 0.85), y = Hh * t, bend = 0.42 * t * t;
-    pos.push(-w / 2, y, bend, w / 2, y, bend);
+    pos.push(-w / 2, y, bend, 0, y, bend - w * 0.28, w / 2, y, bend);
     if (t < 0.55) c.copy(root).lerp(mid, t / 0.55); else c.copy(mid).lerp(tip, (t - 0.55) / 0.45);
-    col.push(c.r, c.g, c.b, c.r, c.g, c.b);
-    const n = new THREE.Vector3(0, 1, 0.12).normalize();   // lit like the ground → lush, even meadow
-    nrm.push(n.x, n.y, n.z, n.x, n.y, n.z);
+    const k = 1.1;                                           // a faint sheen down the midrib
+    col.push(c.r, c.g, c.b, Math.min(1, c.r * k), Math.min(1, c.g * k), Math.min(1, c.b * k), c.r, c.g, c.b);
+    nrm.push(nL.x, nL.y, nL.z, nM.x, nM.y, nM.z, nR.x, nR.y, nR.z);   // lit like the ground → lush, even meadow
   }
-  for (let i = 0; i < segs; i++) { const a = 2 * i; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  for (let i = 0; i < segs; i++) {
+    const a = 3 * i, b = a + 3;
+    idx.push(a, a + 1, b, a + 1, b + 1, b, a + 1, a + 2, b + 1, a + 2, b + 2, b + 1);
+  }
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
@@ -223,22 +229,29 @@ function flowerGeometry(spec) {
   // petals
   const shade = (k) => new THREE.Color().setScalar(k);
   for (const L of spec.layers) {
-    const rows = 5;
+    // broad petals get a cupped cross-section (a crease down the middle, edges lifted) and a
+    // rounder outline; narrow ones (daisy, cornflower) stay single strips — they're tiny anyway
+    const folded = L.wid >= 0.2, rows = folded ? 7 : 5;
     for (let pi = 0; pi < L.petals; pi++) {
       const a = ((pi + (L.offset || 0)) / L.petals) * Math.PI * 2;
       const ca = Math.cos(a), sa = Math.sin(a);
       const row = (t) => {
         const along = L.r0 + L.len * t;
-        const w = L.wid * 0.5 * Math.pow(Math.sin(Math.PI * (0.1 + 0.9 * t)), 0.7);
+        const w = L.wid * 0.5 * Math.pow(Math.sin(Math.PI * (0.1 + 0.9 * t)), folded ? 0.55 : 0.7);
         const lx = along * Math.cos(L.cup), ly = along * Math.sin(L.cup) + L.curl * t * t;
-        const rot = (zz) => head([lx * ca - zz * sa, ly, lx * sa + zz * ca]);
-        return [rot(-w), rot(w)];
+        const f = folded ? w * 0.32 : 0;                       // midline sits lower than the edges
+        const mx = lx + f * Math.sin(L.cup), my = ly - f * Math.cos(L.cup);
+        const rot = (xx, yy, zz) => head([xx * ca - zz * sa, yy, xx * sa + zz * ca]);
+        return [rot(lx, ly, -w), rot(lx, ly, w), rot(mx, my, 0)];
       };
       for (let k = 0; k < rows; k++) {
         const t0 = k / rows, t1 = (k + 1) / rows;
-        const [l0, r0] = row(t0), [l1, r1] = row(t1);
+        const [l0, r0, m0] = row(t0), [l1, r1, m1] = row(t1);
         const s0 = shade(0.6 + 0.4 * Math.min(1, t0 * 1.8)), s1 = shade(0.6 + 0.4 * Math.min(1, t1 * 1.8));
-        quad(l0, r0, r1, l1, s0, s0, s1, s1, 1);
+        if (!folded) { quad(l0, r0, r1, l1, s0, s0, s1, s1, 1); continue; }
+        const d0 = s0.clone().multiplyScalar(0.9), d1 = s1.clone().multiplyScalar(0.9);
+        quad(l0, m0, m1, l1, s0, d0, d1, s1, 1);
+        quad(m0, r0, r1, m1, d0, s0, s1, d1, 1);
       }
     }
   }

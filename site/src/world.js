@@ -25,7 +25,8 @@ import { buildVan, VAN } from "./van.js";
 import { buildButterflies, buildFireflies, buildDust } from "./life.js";
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-const ARRIVE_SECS = 6.6;   // GaiA's entrance, left of frame to her spot by the dome
+const ARRIVE_SECS = 6.6;
+const _look = new THREE.Vector3();   // GaiA's entrance, left of frame to her spot by the dome
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const lerp = (a, b, t) => a + (b - a) * t;
 const V = (a) => new THREE.Vector3(a[0], a[1], a[2]);
@@ -52,7 +53,7 @@ export function createWorld(container, opts = {}) {
   const PIX = Math.min(devicePixelRatio || 1, Q.pix);
   renderer.setPixelRatio(PIX);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = golden ? 1.0 : 1.05;
+  renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = Q.shadows;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.localClippingEnabled = true;
@@ -74,7 +75,7 @@ export function createWorld(container, opts = {}) {
     vertexShader: SKY.vertex, fragmentShader: SKY.fragment,
   }));
   scene.add(sky);
-  const fogDay = golden ? new THREE.Color(0.95, 0.79, 0.68) : new THREE.Color(0.81, 0.88, 1.0);
+  const fogDay = golden ? new THREE.Color(0.95, 0.79, 0.68) : new THREE.Color(0.74, 0.84, 0.98);
   const fogNight = new THREE.Color(0.04, 0.02, 0.09);
   scene.fog = new THREE.FogExp2(fogDay.clone(), golden ? 0.0029 : 0.0034);
 
@@ -279,6 +280,11 @@ export function createWorld(container, opts = {}) {
     if (debugCam) { camera.position.copy(debugCam.pos); camera.lookAt(debugCam.look); }
     else {
       const p = posCurve.getPoint(tp), l = lookCurve.getPoint(tp);
+      // while GaiA rolls in, the camera's gaze drifts with her, then settles on the hero framing
+      if (van && vanState.arrival < 1) {
+        const w = (camera.aspect > 1 ? 0.36 : 0.14) * (1 - smooth(0.45, 1.0, vanState.arrival)) * (1 - smooth(0.0, 0.08, tp));
+        if (w > 0) l.lerp(_look.copy(van.position).setY(l.y), w);
+      }
       const bob = Math.sin(t * 0.6) * 0.25;
       camera.position.set(p.x + pPar.x * 2.2, p.y + bob + pPar.y * 1.2, p.z);
       camera.lookAt(l);
@@ -308,9 +314,9 @@ export function createWorld(container, opts = {}) {
     }
     dome.userData.shell.material.envMapIntensity = lerp(0.32, 0.08, cosmic);
     dome.userData.frameMat.envMapIntensity = lerp(0.9, 0.2, cosmic);
-    bloom.strength = lerp(golden ? 0.45 : 0.5, golden ? 0.7 : 0.85, cosmic);
-    bloom.threshold = lerp(golden ? 0.8 : 0.62, golden ? 0.7 : 0.62, cosmic);
-    if (golden) bloom.radius = 0.5;
+    bloom.strength = lerp(golden ? 0.45 : 0.3, golden ? 0.7 : 0.85, cosmic);
+    bloom.threshold = lerp(golden ? 0.8 : 0.88, golden ? 0.7 : 0.62, cosmic);   // no milky daytime veil
+    bloom.radius = golden ? 0.5 : lerp(0.45, 0.7, cosmic);
 
     // facets
     dome.updateMatrixWorld(true);
