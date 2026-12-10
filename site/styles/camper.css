@@ -29,6 +29,19 @@ a{ color:inherit; text-decoration:none; } em{ font-style:italic; }
 .hero .lede,.finale .lede{ text-shadow:0 2px 26px rgba(11,10,20,.7); }
 .hero{ align-items:flex-start !important; }
 .hero .cwrap{ margin-top:clamp(4vh,9vh,110px); }
+.hero .eyebrow{ margin-bottom:1.1rem; }
+.hero .h-hero{ margin:0 auto; max-width:16ch; }
+.hero .lede{ margin:1.4rem auto 0; }
+/* landscape: copy in a left column, GaiA and the dome framed on the right */
+@media (min-width:900px) and (min-aspect-ratio:1/1){
+  .hero{ align-items:center !important; }
+  .hero .cwrap{ margin:0 auto 0 0; text-align:left; max-width:min(46vw,640px); }
+  .hero .h-hero{ margin:0; max-width:11ch; font-size:clamp(2.2rem,4.3vw,4.6rem); }
+  .hero .lede{ margin:1.4rem 0 0; max-width:36ch; }
+  .hero .scrollcue{ justify-content:flex-start; }
+  .hero::before{ content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+    background:radial-gradient(70% 95% at 0% 50%, rgba(11,10,20,.4), transparent 72%); }
+}
 
 #loader{ position:fixed; inset:0; z-index:120; display:grid; place-items:center; background:radial-gradient(120% 90% at 50% 12%,#2a1350 0%,var(--ink) 62%); transition:opacity .9s var(--ease),visibility .9s; }
 #loader.is-done{ opacity:0; visibility:hidden; pointer-events:none; }
@@ -65,9 +78,6 @@ a{ color:inherit; text-decoration:none; } em{ font-style:italic; }
 .card{ background:linear-gradient(160deg,rgba(48,26,70,.66),rgba(11,10,20,.5)); border:1px solid var(--line); border-radius:22px; padding:clamp(24px,3.2vw,44px); backdrop-filter:blur(16px) saturate(130%); -webkit-backdrop-filter:blur(16px) saturate(130%); box-shadow:0 40px 90px -50px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.07); }
 .card--narrow{ max-width:560px; }
 
-.hero .eyebrow{ margin-bottom:1.1rem; }
-.hero .h-hero{ margin:0 auto; max-width:16ch; }
-.hero .lede{ margin:1.4rem auto 0; }
 .kicker{ font-family:var(--serif); font-style:italic; font-size:clamp(1.2rem,2.4vw,1.9rem); color:var(--gold); margin-top:1rem; }
 
 .jump{ display:inline-flex; align-items:center; gap:.6em; font-family:var(--mono); font-weight:700; letter-spacing:.06em; font-size:1rem; color:#04121c; background:var(--tg); border-radius:999px; padding:1em 1.8em; margin-top:2rem; box-shadow:0 12px 40px -10px var(--tg),0 0 0 0 rgba(42,171,238,.6); transition:transform .3s var(--ease),box-shadow .3s; animation:pulse 2.6s var(--ease) infinite; }
@@ -109,7 +119,10 @@ a{ color:inherit; text-decoration:none; } em{ font-style:italic; }
 .deal__statlabel{ font-family:var(--mono); font-size:.7rem; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin-top:.6rem; max-width:22ch; }
 
 .finale{ text-align:center; }
-.finale::before{ content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; background:radial-gradient(58% 66% at 50% 46%, rgba(11,10,20,.6), transparent 82%); }
+.finale::before{ content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; background:radial-gradient(46% 38% at 50% 52%, rgba(8,14,40,.5), transparent 88%); }
+/* inside the blue gate the call to action is a white pill — Telegram's own colours inverted */
+.finale .jump{ background:#fff; color:#1f8ed0; box-shadow:0 14px 44px -10px rgba(42,171,238,.9), 0 0 0 0 rgba(255,255,255,.6); }
+.finale .jump:hover{ box-shadow:0 20px 60px -10px rgba(42,171,238,1); }
 .finale .h-hero{ max-width:14ch; margin:0 auto; }
 .finale .fine{ margin-top:2.4rem; font-family:var(--mono); font-size:.64rem; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
 
@@ -121,3 +134,30 @@ a{ color:inherit; text-decoration:none; } em{ font-style:italic; }
 
 @media (max-width:680px){ body{ font-size:17px; } .rung{ grid-template-columns:1fr; } .deal{ flex-direction:column; align-items:flex-start; } }
 @media (prefers-reduced-motion:reduce){ *{ animation-duration:.001ms !important; animation-iteration-count:1 !important; } }
+
+/* ---------- liquid glass: refractive blur, bevelled rim, specular sheen ---------- */
+.card, .seat, .rung{ position:relative; isolation:isolate;
+  backdrop-filter:blur(18px) saturate(180%) brightness(1.04); -webkit-backdrop-filter:blur(18px) saturate(180%) brightness(1.04);
+  box-shadow:0 40px 90px -50px rgba(0,0,0,.85), 0 1px 0 rgba(255,255,255,.04),
+             inset 0 1px 0 rgba(255,255,255,.16), inset 0 -1px 0 rgba(255,255,255,.04), inset 0 0 28px rgba(255,255,255,.025); }
+.card::before, .seat::before, .rung::before{ content:""; position:absolute; inset:0; border-radius:inherit; padding:1px; pointer-events:none; z-index:-1;
+  background:linear-gradient(150deg, rgba(255,255,255,.55), rgba(255,255,255,.08) 28%, rgba(255,255,255,0) 50%, rgba(255,214,150,.10) 78%, rgba(255,255,255,.32));
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor;
+          mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.card::after, .seat::after, .rung::after{ content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:-1;
+  background:radial-gradient(120% 70% at 12% -10%, rgba(255,255,255,.13), transparent 55%),
+             radial-gradient(90% 60% at 100% 120%, rgba(255,120,200,.07), transparent 60%); }
+.seat--shotgun::before{ display:none; }
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .card, .seat, .rung{ background:rgba(22,14,36,.9); } }
+
+/* no sideways wobble on phones: the glow blobs may bleed, the page may not */
+html, body{ overflow-x:clip; }
+@supports not (overflow:clip){ body{ overflow-x:hidden; } }
+/* portrait: a soft night-glass pool behind the stacked hero copy */
+@media (max-aspect-ratio:1/1){
+  .hero::before{ content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+    background:radial-gradient(95% 48% at 50% 46%, rgba(11,10,20,.42), rgba(11,10,20,.12) 70%, transparent 100%); }
+}
+/* copy that floats straight on the scene (no glass behind it) gets a tight halo to stay legible */
+.cwrap > .body, .ladder__note, .stop .body, .stop__tag{ color:var(--cream); text-shadow:0 1px 2px rgba(11,10,20,.7), 0 0 18px rgba(11,10,20,.6), 0 0 42px rgba(11,10,20,.35); }

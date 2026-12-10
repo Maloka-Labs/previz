@@ -16,10 +16,19 @@ setYear();
 renderSeats();
 renderAccess();
 
-const camperPath = {
-  pos: [[34, 7, 34], [30, 6, 26], [10, 12, 34], [-26, 15, 24], [-34, 18, -6], [24, 12, 34], [44, 13, 38], [64, 15, 30]],
-  look: [[18, 4, 16], [20, 4, 16], [6, 8, 8], [0, 11, 0], [0, 12, 0], [26, 8, 14], [84, 8, 9], [104, 7, 7]],
+// Two camera paths: landscape frames GaiA + the dome on the right (copy sits left);
+// portrait keeps them centred under the stacked copy.
+// The last two beats: GaiA drives right past the camera, then we follow her down the
+// lane until the Telegram portal frames the final call to action.
+const WIDE = {
+  pos: [[41, 5.4, 29], [31, 3.8, 25.5], [10, 12, 34], [-26, 15, 24], [-34, 18, -6], [24, 12, 34], [58, 7.5, 25], [86, 5.8, 16.5]],
+  look: [[15.0, 4.5, 20.6], [18, 3.4, 19.5], [6, 8, 8], [0, 11, 0], [0, 12, 0], [26, 8, 14], [86, 5, 10], [119, 9.6, 6.3]],
 };
+const TALL = {
+  pos: [[60, 9.5, 39.7], [41, 7, 35], [10, 12, 34], [-26, 15, 24], [-34, 18, -6], [24, 12, 34], [58, 7.5, 25], [90, 5.6, 15]],
+  look: [[20, 17, 17], [20, 6, 17], [6, 8, 8], [0, 11, 0], [0, 12, 0], [26, 8, 14], [86, 5, 10], [119, 9.6, 6.3]],
+};
+const camperPath = innerWidth / innerHeight > 1 ? WIDE : TALL;
 
 function noWebGL2() { return typeof window.WebGL2RenderingContext === "undefined"; }
 function showFallback() {
@@ -38,10 +47,11 @@ async function boot() {
   let world;
   try {
     world = createWorld(document.getElementById("webgl"), {
-      withVan: true, rainbow: true, portal: true, cameraPath: camperPath,
+      withVan: true, golden: true, rainbow: true, portal: true, particles: false, cameraPath: camperPath,
       cosmicBand: [0.55, 0.92], facetBand: [0.42, 0.62], onFacet: () => {}, onLost: showFallback,
     });
   } catch (e) { console.error("WebGL init failed:", e); showFallback(); return; }
+  if (/[?&]debug\b/.test(location.search)) window.__mmt = world;   // dev: __mmt.debugCam([..],[..]), __mmt.setProgress(p)
   loader.set(64);
   const cinematic = await initCinematic();
   initScroll(world, { onProgress: (p) => cinematic.update(p) });

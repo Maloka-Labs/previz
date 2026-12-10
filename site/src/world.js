@@ -1,9 +1,11 @@
 /* =========================================================
-   WORLD — the Three.js stage. Meadow + dome + pollen + sky +
-   footer particles, a scroll-scrubbed camera, bloom + velocity
-   chromatic aberration. A mobile quality tier keeps iOS Safari
-   from running out of GPU memory. v2.5 opts: withVan, cameraPath,
-   rainbow, portal (Telegram).
+   WORLD — the Three.js stage.
+   Meadow + dome + pollen + sky + (optional) footer particles,
+   a scroll-scrubbed camera, bloom + velocity chromatic
+   aberration + a gentle grade. A mobile quality tier keeps
+   phone GPUs comfortable.
+   v2.5 opts: withVan (GaiA on her lane), golden (golden-hour
+   light), rainbow, portal (Telegram), cameraPath, bands.
    ========================================================= */
 import * as THREE from "three";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
@@ -15,19 +17,23 @@ import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 
 import { PALETTE, FACETS } from "./config.js";
 import { SKY, POLLEN } from "./shaders.js";
+import { makeTerrain } from "./terrain.js";
 import { buildDome } from "./dome.js";
 import { buildMeadow } from "./meadow.js";
 import { buildParticles } from "./particles.js";
-import { buildVan } from "./van.js";
+import { buildVan, VAN } from "./van.js";
+import { buildButterflies, buildFireflies, buildDust } from "./life.js";
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const lerp = (a, b, t) => a + (b - a) * t;
+const V = (a) => new THREE.Vector3(a[0], a[1], a[2]);
 
 export function createWorld(container, opts = {}) {
   const onFacet = opts.onFacet || (() => {});
+  const golden = !!opts.golden;
 
-  // ---------- quality tier — mobile Safari is GPU-memory constrained ----------
+  /* ---------- quality tier ---------- */
   const ua = navigator.userAgent || "";
   const iOS = /iP(hone|od|ad)/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const coarse = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches);
@@ -35,8 +41,8 @@ export function createWorld(container, opts = {}) {
   const MOBILE = iOS || /Android/i.test(ua) || (coarse && small);
   const Q = Object.assign(
     MOBILE
-      ? { pix: 1.5, aa: false, shadows: false, grass: 2200, flowers: 800, pollen: 650, shadowMap: 1024 }
-      : { pix: 2, aa: true, shadows: true, grass: 7000, flowers: 2200, pollen: 1500, shadowMap: 2048 },
+      ? { pix: 1.5, aa: false, shadows: false, grass: 5000, flowers: 900, sunflowers: 40, pollen: 650, shadowMap: 1024, butterflies: 26, fireflies: 160 }
+      : { pix: 2, aa: true, shadows: true, grass: 18000, flowers: 2800, sunflowers: 90, pollen: 1500, shadowMap: 2048, butterflies: 70, fireflies: 420 },
     opts.quality || {}
   );
 
@@ -45,73 +51,155 @@ export function createWorld(container, opts = {}) {
   const PIX = Math.min(devicePixelRatio || 1, Q.pix);
   renderer.setPixelRatio(PIX);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = golden ? 1.0 : 1.05;
   renderer.shadowMap.enabled = Q.shadows;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.localClippingEnabled = true;
   container.appendChild(renderer.domElement);
   renderer.domElement.addEventListener("webglcontextlost", (e) => { e.preventDefault(); (opts.onLost || (() => {}))(); }, false);
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(48, innerWidth / innerHeight, 0.1, 3000);
   camera.position.set(0, 9, 96);
-
   const uniforms = { uTime: { value: 0 }, uCosmic: { value: 0 }, uReveal: { value: 0 } };
-  const sunDir = new THREE.Vector3(-0.55, 0.42, -0.72).normalize();
+  const _m = new THREE.Matrix4(), _f = new THREE.Vector3(), _r = new THREE.Vector3(), _u = new THREE.Vector3();   // placeVan scratch
+
+  /* ---------- sun: golden hour sits low behind the hero camera's left shoulder ---------- */
+  const sunDir = golden ? new THREE.Vector3(0.29, 0.33, 0.94).normalize() : new THREE.Vector3(-0.55, 0.42, -0.72).normalize();
 
   const sky = new THREE.Mesh(new THREE.SphereGeometry(1400, 48, 32), new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
-    uniforms: { uTime: uniforms.uTime, uCosmic: uniforms.uCosmic, uSun: { value: sunDir.clone() } },
+    uniforms: { uTime: uniforms.uTime, uCosmic: uniforms.uCosmic, uSun: { value: sunDir.clone() }, uGolden: { value: golden ? 1 : 0 } },
     vertexShader: SKY.vertex, fragmentShader: SKY.fragment,
   }));
   scene.add(sky);
-  scene.fog = new THREE.FogExp2(0xcfe0ff, 0.0034);
+  const fogDay = golden ? new THREE.Color(0.95, 0.79, 0.68) : new THREE.Color(0.81, 0.88, 1.0);
+  const fogNight = new THREE.Color(0.04, 0.02, 0.09);
+  scene.fog = new THREE.FogExp2(fogDay.clone(), golden ? 0.0029 : 0.0034);
 
-  const dir = new THREE.DirectionalLight(0xfff0d2, 2.4);
-  dir.position.copy(sunDir).multiplyScalar(160);
-  dir.castShadow = Q.shadows; dir.shadow.mapSize.set(Q.shadowMap, Q.shadowMap);
-  const sc = dir.shadow.camera; sc.near = 10; sc.far = 400; sc.left = -70; sc.right = 70; sc.top = 70; sc.bottom = -70;
+  const dir = new THREE.DirectionalLight(golden ? 0xffd39e : 0xfff0d2, golden ? 3.0 : 2.4);
+  dir.castShadow = Q.shadows;
+  dir.shadow.mapSize.set(Q.shadowMap, Q.shadowMap);
+  dir.shadow.bias = -0.0004; dir.shadow.normalBias = 0.04;
+  const sc = dir.shadow.camera; sc.near = 10; sc.far = 420; sc.left = -64; sc.right = 64; sc.top = 64; sc.bottom = -64;
   scene.add(dir, dir.target);
-  const hemi = new THREE.HemisphereLight(0xbfe3ff, 0x46662c, 0.7); scene.add(hemi);
-  const amb = new THREE.AmbientLight(0x2a2546, 0.25); scene.add(amb);
+  const hemi = new THREE.HemisphereLight(golden ? 0xe2eaff : 0xbfe3ff, golden ? 0x7f9048 : 0x46662c, golden ? 0.9 : 0.7);
+  scene.add(hemi);
+  const amb = new THREE.AmbientLight(golden ? 0x4a4236 : 0x2a2546, 0.22);
+  scene.add(amb);
+  const dirDay = dir.color.clone(), dirNight = new THREE.Color(0.62, 0.6, 0.95);       // moonlight
+  // after dusk the meadow is lit by the nebula: violet sky-fill instead of daylight blue
+  const hemiDay = hemi.color.clone(), hemiNight = new THREE.Color(0.62, 0.48, 0.95);
+  const hemiGroundDay = hemi.groundColor.clone(), hemiGroundNight = new THREE.Color(0.22, 0.16, 0.3);
+  const ambDay = amb.color.clone(), ambNight = new THREE.Color(0.3, 0.22, 0.45);
 
-  const meadow = buildMeadow(THREE, uniforms, Q);
+  /* ---------- terrain, lane, meadow ---------- */
+  const terrain = makeTerrain({ road: !!opts.withVan });
+  const road = terrain.road;
+  const portalU = road ? road.uAt(119, 6.1) : 1;
+  const sunYaw = Math.atan2(sunDir.z, -sunDir.x);
+  // keep tall flowers out of the camera's face along its path
+  const clearings = (opts.cameraPath?.pos || []).map(([x, , z]) => ({ x, z }));
+  const meadow = buildMeadow(THREE, uniforms, Q, terrain, { laneEndU: portalU, sunYaw, clearings });
   scene.add(meadow.group);
+
   const dome = buildDome(THREE, PALETTE);
   scene.add(dome);
   const gems = dome.userData.gems;
+
   const pollen = buildPollen(uniforms, PIX, Q.pollen);
   scene.add(pollen);
-  const particles = buildParticles(THREE, uniforms);
-  particles.points.scale.setScalar(12); particles.points.position.set(0, 18, 30);
-  particles.points.material.uniforms.uPix.value = PIX;
-  scene.add(particles.points);
 
-  let van = null;
-  const vanParked = new THREE.Vector3(22, 0, 18);
-  if (opts.withVan) {
-    van = buildVan(); van.position.copy(vanParked); van.rotation.y = -0.12; van.scale.setScalar(1.22);
-    scene.add(van);
+  let particles = null;
+  if (opts.particles !== false) {
+    particles = buildParticles(THREE, uniforms);
+    particles.points.scale.setScalar(12); particles.points.position.set(0, 18, 30);
+    particles.points.material.uniforms.uPix.value = PIX;
+    scene.add(particles.points);
   }
-  let rainbow = null;
-  if (opts.rainbow) { rainbow = buildRainbow(); scene.add(rainbow); }
-  let portal = null;
-  const portalPos = new THREE.Vector3(120, 10, 6);
-  if (opts.portal) { portal = buildPortal(); portal.position.copy(portalPos); scene.add(portal); }
 
-  const V = (a) => new THREE.Vector3(a[0], a[1], a[2]);
+  /* ---------- GaiA ---------- */
+  let van = null, vanState = null;
+  const VAN_SCALE = 1.22;
+  if (opts.withVan && road) {
+    van = buildVan();
+    van.scale.setScalar(VAN_SCALE);
+    scene.add(van);
+    const uPark = road.uAt(22, 18.3);
+    const vanLenU = (VAN.L * VAN_SCALE) / road.length;
+    vanState = { uPark, uExit: portalU + vanLenU * 1.15, u: uPark, spin: 0, plane: new THREE.Plane() };
+    for (const m of van.userData.materials) m.clippingPlanes = [vanState.plane];
+    placeVan(uPark);
+  }
+
+  /* ---------- rainbow, opposite the sun ---------- */
+  let rainbow = null;
+  if (opts.rainbow) {
+    rainbow = buildRainbow();
+    const anti = new THREE.Vector3(-sunDir.x, 0, -sunDir.z).normalize();
+    rainbow.position.copy(anti).multiplyScalar(420).setY(-150);
+    rainbow.rotation.y = Math.atan2(-anti.x, -anti.z);
+    scene.add(rainbow);
+  }
+
+  /* ---------- Telegram portal, standing on the lane ---------- */
+  let portal = null, portalInfo = null;
+  if (opts.portal && road) {
+    portal = buildPortal(uniforms);
+    const { pos, tan } = road.at(portalU);
+    const facing = tan.clone().negate();                       // the disc faces the oncoming van
+    portal.rotation.y = Math.atan2(facing.x, facing.z);
+    portalInfo = { base: new THREE.Vector3(pos.x, terrain.height(pos.x, pos.z), pos.z), tan, facing };
+    portal.position.copy(portalInfo.base);
+    if (vanState) vanState.plane.setFromNormalAndCoplanarPoint(facing, portalInfo.base);
+    scene.add(portal);
+  }
+
+  /* ---------- life ---------- */
+  let butterflies = null, fireflies = null, dust = null;
+  if (road) {
+    const H = terrain.height;
+    const homes = [];
+    for (let i = 0; i < Q.butterflies; i++) {
+      const r = Math.random();
+      let x, z;
+      if (r < 0.35) { const a = Math.random() * 6.28, d = 5 + Math.random() * 12; x = 22 + Math.cos(a) * d; z = 18 + Math.sin(a) * d; }
+      else if (r < 0.65) { const a = Math.random() * 6.28, d = 22 + Math.random() * 14; x = Math.cos(a) * d; z = Math.sin(a) * d; }
+      else { const p = road.at(Math.random() * 0.5).pos; const s = (Math.random() < 0.5 ? -1 : 1) * (5 + Math.random() * 8); x = p.x + s * 0.2; z = p.z + s; }
+      homes.push(new THREE.Vector3(x, H(x, z), z));
+    }
+    butterflies = buildButterflies(homes, uniforms);
+    scene.add(butterflies.object);
+    const spots = [];
+    for (let i = 0; i < Q.fireflies; i++) {
+      const p = Math.random() < 0.6 ? road.at(Math.random()).pos : new THREE.Vector3((Math.random() - 0.5) * 120, 0, (Math.random() - 0.5) * 120);
+      const x = p.x + (Math.random() - 0.5) * 30, z = p.z + (Math.random() - 0.5) * 30;
+      spots.push(new THREE.Vector3(x, H(x, z) + 0.6 + Math.random() * 2.2, z));
+    }
+    fireflies = buildFireflies(spots, uniforms, PIX);
+    scene.add(fireflies.object);
+    dust = buildDust(PIX);
+    scene.add(dust.object);
+  }
+
+  /* ---------- camera path ---------- */
   const defPos = [[0, 9, 96], [-34, 7, 62], [44, 13, 41], [-46, 18, 23], [7, 15, 34], [0, 13, 12.5], [0, 14, -1.5], [0, 25, 76]];
   const defLook = [[0, 11, 0], [0, 10, 0], [0, 11, 0], [0, 12, 0], [0, 12, 0], [0, 13, -6], [0, 17, -34], [0, 14, 0]];
   const posCurve = new THREE.CatmullRomCurve3((opts.cameraPath?.pos || defPos).map(V), false, "centripetal");
   const lookCurve = new THREE.CatmullRomCurve3((opts.cameraPath?.look || defLook).map(V), false, "centripetal");
 
+  /* ---------- post ---------- */
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.6, 0.7, 0.62);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.6, 0.7, golden ? 0.8 : 0.62);
   composer.addPass(bloom);
   const rgb = new ShaderPass(RGBShiftShader); rgb.uniforms.amount.value = 0.0;
   composer.addPass(rgb);
+  const grade = new ShaderPass(GradeShader);
+  composer.addPass(grade);
   composer.addPass(new OutputPass());
 
+  /* ---------- interaction ---------- */
   const ray = new THREE.Raycaster();
   const pointer = new THREE.Vector2(-2, -2), parallax = new THREE.Vector2(0, 0), pPar = new THREE.Vector2(0, 0);
   let hoverIdx = -1, activeIdx = -1;
@@ -130,7 +218,7 @@ export function createWorld(container, opts = {}) {
     onFacet(idx >= 0 ? { index: idx, facet: FACETS[idx] } : null);
   }
 
-  let progress = 0, vel = 0;
+  let progress = 0, vel = 0, debugCam = null;
   const facetBand = opts.facetBand || [0.3, 0.74];
   const cosmicBand = opts.cosmicBand || [0.48, 0.9];
   const api = {
@@ -138,34 +226,68 @@ export function createWorld(container, opts = {}) {
     setProgress(p) { progress = clamp(p, 0, 1); },
     setVelocity(v) { vel = v; },
     focusFacet(i) { setActive(i); },
+    /** dev aid: pin the camera — debugCam([x,y,z],[x,y,z]) or debugCam(null) */
+    debugCam(pos, look) { debugCam = pos ? { pos: V(pos), look: V(look) } : null; },
     resize, start,
   };
 
+  /* ---------- the van on her lane ---------- */
+  function placeVan(u) {
+    const { pos, tan } = road.at(u);
+    const rx = -tan.z, rz = tan.x;
+    const fx = VAN.wheelX * VAN_SCALE, fz = VAN.wheelZ * VAN_SCALE;
+    const g = (sx, sz) => terrain.height(pos.x + tan.x * sx * fx + rx * sz * fz, pos.z + tan.z * sx * fx + rz * sz * fz);
+    const fl = g(1, -1), fr = g(1, 1), rl = g(-1, -1), rr = g(-1, 1);
+    _f.set(tan.x * 2 * fx, (fl + fr - rl - rr) / 2, tan.z * 2 * fx).normalize();
+    _r.set(rx * 2 * fz, (fr + rr - fl - rl) / 2, rz * 2 * fz).normalize();
+    _u.crossVectors(_r, _f).normalize();
+    _r.crossVectors(_f, _u).normalize();
+    _m.makeBasis(_f, _u, _r);
+    van.quaternion.setFromRotationMatrix(_m);
+    van.position.set(pos.x, (fl + fr + rl + rr) / 4, pos.z);
+    van.updateMatrixWorld();
+  }
+
   const clock = new THREE.Clock();
+  const _e = new THREE.Vector3(), _shadowFocus = new THREE.Vector3();
   function tick() {
     const dt = Math.min(clock.getDelta(), 0.05);
     const t = uniforms.uTime.value += dt;
     const tp = clamp(progress, 0, 1);
 
+    // camera
     pPar.x += (parallax.x - pPar.x) * Math.min(1, dt * 4);
     pPar.y += (parallax.y - pPar.y) * Math.min(1, dt * 4);
-    const p = posCurve.getPoint(tp), l = lookCurve.getPoint(tp);
-    const bob = Math.sin(t * 0.6) * 0.25;
-    camera.position.set(p.x + pPar.x * 2.2, p.y + bob + pPar.y * 1.2, p.z);
-    camera.lookAt(l); camera.updateMatrixWorld();
+    if (debugCam) { camera.position.copy(debugCam.pos); camera.lookAt(debugCam.look); }
+    else {
+      const p = posCurve.getPoint(tp), l = lookCurve.getPoint(tp);
+      const bob = Math.sin(t * 0.6) * 0.25;
+      camera.position.set(p.x + pPar.x * 2.2, p.y + bob + pPar.y * 1.2, p.z);
+      camera.lookAt(l);
+    }
+    camera.updateMatrixWorld();
 
+    // day → cosmos
     const cosmic = smooth(cosmicBand[0], cosmicBand[1], tp);
     uniforms.uCosmic.value = cosmic;
     uniforms.uReveal.value = smooth(0.84, 0.965, tp);
-    dir.intensity = lerp(2.6, 0.12, cosmic);
-    hemi.intensity = lerp(0.75, 0.18, cosmic);
+    dir.intensity = lerp(golden ? 3.0 : 2.6, golden ? 0.3 : 0.12, cosmic);
+    dir.color.copy(dirDay).lerp(dirNight, cosmic);
+    hemi.intensity = lerp(golden ? 0.9 : 0.75, golden ? 0.42 : 0.2, cosmic);
+    if (golden) {
+      hemi.color.copy(hemiDay).lerp(hemiNight, cosmic);
+      hemi.groundColor.copy(hemiGroundDay).lerp(hemiGroundNight, cosmic);
+      amb.color.copy(ambDay).lerp(ambNight, cosmic);
+    }
     amb.intensity = lerp(0.22, 0.5, cosmic);
-    dir.color.setRGB(lerp(1, 0.5, cosmic), lerp(0.94, 0.55, cosmic), lerp(0.82, 0.8, cosmic));
-    scene.fog.color.setRGB(lerp(0.81, 0.04, cosmic), lerp(0.88, 0.02, cosmic), lerp(1.0, 0.09, cosmic));
-    scene.fog.density = lerp(0.0034, 0.0016, cosmic);
+    scene.fog.color.copy(fogDay).lerp(fogNight, cosmic);
+    scene.fog.density = lerp(golden ? 0.0029 : 0.0034, 0.0016, cosmic);
     dome.userData.winMat.emissiveIntensity = lerp(0.15, 1.5, cosmic);
-    bloom.strength = lerp(0.5, 0.85, cosmic);
+    bloom.strength = lerp(golden ? 0.45 : 0.5, golden ? 0.7 : 0.85, cosmic);
+    bloom.threshold = lerp(golden ? 0.8 : 0.62, golden ? 0.7 : 0.62, cosmic);
+    if (golden) bloom.radius = 0.5;
 
+    // facets
     dome.updateMatrixWorld(true);
     hoverIdx = pickFacet();
     if (hoverIdx >= 0) setActive(hoverIdx);
@@ -179,27 +301,71 @@ export function createWorld(container, opts = {}) {
       g.rotateOnAxis(u.dir, dt * u.spin);
     }
     dome.rotation.y += dt * 0.02;
-    particles.update(dt, t);
+    if (particles) particles.update(dt, t);
 
+    // GaiA: idle by the dome, then away down the lane and through the portal
+    let passed = 0, flash = 0;
     if (van) {
-      const driveT = smooth(0.72, 1.0, tp);
-      van.position.x = vanParked.x + driveT * 82;
-      van.position.z = vanParked.z - driveT * 10;
-      van.position.y = vanParked.y + (1 - driveT) * Math.sin(t * 1.6) * 0.06;
-      const spin = driveT * 46;
-      for (const w of van.userData.wheels) w.rotation.z -= (0.15 + spin) * dt;
-      for (const hl of van.userData.headlights) hl.material.emissiveIntensity = 1.2 + cosmic * 2.0 + driveT * 1.5;
-    }
-    if (rainbow) rainbow.material.opacity = 0.12 + (1 - cosmic) * 0.4;
+      const raw = clamp((tp - 0.70) / (0.975 - 0.70), 0, 1);
+      const drive = Math.pow(raw, 1.7);                         // pulls away gently, gathers speed
+      const u = lerp(vanState.uPark, vanState.uExit, drive);
+      const ds = (u - vanState.u) * road.length;
+      vanState.u = u;
+      placeVan(u);
+      if (raw === 0) van.position.y += Math.sin(t * 9) * 0.012;  // engine idle shiver
+      vanState.spin -= ds / (VAN.wheelR * VAN_SCALE);
+      for (const w of van.userData.wheels) w.rotation.z = vanState.spin;
+
+      // how far through the portal is she? (0 = not yet, 1 = gone)
+      if (portalInfo) {
+        _e.set(VAN.L / 2, 0, 0).applyMatrix4(van.matrixWorld);
+        const frontPast = _e.sub(portalInfo.base).dot(portalInfo.tan);
+        passed = clamp(frontPast / (VAN.L * VAN_SCALE), 0, 1);
+        flash = Math.sin(Math.PI * passed) + (passed >= 1 ? 0.25 : 0);
+      }
+
+      const night = smooth(0.35, 0.78, cosmic);
+      for (const m of van.userData.windowMats) m.emissiveIntensity = night * 1.5;
+      van.userData.lensMat.emissiveIntensity = 0.8 + cosmic * 2.4 + drive;
+      van.userData.tailMat.emissiveIntensity = 0.35 + cosmic * 1.8 + (raw > 0 ? 0.6 : 0);
+      van.userData.beamMat.uniforms.uOpacity.value = smooth(0.4, 0.85, cosmic) * 0.42 * (1 - smooth(0.0, 0.25, passed));
+
+      // dust from the rear tyres while she moves
+      if (dust) {
+        const speed = Math.abs(ds) / Math.max(dt, 1e-3);
+        const em = [];
+        if (speed > 0.5 && passed < 0.4) for (const sz of [-1, 1]) em.push(new THREE.Vector3(-VAN.wheelX - 0.6, 0.1, sz * VAN.wheelZ).applyMatrix4(van.matrixWorld));
+        dust.update(dt, em, speed, lerp(1, 0.35, cosmic));
+      }
+
+      // keep the sun's shadow frustum on the action
+      _shadowFocus.set(11, 0, 9).lerp(van.position, smooth(0.6, 0.78, tp));
+    } else _shadowFocus.set(0, 0, 0);
+    dir.target.position.copy(_shadowFocus);
+    dir.position.copy(_shadowFocus).addScaledVector(sunDir, 180);
+
+    if (rainbow) rainbow.material.uniforms.uOpacity.value = (1 - smooth(0.25, 0.6, cosmic)) * 0.72;
     if (portal) {
-      const app = smooth(0.7, 1.0, tp);
-      portal.visible = app > 0.01;
-      const pulse = 0.8 + 0.2 * Math.sin(t * 3.0);
-      portal.scale.setScalar(0.35 + app * 0.7);
-      portal.userData.ring.material.emissiveIntensity = (1.0 + app * 1.4) * pulse;
-      portal.userData.disc.material.opacity = app * 0.42 * pulse;
-      portal.rotation.z += dt * 0.2;
+      const grow = smooth(0.6, 0.9, tp);
+      portal.visible = grow > 0.005;
+      portal.scale.setScalar(Math.max(0.001, grow));
+      portal.position.y = portalInfo.base.y + (portal.userData.radius - 0.4) * grow;
+      portal.userData.disc.material.uniforms.uApp.value = grow;
+      portal.userData.disc.material.uniforms.uFlash.value = flash;
+      portal.userData.halo.material.uniforms.uApp.value = grow * (1 + flash * 0.35);
+      portal.userData.ring.material.emissiveIntensity = (0.9 + grow * 0.7) * (0.88 + 0.12 * Math.sin(t * 3)) + flash * 0.5;
+      // the paper plane hovers in the gate while she drives in, then takes off and
+      // circles the rim once she's through, leaving the middle clear for the words
+      const pl = portal.userData.plane, k = smooth(0.962, 0.995, tp);
+      const th = t * 0.45 + 1.2, OR = portal.userData.radius + 2.2;
+      const aim = th - Math.PI / 2, base = -2.5 + Math.sin(t * 0.9) * 0.06;
+      const d = Math.atan2(Math.sin(aim - base), Math.cos(aim - base));
+      pl.position.set(Math.cos(th) * OR * k, Math.sin(t * 1.6) * 0.3 * (1 - k) + Math.sin(th) * OR * k, 0.4 + 0.6 * k);
+      pl.rotation.z = base + d * k;                                     // nose up-right, like the logo → along the orbit
+      pl.scale.setScalar(1.55 - 0.65 * k);
     }
+    if (butterflies) butterflies.update(cosmic);
+    if (fireflies) fireflies.update(cosmic);
 
     const target = clamp(Math.abs(vel) * 0.00018, 0, 0.006);
     rgb.uniforms.amount.value += (target - rgb.uniforms.amount.value) * 0.1;
@@ -217,6 +383,22 @@ export function createWorld(container, opts = {}) {
   return api;
 }
 
+/* ---------------- grade: soft vignette + warm-highlight / cool-shadow split ---------------- */
+const GradeShader = {
+  uniforms: { tDiffuse: { value: null }, uVig: { value: 0.55 } },
+  vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float uVig; varying vec2 vUv;
+    void main(){
+      vec4 c = texture2D(tDiffuse, vUv);
+      vec2 q = vUv - 0.5;
+      float l = dot(c.rgb, vec3(0.2126, 0.7152, 0.0722));
+      c.rgb *= mix(vec3(0.99, 1.0, 1.02), vec3(1.035, 1.0, 0.96), smoothstep(0.04, 0.6, l));
+      c.rgb *= 1.0 - dot(q, q) * uVig;
+      gl_FragColor = c;
+    }`,
+};
+
+/* ---------------- pollen ---------------- */
 function buildPollen(uniforms, PIX, count = 1500) {
   const N = count;
   const pos = new Float32Array(N * 3), seed = new Float32Array(N), size = new Float32Array(N), color = new Float32Array(N * 3);
@@ -241,38 +423,87 @@ function buildPollen(uniforms, PIX, count = 1500) {
   return pts;
 }
 
+/* ---------------- rainbow: soft spectral arc, red on the outside ---------------- */
 function buildRainbow() {
-  const bands = 6, cols = [0xff4d6d, 0xff9e3d, 0xf4d03f, 0x4fd18b, 0x3fa9ff, 0x8a5cff];
-  const group = new THREE.Group();
-  const g = new THREE.TorusGeometry(60, bands * 0.9, 8, 80, Math.PI);
-  const pos = g.getAttribute("position"), colAttr = new Float32Array(pos.count * 3), c = new THREE.Color();
-  for (let i = 0; i < pos.count; i++) {
-    const band = Math.floor(((pos.getZ(i) + bands) / (2 * bands)) * bands);
-    c.setHex(cols[Math.min(bands - 1, Math.max(0, band))]);
-    colAttr[i * 3] = c.r; colAttr[i * 3 + 1] = c.g; colAttr[i * 3 + 2] = c.b;
-  }
-  g.setAttribute("color", new THREE.Float32BufferAttribute(colAttr, 3));
-  const mat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.4, fog: false });
-  const arc = new THREE.Mesh(g, mat); arc.position.set(-6, 0, -40);
-  group.add(arc); group.material = mat;
-  return group;
+  const inner = 260, outer = 300;
+  const geo = new THREE.RingGeometry(inner, outer, 160, 1, 0, Math.PI);
+  const mat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide,
+    uniforms: { uOpacity: { value: 0.55 } },
+    vertexShader: `varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+    fragmentShader: `uniform float uOpacity; varying vec2 vP;
+      vec3 spectrum(float t){
+        vec3 c = mix(vec3(0.55,0.32,1.0), vec3(0.25,0.55,1.0), smoothstep(0.0,0.2,t));
+        c = mix(c, vec3(0.3,0.9,0.45), smoothstep(0.2,0.4,t));
+        c = mix(c, vec3(1.0,0.93,0.3), smoothstep(0.4,0.6,t));
+        c = mix(c, vec3(1.0,0.6,0.2), smoothstep(0.6,0.8,t));
+        return mix(c, vec3(1.0,0.25,0.3), smoothstep(0.8,1.0,t));
+      }
+      void main(){
+        float r = length(vP);
+        float t = clamp((r - ${inner.toFixed(1)}) / ${(outer - inner).toFixed(1)}, 0.0, 1.0);
+        float band = pow(sin(3.14159*t), 0.7);
+        float ends = smoothstep(0.0, 0.35, vP.y / r);
+        gl_FragColor = vec4(spectrum(t), band * ends * uOpacity);
+      }`,
+  });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.renderOrder = -1;
+  mesh.material = mat;
+  return mesh;
 }
 
-function buildPortal() {
+/* ---------------- Telegram portal ---------------- */
+function buildPortal(uniforms) {
   const group = new THREE.Group(), TG = 0x2aabee;
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(9, 1.1, 16, 48),
-    new THREE.MeshStandardMaterial({ color: TG, emissive: TG, emissiveIntensity: 2.0, roughness: 0.3, metalness: 0.4 }));
-  const disc = new THREE.Mesh(new THREE.CircleGeometry(8.4, 48),
-    new THREE.MeshBasicMaterial({ color: 0xbfe9ff, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false }));
-  const plane = new THREE.Mesh(planeGlyph(), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 1.2, roughness: 0.4 }));
-  plane.scale.setScalar(2.2);
-  group.add(disc, ring, plane);
-  group.userData = { ring, disc, plane };
-  group.rotation.y = -Math.PI / 2;
+  const R = 9, tube = 1.0;
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(R, tube, 20, 72),
+    new THREE.MeshStandardMaterial({ color: TG, emissive: TG, emissiveIntensity: 2.0, roughness: 0.25, metalness: 0.5 }));
+  // the disc is the Telegram mark: a blue field (lighter at the top), a slow inner swirl,
+  // sparkles drifting toward the centre — a surface you drive INTO, not a lamp
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(R - 0.15, 96), new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false,
+    uniforms: { uTime: uniforms.uTime, uApp: { value: 0 }, uFlash: { value: 0 } },
+    vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+    fragmentShader: `uniform float uTime, uApp, uFlash; varying vec2 vUv;
+      float h21(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
+      void main(){
+        vec2 p = vUv*2.0 - 1.0; float r = length(p); if (r > 1.0) discard;
+        float a = atan(p.y, p.x);
+        // a tunnel: deep night-blue at the heart, Telegram blue toward the rim
+        vec3 deep = vec3(0.002, 0.016, 0.07), mid = vec3(0.008, 0.15, 0.44), rim = vec3(0.09, 0.50, 0.95);
+        vec3 col = mix(deep, mid, smoothstep(0.05, 0.75, r));
+        col = mix(col, rim, smoothstep(0.74, 0.99, r));
+        float spiral = sin(a*3.0 + 9.0*log(r + 0.06) - uTime*1.6)*0.5 + 0.5;
+        col += vec3(0.03, 0.10, 0.22) * spiral * smoothstep(0.2, 0.95, r);
+        vec2 g = vec2(a*6.0, log(r + 0.05)*7.0 + uTime*1.2);                    // stars falling inward
+        vec2 cell = floor(g), f = fract(g) - 0.5;
+        float s = step(0.86, h21(cell)) * smoothstep(0.16, 0.0, length(f));
+        col += vec3(0.8, 0.92, 1.0) * s * smoothstep(0.05, 0.6, r) * 0.9;
+        col += vec3(0.16, 0.38, 0.7) * uFlash * (0.3 + 0.7 * smoothstep(0.3, 1.0, r));   // a ripple, not a sun
+        gl_FragColor = vec4(col, smoothstep(1.0, 0.95, r) * 0.96 * uApp);
+      }`,
+  }));
+  const halo = new THREE.Mesh(new THREE.PlaneGeometry(R * 2.9, R * 2.9), new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
+    uniforms: { uApp: { value: 0 } },
+    vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+    fragmentShader: `uniform float uApp; varying vec2 vUv;
+      void main(){ float r = length(vUv*2.0 - 1.0);
+        float g = smoothstep(1.0, 0.68, r) * smoothstep(0.55, 0.7, r);      // a soft corona just outside the rim
+        gl_FragColor = vec4(vec3(0.3, 0.62, 1.0) * g * 0.32 * uApp, 1.0); }`,
+  }));
+  halo.position.z = -0.3;
+  const plane = new THREE.Mesh(planeGlyph(), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.9, roughness: 0.4 }));
+  plane.scale.setScalar(1.55); plane.position.z = 0.4;
+  group.add(halo, disc, ring, plane);
+  group.userData = { ring, disc, halo, plane, radius: R + tube };
   return group;
 }
 function planeGlyph() {
   const s = new THREE.Shape();
   s.moveTo(-3, 0); s.lineTo(3, 1.6); s.lineTo(0.2, 0); s.lineTo(3, -1.6); s.closePath();
-  return new THREE.ExtrudeGeometry(s, { depth: 0.3, bevelEnabled: false });
+  const g = new THREE.ExtrudeGeometry(s, { depth: 0.3, bevelEnabled: false });
+  g.translate(0, 0, -0.15);
+  return g;
 }

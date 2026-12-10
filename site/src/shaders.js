@@ -24,8 +24,30 @@ export const SKY = {
   fragment: /* glsl */`
     precision highp float;
     varying vec3 vDir;
-    uniform float uTime; uniform float uCosmic; uniform vec3 uSun;
+    uniform float uTime; uniform float uCosmic; uniform vec3 uSun; uniform float uGolden;
     ${NOISE}
+    /* golden hour: low warm sun, pink Belt of Venus on the opposite horizon */
+    vec3 goldenSky(vec3 d, float h){
+      vec3 sunD = normalize(uSun);
+      vec2 dF = normalize(d.xz + 1e-5), sF = normalize(sunD.xz + 1e-5);
+      float toSun = dot(dF, sF)*0.5 + 0.5;
+      vec3 horizon = mix(vec3(0.98,0.74,0.74), vec3(1.0,0.68,0.40), pow(toSun, 1.6));
+      vec3 mid = mix(vec3(0.50,0.62,0.90), vec3(0.96,0.80,0.64), pow(toSun, 3.0)*0.6);
+      vec3 sky = mix(horizon, mid, smoothstep(0.5, 0.6, h));
+      sky = mix(sky, vec3(0.16,0.33,0.76), smoothstep(0.55, 0.95, h));
+      sky = mix(vec3(0.88,0.72,0.60), sky, smoothstep(0.44, 0.5, h));
+      float anti = pow(1.0 - toSun, 2.0);
+      sky += vec3(0.34,0.10,0.18) * exp(-pow((d.y - 0.07)/0.05, 2.0)) * anti;
+      sky = mix(sky, vec3(0.56,0.58,0.74), exp(-pow((d.y - 0.012)/0.022, 2.0)) * anti * 0.4);
+      float sd = max(dot(d, sunD), 0.0);
+      sky += vec3(1.0,0.82,0.55) * pow(sd, 260.0) * 3.0;
+      sky += vec3(1.0,0.60,0.30) * pow(sd, 8.0) * 0.45;
+      sky += vec3(1.0,0.75,0.50) * pow(sd, 2.0) * 0.10;
+      float cl = smoothstep(0.52, 0.95, fbm(d*vec3(2.0,4.5,2.0) + vec3(uTime*0.008, 0.0, 0.0)));
+      vec3 cloud = mix(vec3(0.99,0.84,0.88), vec3(1.0,0.86,0.62), toSun);
+      sky = mix(sky, cloud, cl*0.5*smoothstep(0.51, 0.66, h)*(1.0 - smoothstep(0.86, 1.0, h)));
+      return sky;
+    }
     void main(){
       vec3 d = normalize(vDir);
       float h = clamp(d.y*0.5+0.5, 0.0, 1.0);
@@ -55,7 +77,8 @@ export const SKY = {
       nebula += vec3(0.9,0.95,1.0) * star * tw;
       float hb = hash13(cell+7.0);
       nebula += vec3(1.0,0.8,0.6) * step(0.9975,hb) * smoothstep(0.5,0.0,dist) * (0.7+0.3*sin(uTime*2.0));
-      vec3 col = mix(summer, nebula, uCosmic);
+      vec3 day = uGolden > 0.0 ? mix(summer, goldenSky(d, h), uGolden) : summer;
+      vec3 col = mix(day, nebula, uCosmic);
       col += (hash13(d*999.0+uTime)-0.5)/255.0;
       gl_FragColor = vec4(col, 1.0);
     }
@@ -90,7 +113,7 @@ export const POLLEN = {
       float glow = pow(smoothstep(0.5,0.0,d), 1.6);
       vec3 warm = vColor;
       vec3 cold = mix(vColor, vec3(0.9,0.95,1.0), 0.7);
-      gl_FragColor = vec4(mix(warm, cold, uCosmic), glow*mix(0.55,0.95,uCosmic));
+      gl_FragColor = vec4(mix(warm, cold, uCosmic), glow*mix(0.26,0.95,uCosmic));
     }
   `,
 };
