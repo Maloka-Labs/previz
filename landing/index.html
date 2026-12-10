@@ -4,14 +4,68 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="theme-color" content="#0a0a1e" />
-<title>The Vybable Mystery Tour · The Camper Is Leaving From Your Neighbourhood</title>
-<meta name="description" content="There's a camper leaving from your neighbourhood — and a seat with your name on it. The Good Vybe Gurus tour." />
+<title>Good Vybe Gurus — AI twins for wellness practitioners · The Vybable Mystery Tour</title>
+<meta name="description" content="Ten seats, one per practice. GaiA drives, you steer. Create an AI twin in your own voice, on your own terms — 80/20 yours — and take your mornings back. Departing soon." />
 <meta property="og:type" content="website" />
-<meta property="og:title" content="The Vybable Mystery Tour" />
-<meta property="og:description" content="There's a camper leaving from your neighbourhood — and a seat with your name on it. The Good Vybe Gurus tour." />
+<meta property="og:site_name" content="Good Vybe Gurus" />
+<meta property="og:title" content="Good Vybe Gurus — AI twins for wellness practitioners · The Vybable Mystery Tour" />
+<meta property="og:description" content="Ten seats, one per practice. GaiA drives, you steer. Create an AI twin in your own voice, on your own terms — 80/20 yours — and take your mornings back. Departing soon." />
+<!-- og:image is waiting on a hosted card image. When there is one, add (absolute URL):
+     <meta property="og:image" content="https://…/card.png" />
+     <meta property="og:image:alt" content="A cream-and-vermilion camper van on a winding night road, headlights on, leaving for the Vybable Mystery Tour." />
+     and switch twitter:card to summary_large_image. -->
 <meta name="twitter:card" content="summary" />
-<meta name="twitter:title" content="The Vybable Mystery Tour" />
-<meta name="twitter:description" content="There's a camper leaving from your neighbourhood — and a seat with your name on it. The Good Vybe Gurus tour." />
+<meta name="twitter:title" content="Good Vybe Gurus — AI twins for wellness practitioners · The Vybable Mystery Tour" />
+<meta name="twitter:description" content="Ten seats, one per practice. GaiA drives, you steer. Create an AI twin in your own voice, on your own terms — 80/20 yours — and take your mornings back. Departing soon." />
+<!-- the Mini FAQ, for search and answer engines; generated from the visible copy -->
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "FAQPage",
+ "mainEntity": [
+  {
+   "@type": "Question",
+   "name": "What happens after hitting the VYBE MY TWIN button?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Our automated system will scan up to 100 of your last YouTube videos, where available, and up to 100 of your last public Instagram posts (nothing private, no DMs, no login required), to automatically generate your prototype AI twin — what we call a v0.5 'ProtoTwin' — for your private review."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "What happens after my prototype twin is vybed?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "You guys get to hang out together for a 14-day private review period, at the end of which you will be invited to move on to stage 2: the creation of your Good Vybe Guru twin, requiring an additional training-run via a Q&A series of voice-notes about your work as a practitioner (around a dozen questions for your reply, whenever suits your schedule). Importantly, you can choose to delete your ProtoTwin at any time during the 14-day review period with a single click, no harm no foul."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Where would my final Guru twin hang out?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Starting on Telegram, your final Good Vybe Guru will only hang out in public with your prior approval, and can be retired at any stage — you are always in control."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "What happens to my data?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Your data is encrypted and stored securely, we will never share it with third parties. Like your voice-notes, the twin data remains yours and can be deleted at any stage."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Who are the voices in italics on this page?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "They're composite — drawn from real conversations with practitioners across our ten verticals. They represent what many have told us; they quote and name no one."
+   }
+  }
+ ]
+}
+</script>
 <script>
 /* Reveal states are opt-in. This runs before first paint so enhanced
    viewers get the choreography with no flash — and any viewer without
@@ -857,6 +911,186 @@ html.rolling .cue{ opacity:0; }
 /* [wonder-css:sound] the night has a voice */
 /* [/wonder-css:sound] */
 
+
+/* ================================================================
+   v3.1 — THE CONTENT PASS
+   The page now says what it is, keeps one door, and lets her choose
+   her seat. Every rule below is for copy and wiring; the world above
+   is untouched.
+   ================================================================ */
+html:not(.js) .js-only{ display:none; }
+/* the tilted ticker and the camp notes must never widen the page on a
+   phone; clip (unlike hidden) makes no scroll container */
+main{ overflow-x:clip; }
+@media(max-width:720px){
+  .campnote{ white-space:normal; width:max-content; max-width:44vw; text-align:center; }
+}
+@media (prefers-reduced-motion: no-preference){ html{ scroll-behavior:smooth; } }
+
+/* the hero says what this is, in plain words, under the poetry */
+.hero-sub{
+  margin-top:clamp(20px,3vh,32px); max-width:min(100%,610px);
+  padding:clamp(16px,2vw,22px) clamp(18px,2.4vw,26px);
+  border-radius:var(--lg-radius); isolation:isolate;
+  background:rgba(12,9,30,.46);
+  -webkit-backdrop-filter:blur(14px) saturate(150%);
+          backdrop-filter:blur(14px) saturate(150%);
+  box-shadow:var(--lg-shadow), inset 0 1px 0 var(--lg-hairline);
+}
+@supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+  .hero-sub{ background:rgba(12,9,30,.86); }
+}
+.hero .strip{ margin-top:1.4em; }
+.hero-kicker{
+  font-family:var(--mono); font-size:11.5px; letter-spacing:.18em;
+  text-transform:uppercase; color:var(--marigold); margin-bottom:.7em;
+}
+.hero-says{ font-size:clamp(17px,1.8vw,20px); line-height:1.5; color:var(--paper); }
+.hero-act{
+  display:flex; align-items:center; flex-wrap:wrap; gap:.9em 1.4em;
+  margin-top:1.15em;
+}
+.board-sm{
+  margin-top:0; font-size:clamp(17px,1.9vw,21px); padding:.5em 1.35em;
+  box-shadow:5px 5px 0 0 var(--vermilion-solid);
+}
+.fine{
+  font-family:var(--mono); font-size:11px; letter-spacing:.16em;
+  text-transform:uppercase; color:rgba(246,231,200,.72);
+}
+
+/* composite voices: the one other person who speaks on the page */
+.voice{
+  margin:clamp(28px,4.5vh,42px) 0 0; padding-left:1.2em;
+  border-left:2px solid var(--marigold); max-width:44ch;
+}
+.voice blockquote{ margin:0; }
+.voice blockquote p{
+  font-family:var(--display); font-style:italic;
+  font-size:clamp(19px,2.5vw,27px); line-height:1.3; color:var(--paper);
+}
+.voice figcaption{
+  margin-top:.9em; font-family:var(--mono); font-size:11px;
+  letter-spacing:.2em; text-transform:uppercase; color:var(--marigold);
+}
+.voice .composite{
+  margin-left:.7em; white-space:nowrap; text-decoration:none;
+  color:rgba(246,231,200,.62); border-bottom:1px dashed rgba(246,231,200,.42);
+}
+.voice .composite:hover{ color:var(--paper); }
+
+/* the seats: each ticket shows its pick-up, and with scripting answers a tap */
+.seat-hint{
+  margin-top:.9em; font-family:var(--mono); font-size:12px; letter-spacing:.16em;
+  text-transform:uppercase; color:rgba(246,231,200,.82); max-width:none;
+}
+.ticket .face{ display:flex; flex-direction:column; }
+.ticket .t-foot{
+  margin-top:auto; padding-top:.8em;
+  display:flex; align-items:center; justify-content:space-between; gap:.8em;
+}
+.ticket .pickup{
+  font-family:var(--mono); font-size:10.5px; letter-spacing:.2em;
+  text-transform:uppercase; color:rgba(20,16,43,.62);
+}
+.ticket .claimed{
+  font-family:var(--mono); font-size:10.5px; font-weight:700; letter-spacing:.2em;
+  text-transform:uppercase; color:var(--vermilion-solid);
+  border:1.5px solid currentColor; padding:.25em .6em; border-radius:3px;
+  --pr:-5deg; transform:rotate(var(--pr)); visibility:hidden;
+}
+.ticket.chosen .claimed{ visibility:visible; animation:punch .5s cubic-bezier(.2,1.5,.4,1) both; }
+.js .ticket[role="button"]{ cursor:pointer; }
+.ticket[role="button"]:focus-visible{ outline:3px solid var(--teal); outline-offset:4px; }
+.ticket.chosen{ box-shadow:0 0 0 3px var(--marigold), 0 18px 38px -18px rgba(0,0,0,.7); }
+.ticket.chosen .stub{ background:var(--marigold); }
+
+/* the deal, set like a fare card */
+.deal{
+  margin-top:clamp(30px,5vh,50px); padding:clamp(22px,3.2vw,38px);
+  border:2px solid var(--marigold); background:rgba(10,8,26,.5);
+}
+.deal .split{
+  display:flex; flex-wrap:wrap; align-items:baseline; gap:.4em 1.2em;
+  max-width:none; margin-bottom:clamp(14px,2.4vh,24px);
+}
+.deal .big{
+  font-family:var(--display); font-size:clamp(64px,10vw,128px);
+  line-height:.9; letter-spacing:-.02em; color:var(--marigold);
+}
+.deal .who{
+  font-family:var(--mono); font-size:11.5px; letter-spacing:.22em;
+  text-transform:uppercase; color:var(--paper);
+}
+.deal .terms .dim{ margin-top:1em; font-size:15.5px; }
+
+/* reassurance at the door */
+.finale-fine{ margin:1.6em auto 0; max-width:none; }
+
+/* the manifest: four plain steps before the legal text */
+.steps-note{ margin-top:.5em; color:rgba(246,231,200,.72); }
+.steps{
+  list-style:none; margin:1.4em 0 0; padding:0;
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+  gap:0 clamp(18px,3vw,36px); border-top:2px solid var(--marigold);
+}
+.steps li{
+  display:flex; gap:1em; align-items:baseline; padding:1.15em 0;
+  border-bottom:1px solid rgba(246,231,200,.2); color:rgba(246,231,200,.78);
+  font-size:15.5px;
+}
+.steps li b{ display:block; color:var(--paper); font-family:var(--display); font-weight:400;
+  font-size:clamp(17px,2vw,20px); margin-bottom:.25em; }
+.steps .n{
+  flex:0 0 auto; width:1.9em; height:1.9em; border-radius:50%;
+  display:grid; place-items:center; transform:translateY(.15em);
+  border:2px solid var(--marigold); color:var(--marigold);
+  font-family:var(--mono); font-size:12px; font-weight:700;
+}
+
+/* the signature line: chosen seat, honest status, a road to stand beside */
+.seat-claim{
+  margin-top:1em; font-family:var(--mono); font-size:12px; letter-spacing:.18em;
+  text-transform:uppercase; color:var(--marigold);
+}
+.board-status{ display:none; margin-top:1.2em; color:var(--paper); }
+.board-status:target, .board-status.on{ display:block; }
+.roadside{ margin-top:1.2em; color:rgba(246,231,200,.78); }
+.roadside:focus{ outline:none; }
+.js .roadside{ display:none; }
+.js .roadside.on{ display:block; animation:unfold .45s cubic-bezier(.16,.84,.28,1); }
+.tbd{
+  font-family:var(--mono); font-size:.86em; color:var(--marigold);
+  border-bottom:1px dashed rgba(240,169,29,.6);
+}
+
+/* the last words on the page — a warm door, and the only part of the
+   clearing that takes the pointer besides the hot spots */
+.camp-close{
+  margin:0 auto; max-width:none; pointer-events:auto;
+  font-family:var(--display); font-size:clamp(20px,2.8vw,30px); color:var(--paper-warm);
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:.6em 1.1em;
+}
+#domeHot{ cursor:pointer; }
+
+/* the one sticky door, in the ribbon — steps aside near the hero's own
+   button and once the manifest is on screen */
+.rb-claim{
+  font-family:var(--mono); font-size:11px; font-weight:700; letter-spacing:.16em;
+  text-transform:uppercase; text-decoration:none; white-space:nowrap;
+  color:var(--ink); background:var(--marigold);
+  padding:.6em 1.1em; border-radius:999px;
+  box-shadow:0 0 0 1.5px var(--ink-deep), 3px 3px 0 0 var(--vermilion-solid);
+  transition:opacity .4s ease, transform .4s cubic-bezier(.2,.9,.3,1.2);
+}
+.rb-claim.away{ opacity:0; transform:translateY(10px); pointer-events:none; }
+.rb-claim:focus-visible{ outline:3px solid var(--teal); outline-offset:3px; }
+@media(max-width:560px){
+  .rb-speed .lab{ display:none; }
+  .rb-meter{ width:48px; }
+  .ribbon{ gap:.6em; }
+}
+
 /* ---------------- reduced motion: the world holds still ---------------- */
 @media (prefers-reduced-motion: reduce){
   .js .reveal > *{ transform:none; transition:none; }
@@ -873,6 +1107,9 @@ html.rolling .cue{ opacity:0; }
   .js .ribbon{ opacity:1; transition:none; }
   .js .qa[open] .qa-body{ animation:none; }
   .rb-meter i{ transition:none; }
+  .rb-claim{ transition:none; }
+  .ticket.chosen .claimed{ animation:none; }
+  .js .roadside.on{ animation:none; }
 }
 </style>
 </head>
@@ -1005,6 +1242,7 @@ html.rolling .cue{ opacity:0; }
     <span class="val" id="dSpd">0</span>
     <span class="rb-meter"><i id="spdBar"></i></span>
   </div>
+  <a class="rb-claim away" id="rbClaim" href="#smallprint" tabindex="-1" aria-hidden="true">Claim your seat</a>
   <button class="soundtoggle" id="soundToggle" type="button" aria-pressed="false">Sound off</button>
 </div>
 
@@ -1013,14 +1251,25 @@ html.rolling .cue{ opacity:0; }
   <!-- ============================ HERO ============================ -->
   <header class="hero wrap" data-road>
     <h1>
-      <span class="reveal"><span class="misreg" data-ink="There's a camper named GaiA">There's a camper named GaiA</span></span>
+      <span class="reveal"><span class="misreg" data-ink="There's a camper">There's a camper</span></span>
       <span class="reveal s1"><span class="second">leaving from your neighbourhood.</span></span>
-      <span class="reveal s2"><span class="third">And she's got a seat with your AI-twin's name on it!</span></span>
+      <span class="reveal s2"><span class="third">And there's a seat with your name on it.</span></span>
     </h1>
+
+    <!-- what this is, in plain words, and the one door — the poetry stays in the h1 -->
+    <div class="hero-sub fade s3">
+      <p class="hero-kicker">Good Vybe Gurus · AI twins for wellness practitioners</p>
+      <p class="hero-says">On the trip, we build you an AI twin in your own voice, from your
+        public posts. It takes the 2&nbsp;a.m. questions. You take your mornings back.</p>
+      <div class="hero-act">
+        <a class="board board-sm" href="#smallprint" data-claim>Claim your seat</a>
+        <span class="fine">Public posts only · no login · delete in one click</span>
+      </div>
+    </div>
 
     <div class="fade s3">
       <div class="strip">
-        <span class="punch" style="--pd:.05s">Room for ten twins</span><span class="punch" style="--pd:.16s">Windows down</span><span class="punch" style="--pd:.27s">Departing soon</span>
+        <span class="punch" style="--pd:.05s">Room for ten</span><span class="punch" style="--pd:.16s">Windows down</span><span class="punch" style="--pd:.27s">Departing soon</span>
       </div>
     </div>
 
@@ -1032,7 +1281,7 @@ html.rolling .cue{ opacity:0; }
   <!-- the departure board crawls past on its own strip of paper -->
   <div class="tickerwrap" id="tickerWrap" aria-hidden="true">
     <div class="ticker" id="ticker">
-      <span>The Vybable Mystery Tour&nbsp;&nbsp;✶&nbsp;&nbsp;Departing your neighbourhood soon&nbsp;&nbsp;✶&nbsp;&nbsp;Space for 10 AI-twins&nbsp;✶&nbsp;Guided by GaiA&nbsp;&nbsp;✶&nbsp;Powered by your skills&nbsp;&nbsp;✶&nbsp;&nbsp;</span><span>The Vybable Mystery Tour&nbsp;&nbsp;✶&nbsp;&nbsp;Departing your neighbourhood soon&nbsp;&nbsp;✶&nbsp;&nbsp;Space for 10 AI-twins&nbsp;✶&nbsp;Guided by GaiA&nbsp;&nbsp;✶&nbsp;Powered by your skills&nbsp;&nbsp;✶&nbsp;&nbsp;</span><span>The Vybable Mystery Tour&nbsp;&nbsp;✶&nbsp;&nbsp;Departing your neighbourhood soon&nbsp;&nbsp;✶&nbsp;&nbsp;Space for 10 AI-twins&nbsp;✶&nbsp;Guided by GaiA&nbsp;&nbsp;✶&nbsp;Powered by your skills&nbsp;&nbsp;✶&nbsp;&nbsp;</span><span>The Vybable Mystery Tour&nbsp;&nbsp;✶&nbsp;&nbsp;Departing your neighbourhood soon&nbsp;&nbsp;✶&nbsp;&nbsp;Space for 10 AI-twins&nbsp;✶&nbsp;Guided by GaiA&nbsp;&nbsp;✶&nbsp;Powered by your skills&nbsp;&nbsp;✶&nbsp;&nbsp;</span>
+      <span>The Vybable Mystery Tour&nbsp;&nbsp;✶&nbsp;&nbsp;Departing your neighbourhood soon&nbsp;&nbsp;✶&nbsp;&nbsp;Ten seats, one per practice&nbsp;&nbsp;✶&nbsp;&nbsp;GaiA drives&nbsp;&nbsp;✶&nbsp;&nbsp;You steer&nbsp;&nbsp;✶&nbsp;&nbsp;</span><span>The Vybable Mystery Tour&nbsp;&nbsp;✶&nbsp;&nbsp;Departing your neighbourhood soon&nbsp;&nbsp;✶&nbsp;&nbsp;Ten seats, one per practice&nbsp;&nbsp;✶&nbsp;&nbsp;GaiA drives&nbsp;&nbsp;✶&nbsp;&nbsp;You steer&nbsp;&nbsp;✶&nbsp;&nbsp;</span><span>The Vybable Mystery Tour&nbsp;&nbsp;✶&nbsp;&nbsp;Departing your neighbourhood soon&nbsp;&nbsp;✶&nbsp;&nbsp;Ten seats, one per practice&nbsp;&nbsp;✶&nbsp;&nbsp;GaiA drives&nbsp;&nbsp;✶&nbsp;&nbsp;You steer&nbsp;&nbsp;✶&nbsp;&nbsp;</span><span>The Vybable Mystery Tour&nbsp;&nbsp;✶&nbsp;&nbsp;Departing your neighbourhood soon&nbsp;&nbsp;✶&nbsp;&nbsp;Ten seats, one per practice&nbsp;&nbsp;✶&nbsp;&nbsp;GaiA drives&nbsp;&nbsp;✶&nbsp;&nbsp;You steer&nbsp;&nbsp;✶&nbsp;&nbsp;</span>
     </div>
   </div>
 
@@ -1049,6 +1298,16 @@ html.rolling .cue{ opacity:0; }
         Only so many hours, only so many mats. The wisdom you've spent years gathering serves
         the few who find you. We think that's a waste. Not of money — of <em>you</em>.
       </p>
+      <p class="lead fade" style="margin-top:1em;">
+        And the day isn't even the teaching any more. It's the filming of the teaching, the posting
+        of the filming, the answering, the invoicing, the feeding of an algorithm that's never
+        full — seven other jobs wearing your one good name. Sunday night fills up with Monday's
+        admin. The love is still there. It's just very tired.
+      </p>
+      <figure class="voice fade s1">
+        <blockquote><p>“I trained to teach people — not to run a one-woman marketing department.”</p></blockquote>
+        <figcaption>— A yoga teacher, fifteen years in <a class="composite" href="#voices">composite voice</a></figcaption>
+      </figure>
     </div>
   </section>
 
@@ -1056,7 +1315,7 @@ html.rolling .cue{ opacity:0; }
   <section class="chapter wrap" data-road id="gaia">
     <div class="duo">
       <div>
-        <p class="slug fade" data-stop="plain" data-label="MEET GAIA">The camper has a name</p>
+        <p class="slug fade" data-stop="plain" data-label="Meet GaiA">The camper has a name</p>
         <h2 class="fade s1" style="margin-top:.7em;">
           She's called GaiA — and she drives herself.
         </h2>
@@ -1344,7 +1603,7 @@ html.rolling .cue{ opacity:0; }
       <span class="stamp punch">A second gate · handled with care</span>
       <p class="dim">Home ground has a place for the young ones — a teens-only zone, thirteen to
         seventeen, established as its own nonprofit, because you cannot accidentally take from
-        children if the entity holding them is built so it never can. Most of the denizens there
+        children if the entity holding them is built so it never can. Most of the young people there
         will be meeting wellness practice for the very first time, and first encounters deserve
         the most care. The camper pulls up. The wisdom steps down softly.</p>
     </div>
@@ -1362,28 +1621,40 @@ html.rolling .cue{ opacity:0; }
       The invitation to every seat is the same: GaiA drives, you steer your practice,
       the crew rides present.
     </p>
+    <p class="seat-hint fade s2">Pick-ups run in four waves, Yoga first.<span class="js-only">
+      Tap the seat that fits your practice.</span></p>
 
     <div class="tickets">
-      <article class="ticket fade" style="--tilt:-.4deg;"><div class="stub"><span>SEAT 01</span></div>
-        <div class="face"><h3>Yoga</h3><p>Reads the map, sets the direction. Deepest community culture, most natural on the road.</p></div></article>
-      <article class="ticket fade" style="--tilt:.35deg;"><div class="stub"><span>SEAT 02</span></div>
-        <div class="face"><h3>Fitness / PT</h3><p>Keeps the crew moving. Gets everyone out of the van at the good viewpoints.</p></div></article>
-      <article class="ticket fade" style="--tilt:-.5deg;"><div class="stub"><span>SEAT 03</span></div>
-        <div class="face"><h3>Meditation / Mindfulness</h3><p>Holds the quiet. Knows the long silent stretches are where the trip actually happens.</p></div></article>
-      <article class="ticket fade" style="--tilt:.28deg;"><div class="stub"><span>SEAT 04</span></div>
-        <div class="face"><h3>Nutrition / Health Coaching</h3><p>Packed the food, literally. Keeps the crew fuelled and honest about it.</p></div></article>
-      <article class="ticket fade" style="--tilt:.5deg;"><div class="stub"><span>SEAT 05</span></div>
-        <div class="face"><h3>Breathwork</h3><p>Sets the rhythm. Reminds everyone to roll the windows down and actually breathe.</p></div></article>
-      <article class="ticket fade" style="--tilt:-.3deg;"><div class="stub"><span>SEAT 06</span></div>
-        <div class="face"><h3>Pilates &amp; Somatic Movement</h3><p>Keeps the body kind on a long drive. The client does the moving; this seat teaches how.</p></div></article>
-      <article class="ticket fade" style="--tilt:.42deg;"><div class="stub"><span>SEAT 07</span></div>
-        <div class="face"><h3>Massage, Bodywork &amp; Acupressure</h3><p>The hands. Undoes the knots the road puts in everyone by nightfall.</p></div></article>
-      <article class="ticket fade" style="--tilt:-.45deg;"><div class="stub"><span>SEAT 08</span></div>
-        <div class="face"><h3>Herbal Medicine</h3><p>The old maps. Carries the wisdom that was here long before the motorway.</p></div></article>
-      <article class="ticket fade" style="--tilt:.3deg;"><div class="stub"><span>SEAT 09</span></div>
-        <div class="face"><h3>Creative Therapy &amp; Expressive Arts</h3><p>The songs and the stories. Turns the miles into something you'll remember.</p></div></article>
-      <article class="ticket fade" style="--tilt:-.36deg;"><div class="stub"><span>SEAT 10</span></div>
-        <div class="face"><h3>Sleep &amp; Recovery</h3><p>Takes the last watch. Makes sure everyone rests enough to go again tomorrow.</p></div></article>
+      <article class="ticket fade" data-seat="Yoga" data-wave="1" style="--tilt:-.4deg;"><div class="stub"><span>SEAT 01</span></div>
+        <div class="face"><h3>Yoga</h3><p>Reads the map, sets the direction. Deepest community culture, most natural on the road.</p>
+          <div class="t-foot"><span class="pickup">Pick-up 1</span><span class="claimed" aria-hidden="true">Your seat</span></div></div></article>
+      <article class="ticket fade" data-seat="Fitness / PT" data-wave="2" style="--tilt:.35deg;"><div class="stub"><span>SEAT 02</span></div>
+        <div class="face"><h3>Fitness / PT</h3><p>Keeps the crew moving. Gets everyone out of the van at the good viewpoints.</p>
+          <div class="t-foot"><span class="pickup">Pick-up 2</span><span class="claimed" aria-hidden="true">Your seat</span></div></div></article>
+      <article class="ticket fade" data-seat="Meditation" data-wave="2" style="--tilt:-.5deg;"><div class="stub"><span>SEAT 03</span></div>
+        <div class="face"><h3>Meditation / Mindfulness</h3><p>Holds the quiet. Knows the long silent stretches are where the trip actually happens.</p>
+          <div class="t-foot"><span class="pickup">Pick-up 2</span><span class="claimed" aria-hidden="true">Your seat</span></div></div></article>
+      <article class="ticket fade" data-seat="Nutrition" data-wave="2" style="--tilt:.28deg;"><div class="stub"><span>SEAT 04</span></div>
+        <div class="face"><h3>Nutrition / Health Coaching</h3><p>Packed the food, literally. Keeps the crew fuelled and honest about it.</p>
+          <div class="t-foot"><span class="pickup">Pick-up 2</span><span class="claimed" aria-hidden="true">Your seat</span></div></div></article>
+      <article class="ticket fade" data-seat="Breathwork" data-wave="3" style="--tilt:.5deg;"><div class="stub"><span>SEAT 05</span></div>
+        <div class="face"><h3>Breathwork</h3><p>Sets the rhythm. Reminds everyone to roll the windows down and actually breathe.</p>
+          <div class="t-foot"><span class="pickup">Pick-up 3</span><span class="claimed" aria-hidden="true">Your seat</span></div></div></article>
+      <article class="ticket fade" data-seat="Pilates &amp; Somatic" data-wave="3" style="--tilt:-.3deg;"><div class="stub"><span>SEAT 06</span></div>
+        <div class="face"><h3>Pilates &amp; Somatic Movement</h3><p>Keeps the body kind on a long drive. The client does the moving; this seat teaches how.</p>
+          <div class="t-foot"><span class="pickup">Pick-up 3</span><span class="claimed" aria-hidden="true">Your seat</span></div></div></article>
+      <article class="ticket fade" data-seat="Massage &amp; Bodywork" data-wave="3" style="--tilt:.42deg;"><div class="stub"><span>SEAT 07</span></div>
+        <div class="face"><h3>Massage, Bodywork &amp; Acupressure</h3><p>The hands. Undoes the knots the road puts in everyone by nightfall.</p>
+          <div class="t-foot"><span class="pickup">Pick-up 3</span><span class="claimed" aria-hidden="true">Your seat</span></div></div></article>
+      <article class="ticket fade" data-seat="Herbal Medicine" data-wave="4" style="--tilt:-.45deg;"><div class="stub"><span>SEAT 08</span></div>
+        <div class="face"><h3>Herbal Medicine</h3><p>The old maps. Carries the wisdom that was here long before the motorway.</p>
+          <div class="t-foot"><span class="pickup">Pick-up 4</span><span class="claimed" aria-hidden="true">Your seat</span></div></div></article>
+      <article class="ticket fade" data-seat="Creative Therapy" data-wave="4" style="--tilt:.3deg;"><div class="stub"><span>SEAT 09</span></div>
+        <div class="face"><h3>Creative Therapy &amp; Expressive Arts</h3><p>The songs and the stories. Turns the miles into something you'll remember.</p>
+          <div class="t-foot"><span class="pickup">Pick-up 4</span><span class="claimed" aria-hidden="true">Your seat</span></div></div></article>
+      <article class="ticket fade" data-seat="Sleep &amp; Recovery" data-wave="4" style="--tilt:-.36deg;"><div class="stub"><span>SEAT 10</span></div>
+        <div class="face"><h3>Sleep &amp; Recovery</h3><p>Takes the last watch. Makes sure everyone rests enough to go again tomorrow.</p>
+          <div class="t-foot"><span class="pickup">Pick-up 4</span><span class="claimed" aria-hidden="true">Your seat</span></div></div></article>
     </div>
   </section>
 
@@ -1422,8 +1693,8 @@ html.rolling .cue{ opacity:0; }
         <div>
           <h3>The committed few meet <em>the humans</em></h3>
           <p class="dim">Least mediated, most scarce, most earned. A live webcast, a special event, or
-            an in-real-world session in the practitioner's own neighbourhood studio — Melini, in
-            Melini's studio, in the 8th.</p>
+            an in-real-world session — the practitioner herself, in her own studio, in her own
+            neighbourhood. The realest room on Earth, and the hardest ticket in it.</p>
         </div>
         <div class="price">~5% · most earned</div>
       </div>
@@ -1434,9 +1705,50 @@ html.rolling .cue{ opacity:0; }
       The human is the <span class="b">ceiling you climb toward.</span>
     </p>
     <p class="lead fade s2" style="margin-top:1.4em;">
-      Most of the world meets Melini's twin. The committed few meet Melini. Her Guru fills her
-      studio rather than emptying it — the twin becomes footfall for the woman.
+      Most of the world meets the echo. The committed few meet the woman. Her twin fills her
+      studio rather than emptying it — the echo becomes footfall for the human.
     </p>
+    </div>
+  </section>
+
+  <!-- ============================ THE MORNING ============================ -->
+  <!-- the After: the room she wakes up in -->
+  <section class="chapter wrap" data-road id="morning">
+    <div class="liquid-glass">
+    <p class="slug fade">Where the road actually goes</p>
+    <h2 class="fade s1" style="margin-top:.7em;">Picture the morning this buys you.</h2>
+    <p class="lead fade s2" style="margin-top:1.1em;">
+      You wake, and you don't reach for the phone — the night shift was covered. Somewhere around
+      2&nbsp;a.m. a question arrived, and it got a patient answer in your voice, and the thread it
+      opened is waiting for you in the room, where it belongs. Your morning isn't a content-capture
+      moment. It's a class. The studio is fuller than last year, because a thousand people met your
+      echo and a dozen of them came looking for the real thing.
+    </p>
+    <p class="lead fade s2" style="margin-top:1em;">
+      And when you take the month off — a proper one, phone in a drawer — the practice stays warm
+      while you're gone. That's the trade on the table. Not your voice for reach: your admin for
+      your mornings.
+    </p>
+    <figure class="voice fade s3">
+      <blockquote><p>“I still love it. I just love it tired.”</p></blockquote>
+      <figcaption>— A practitioner, twenty years in <a class="composite" href="#voices">composite voice</a></figcaption>
+    </figure>
+    </div>
+  </section>
+
+  <!-- ============================ THE DEAL ============================ -->
+  <!-- what she keeps, stated as the mechanism — no income figures, no promises -->
+  <section class="chapter wrap" data-road id="deal">
+    <p class="slug fade">The deal, plainly</p>
+    <h2 class="fade s1" style="margin-top:.7em;">You keep the majority.</h2>
+    <div class="deal fade s2">
+      <p class="split"><span class="big">80/20</span><span class="who">You · the platform</span></p>
+      <div class="terms">
+        <p class="lead">Two layers. Underneath, the 80/20 split on everything your Guru twin
+          does. On top, your premium human sessions: webcasts, events and time in your own studio.</p>
+        <p class="dim">We can't promise what any twin will earn. That depends on your practice,
+          and on who comes looking.</p>
+      </div>
     </div>
   </section>
 
@@ -1449,13 +1761,33 @@ html.rolling .cue{ opacity:0; }
     <p class="come fade s2">
       This isn't a platform asking you to perform. It's a road trip asking you to come as you are.
     </p>
-    <a class="board fade s3" id="board" href="#">Jump onboard</a>
+    <a class="board fade s3" id="board" href="#smallprint" data-claim>Claim your seat</a>
+    <p class="fine finale-fine fade s3">Public posts only · 14 days to change your mind · never sold</p>
   </section>
 
   <!-- ============================ THE SMALL PRINT ============================ -->
   <section class="chapter faq wrap" data-road id="smallprint">
-    <p class="slug fade">Before you board · the small print</p>
+    <p class="slug fade">Before you board · the manifest</p>
     <h2 class="fade s1" style="margin-top:.7em;">Consent &amp; Privacy Policy</h2>
+    <p class="lead fade s2" style="margin-top:1em;">Every tour keeps a manifest. Here's ours — written
+      to be read, not scrolled past.</p>
+
+    <!-- the same facts as the Mini FAQ below, in four plain steps -->
+    <h3 class="faq-part fade s2">What happens when you sign</h3>
+    <p class="steps-note fade s2">Four steps. You can stop at every one.</p>
+    <ol class="steps fade s2">
+      <li><span class="n" aria-hidden="true">1</span><div><b>We read your public posts.</b>
+        Up to 100 of your latest public Instagram posts, and up to 100 YouTube videos.
+        No login. No DMs. Nothing private.</div></li>
+      <li><span class="n" aria-hidden="true">2</span><div><b>You meet your ProtoTwin, privately.</b>
+        It's yours alone for 14 days. Delete it in one click at any point in those 14 days.
+        No harm, no foul.</div></li>
+      <li><span class="n" aria-hidden="true">3</span><div><b>You answer about a dozen voice notes.</b>
+        Only if you want to go on, and whenever suits you. That builds your full Good Vybe Guru.</div></li>
+      <li><span class="n" aria-hidden="true">4</span><div><b>Your Guru goes out when you say so.</b>
+        It starts on Telegram, only goes public with your approval, and you can retire it at
+        any stage.</div></li>
+    </ol>
 
     <h3 class="faq-part fade s2">Part 1: Mini FAQ</h3>
     <div class="faqs fade s2">
@@ -1493,16 +1825,32 @@ html.rolling .cue{ opacity:0; }
             Like your voice-notes, the twin data remains yours and can be deleted at any stage.</p>
         </div>
       </details>
+      <details class="qa" id="voices">
+        <summary>Who are the voices in italics on this page?</summary>
+        <div class="qa-body">
+          <p>They're composite — drawn from real conversations with practitioners across our ten
+            verticals. They represent what many have told us; they quote and name no one.</p>
+        </div>
+      </details>
     </div>
 
     <div class="consent fade s3">
       <p class="dim">By tapping VYBE MY TWIN, you authorise Vybable Ltd., a subsidiary of
         Maloka Labs Ltd., to collect and process your public Instagram and YouTube content for the
         purpose described above, in accordance with our Privacy Policy (below).</p>
+      <p class="seat-claim" id="seatClaim" hidden></p>
       <div class="consent-actions">
-        <a class="board" href="#">VYBE MY TWIN</a>
-        <a class="notnow" href="#">Not now</a>
+        <!-- WIRE: point href at the live onboarding flow. While it is a #fragment the
+             status note below answers the tap, so the signature is never a dead click. -->
+        <a class="board" id="vybe" href="#vybeStatus">VYBE MY TWIN</a>
+        <!-- WIRE: once the public channel exists, this can point straight at it -->
+        <a class="notnow" id="notNow" href="#roadside">Not now — I'll watch from the roadside</a>
       </div>
+      <p class="board-status" id="vybeStatus" role="status">Boarding opens with the first
+        departure. Nothing of yours has been read or collected.</p>
+      <p class="roadside" id="roadside" tabindex="-1">No pressure. None of your content is read
+        unless you tap VYBE MY TWIN. The route is announced stop by stop on our public Telegram
+        channel: <span class="tbd">[Telegram channel link]</span></p>
     </div>
 
     <h3 class="faq-part fade">Part 2: Privacy Policy</h3>
@@ -1655,6 +2003,8 @@ html.rolling .cue{ opacity:0; }
   <!-- ============================ THE CLEARING ============================ -->
   <!-- the end of the road: the camper's final destination, above the footer -->
   <section class="chapter campsec wrap" data-road>
+    <p class="camp-close fade">The fire's lit. There's a seat left.
+      <a class="board board-sm" href="#smallprint" data-claim>Claim your seat</a></p>
     <div class="camp fade">
       <svg id="campSvg" viewBox="0 0 760 280" aria-hidden="true">
         <defs>
@@ -1759,9 +2109,9 @@ html.rolling .cue{ opacity:0; }
         </g>
       </svg>
       <div id="busHot" aria-hidden="true"></div>
-      <div class="campnote" id="noteDome">VYBE YOUR OWN TWIN HERE!</div>
-      <div class="campnote" id="noteTg">CHAT WITH DEMO TWIN HERE!</div>
-      <div class="campnote" id="noteBus">LEARN MORE ABOUT GAIA HERE!</div>
+      <div class="campnote" id="noteDome">Vybe your own twin here</div>
+      <div class="campnote" id="noteTg">A demo twin pitches here soon</div>
+      <div class="campnote" id="noteBus">Learn more about GaiA here</div>
     </div>
   </section>
 </main>
@@ -3522,7 +3872,12 @@ function wireSound(){
   });
 }
 
-/* the campsite invitations: hover the dome or the Telegram tent */
+/* the campsite invitations: hover the dome or the Telegram tent; the dome
+   and the parked camper are doors as well as signs */
+function goTo(id){
+  const el = document.getElementById(id);
+  if(el) el.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block:'start' });
+}
 function wireCampNotes(){
   for(const pair of [['domeHot','noteDome'], ['tgHot','noteTg']]){
     const hot = document.getElementById(pair[0]);
@@ -3531,11 +3886,14 @@ function wireCampNotes(){
     hot.addEventListener('pointerenter', () => note.classList.add('on'));
     hot.addEventListener('pointerleave', () => note.classList.remove('on'));
   }
+  const dome = document.getElementById('domeHot');
+  if(dome) dome.addEventListener('click', () => goTo('smallprint'));
   // the camper herself, once she has parked up in her bay
   const busHot = document.getElementById('busHot');
   if(busHot && noteBusEl){
     busHot.addEventListener('pointerenter', () => { if(arrived) noteBusEl.classList.add('on'); });
     busHot.addEventListener('pointerleave', () => noteBusEl.classList.remove('on'));
+    busHot.addEventListener('click', () => { if(arrived) goTo('gaia'); });
   }
 }
 
@@ -3565,12 +3923,133 @@ try {
   wireHands();
   wireSound();
   wireCampNotes();
+  // choosing a seat earns a toot, if the sound is on
+  document.addEventListener('camper:seat', () => horn());
+
+  /* The page grows when a drop-down opens. Re-lay the road on the new
+     height, so she still parks at the campfire and not in the policy. */
+  if('ResizeObserver' in window){
+    const pageEl = document.querySelector('.page');
+    let lastH = pageEl.offsetHeight, rh = 0;
+    new ResizeObserver(() => {
+      if(Math.abs(pageEl.offsetHeight - lastH) < 2) return;
+      clearTimeout(rh);
+      rh = setTimeout(() => {
+        measure(); if(REDUCED) still();
+        lastH = pageEl.offsetHeight;
+      }, 160);
+    }).observe(pageEl);
+  }
   S.y = S.glide = scrollY;
   if(REDUCED) still(); else requestAnimationFrame(frame);
 } catch(err){
   showAll();
   // surface it: a swallowed warning hid a real fault here once
   if(window.console) console.error('camper: world disabled —', err);
+}
+})();
+</script>
+<script>
+/* ----------------------------------------------------------------
+   BOARDING — seats, doors and the manifest.
+   Kept apart from the engine on purpose: if the world cannot be drawn,
+   every door on the page still works.
+   ---------------------------------------------------------------- */
+(function(){
+"use strict";
+const $ = id => document.getElementById(id);
+const tickets = [...document.querySelectorAll('.ticket[data-seat]')];
+const claims  = [...document.querySelectorAll('[data-claim]')];
+const seatClaim = $('seatClaim');
+const KEY = 'vybable-seat';
+let chosen = null;
+
+function render(){
+  for(const t of tickets){
+    const on = t === chosen;
+    t.classList.toggle('chosen', on);
+    t.setAttribute('aria-pressed', String(on));
+  }
+  const name = chosen ? chosen.dataset.seat : '';
+  for(const a of claims) a.textContent = name ? 'Claim the ' + name + ' seat' : 'Claim your seat';
+  if(seatClaim){
+    seatClaim.hidden = !chosen;
+    seatClaim.textContent = chosen
+      ? 'Your seat: ' + chosen.querySelector('h3').textContent + ' · pick-up ' + chosen.dataset.wave
+      : '';
+  }
+}
+function choose(t, quiet){
+  chosen = chosen === t ? null : t;
+  render();
+  try { chosen ? localStorage.setItem(KEY, chosen.dataset.seat) : localStorage.removeItem(KEY); } catch(e){}
+  if(!quiet && chosen) document.dispatchEvent(new CustomEvent('camper:seat', { detail:{ seat: chosen.dataset.seat } }));
+}
+for(const t of tickets){
+  t.setAttribute('role', 'button');
+  t.tabIndex = 0;
+  t.setAttribute('aria-label', t.querySelector('h3').textContent + ' seat, pick-up ' + t.dataset.wave);
+  t.addEventListener('click', () => choose(t));
+  t.addEventListener('keydown', e => {
+    if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); choose(t); }
+  });
+}
+try {
+  const saved = localStorage.getItem(KEY);
+  const t = saved && tickets.find(x => x.dataset.seat === saved);
+  if(t) choose(t, true); else render();
+} catch(e){ render(); }
+
+/* the signature: while VYBE MY TWIN still points at a #fragment, it
+   answers with an honest status line instead of a dead click */
+const vybe = $('vybe'), status = $('vybeStatus');
+if(vybe && status && (vybe.getAttribute('href') || '').charAt(0) === '#'){
+  const said = status.textContent.replace(/\s+/g, ' ').trim();
+  vybe.addEventListener('click', e => {
+    e.preventDefault();
+    status.textContent = '';
+    status.classList.add('on');
+    requestAnimationFrame(() => { status.textContent = said; });   // re-announced each tap
+  });
+}
+
+/* "Not now" opens a road to stand beside instead of a dead end */
+const notNow = $('notNow'), roadside = $('roadside');
+if(notNow && roadside && (notNow.getAttribute('href') || '').charAt(0) === '#'){
+  notNow.addEventListener('click', e => {
+    e.preventDefault();
+    roadside.classList.add('on');
+    roadside.focus({ preventScroll:true });
+    roadside.scrollIntoView({ block:'nearest' });
+  });
+}
+
+/* "composite voice" links open the answer they point at */
+const voices = $('voices');
+const openVoices = () => { if(voices) voices.open = true; };
+document.querySelectorAll('a[href="#voices"]').forEach(a => a.addEventListener('click', openVoices));
+if(location.hash === '#voices') openVoices();
+
+/* the ribbon's door steps aside while the hero's own button is on
+   screen, and from the manifest onwards */
+const rb = $('rbClaim');
+const hero = document.querySelector('.hero-act');
+const tail = [$('smallprint'), document.querySelector('.campsec')].filter(Boolean);
+if(rb && hero && 'IntersectionObserver' in window){
+  const seen = new Set();
+  // the bottom margin is the ribbon itself: a button hidden under it is not "on screen"
+  // and the hero's button only counts once it is mostly in view
+  const io = new IntersectionObserver(es => {
+    for(const e of es){
+      const shown = e.target === hero ? e.intersectionRatio >= 0.8 : e.isIntersecting;
+      shown ? seen.add(e.target) : seen.delete(e.target);
+    }
+    const away = seen.size > 0;
+    rb.classList.toggle('away', away);
+    rb.tabIndex = away ? -1 : 0;
+    away ? rb.setAttribute('aria-hidden', 'true') : rb.removeAttribute('aria-hidden');
+  }, { rootMargin:'0px 0px -52px 0px', threshold:[0, 0.8, 1] });
+  [hero, ...tail].forEach(el => io.observe(el));
 }
 })();
 </script>
