@@ -2562,9 +2562,20 @@ function cacheZones(){
   const c = mk(campSvg);
   if(c){ c.fx = c.left + c.w * (470/760); c.fy = c.top + c.h * (236/280); }
   zones.camp = c;
+  zones.close = closeZone();
   tickW = tickerEl && tickerEl.firstElementChild
     ? tickerEl.firstElementChild.getBoundingClientRect().width : 0;
   E.zones = zones;
+}
+/* the closing line's ink, not its full-width box: a Range hugs the words
+   and the button, however the line wraps */
+function closeZone(){
+  const el = document.querySelector('.camp-close');
+  if(!el) return null;
+  const rg = document.createRange();
+  rg.selectNodeContents(el);
+  const r = rg.getBoundingClientRect();
+  return r.width ? { top:r.top + scrollY, bot:r.bottom + scrollY, left:r.left, w:r.width, h:r.height } : null;
 }
 const onScreen = (z, m = 120) =>
   !!z && z.bot > S.glide - m && z.top < S.glide + innerHeight + m;
@@ -2995,7 +3006,24 @@ function drawLand(t, prog, night){
       };
       paintPoles(fc, 1);
       const fgA = smooth(0.90, 0.985, prog);
-      if(fgA > 0.01) paintPoles(fgc, fgA);
+      if(fgA > 0.01){
+        paintPoles(fgc, fgA);
+        /* The last words on the page stay in front. The foreground copy
+           of the poles is lifted away around them (feathered), so there
+           the wires run behind the copy, as everywhere else on the
+           drive; the copy behind is identical, so no seam shows. */
+        const zc = zones.close;
+        if(zc){
+          const sy = zc.top - S.y;
+          if(sy < H + 40 && sy + zc.h > -40){
+            fgc.save();
+            fgc.globalCompositeOperation = 'destination-out';
+            fgc.shadowColor = '#000'; fgc.shadowBlur = 26;
+            fgc.fillRect(zc.left - 26, sy - 16, zc.w + 52, zc.h + 34);
+            fgc.restore();
+          }
+        }
+      }
       LINFO.xs = xs; LINFO.topY = topY; LINFO.armY = armY; LINFO.armY2 = armY2;
     }
 
@@ -3925,6 +3953,8 @@ try {
   wireCampNotes();
   // choosing a seat earns a toot, if the sound is on
   document.addEventListener('camper:seat', () => horn());
+  // the seat's name changes the closing button's width; keep the clearing around it true
+  document.addEventListener('camper:claims', () => { zones.close = closeZone(); });
 
   /* The page grows when a drop-down opens. Re-lay the road on the new
      height, so she still parks at the campfire and not in the policy. */
@@ -3972,6 +4002,7 @@ function render(){
   }
   const name = chosen ? chosen.dataset.seat : '';
   for(const a of claims) a.textContent = name ? 'Claim the ' + name + ' seat' : 'Claim your seat';
+  document.dispatchEvent(new CustomEvent('camper:claims'));
   if(seatClaim){
     seatClaim.hidden = !chosen;
     seatClaim.textContent = chosen
