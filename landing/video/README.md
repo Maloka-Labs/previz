@@ -66,6 +66,21 @@ headless Chromium (SwiftShader WebGL) and calls `window.renderFrame(i)` per fram
 Ember and spark timings come from one seeded simulation, which `finish3d.py`
 reuses so the crackle lands on the sparks.
 
+## 3. The full film (38 s, all code)
+
+```sh
+(cd track-b && npm install)                                  # once; the film reuses Track B's three.js
+node film/capture-film.js                                    # film/cap: 1,140 frames + events.json
+node film/render-film.js                                     # film/frames: ~20 min on software WebGL
+python3 film/finish-film.py film/frames the-campfire-screening.mp4   # sound, fades, grain; ~17 MB
+```
+
+`film/timeline.json` holds the scroll keyframes and the five shots. The capture
+loads a temporary copy of the page that logs each `backfire()` and `horn()`
+call, with the page's randomness seeded so every run is identical; those cue
+times drive Fangz's ear twitches and the parking horn in the soundtrack.
+`finish-film.py` takes `--crf` and `--grain` if you want a heavier master.
+
 ## Sound
 
 Both tracks synthesize their soundtrack: a low fire rumble that follows the

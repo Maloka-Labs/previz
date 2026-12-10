@@ -23,6 +23,7 @@ const ease = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;   // easeInO
   page.on('pageerror', e => errs.push(e.message));
 
   await page.clock.install({ time: new Date('2026-06-21T20:30:00') });
+  await page.clock.pauseAt(new Date('2026-06-21T20:30:01'));     // page time moves only when we step it
   // CSS animations/transitions run on the compositor's real clock; pin each
   // one to the virtual clock through the Web Animations API instead.
   await page.addInitScript(() => {

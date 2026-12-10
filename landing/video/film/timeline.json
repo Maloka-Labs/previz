@@ -1,0 +1,18 @@
+{
+  "SECS": 38,
+  "SCROLL": [
+    [0.0, 0], [3.0, 0],
+    [7.0, 830], [8.6, 900],
+    [12.0, 1760], [15.5, 2080],
+    [19.0, 2900], [22.0, 4480], [24.5, 5700],
+    [27.0, 6880], [28.6, 6960],
+    [31.6, 9546], [38.0, 9546]
+  ],
+  "SHOTS": [
+    { "name": "Wide: the clearing", "from": 0.0, "to": 6.5 },
+    { "name": "Over Fangz's shoulder", "from": 6.5, "to": 14.5 },
+    { "name": "Close-up: Fangz", "from": 14.5, "to": 19.5 },
+    { "name": "The tablet, Fangz at the edge of frame", "from": 19.5, "to": 28.5 },
+    { "name": "Wide pull-back: arrival", "from": 28.5, "to": 38.0 }
+  ]
+}
