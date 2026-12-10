@@ -1,21 +1,36 @@
 <!doctype html>
 <html lang="en">
 <head>
+<!-- ================================================================
+     BEFORE LAUNCH — every gap on this page is marked; nothing is guessed.
+     Search this file for:
+       [ ... ]        visible placeholders (highlighted gold on the page)
+       WIRE:          links that need a live destination
+       SIGN-OFF:      claims that need your confirmation as real terms
+       LEGAL REVIEW:  wording to check with counsel (text left untouched)
+     Full list: landing/LAUNCH-CHECKLIST.md
+     ================================================================ -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="theme-color" content="#0a0a1e" />
 <title>Good Vybe Gurus — AI twins for wellness practitioners · The Vybable Mystery Tour</title>
+<!-- SIGN-OFF: "80/20 yours" here and in "The deal, plainly" must match the signed terms -->
 <meta name="description" content="Ten seats, one per practice. GaiA drives, you steer. Create an AI twin in your own voice, on your own terms — 80/20 yours — and take your mornings back. Departing soon." />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Good Vybe Gurus" />
 <meta property="og:title" content="Good Vybe Gurus — AI twins for wellness practitioners · The Vybable Mystery Tour" />
 <meta property="og:description" content="Ten seats, one per practice. GaiA drives, you steer. Create an AI twin in your own voice, on your own terms — 80/20 yours — and take your mornings back. Departing soon." />
-<!-- og:image is waiting on a hosted card image. When there is one, add (absolute URL):
-     <meta property="og:image" content="https://…/card.png" />
-     <meta property="og:image:alt" content="A cream-and-vermilion camper van on a winding night road, headlights on, leaving for the Vybable Mystery Tour." />
-     and switch twitter:card to summary_large_image. -->
-<meta name="twitter:card" content="summary" />
+<!-- WIRE: once the page has a home, make og:image and twitter:image absolute
+     ([SITE_URL]/og-card.png) and add og:url + <link rel="canonical">.
+     Relative paths already work on most platforms that resolve them. -->
+<meta property="og:image" content="og-card.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="A cream-and-vermilion camper van on a winding night road, headlights on, leaving for the Vybable Mystery Tour." />
+<meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="Good Vybe Gurus — AI twins for wellness practitioners · The Vybable Mystery Tour" />
+<meta name="twitter:image" content="og-card.png" />
+<meta name="twitter:image:alt" content="A cream-and-vermilion camper van on a winding night road, headlights on, leaving for the Vybable Mystery Tour." />
 <meta name="twitter:description" content="Ten seats, one per practice. GaiA drives, you steer. Create an AI twin in your own voice, on your own terms — 80/20 yours — and take your mornings back. Departing soon." />
 <!-- the Mini FAQ, for search and answer engines; generated from the visible copy -->
 <script type="application/ld+json">
@@ -495,6 +510,7 @@ p{ margin:0; max-width:62ch; }
    HERO
    ================================================================ */
 .hero{
+  min-height:100vh;      /* before 100svh, for browsers without it */
   min-height:100svh;
   display:flex; flex-direction:column; justify-content:center;
   padding-top:11vh; padding-bottom:12vh;
@@ -1091,6 +1107,23 @@ main{ overflow-x:clip; }
   .ribbon{ gap:.6em; }
 }
 
+/* ----------------------------------------------------------------
+   OLDER SAFARI (iOS 14–15) drops a few newer rules silently, which
+   here would mean an empty sky, a sun with no height and a page that
+   slides sideways. Each gets a plain fallback; newer engines skip these.
+   ---------------------------------------------------------------- */
+@supports not (inset:0){
+  .world,.sky,#fx,.spine,.spine svg,.grain,.fore,.fore canvas,
+  .liquid-glass::before,.liquid-glass::after{ top:0; right:0; bottom:0; left:0; }
+  .ticket .face::after{ top:-20%; right:-20%; bottom:-20%; left:-20%; }
+}
+@supports not (aspect-ratio:1){
+  .body-sun,.body-moon{ height:clamp(74px,9vw,132px); }
+}
+@supports not (overflow-x:clip){
+  .tickerwrap{ width:100%; margin-left:0; }
+}
+
 /* ---------------- reduced motion: the world holds still ---------------- */
 @media (prefers-reduced-motion: reduce){
   .js .reveal > *{ transform:none; transition:none; }
@@ -1619,7 +1652,8 @@ main{ overflow-x:clip; }
     <h2 class="fade s1" style="margin-top:.7em;">Ten kinds of gift in one van.</h2>
     <p class="lead fade s2" style="margin-top:1em;">
       The invitation to every seat is the same: GaiA drives, you steer your practice,
-      the crew rides present.
+      the crew rides present. A seat is a whole practice, so every seat carries many
+      practitioners.
     </p>
     <p class="seat-hint fade s2">Pick-ups run in four waves, Yoga first.<span class="js-only">
       Tap the seat that fits your practice.</span></p>
@@ -1737,7 +1771,8 @@ main{ overflow-x:clip; }
   </section>
 
   <!-- ============================ THE DEAL ============================ -->
-  <!-- what she keeps, stated as the mechanism — no income figures, no promises -->
+  <!-- what she keeps, stated as the mechanism — no income figures, no promises
+       SIGN-OFF: the 80/20 split and the two-layer description must match the terms -->
   <section class="chapter wrap" data-road id="deal">
     <p class="slug fade">The deal, plainly</p>
     <h2 class="fade s1" style="margin-top:.7em;">You keep the majority.</h2>
@@ -1762,7 +1797,7 @@ main{ overflow-x:clip; }
       This isn't a platform asking you to perform. It's a road trip asking you to come as you are.
     </p>
     <a class="board fade s3" id="board" href="#smallprint" data-claim>Claim your seat</a>
-    <p class="fine finale-fine fade s3">Public posts only · 14 days to change your mind · never sold</p>
+    <p class="fine finale-fine fade s3">Many practitioners per seat · public posts only · 14 days to change your mind · never sold</p>
   </section>
 
   <!-- ============================ THE SMALL PRINT ============================ -->
@@ -1821,10 +1856,14 @@ main{ overflow-x:clip; }
       <details class="qa">
         <summary>What happens to my data?</summary>
         <div class="qa-body">
+          <!-- LEGAL REVIEW: "never share it with third parties" vs the policy's
+               processors ("trusted infrastructure providers") below -->
           <p>Your data is encrypted and stored securely, we will never share it with third parties.
             Like your voice-notes, the twin data remains yours and can be deleted at any stage.</p>
         </div>
       </details>
+      <!-- the italic quotes are composites; swap in a real, consented quote
+           (name + permission on file) when one exists, and drop its label -->
       <details class="qa" id="voices">
         <summary>Who are the voices in italics on this page?</summary>
         <div class="qa-body">
@@ -1854,14 +1893,14 @@ main{ overflow-x:clip; }
     </div>
 
     <h3 class="faq-part fade">Part 2: Privacy Policy</h3>
-    <p class="updated fade">Last updated: [DATE]</p>
+    <p class="updated fade">Last updated: <span class="tbd">[DATE]</span></p>
     <div class="faqs fade s1">
       <details class="qa">
         <summary>Who we are</summary>
         <div class="qa-body">
           <p>Vybable Ltd. is the data controller for the Good Vybe Guru programme. We are a
             subsidiary of Maloka Labs Ltd., registered in England and Wales.</p>
-          <p>Contact: [email address]<br>Data Protection Officer: [name / email]</p>
+          <p>Contact: <span class="tbd">[email address]</span><br>Data Protection Officer: <span class="tbd">[name / email]</span></p>
         </div>
       </details>
 
@@ -1914,6 +1953,8 @@ main{ overflow-x:clip; }
       <details class="qa">
         <summary>Where your data is stored</summary>
         <div class="qa-body">
+          <!-- LEGAL REVIEW: "stored ... in the UK and EEA" vs distribution across
+               ThumbPIN nodes; confirm where those nodes can be -->
           <p>Your data is encrypted in transit and at rest, and stored on servers located in the UK
             and EEA. We do not transfer your data outside the UK unless required for infrastructure
             purposes, in which case appropriate safeguards are in place. Such infrastructure purposes
@@ -1958,7 +1999,7 @@ main{ overflow-x:clip; }
             <li><b>Object to processing</b> — in certain circumstances</li>
             <li><b>Complain</b> — directly to us first, or to the Information Commissioner's Office (ICO) at ico.org.uk</li>
           </ul>
-          <p>To exercise any of these rights, contact us at [email address]. We will respond within
+          <p>To exercise any of these rights, contact us at <span class="tbd">[email address]</span>. We will respond within
             one month.</p>
         </div>
       </details>
@@ -1991,8 +2032,8 @@ main{ overflow-x:clip; }
       <details class="qa">
         <summary>How to reach us</summary>
         <div class="qa-body">
-          <p>Vybable Ltd., a subsidiary of Maloka Labs Ltd.<br>[Registered address]<br>
-            [Email address]<br>[Data Protection Officer contact]</p>
+          <p>Vybable Ltd., a subsidiary of Maloka Labs Ltd.<br><span class="tbd">[Registered address]</span><br>
+            <span class="tbd">[Email address]</span><br><span class="tbd">[Data Protection Officer contact]</span></p>
           <p>If you are not satisfied with our response to a complaint, you have the right to lodge a
             complaint with the ICO at ico.org.uk or by calling 0303 123 1113.</p>
         </div>
@@ -2003,6 +2044,8 @@ main{ overflow-x:clip; }
   <!-- ============================ THE CLEARING ============================ -->
   <!-- the end of the road: the camper's final destination, above the footer -->
   <section class="chapter campsec wrap" data-road>
+    <!-- LEGAL REVIEW: "There's a seat left" is poetic; confirm it can't read as a
+         scarcity claim alongside the founding-cohort size -->
     <p class="camp-close fade">The fire's lit. There's a seat left.
       <a class="board board-sm" href="#smallprint" data-claim>Claim your seat</a></p>
     <div class="camp fade">
@@ -2110,6 +2153,8 @@ main{ overflow-x:clip; }
       </svg>
       <div id="busHot" aria-hidden="true"></div>
       <div class="campnote" id="noteDome">Vybe your own twin here</div>
+      <!-- WIRE: when a demo twin exists, make the tent a link to it and restore
+           the Text Pass note "Meet a demo twin here" -->
       <div class="campnote" id="noteTg">A demo twin pitches here soon</div>
       <div class="campnote" id="noteBus">Learn more about GaiA here</div>
     </div>
