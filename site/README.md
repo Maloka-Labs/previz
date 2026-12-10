@@ -37,6 +37,17 @@ node build-standalone.mjs   # → Maloka-Dome.html + Magical-Mystery-Tour.html
 `world.js` detects mobile (iOS/Android, coarse pointer + small viewport) and drops to a light
 tier — pixelRatio 1.5, no anti-aliasing, no shadows, fewer instances — so phone GPUs don't
 run out of memory. A lost WebGL context falls back to the readable content + CTA.
+On top of that, a frame-time governor steps the pixel ratio down (never up) if a device
+can't hold ~40fps after the first few seconds.
+
+## Sharing & hosting
+- Link previews use `assets/img/social.jpg` (1200×630). Most scrapers (Telegram, WhatsApp,
+  iMessage, X) need an **absolute** URL — once the page has a domain, change `og:image` and
+  `twitter:image` in `camper.html` to `https://<your-domain>/…/assets/img/social.jpg`.
+- `site/` is fully static (fonts self-hosted, no third-party requests): any static host works
+  — GitHub Pages, Netlify, Cloudflare Pages — or a single `Magical-Mystery-Tour.html`.
+- Dev aids on `camper.html?debug`: `__mmt.debugCam(pos, look)`, `__mmt.setProgress(p)`,
+  `__mmt.debugArrive(0..1)` (freeze GaiA's entrance); `?debug` also disables the governor.
 
 ## Structure (highlights)
 ```

@@ -24,9 +24,10 @@ export function baseHeight(x, z) {
   return h * flat;
 }
 
-/* The lane: parked beside the dome, curving east to the portal. */
+/* The lane: in from the western hills (off-screen left in the hero), past the
+   dome where GaiA parks, then curving east to the portal. */
 const LANE = [
-  [-4, 26], [6, 23.5], [16, 20.5], [26, 18.2], [38, 16.6], [52, 14.8],
+  [-27, 72], [-24, 61], [-21, 50], [-17, 40], [-11, 32], [-4, 26.5], [6, 23.5], [16, 20.5], [26, 18.2], [38, 16.6], [52, 14.8],
   [66, 12.6], [80, 11.0], [94, 9.0], [108, 7.2], [120, 6.0], [128, 5.6],
 ];
 
@@ -41,7 +42,7 @@ export function makeTerrain({ road = false } = {}) {
     LANE.map(([x, z]) => new THREE.Vector3(x, 0, z)), false, "centripetal", 0.5);
   const length = curve.getLength();
 
-  const N = 360;
+  const N = 480;
   const pts = curve.getSpacedPoints(N);          // arc-length spaced, u = i / N
   const PX = new Float32Array(N + 1), PZ = new Float32Array(N + 1), HS = new Float32Array(N + 1);
   for (let i = 0; i <= N; i++) { PX[i] = pts[i].x; PZ[i] = pts[i].z; HS[i] = baseHeight(pts[i].x, pts[i].z); }

@@ -25,8 +25,8 @@ const WIDE = {
   look: [[15.0, 4.5, 20.6], [18, 3.4, 19.5], [6, 8, 8], [0, 11, 0], [0, 12, 0], [26, 8, 14], [86, 5, 10], [119, 9.6, 6.3]],
 };
 const TALL = {
-  pos: [[60, 9.5, 39.7], [41, 7, 35], [10, 12, 34], [-26, 15, 24], [-34, 18, -6], [24, 12, 34], [58, 7.5, 25], [90, 5.6, 15]],
-  look: [[20, 17, 17], [20, 6, 17], [6, 8, 8], [0, 11, 0], [0, 12, 0], [26, 8, 14], [86, 5, 10], [119, 9.6, 6.3]],
+  pos: [[60, 9.5, 39.7], [41, 7, 35], [2, 20, 58], [-26, 15, 24], [-34, 18, -6], [24, 12, 34], [58, 7.5, 25], [90, 5.6, 15]],
+  look: [[20, 17, 17], [20, 9, 17], [6, 8, 8], [0, 11, 0], [0, 12, 0], [26, 8, 14], [86, 5, 10], [119, 9.6, 6.3]],
 };
 const camperPath = innerWidth / innerHeight > 1 ? WIDE : TALL;
 
@@ -49,6 +49,7 @@ async function boot() {
     world = createWorld(document.getElementById("webgl"), {
       withVan: true, golden: true, rainbow: true, portal: true, particles: false, cameraPath: camperPath,
       cosmicBand: [0.55, 0.92], facetBand: [0.42, 0.62], onFacet: () => {}, onLost: showFallback,
+      governor: !/[?&]debug\b/.test(location.search),
     });
   } catch (e) { console.error("WebGL init failed:", e); showFallback(); return; }
   if (/[?&]debug\b/.test(location.search)) window.__mmt = world;   // dev: __mmt.debugCam([..],[..]), __mmt.setProgress(p)
@@ -60,7 +61,7 @@ async function boot() {
   world.start();
   await frames(6);
   loader.set(100);
-  setTimeout(() => loader.done(), 360);
+  setTimeout(() => { loader.done(); world.arrive(0.45); }, 360);
 }
 
 function renderSeats() {

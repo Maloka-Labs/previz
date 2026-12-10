@@ -18,13 +18,14 @@ import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { PALETTE, FACETS } from "./config.js";
 import { SKY, POLLEN } from "./shaders.js";
 import { makeTerrain } from "./terrain.js";
-import { buildDome } from "./dome.js";
+import { buildDome, skyReflections } from "./dome.js";
 import { buildMeadow } from "./meadow.js";
 import { buildParticles } from "./particles.js";
 import { buildVan, VAN } from "./van.js";
 import { buildButterflies, buildFireflies, buildDust } from "./life.js";
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const ARRIVE_SECS = 6.6;   // GaiA's entrance, left of frame to her spot by the dome
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const lerp = (a, b, t) => a + (b - a) * t;
 const V = (a) => new THREE.Vector3(a[0], a[1], a[2]);
@@ -103,7 +104,12 @@ export function createWorld(container, opts = {}) {
   const meadow = buildMeadow(THREE, uniforms, Q, terrain, { laneEndU: portalU, sunYaw, clearings });
   scene.add(meadow.group);
 
-  const dome = buildDome(THREE, PALETTE);
+  const dome = buildDome(THREE, PALETTE, { gems: !opts.withVan, lantern: !!opts.golden });
+  {
+    const env = skyReflections(renderer);
+    dome.userData.shell.material.envMap = env;
+    dome.userData.frameMat.envMap = env;
+  }
   scene.add(dome);
   const gems = dome.userData.gems;
 
@@ -127,9 +133,12 @@ export function createWorld(container, opts = {}) {
     scene.add(van);
     const uPark = road.uAt(22, 18.3);
     const vanLenU = (VAN.L * VAN_SCALE) / road.length;
-    vanState = { uPark, uExit: portalU + vanLenU * 1.15, u: uPark, spin: 0, plane: new THREE.Plane() };
+    // she starts out of shot on the western lane and drives in once the page is up (api.arrive)
+    const uStart = road.uAt(-22.5, 55);
+    vanState = { uStart, uPark, uExit: portalU + vanLenU * 1.15, u: uStart, spin: 0, plane: new THREE.Plane(),
+                 arriveAt: -1, arrival: 0 };
     for (const m of van.userData.materials) m.clippingPlanes = [vanState.plane];
-    placeVan(uPark);
+    placeVan(uStart);
   }
 
   /* ---------- rainbow, opposite the sun ---------- */
@@ -224,6 +233,15 @@ export function createWorld(container, opts = {}) {
   const api = {
     renderer, scene, camera, particles, van,
     setProgress(p) { progress = clamp(p, 0, 1); },
+    /** dev aid: pin the entrance at a (0 = out of shot … 1 = parked), or release with null */
+    debugArrive(a) { if (vanState) { vanState.frozen = a; vanState.parkedAt = -100; } },
+    /** roll GaiA in from the left; instant if motion is reduced or the reader is already past the hero */
+    arrive(delay = 0.35) {
+      if (!vanState || vanState.arriveAt >= 0) return;
+      const still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (still || progress > 0.12) { vanState.arriveAt = 0; vanState.arrival = 1; vanState.parkedAt = -100; return; }
+      vanState.arriveAt = uniforms.uTime.value + delay;
+    },
     setVelocity(v) { vel = v; },
     focusFacet(i) { setActive(i); },
     /** dev aid: pin the camera — debugCam([x,y,z],[x,y,z]) or debugCam(null) */
@@ -283,6 +301,13 @@ export function createWorld(container, opts = {}) {
     scene.fog.color.copy(fogDay).lerp(fogNight, cosmic);
     scene.fog.density = lerp(golden ? 0.0029 : 0.0034, 0.0016, cosmic);
     dome.userData.winMat.emissiveIntensity = lerp(0.15, 1.5, cosmic);
+    if (dome.userData.lamp) {                                  // the dome becomes a lantern after dusk
+      const dusk = smooth(0.3, 0.75, cosmic);
+      dome.userData.lamp.intensity = 900 * dusk;
+      dome.userData.winMat.emissiveIntensity = lerp(0.12, 2.2, dusk);
+    }
+    dome.userData.shell.material.envMapIntensity = lerp(0.32, 0.08, cosmic);
+    dome.userData.frameMat.envMapIntensity = lerp(0.9, 0.2, cosmic);
     bloom.strength = lerp(golden ? 0.45 : 0.5, golden ? 0.7 : 0.85, cosmic);
     bloom.threshold = lerp(golden ? 0.8 : 0.62, golden ? 0.7 : 0.62, cosmic);
     if (golden) bloom.radius = 0.5;
@@ -308,11 +333,29 @@ export function createWorld(container, opts = {}) {
     if (van) {
       const raw = clamp((tp - 0.70) / (0.975 - 0.70), 0, 1);
       const drive = Math.pow(raw, 1.7);                         // pulls away gently, gathers speed
-      const u = lerp(vanState.uPark, vanState.uExit, drive);
+      // the entrance: cruise in from the left, brake, settle (skipped if the reader is already deep in)
+      if (vanState.frozen != null) vanState.arrival = vanState.frozen;
+      else if (vanState.arriveAt >= 0 && vanState.arrival < 1) {
+        vanState.arrival = tp > 0.25 ? 1 : clamp((t - vanState.arriveAt) / ARRIVE_SECS, 0, 1);
+        if (vanState.arrival >= 1) vanState.parkedAt = t;
+      }
+      const a = vanState.arrival, B = 0.58;                     // cruise, then brake over the last 42%
+      const cruise = 1 / (B + (1 - B) / 2);
+      const along = a < B ? cruise * a : cruise * B + cruise * (a - B) - cruise * (a - B) * (a - B) / (2 * (1 - B));
+      const uIn = lerp(vanState.uStart, vanState.uPark, Math.min(1, along));
+      const u = drive > 0 ? lerp(vanState.uPark, vanState.uExit, drive) : uIn;
       const ds = (u - vanState.u) * road.length;
       vanState.u = u;
       placeVan(u);
-      if (raw === 0) van.position.y += Math.sin(t * 9) * 0.012;  // engine idle shiver
+      // weight transfer: the nose dips as she brakes, then rocks back and settles
+      let pitch = 0;
+      if (a > B && a < 1) pitch = -0.03 * Math.sin(Math.PI * Math.min(1, (a - B) / (1 - B)) * 0.5);
+      if (a >= 1 && vanState.parkedAt !== undefined) {
+        const k = t - vanState.parkedAt;
+        pitch = -0.03 * Math.exp(-5 * k) * Math.cos(11 * k);
+      }
+      if (pitch) van.rotateZ(pitch);
+      if (raw === 0 && a >= 1) van.position.y += Math.sin(t * 9) * 0.012;  // engine idle shiver
       vanState.spin -= ds / (VAN.wheelR * VAN_SCALE);
       for (const w of van.userData.wheels) w.rotation.z = vanState.spin;
 
@@ -327,7 +370,8 @@ export function createWorld(container, opts = {}) {
       const night = smooth(0.35, 0.78, cosmic);
       for (const m of van.userData.windowMats) m.emissiveIntensity = night * 1.5;
       van.userData.lensMat.emissiveIntensity = 0.8 + cosmic * 2.4 + drive;
-      van.userData.tailMat.emissiveIntensity = 0.35 + cosmic * 1.8 + (raw > 0 ? 0.6 : 0);
+      const braking = a > B && a < 1 ? 1.2 : 0;
+      van.userData.tailMat.emissiveIntensity = 0.35 + cosmic * 1.8 + (raw > 0 ? 0.6 : 0) + braking;
       van.userData.beamMat.uniforms.uOpacity.value = smooth(0.4, 0.85, cosmic) * 0.42 * (1 - smooth(0.0, 0.25, passed));
 
       // dust from the rear tyres while she moves
@@ -372,7 +416,30 @@ export function createWorld(container, opts = {}) {
     vel *= 0.9;
 
     composer.render();
+    if (governor) govern(performance.now());
     requestAnimationFrame(tick);
+  }
+
+  /* frame-time governor: if this device can't hold ~40fps, render fewer pixels
+     (steps down, never up; the scene itself is unchanged) */
+  const governor = opts.governor !== false;
+  const PIX_STEPS = [PIX, Math.max(1, PIX * 0.75), 1, 0.8].filter((v, i, arr) => i === 0 || v < arr[i - 1] - 0.01);
+  const perf = { since: 0, last: 0, level: 0, samples: [] };
+  function govern(now) {
+    if (!perf.last) perf.since = now;
+    const ms = now - perf.last; perf.last = now;
+    if (now - perf.since < 2500 || ms > 2000 || document.hidden) return;  // skip warm-up and tab switches
+    perf.samples.push(ms);
+    const n = perf.samples.length;
+    if (n < 12) return;
+    const med = perf.samples.slice().sort((a, b) => a - b)[n >> 1];
+    if (n < 60 && med < 90) return;                 // clearly struggling → act after 12 frames, else judge on 60
+    perf.samples.length = 0;
+    if (med > 25 && perf.level < PIX_STEPS.length - 1) {
+      const p = PIX_STEPS[++perf.level];
+      renderer.setPixelRatio(p); composer.setPixelRatio(p); resize();
+      console.info(`[world] ${med.toFixed(0)}ms frames → pixel ratio ${p}`);
+    }
   }
   function start() { clock.start(); tick(); }
   function resize() {
