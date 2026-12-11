@@ -857,6 +857,21 @@ html.rolling .cue{ opacity:0; }
 /* [/wonder-css:sky] */
 
 /* [wonder-css:weather] the passing shower, wet road, rainbow, wind */
+/* The wet road is three strokes laid on the road's own geometry: two
+   wide, pale ones (wide + narrower reads as a soft edge without a
+   filter) and a broken bright line where the light catches. It has no
+   path until the engine copies the road into it, and no opacity until
+   it has rained — so without scripting there is simply a dry road. */
+.wet-road{ pointer-events:none; }
+.wet-sheen,.wet-body,.wet-glint{ fill:none; stroke-linecap:round; }
+.wet-sheen{ stroke:url(#wetFade); stroke-width:40; stroke-opacity:.09; }
+.wet-body{  stroke:url(#wetFade); stroke-width:20; stroke-opacity:.13; }
+.wet-glint{ stroke:url(#wetGlintFade); stroke-width:1.3; stroke-opacity:.5;
+  stroke-dasharray:38 26 5 64 18 92 3 48; }
+@media(max-width:720px){
+  .wet-sheen{ stroke-width:26; }
+  .wet-body{ stroke-width:13; }
+}
 /* [/wonder-css:weather] */
 
 /* [wonder-css:life] murmuration, fireflies, eyes at the tree-line */
@@ -921,6 +936,21 @@ html.rolling .cue{ opacity:0; }
         <stop offset="1" stop-color="#f0a91d" stop-opacity="0"/>
       </linearGradient>
       <!-- [wonder-defs:weather] -->
+      <!-- the wet stretch fades in and dries out down the page: the
+           engine sets y1/y2 to where the shower falls, and the colour
+           to whatever sky the road is showing back -->
+      <linearGradient id="wetFade" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="currentColor" stop-opacity="0"/>
+        <stop offset=".12" stop-color="currentColor" stop-opacity="1"/>
+        <stop offset=".70" stop-color="currentColor" stop-opacity="1"/>
+        <stop offset="1" stop-color="currentColor" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="wetGlintFade" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fdf4dd" stop-opacity="0"/>
+        <stop offset=".14" stop-color="#fdf4dd" stop-opacity="1"/>
+        <stop offset=".66" stop-color="#fdf4dd" stop-opacity="1"/>
+        <stop offset="1" stop-color="#fdf4dd" stop-opacity="0"/>
+      </linearGradient>
       <!-- [/wonder-defs:weather] -->
 
       <!-- [wonder-defs:road] -->
@@ -929,6 +959,11 @@ html.rolling .cue{ opacity:0; }
 
     <path id="roadBase"  class="road-base"></path>
     <!-- [wonder-spine:weather] what the shower leaves on the road -->
+    <g id="wetRoad" class="wet-road" opacity="0">
+      <path id="wetSheen" class="wet-sheen"></path>
+      <path id="wetBody"  class="wet-body"></path>
+      <path id="wetGlint" class="wet-glint" transform="translate(5,7)"></path>
+    </g>
     <!-- [/wonder-spine:weather] -->
     <path id="roadLit"   class="road-lit" clip-path="url(#travelled)"></path>
 
@@ -2621,25 +2656,57 @@ function drawLand(t, prog, night){
     }
 
     else if(L.kind === 'hedge'){
+      /* The hedgerow, and the wind in it. Every crown is thrown downwind
+         from a planted foot, the long grass along its top bends further
+         still, and a ripple runs down the row the way a gust runs through
+         barley. The fence posts stand rigid — that is what makes the lean
+         read. Still air (and the still frame) leaves it standing straight. */
       const yb = H * L.base, n = L.bumps.length - 1, stepx = per / n;
+      const wnd = clamp(E.wind, -1.4, 1.4), aw = Math.abs(wnd);
+      // the ripple travels the way the wind is going, at the wind's pace
+      L.gust = (L.gust || 0) + (wnd * 3.6 + 0.45) * E.dt;
+      const gust = L.gust, amp = 0.14 + Math.min(1, aw) * 0.42;
+      const flut = aw * 0.10, tf = t * 0.019;
+      // only the stretch of row that is actually in the window
+      const j0 = Math.floor(off / stepx) - 2, j1 = Math.ceil((off + W) / stepx) + 2;
+      const yt = yb - 2;
       fc.beginPath();
-      let xh = 0, firstH = true;
-      for(let k = -1; k * per - off < W + per; k++){
-        const bx = k * per - off;
-        for(let i = 0; i <= n; i++){
-          const x = bx + i * stepx, y = yb - L.bumps[i];
-          if(firstH){ fc.moveTo(x, y); xh = x; firstH = false; } else fc.lineTo(x, y);
+      fc.moveTo(j0 * stepx - off, H + 4);
+      fc.lineTo(j0 * stepx - off, yt);
+      for(let j = j0; j < j1; j++){
+        const b = L.bumps[wrap(j, n)], x = j * stepx - off, hgt = 4 + b * 1.2;
+        const sway = wnd * 0.8 + amp * Math.sin(j * 0.83 - gust);
+        fc.quadraticCurveTo(x + stepx * 0.5 + sway * hgt * 1.5, yt - hgt * 2, x + stepx, yt);
+      }
+      fc.lineTo(j1 * stepx - off, H + 4);
+      fc.closePath();
+      // the long grass: slivers rooted in the hedge, tips carried over
+      for(let j = j0; j < j1; j++){
+        const i = wrap(j, n), b = L.bumps[i];
+        if(i % 3 === 1) continue;
+        const x = j * stepx - off;
+        for(let q = 0; q < 2; q++){
+          if(q && (i & 1)) break;
+          const u = (b * (q ? 5.71 : 3.37)) % 1;             // each blade its own place and height
+          const hb = 11 + ((b * (q ? 2.13 : 7.31)) % 1) * 19;
+          const xb = x + (0.16 + u * 0.68) * stepx, y0 = yb - 5;
+          const s = clamp(wnd * 0.95 + amp * Math.sin(j * 0.83 + u * 1.9 - gust)
+                    + flut * Math.sin(tf + j * 2.1 + q * 1.7), -1.5, 1.5);
+          const tx = xb + s * hb * 0.86, ty = y0 - hb * (1 - 0.3 * s * s);
+          const kx = xb + s * hb * 0.20, ky = y0 - hb * 0.62;
+          fc.moveTo(xb - 1.9, y0);
+          fc.quadraticCurveTo(kx - 1.0, ky, tx, ty);
+          fc.quadraticCurveTo(kx + 1.3, ky, xb + 1.9, y0);
+          fc.closePath();
         }
       }
-      fc.lineTo(W + per, H + 4); fc.lineTo(xh, H + 4); fc.closePath(); fc.fill();
+      fc.fill();
       // fence posts along the hedge
-      for(let k = -1; k * per - off < W + per; k++){
-        const bx = k * per - off;
-        for(let i = 0; i < n; i += 6){
-          const x = bx + i * stepx;
-          if(x < -20 || x > W + 20) continue;
-          fc.fillRect(x - 2, yb - 19, 4, 19);
-        }
+      for(let j = j0; j < j1; j++){
+        if(wrap(j, n) % 6) continue;
+        const x = j * stepx - off;
+        if(x < -20 || x > W + 20) continue;
+        fc.fillRect(x - 2, yb - 19, 4, 19);
       }
       drawFlies(t, prog, travel, H, W);
       LINFO.yb = yb;
@@ -3523,6 +3590,512 @@ function luxCabin(sl, sx, y0, col, t, aPine){
 /* ---- [/wonder:sky] ---- */
 
 /* ---- [wonder:weather] the passing shower, wet road, rainbow, wind ---- */
+/* WEATHER THEATRE
+   A shower in six movements, every one of them read off E — so the
+   weather is somewhere on the road, not something on a timer:
+     the bank    slate cloud rolls in from the left on E.storm, its
+                 underside lit dull amber by the low sun, and tears open
+                 as the rain clears                          (soft plane)
+     the rain    three depths of slanted ink behind the copy; E.wind
+                 rakes it, so driving into it rakes it harder (near), and
+                 a few fat drops pass in front                (fore)
+     the ground  rings where it lands on the road, ticks off her roof,
+                 spray off her wheels while the road is wet   (near/fore)
+     the road    a sheen laid on the road's own geometry, confined to the
+                 stretch where it rained, on E.wet            (SVG, dom)
+     the bow     five flat inks pulled one at a time on E.bow, a hair
+                 out of register, with its faint reversed twin (sky)
+     the wind    petals and leaves carried across the page    (near/fore)
+                 — and the hedgerow leaning, in drawLand()'s hedge branch
+   No flashes of any kind, anywhere in it. */
+
+/* ---- tunables ---- */
+const WX_BANK_A       = 0.84;                    // ink of the storm bank at full storm
+const WX_BANK_AMBER   = 0.55;                    // the sunlit lining under it (× E.golden)
+const WX_SHAFT_A      = 0.30;                    // distant rain shafts hanging under the bank
+const WX_RAIN_N       = [60, 44, 26, 6];         // drops: far, mid, near, and the few in front of the copy
+const WX_RAIN_FALL    = [640, 1000, 1500, 1900]; // fall, px/s
+const WX_RAIN_RAKE    = [380, 640, 1000, 1300];  // sideways px/s per unit of E.wind
+const WX_RAIN_LEN     = [20, 42, 86, 150];       // streak length at rest, px
+const WX_RAIN_W       = [1, 1.25, 1.6, 2.2];     // streak weight, px
+const WX_RAIN_A       = [0.28, 0.30, 0.32, 0.30];// ink alpha per depth (the last one must stay <= .35)
+const WX_RAIN_INK     = ['#7fb6d9', '#fdf4dd', '#fdf4dd', '#fdf4dd'];
+const WX_RAIN_LEAN    = -0.16;                   // it never falls quite plumb
+const WX_RAIN_STRETCH = 1.1;                     // extra streak length at full speed
+const WX_SPLASH_RATE  = 15;                      // rings per second on the road at full rain
+const WX_SPRAY_RATE   = 52;                      // droplets per second off her wheels, flat out on a wet road
+const WX_BOW_A        = 0.50;                    // primary bow ink at full E.bow
+const WX_BOW2_A       = 0.25;                    // the secondary, as a share of the primary
+const WX_BOW_BAND     = 0.0170;                  // one band's width as a share of the radius
+const WX_BOW_GLOW     = 0.16;                    // the soft halo it throws
+const WX_BOW_LIFT     = 0.055;                   // how much lighter the sky is inside a bow
+const WX_BOW_INK      = ['#e04531', '#f0a91d', '#f6e7c8', '#10907e', '#bd2168'];   // outside in
+const WX_PETALS       = 14;                      // loose petals on the near plane (halved on narrow screens)
+const WX_PETAL_SHARE  = [0.22, 0.50, 0.55];      // how many are out: at rest, + in the storm, + flat out
+const WX_PETAL_INK    = ['#fdf4dd', '#f0a91d', '#fdf4dd', '#bd2168', '#e04531', '#10907e'];   // the last is a leaf
+
+/* ---- state: pools sized once, never grown ---- */
+const wxPt = { x:0, y:0 };
+const WX_MARIGOLD = [240, 169, 29];
+const wxRX = new Float32Array(160), wxRY = new Float32Array(160),
+      wxRF = new Float32Array(160), wxRL = new Float32Array(160);
+const wxRainN = [0, 0, 0, 0], wxOX = [0, 0, 0, 0], wxOY = [0, 0, 0, 0];
+
+const WX_SPL = 16;
+const wxSX = new Float32Array(WX_SPL), wxSY = new Float32Array(WX_SPL),
+      wxSA = new Float32Array(WX_SPL).fill(2), wxSS = new Float32Array(WX_SPL);
+let wxSplAcc = 0, wxSplI = 0;
+
+const WX_SPR = 44;
+const wxQX = new Float32Array(WX_SPR), wxQY = new Float32Array(WX_SPR),
+      wxQVX = new Float32Array(WX_SPR), wxQVY = new Float32Array(WX_SPR),
+      wxQGX = new Float32Array(WX_SPR), wxQGY = new Float32Array(WX_SPR),
+      wxQL = new Float32Array(WX_SPR), wxQS = new Float32Array(WX_SPR);
+let wxSprAcc = 0, wxSprI = 0;
+const wxRnd = mulberry(1954);        // where things land: the same run on every visit
+
+const WX_PET = 16;
+const wxPX = new Float32Array(WX_PET), wxPY = new Float32Array(WX_PET),
+      wxPZ = new Float32Array(WX_PET), wxPR = new Float32Array(WX_PET),
+      wxPF = new Float32Array(WX_PET), wxPS = new Float32Array(WX_PET),
+      wxPA = new Float32Array(WX_PET), wxPW = new Float32Array(WX_PET),
+      wxPSz = new Float32Array(WX_PET);
+const wxPInk = new Uint8Array(WX_PET);
+let wxPetN = 0, wxPetNear = 0;
+
+const wxBank = [];
+let wxShaft = null;
+const wxBow = { cx:0, cy:0, R:1, bw:8, jx:new Float32Array(10), jy:new Float32Array(10) };
+
+const wxWet = {
+  g: document.getElementById('wetRoad'), sheen: document.getElementById('wetSheen'),
+  body: document.getElementById('wetBody'), glint: document.getElementById('wetGlint'),
+  fade: document.getElementById('wetFade'), gfade: document.getElementById('wetGlintFade'),
+  op: '', col: -1
+};
+
+/* ---- measure: seed the pools, size the bow, lay the wet road ---- */
+on('measure', () => {
+  const W = E.W, H = E.H, half = E.narrow ? 0.5 : 1;
+  let r = mulberry(1954), k = 0;
+
+  // rain: every drop gets a place, a pace and a length, once
+  for(let d = 0; d < 4; d++){
+    const n = Math.max(d === 3 ? 3 : 8, Math.round(WX_RAIN_N[d] * half));
+    wxRainN[d] = n;
+    for(let i = 0; i < n; i++, k++){
+      wxRX[k] = r(); wxRY[k] = r(); wxRF[k] = 0.84 + r() * 0.32; wxRL[k] = 0.7 + r() * 0.6;
+    }
+  }
+
+  // petals: the last one or two fly in front of the copy
+  r = mulberry(1967 + 5);
+  wxPetNear = Math.round(WX_PETALS * half);
+  wxPetN = Math.min(WX_PET, wxPetNear + (E.narrow ? 1 : 2));
+  for(let i = 0; i < wxPetN; i++){
+    const fore = i >= wxPetNear;
+    wxPX[i] = r() * W; wxPY[i] = (0.08 + r() * 0.8) * H;
+    wxPZ[i] = fore ? 1.25 : 0.25 + r() * 0.75;
+    wxPR[i] = r() * 6.28; wxPF[i] = r() * 6.28; wxPW[i] = r() * 6.28;
+    wxPS[i] = (r() < 0.5 ? -1 : 1) * (1.2 + r() * 2.2);
+    wxPSz[i] = fore ? 8.5 + r() * 3 : 3.4 + wxPZ[i] * 4.2;
+    wxPInk[i] = i % WX_PETAL_INK.length;
+    // the still frame keeps a handful hanging in the dusk air
+    wxPA[i] = E.still && !fore && i < 5 ? 1 : 0;
+  }
+
+  // the storm bank: a ceiling of big pale-slate slabs, then darker
+  // bellies hanging under it. Flat ink; the soft plane does the blur.
+  r = mulberry(2261);
+  wxBank.length = 0;
+  const n0 = E.narrow ? 3 : 5, n1 = E.narrow ? 3 : 5;
+  for(let i = 0; i < n0; i++){
+    const m = { row:0, u: -0.08 + (i + 0.5) / n0 * 1.16 + (r() - 0.5) * 0.06,
+      yb: (0.115 + r() * 0.10) * H, hw: 1.16 / n0 * W * (0.60 + r() * 0.18), th: 0,
+      hold: r() * 0.34, d: 0.018 + r() * 0.02, ph: r() * 6.28,
+      lo: [0, 0, 0], lr: [0, 0, 0], ly: [0, 0, 0] };
+    m.th = m.yb + 60;
+    for(let j = 0; j < 3; j++){            // a scalloped underside
+      m.lr[j] = (0.045 + r() * 0.045) * H;
+      m.lo[j] = -0.62 + j * 0.62 + (r() - 0.5) * 0.3;
+      m.ly[j] = -m.lr[j] * (0.42 + r() * 0.2);
+    }
+    wxBank.push(m);
+  }
+  for(let i = 0; i < n1; i++){
+    const m = { row:1, u: 0.02 + (i + 0.5) / n1 * 1.0 + (r() - 0.5) * 0.10,
+      yb: (0.25 + r() * 0.13) * H, hw: (E.narrow ? 0.22 : 0.10) * W * (1 + r() * 0.9),
+      th: (0.06 + r() * 0.045) * H,
+      hold: 0.12 + r() * 0.5, d: 0.04 + r() * 0.03, ph: r() * 6.28,
+      lo: [0, 0, 0], lr: [0, 0, 0], ly: [0, 0, 0] };
+    for(let j = 0; j < 3; j++){            // lumps along its back
+      m.lr[j] = m.th * (0.55 + r() * 0.45);
+      m.lo[j] = -0.55 + j * 0.55 + (r() - 0.5) * 0.25;
+      m.ly[j] = -m.th * (0.72 + r() * 0.2);
+    }
+    wxBank.push(m);
+  }
+
+  // one soft shaft of falling rain, baked once and skewed by the wind
+  if(!wxShaft){
+    wxShaft = document.createElement('canvas');
+    wxShaft.width = 48; wxShaft.height = 96;
+    const sg = wxShaft.getContext('2d');
+    let gr = sg.createLinearGradient(0, 0, 0, 96);
+    gr.addColorStop(0, 'rgba(53,56,92,0)');
+    gr.addColorStop(0.16, 'rgba(53,56,92,1)');
+    gr.addColorStop(0.62, 'rgba(53,56,92,.8)');
+    gr.addColorStop(1, 'rgba(53,56,92,0)');
+    sg.fillStyle = gr; sg.fillRect(0, 0, 48, 96);
+    sg.globalCompositeOperation = 'destination-in';
+    gr = sg.createLinearGradient(0, 0, 48, 0);
+    gr.addColorStop(0, 'rgba(0,0,0,0)');
+    gr.addColorStop(0.3, 'rgba(0,0,0,1)');
+    gr.addColorStop(0.7, 'rgba(0,0,0,1)');
+    gr.addColorStop(1, 'rgba(0,0,0,0)');
+    sg.fillStyle = gr; sg.fillRect(0, 0, 48, 96);
+  }
+
+  // the bow stands opposite the sun, its centre sunk below the horizon
+  // so the ridge cuts its feet off
+  if(E.narrow){
+    wxBow.R = Math.min(W * 0.74, H * 0.42);
+    wxBow.cx = W * 0.42; wxBow.cy = H * 0.86;
+  } else {
+    wxBow.R = Math.min(W * 0.56, H * 0.80);
+    wxBow.cx = W * 0.30; wxBow.cy = H * 0.84 + wxBow.R * 0.16;
+  }
+  wxBow.bw = clamp(wxBow.R * WX_BOW_BAND, 5, 14);
+  r = mulberry(1973);
+  for(let i = 0; i < 10; i++){              // each ink a hair out of register
+    const th = r() * 6.28, mag = 0.5 + r();
+    wxBow.jx[i] = Math.cos(th) * mag; wxBow.jy[i] = Math.sin(th) * mag;
+  }
+
+  // the wet road borrows the road's own geometry, windowed to the
+  // stretch of page the shower actually falls on
+  const zg = zones.gaia, d = roadBase.getAttribute('d');
+  if(wxWet.g && zg && d && PATH_LEN > 0){
+    const y0 = Math.max(0, zg.top - H * 0.85), y1 = Math.min(PAGE_H, zg.bot + H * 1.35);
+    const l0 = lengthAtY(y0), l1 = lengthAtY(y1);
+    const dash = (l1 - l0).toFixed(0) + ' ' + (PATH_LEN + 40).toFixed(0);
+    for(const p of [wxWet.sheen, wxWet.body]){
+      p.setAttribute('d', d);
+      p.setAttribute('stroke-dasharray', dash);
+      p.setAttribute('stroke-dashoffset', (-l0).toFixed(0));
+    }
+    wxWet.glint.setAttribute('d', d);
+    for(const gEl of [wxWet.fade, wxWet.gfade]){
+      gEl.setAttribute('y1', y0.toFixed(0)); gEl.setAttribute('y2', y1.toFixed(0));
+    }
+  }
+});
+
+/* ---- dom: the road's sheen follows E.wet, and shows the sky back ---- */
+on('dom', (E) => {
+  const w = wxWet;
+  if(!w.g) return;
+  const o = E.wet < 0.02 ? '0' : (Math.round(E.wet * 25) / 25).toFixed(2);
+  if(o !== w.op){ w.op = o; w.g.setAttribute('opacity', o); }
+  if(o === '0') return;
+  // a pale cast of whatever is overhead, stepped coarsely so it is
+  // rewritten a handful of times in the whole shower
+  const s = E.sky;
+  const cr = Math.round((s.mid[0] * 0.25 + s.low[0] * 0.25 + 127 * 0.2 + 253 * 0.3) / 10),
+        cg = Math.round((s.mid[1] * 0.25 + s.low[1] * 0.25 + 182 * 0.2 + 244 * 0.3) / 10),
+        cb = Math.round((s.mid[2] * 0.25 + s.low[2] * 0.25 + 217 * 0.2 + 221 * 0.3) / 10);
+  const key = cr << 16 | cg << 8 | cb;
+  if(key !== w.col){
+    w.col = key;
+    w.fade.style.color = 'rgb(' + cr * 10 + ',' + cg * 10 + ',' + cb * 10 + ')';
+  }
+});
+
+/* ---- soft: the storm bank, the distant shafts, the bow's halo ---- */
+function wxMass(g, m, x, yb, hw, th, dy, s){
+  const y1 = yb + dy, y0 = y1 - th, x0 = x - hw, x1 = x + hw, r = Math.min(th * 0.5, hw);
+  g.beginPath();
+  g.moveTo(x0 + r, y0);
+  g.arcTo(x1, y0, x1, y1, r); g.arcTo(x1, y1, x0, y1, r);
+  g.arcTo(x0, y1, x0, y0, r); g.arcTo(x0, y0, x1, y0, r);
+  g.closePath();
+  for(let j = 0; j < 3; j++){
+    const lx = x + m.lo[j] * hw, ly = y1 + m.ly[j] * s, rr = m.lr[j] * s;
+    g.moveTo(lx + rr, ly); g.arc(lx, ly, rr, 0, 6.2832);
+  }
+  g.fill();
+}
+on('soft', (g, E) => {
+  const st = E.storm, W = E.W, H = E.H, s = 1 / Q;
+  if(st > 0.01){
+    // approach: the whole bank slides in from the left, leading edge
+    // first. Clearing (the road is wet but the sky is letting go): the
+    // slabs part round the place the bow will stand, lift, and go one
+    // by one — which is the tearing.
+    const cl = clamp(E.wet - st, 0, 1);
+    const enter = clamp(st + cl, 0, 1);
+    const slide = (1 - smooth(0, 0.8, enter)) * W * 1.4;
+    const lean = clamp(E.wind + WX_RAIN_LEAN, -1.2, 1.2);
+
+    if(E.rain > 0.02 && wxShaft){
+      const top = H * 0.20 * s, hgt = H * 0.64 * s;
+      for(let i = 0; i < (E.narrow ? 2 : 3); i++){
+        const u = i === 0 ? 0.16 : i === 1 ? 0.50 : 0.80, wd = (i === 1 ? 0.12 : 0.19) * W * s * (E.narrow ? 1.7 : 1);
+        const x = (u * W - slide - E.swing * 30 + E.px * 14) * s - wd / 2;
+        g.globalAlpha = WX_SHAFT_A * E.rain * (i === 1 ? 0.75 : 1);
+        g.setTransform(1, 0, lean * 0.34, 1, x - lean * 0.34 * top, top);
+        g.drawImage(wxShaft, 0, 0, wd, hgt);
+      }
+      g.setTransform(1, 0, 0, 1, 0, 0);
+    }
+
+    const amber = WX_BANK_AMBER * E.golden * (0.4 + 0.6 * E.sunUp);
+    const lit = amber > 0.01 ? rgb(mix(WX_MARIGOLD, E.sky.low, 0.35)) : '';
+    for(let i = 0; i < wxBank.length; i++){
+      const m = wxBank[i];
+      const a = cl > 0 ? smooth(m.hold, m.hold + 0.4, st) : smooth(0, 0.3, st);
+      if(a < 0.01) continue;
+      const part = (m.u < 0.34 ? -1 : 1) * cl * W * (m.row ? 0.16 : 0.30);
+      const x = (m.u * W - slide + part + Math.sin(E.t * 0.00011 + m.ph) * W * 0.012
+                 - E.swing * m.d * 260 + E.px * m.d * 200) * s;
+      const yb = (m.yb * (1 - cl * (m.row ? 0.25 : 0.55)) + E.py * m.d * 90) * s;
+      const hw = m.hw * s * (1 - cl * 0.25), th = m.th * s;
+      if(x + hw * 1.4 < 0 || x - hw * 1.4 > BW) continue;
+      if(lit){
+        // the low sun gets under it: a dull amber lining, brighter sunward
+        g.globalAlpha = a * amber * (0.45 + 0.55 * clamp(x / BW, 0, 1));
+        g.fillStyle = lit;
+        wxMass(g, m, x + 0.8, yb, hw, th, m.row ? 2.6 : 2.1, s);
+      }
+      g.globalAlpha = a * WX_BANK_A;
+      g.fillStyle = m.row ? '#232846' : '#383a5c';
+      wxMass(g, m, x, yb, hw, th, 0, s);
+    }
+  }
+
+  const b = E.bow;
+  if(b > 0.01){
+    const cx = (wxBow.cx - E.swing * W * 0.010 + E.px * 9) * s, cy = (wxBow.cy + E.py * 5) * s;
+    const R = wxBow.R * s, bw = wxBow.bw * s;
+    // the sky inside a rainbow is always a shade lighter than outside it
+    g.globalAlpha = WX_BOW_LIFT * b; g.fillStyle = '#fdf4dd';
+    g.beginPath(); g.arc(cx, cy, R - bw * 4.5, Math.PI, 6.2832); g.fill();
+    // and the bow itself throws a little light
+    g.globalAlpha = WX_BOW_GLOW * b; g.strokeStyle = '#f0a91d'; g.lineWidth = bw * 9;
+    g.beginPath(); g.arc(cx, cy, R - bw * 2, Math.PI, 6.2832); g.stroke();
+  }
+}, -20);
+
+/* ---- sky: the bow, printed ---- */
+on('sky', (g, E) => {
+  const b = E.bow;
+  if(b < 0.01) return;
+  const cx = wxBow.cx - E.swing * E.W * 0.010 + E.px * 9, cy = wxBow.cy + E.py * 5;
+  const R = wxBow.R, bw = wxBow.bw, jx = wxBow.jx, jy = wxBow.jy;
+  g.lineCap = 'butt';
+  // the secondary: further out, thinner, its inks in the opposite order
+  const R2 = R * 1.25, bw2 = bw * 0.8;
+  g.lineWidth = bw2 + 0.6;
+  for(let i = 0; i < 5; i++){
+    const ink = smooth(0.3 + i * 0.08, 0.72 + i * 0.07, b);
+    if(ink < 0.01) continue;
+    g.globalAlpha = WX_BOW_A * WX_BOW2_A * ink;
+    g.strokeStyle = WX_BOW_INK[i];
+    g.beginPath(); g.arc(cx + jx[5 + i], cy + jy[5 + i], R2 + i * bw2, Math.PI, 6.2832); g.stroke();
+  }
+  // the primary: one ink pulled at a time, vermilion first, each
+  // screen a hair off the last
+  g.lineWidth = bw + 0.7;
+  for(let i = 0; i < 5; i++){
+    const ink = smooth(i * 0.12, i * 0.12 + 0.46, b);
+    if(ink < 0.01) continue;
+    g.globalAlpha = WX_BOW_A * ink;
+    g.strokeStyle = WX_BOW_INK[i];
+    g.beginPath(); g.arc(cx + jx[i], cy + jy[i], R - i * bw, Math.PI, 6.2832); g.stroke();
+  }
+}, -10);
+
+/* ---- near: where it lands — rings on the road, spray off her wheels ---- */
+on('near', (g, E) => {
+  if(E.still) return;
+  const dt = E.dt, B = E.bus, H = E.H, sc = E.scroll;
+  const rain = E.rain, wet = E.wet;
+  if(rain < 0.02 && wet < 0.02) return;
+
+  // rings: a new one somewhere on the road near her, as fast as it rains
+  if(rain > 0.05 && B.vis && PATH_LEN > 0){
+    wxSplAcc += dt * WX_SPLASH_RATE * rain * (E.narrow ? 0.6 : 1);
+    while(wxSplAcc >= 1){
+      wxSplAcc -= 1;
+      const p = roadBase.getPointAtLength(clamp(B.len + (wxRnd() * 2 - 1) * H * 0.46, 0, PATH_LEN));
+      wxSX[wxSplI] = p.x + (wxRnd() - 0.5) * (E.narrow ? 26 : 52);
+      wxSY[wxSplI] = p.y + (wxRnd() - 0.5) * 18;
+      wxSA[wxSplI] = 0; wxSS[wxSplI] = 0.7 + wxRnd() * 0.6;
+      wxSplI = (wxSplI + 1) % WX_SPL;
+    }
+  } else wxSplAcc = 0;
+  g.strokeStyle = '#fdf4dd'; g.lineWidth = 1.15; g.lineCap = 'round';
+  for(let i = 0; i < WX_SPL; i++){
+    let a = wxSA[i];
+    if(a >= 1) continue;
+    a += dt / 0.6; wxSA[i] = a;
+    if(a >= 1) continue;
+    const x = wxSX[i], y = wxSY[i] - sc;
+    if(y < -20 || y > H + 20) continue;
+    const z = wxSS[i], rx = (2.5 + a * 11) * z, fade = (1 - a) * (1 - a);
+    g.globalAlpha = 0.6 * fade;
+    g.beginPath();
+    g.ellipse(x, y, rx, rx * 0.36, 0, 0, 6.2832);
+    if(a < 0.5){                            // the crown the drop throws up
+      const up = Math.sin(a * 6.2832) * 6 * z, out = 1.5 + a * 7 * z;
+      g.moveTo(x - out * 0.4, y - 1); g.lineTo(x - out, y - 1 - up);
+      g.moveTo(x + out * 0.4, y - 1); g.lineTo(x + out, y - 1 - up);
+    }
+    g.stroke();
+  }
+
+  // spray: thrown back and up from both wheels while the road is wet
+  // and she is moving, then left hanging in the air behind her
+  const mv = Math.abs(E.rate);
+  if(wet > 0.2 && mv > 90 && B.vis){
+    wxSprAcc += dt * WX_SPRAY_RATE * wet * Math.min(1, mv / 900) * (E.narrow ? 0.5 : 1);
+    const dir = E.rate > 0 ? -1 : 1, upx = B.flip * B.hs, upy = -B.flip * B.hc;
+    const push = 0.45 + Math.min(1, mv / 1500);
+    while(wxSprAcc >= 1){
+      wxSprAcc -= 1;
+      const i = wxSprI; wxSprI = (wxSprI + 1) % WX_SPR;
+      busAt(i & 1 ? 22 : -20, 22.5, wxPt);
+      const sb = (40 + wxRnd() * 150) * push, su = (50 + wxRnd() * 120) * (0.6 + push * 0.5);
+      wxQX[i] = wxPt.x; wxQY[i] = wxPt.y;
+      wxQVX[i] = dir * B.hc * sb + upx * su; wxQVY[i] = dir * B.hs * sb + upy * su;
+      wxQGX[i] = -upx * 430; wxQGY[i] = -upy * 430;
+      wxQL[i] = 1; wxQS[i] = (0.8 + wxRnd() * 1.3) * B.scale;
+    }
+  } else wxSprAcc = 0;
+  g.globalAlpha = 0.62 * Math.min(1, wet * 1.6);
+  g.fillStyle = '#fdf4dd';
+  g.beginPath();
+  for(let i = 0; i < WX_SPR; i++){
+    let l = wxQL[i];
+    if(l <= 0) continue;
+    l -= dt / 0.62; wxQL[i] = l;
+    if(l <= 0) continue;
+    wxQVX[i] += wxQGX[i] * dt; wxQVY[i] += wxQGY[i] * dt;
+    const x = (wxQX[i] += wxQVX[i] * dt), y = (wxQY[i] += wxQVY[i] * dt) - sc;
+    if(y < -10 || y > H + 10) continue;
+    const rr = wxQS[i] * (0.35 + l);        // flat ink: it does not fade, it shrinks
+    g.moveTo(x + rr, y); g.arc(x, y, rr, 0, 6.2832);
+  }
+  g.fill();
+}, 4);
+
+/* ---- near: the rain, three depths of it ---- */
+function wxRain(g, E, d0, d1){
+  const W = E.W, H = E.H, dt = E.dt, a = E.rain, sp = E.speed;
+  const wind = E.wind + WX_RAIN_LEAN;
+  g.lineCap = 'round';
+  let k0 = 0;
+  for(let d = 0; d < d0; d++) k0 += wxRainN[d];
+  for(let d = d0; d < d1; d++){
+    const vy = WX_RAIN_FALL[d] * (1 + sp * 0.2), vx = wind * WX_RAIN_RAKE[d];
+    wxOX[d] += vx * dt; wxOY[d] += vy * dt;
+    const len = WX_RAIN_LEN[d] * (1 + sp * WX_RAIN_STRETCH), inv = len / Math.hypot(vx, vy);
+    const dx = -vx * inv, dy = -vy * inv;
+    const M = len * 1.3 + 10, SW = W + M * 2, SH = H + M * 2;
+    // density is the rain itself; driving into it thickens it
+    const n = Math.min(wxRainN[d], Math.ceil(wxRainN[d] * a * (0.78 + sp * 0.5)));
+    const ox = wxOX[d], oy = wxOY[d];
+    g.strokeStyle = WX_RAIN_INK[d]; g.lineWidth = WX_RAIN_W[d];
+    g.globalAlpha = WX_RAIN_A[d] * (0.5 + 0.5 * a);
+    g.beginPath();
+    for(let i = k0, e = k0 + n; i < e; i++){
+      const f = wxRF[i], l = wxRL[i];
+      const x = wrap(wxRX[i] * SW + ox * f, SW) - M, y = wrap(wxRY[i] * SH + oy * f, SH) - M;
+      g.moveTo(x, y); g.lineTo(x + dx * l, y + dy * l);
+    }
+    g.stroke();
+    k0 += wxRainN[d];
+  }
+}
+on('near', (g, E) => {
+  if(E.rain < 0.01 || E.still) return;
+  wxRain(g, E, 0, 3);
+}, 12);
+
+/* ---- near + fore: petals and leaves on the wind ---- */
+function wxPetals(g, E, i0, i1, aMax){
+  const dim = aMax * (1 - E.night * 0.4);
+  for(let i = i0; i < i1; i++){
+    const a = wxPA[i];
+    if(a < 0.02) continue;
+    const z = wxPSz[i], rot = wxPR[i], x = wxPX[i], y = wxPY[i];
+    const thin = z * (0.13 + 0.5 * Math.abs(Math.cos(wxPF[i])));   // tumbling: edge-on, then face-on
+    g.globalAlpha = a * dim;
+    g.fillStyle = WX_PETAL_INK[wxPInk[i]];
+    g.beginPath();
+    if(wxPInk[i] === 5){
+      const c = Math.cos(rot) * z * 1.55, sn = Math.sin(rot) * z * 1.55;
+      const nx = -Math.sin(rot) * thin * 1.7, ny = Math.cos(rot) * thin * 1.7;
+      g.moveTo(x + c, y + sn);
+      g.quadraticCurveTo(x + nx, y + ny, x - c, y - sn);
+      g.quadraticCurveTo(x - nx, y - ny, x + c, y + sn);
+    } else g.ellipse(x, y, z, thin, rot, 0, 6.2832);
+    g.fill();
+  }
+}
+on('near', (g, E) => {
+  if(!wxPetN) return;
+  if(!E.still){
+    const W = E.W, H = E.H, dt = E.dt, w = E.wind, aw = Math.min(1.3, Math.abs(w));
+    const M = 44, SW = W + M * 2, SH = H + M * 2, t = E.t;
+    // how many are out: a few at rest, more in the storm, more flat out
+    const want = wxPetNear * clamp(WX_PETAL_SHARE[0] + E.storm * WX_PETAL_SHARE[1] + E.speed * WX_PETAL_SHARE[2], 0, 1);
+    for(let i = 0; i < wxPetN; i++){
+      const z = wxPZ[i], ph = wxPW[i];
+      let x = wxPX[i] + (w * (210 + 280 * z) + Math.sin(ph + t * 0.0007) * 7) * dt;
+      let y = wxPY[i] + ((15 + 11 * z) * (1 - aw * 0.62)
+              + Math.sin(ph * 1.7 + t * 0.0021 * (0.6 + z)) * (12 + 48 * aw)) * dt;
+      if(x < -M) x += SW; else if(x > W + M) x -= SW;
+      if(y < -M) y += SH; else if(y > H + M) y -= SH;
+      wxPX[i] = x; wxPY[i] = y;
+      wxPR[i] += wxPS[i] * (0.35 + 2.4 * aw) * dt;
+      wxPF[i] += (1.1 + 4.4 * aw) * (0.7 + 0.6 * z) * dt;
+      const target = i >= wxPetNear ? smooth(0.4, 0.95, aw) : (i < want ? 1 : 0);
+      wxPA[i] += (target - wxPA[i]) * Math.min(1, dt * 1.7);
+    }
+  }
+  wxPetals(g, E, 0, wxPetNear, 0.9);
+}, 16);
+
+/* ---- fore: the few things that pass in front of the copy ---- */
+on('fore', (g, E) => {
+  if(E.still) return;
+  const rain = E.rain, B = E.bus;
+  if(rain > 0.01){
+    wxRain(g, E, 3, 4);                     // a few fat drops, close to the eye
+    // and the rain coming off her roof
+    if(B.vis){
+      g.strokeStyle = '#fdf4dd'; g.lineWidth = 1.2; g.lineCap = 'round';
+      for(let i = 0; i < 6; i++){
+        const tt = E.t * 0.0034 + i * 0.41, c = Math.floor(tt), a = tt - c;
+        let h = Math.sin((c + i * 17.31) * 12.9898) * 43758.5453; h -= Math.floor(h);
+        if(h > rain) continue;
+        let h2 = Math.sin((c + i * 5.77) * 78.233) * 12543.117; h2 -= Math.floor(h2);
+        const lx = -32 + h2 * 64;
+        const top = lx > -25 && lx < -2 ? -35.5 : lx > 0 && lx < 19 ? -33.5 : -26;
+        const up = Math.sin(a * 3.1416) * 5.5, out = 1 + a * 4.5;
+        g.globalAlpha = 0.5 * (1 - a);
+        g.beginPath();
+        busAt(lx - out * 0.3, top, wxPt);        g.moveTo(wxPt.x, wxPt.y - E.scroll);
+        busAt(lx - out, top - up, wxPt);         g.lineTo(wxPt.x, wxPt.y - E.scroll);
+        busAt(lx + out * 0.3, top, wxPt);        g.moveTo(wxPt.x, wxPt.y - E.scroll);
+        busAt(lx + out, top - up, wxPt);         g.lineTo(wxPt.x, wxPt.y - E.scroll);
+        g.stroke();
+      }
+    }
+  }
+  if(wxPetN > wxPetNear) wxPetals(g, E, wxPetNear, wxPetN, 0.5);
+}, 0);
 /* ---- [/wonder:weather] ---- */
 
 /* ---- [wonder:life] murmuration, fireflies, eyes at the tree-line ---- */
