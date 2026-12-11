@@ -6,6 +6,7 @@ import { createWorld } from "./world.js";
 import { initScroll } from "./scroll.js";
 import { initCinematic } from "./cinematic.js";
 import { initIntro } from "./intro.js";
+import { initExplore } from "./explore.js";
 import { initReveals, initScramble, setYear } from "./ui.js";
 import { initParallax } from "./parallax.js";
 import { SEATS, ACCESS, TELEGRAM_URL } from "./camper-content.js";
@@ -59,6 +60,8 @@ async function boot() {
   const cinematic = await initCinematic();
   const scroll = initScroll(world, { onProgress: (p) => cinematic.update(p) });
   const intro = initIntro({ lenis: scroll.lenis, world, auto: !/[?&]debug\b/.test(location.search) });
+  const explore = initExplore({ world, lenis: scroll.lenis });
+  if (explore && /[?&]debug\b/.test(location.search)) window.__explore = explore;
   initReveals(); initScramble(); initParallax(); revealSeats();
   loader.set(88);
   world.start();

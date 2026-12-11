@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Practitioner Taxonomy · Maloka Labs</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-deep: #0a0b0f;
+  --bg-card: #12131a;
+  --bg-card-hover: #181a24;
+  --bg-surface: #1a1b26;
+  --border: #1e2030;
+  --border-glow: #2a3050;
+  --text-primary: #e8e6e1;
+  --text-secondary: #ffffff;
+  --text-muted: #9b9db8;
+  --accent-warm: #e8a44a; --accent-warm-soft: rgba(232,164,74,0.12);
+  --accent-green: #4ae88a; --accent-green-soft: rgba(74,232,138,0.1);
+  --accent-violet: #8a6ae8; --accent-violet-soft: rgba(138,106,232,0.1);
+  --accent-coral: #e86a5c; --accent-coral-soft: rgba(232,106,92,0.1);
+  --accent-cyan: #4ac8e8; --accent-cyan-soft: rgba(74,200,232,0.1);
+  --accent-rose: #e84a8a; --accent-rose-soft: rgba(232,74,138,0.1);
+  --font-display: 'Instrument Serif', serif;
+  --font-body: 'DM Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--bg-deep); color:var(--text-secondary); font-family:var(--font-body); font-weight:300; line-height:1.7; overflow-x:hidden; }
+body::before {
+  content:''; position:fixed; top:-50%; left:-50%; width:200%; height:200%;
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(138,106,232,0.04) 0%, transparent 50%),
+    radial-gradient(ellipse at 70% 80%, rgba(232,164,74,0.03) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(74,232,138,0.02) 0%, transparent 60%);
+  pointer-events:none; z-index:0;
+}
+.container { max-width:1080px; margin:0 auto; padding:0 32px 40px; position:relative; z-index:1; }
+
+.tab-nav { position:sticky; top:0; z-index:100; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); background:rgba(10,11,15,0.92); border-bottom:1px solid var(--border); padding:0 32px; }
+.tab-scroll { display:flex; overflow-x:auto; scrollbar-width:none; max-width:1080px; margin:0 auto; }
+.tab-scroll::-webkit-scrollbar { display:none; }
+.tab { opacity:0.62; font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); padding:16px 20px; cursor:pointer; white-space:nowrap; border-bottom:2px solid transparent; transition:opacity .3s ease, border-color .3s ease; }
+.tab:hover { opacity:1; border-bottom-color:currentColor; }
+.tab.current { opacity:1; border-bottom-color:currentColor; }
+@media (max-width:700px){ .tab{ font-size:8px; padding:12px 14px; } .container{ padding:0 20px 32px; } }
+
+header { text-align:center; padding:44px 0 14px; opacity:0; animation:fadeUp .8s ease-out .2s forwards; }
+.header-eyebrow { font-family:var(--font-mono); font-size:11px; letter-spacing:3px; color:var(--accent-warm); margin-bottom:20px; }
+header h1 { font-family:var(--font-display); font-size:clamp(2.4rem,5vw,3.6rem); font-weight:400; line-height:1.2; color:var(--text-primary); margin-bottom:20px; }
+header h1 em { font-style:italic; color:var(--accent-warm); }
+.header-sub { font-size:16px; color:var(--text-secondary); max-width:680px; margin:0 auto 10px; line-height:1.8; }
+
+.guide-section { padding:48px 0 8px; opacity:0; transform:translateY(26px); transition:opacity .7s ease-out, transform .7s cubic-bezier(.22,1,.36,1); }
+.guide-section.revealed { opacity:1; transform:translateY(0); }
+#s-diamond { padding-top:4px; }
+.section-label { font-family:var(--font-mono); font-size:11px; letter-spacing:3px; text-transform:uppercase; margin-bottom:12px; }
+.section-title { font-family:var(--font-display); font-size:2rem; font-weight:400; color:var(--text-primary); margin-bottom:14px; }
+.section-title em { font-style:italic; }
+.section-desc { font-size:15px; line-height:1.85; color:var(--text-secondary); max-width:760px; margin-bottom:32px; }
+.divider { height:1px; background:linear-gradient(90deg,transparent,var(--border-glow),transparent); margin:40px 0 0; }
+.stat-badge { display:inline-block; font-family:var(--font-mono); font-size:13px; font-weight:500; padding:2px 8px; border-radius:4px; }
+.stat-badge.warm{background:var(--accent-warm-soft);color:var(--accent-warm);}
+.stat-badge.violet{background:var(--accent-violet-soft);color:var(--accent-violet);}
+.stat-badge.green{background:var(--accent-green-soft);color:var(--accent-green);}
+.stat-badge.coral{background:var(--accent-coral-soft);color:var(--accent-coral);}
+
+/* Diamond stage */
+.diamond-stage { display:grid; grid-template-columns:1.55fr 1fr; gap:24px; align-items:stretch; }
+.canvas-wrap { position:relative; background:var(--bg-card); border:1px solid var(--border); border-radius:16px; overflow:hidden; height:630px; cursor:grab; touch-action:none; }
+.canvas-wrap:active { cursor:grabbing; }
+.canvas-wrap canvas { display:block; }
+#tip { position:absolute; pointer-events:none; font-family:var(--font-mono); font-size:10px; letter-spacing:1px; color:var(--text-primary); background:rgba(10,11,15,0.9); border:1px solid var(--border-glow); border-radius:6px; padding:6px 10px; opacity:0; transition:opacity .15s ease; white-space:nowrap; z-index:5; }
+.canvas-controls { position:absolute; top:14px; left:0; right:0; display:flex; justify-content:center; flex-wrap:wrap; gap:6px; z-index:4; padding:0 12px; }
+.ctrl-btn { --ctrl:var(--text-primary); font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); background:rgba(18,19,26,0.85); border:1px solid var(--border); border-radius:6px; padding:7px 13px; cursor:pointer; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); transition:all .3s ease; user-select:none; }
+.ctrl-btn:hover { color:var(--ctrl); border-color:var(--ctrl); }
+.ctrl-btn.active { color:var(--ctrl); border-color:var(--ctrl); }
+.canvas-wrap::after { content:''; position:absolute; bottom:0; left:0; right:0; height:64px; background:linear-gradient(to top, rgba(18,19,26,0.92), rgba(18,19,26,0)); pointer-events:none; z-index:3; }
+.canvas-hint { position:absolute; bottom:16px; left:0; right:0; text-align:center; font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; color:#a8aac2; pointer-events:none; z-index:4; }
+
+/* Facet panel */
+.facet-panel { cursor:pointer; -webkit-tap-highlight-color:transparent; background:var(--bg-card); border:1px solid var(--border); border-radius:16px; padding:36px 32px; position:relative; display:flex; flex-direction:column; transition:all .3s ease; }
+.facet-panel::before { content:''; position:absolute; top:0; left:10%; right:10%; height:1px; z-index:2; background:linear-gradient(90deg,transparent,var(--fc,var(--accent-warm)),transparent); transition:background .6s ease; }
+.facet-panel::after { content:''; position:absolute; inset:0; z-index:0; pointer-events:none; border-radius:16px; opacity:.55; transition:opacity .4s ease, background .6s ease;
+  background:radial-gradient(120% 85% at 82% -14%, var(--t1,rgba(138,106,232,0.72)) 0%, var(--t2,rgba(138,106,232,0.32)) 32%, var(--t3,rgba(138,106,232,0.10)) 62%, transparent 90%); }
+.facet-panel > * { position:relative; z-index:1; }
+#fp-eyebrow { font-family:var(--font-mono); font-size:10px; letter-spacing:2.5px; margin-bottom:14px; color:var(--text-muted); }
+#fp-title { font-family:var(--font-display); font-size:1.7rem; font-weight:400; color:var(--text-primary); line-height:1.25; margin-bottom:10px; }
+#fp-sub { font-family:var(--font-mono); font-size:9.5px; letter-spacing:1.5px; color:var(--text-muted); margin-bottom:18px; }
+#fp-desc { font-size:14px; line-height:1.85; color:var(--text-secondary); flex:1; }
+#fp-context { font-family:var(--font-mono); font-size:11px; color:var(--text-muted); padding:12px 16px; background:var(--bg-surface); border:1px solid var(--border); border-radius:8px; margin-top:16px; line-height:1.7; display:none; }
+#fp-context em { color:var(--text-secondary); font-style:italic; }
+#fp-action { margin-top:24px; display:flex; flex-wrap:wrap; gap:8px; }
+.fp-btn { font-family:var(--font-mono); font-size:10px; letter-spacing:2px; text-transform:uppercase; padding:12px 18px; border-radius:8px; border:1px solid var(--border-glow); background:var(--bg-surface); color:var(--text-muted); cursor:default; display:inline-block; transition:all .3s ease; }
+.fp-btn.status { border-color:var(--fc,var(--accent-green)); background:var(--t3,rgba(74,232,138,0.14)); color:var(--fc-text,var(--accent-green)); }
+.fp-btn.ghost { border-color:var(--border); background:transparent; color:var(--text-muted); cursor:pointer; }
+.fp-btn.ghost:hover { color:var(--text-primary); border-color:var(--border-glow); }
+#fp-hint { font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; color:var(--text-muted); margin-top:12px; }
+
+/* Legend */
+.legend { display:flex; flex-wrap:wrap; gap:12px; margin-top:20px; font-family:var(--font-mono); font-size:9.5px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); align-items:center; }
+.legend .dot { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:7px; vertical-align:middle; transform:rotate(45deg); }
+
+/* Ledger grid */
+.facet-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.facet-item { opacity:0; transform:translateY(18px); transition:opacity .6s ease-out, transform .6s cubic-bezier(.22,1,.36,1), background .3s ease, border-color .3s ease, box-shadow .3s ease; display:flex; gap:16px; background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:22px; cursor:pointer; position:relative; overflow:hidden; border-left:3px solid var(--fc,var(--border)); scroll-margin-top:80px; }
+.facet-item.dealt { opacity:1; transform:translateY(0); }
+.facet-item.dealt:hover, .facet-item.dealt.active { transform:none; }
+.facet-item::after { content:''; position:absolute; inset:0; z-index:0; pointer-events:none; opacity:.42; transition:opacity .45s ease;
+  background:linear-gradient(100deg, var(--t1,rgba(138,106,232,0.55)) 0%, var(--t2,rgba(138,106,232,0.22)) 32%, var(--t3,rgba(138,106,232,0.07)) 60%, transparent 86%); }
+.facet-item.t-spend::after { opacity:.68; }
+.facet-item > * { position:relative; z-index:1; }
+@media (hover:hover) and (pointer:fine) {
+  .facet-item:hover { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--fc,var(--border-glow)), 0 0 34px var(--t2,rgba(138,106,232,0.46)), 0 14px 40px rgba(0,0,0,0.5); }
+  .facet-item:hover::after { opacity:1; }
+  .facet-item:hover .facet-name { color:#ffffff; }
+  .facet-item:hover .facet-num { background:var(--fc,var(--border-glow)) !important; color:#0a0b0f !important; }
+}
+.facet-item.flash { animation:cardFlash 1.6s ease-out forwards; }
+@keyframes cardFlash { 0%{background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 3px var(--t2,rgba(138,106,232,0.46));} 35%{background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--t3,rgba(138,106,232,0.18));} 100%{background:var(--bg-card); border-color:var(--border); box-shadow:none;} }
+.facet-item.active { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--fc,var(--border-glow)), 0 0 34px var(--t2,rgba(138,106,232,0.46)), 0 14px 40px rgba(0,0,0,0.5); }
+.facet-item.active::after { opacity:1; }
+.facet-item.active .facet-name { color:#ffffff; }
+.facet-item.active .facet-num { background:var(--fc,var(--border-glow)) !important; color:#0a0b0f !important; }
+.facet-num { transition:background .35s ease, color .35s ease; font-family:var(--font-mono); font-size:12px; font-weight:500; min-width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.facet-num.green{background:var(--accent-green-soft);color:var(--accent-green);}
+.facet-num.warm{background:var(--accent-warm-soft);color:var(--accent-warm);}
+.facet-num.violet{background:var(--accent-violet-soft);color:var(--accent-violet);}
+.facet-num.coral{background:var(--accent-coral-soft);color:var(--accent-coral);}
+.facet-body { flex:1; min-width:0; }
+.facet-top { display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:4px; }
+.facet-name { transition:color .35s ease; font-family:var(--font-display); font-size:1.15rem; color:var(--text-primary); line-height:1.3; }
+.facet-sub { font-family:var(--font-mono); font-size:8.5px; letter-spacing:1.2px; color:var(--text-muted); margin-bottom:8px; }
+.facet-desc { font-size:13px; line-height:1.7; color:var(--text-secondary); }
+.facet-context { font-family:var(--font-mono); font-size:11px; color:var(--text-muted); padding:10px 14px; background:var(--bg-surface); border:1px solid var(--border); border-radius:7px; margin-top:10px; line-height:1.65; }
+.facet-context em { color:var(--text-secondary); font-style:italic; }
+.chip { font-family:var(--font-mono); font-size:8.5px; letter-spacing:1px; padding:3px 8px; border-radius:4px; white-space:nowrap; flex-shrink:0; }
+.chip.locked { background:var(--accent-green-soft); color:var(--accent-green); }
+.chip.tbd { background:var(--accent-cyan-soft); color:var(--accent-cyan); }
+.chip.placeholder { background:var(--accent-warm-soft); color:var(--accent-warm); }
+.chip.flagged { background:var(--accent-coral-soft); color:var(--accent-coral); border:1px solid var(--accent-coral); }
+
+footer { border-top:1px solid var(--border); margin-top:40px; padding:48px 0; text-align:center; }
+.footer-text { font-family:var(--font-mono); font-size:11px; letter-spacing:2px; color:var(--accent-warm); margin-bottom:12px; }
+.footer-tagline { font-family:var(--font-display); font-size:1.3rem; font-style:italic; color:var(--text-secondary); }
+.footer-note { font-family:var(--font-mono); font-size:10px; color:var(--text-muted); margin-top:18px; letter-spacing:.5px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
+  .guide-section { opacity:1; transform:none; }
+  .facet-item { opacity:1; transform:none; }
+  header { opacity:1; }
+}
+@keyframes fadeUp { from{opacity:0; transform:translateY(20px);} to{opacity:1; transform:translateY(0);} }
+
+@media (max-width:700px) {
+  .diamond-stage { grid-template-columns:1fr; }
+  .canvas-wrap { height:468px; }
+  .ctrl-btn { font-size:8px; padding:6px 9px; letter-spacing:1px; }
+  .canvas-controls { gap:4px; top:10px; }
+  .facet-grid { grid-template-columns:1fr; }
+  .facet-item { padding:18px; }
+  header { padding:64px 0 36px; }
+}
+
+/* Drawer */
+#drawer-backdrop { position:fixed; inset:0; background:rgba(10,11,15,0.72); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); opacity:0; pointer-events:none; transition:opacity .35s ease; z-index:200; }
+#drawer-backdrop.open { opacity:1; pointer-events:auto; }
+#drawer { position:fixed; top:0; right:0; bottom:0; width:min(640px, 94vw); background:var(--bg-deep); border-left:1px solid var(--border-glow); transform:translateX(104%); transition:transform .42s cubic-bezier(.22,1,.36,1); z-index:201; display:flex; flex-direction:column; box-shadow:-30px 0 80px rgba(0,0,0,.6); }
+#drawer.open { transform:translateX(0); }
+#drawer::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,transparent,var(--fc,var(--accent-warm)),transparent); z-index:2; }
+.drawer-head { padding:28px 32px 20px; border-bottom:1px solid var(--border); position:relative; flex-shrink:0; }
+.drawer-head::after { content:''; position:absolute; inset:0; pointer-events:none; opacity:.5; background:radial-gradient(120% 90% at 90% -20%, var(--t2,rgba(138,106,232,0.3)) 0%, transparent 70%); }
+.drawer-head > * { position:relative; z-index:1; }
+.drawer-eyebrow { font-family:var(--font-mono); font-size:9.5px; letter-spacing:2.5px; color:var(--fc-text,var(--text-muted)); margin-bottom:10px; }
+.drawer-title { font-family:var(--font-display); font-size:1.7rem; font-weight:400; color:var(--text-primary); line-height:1.2; padding-right:48px; }
+.drawer-meta { font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; color:var(--text-muted); margin-top:10px; }
+.drawer-close { position:absolute; top:22px; right:22px; z-index:3; width:36px; height:36px; border-radius:10px; border:1px solid var(--border); background:var(--bg-card); color:var(--text-muted); font-family:var(--font-mono); font-size:14px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all .25s ease; }
+.drawer-close:hover { color:var(--text-primary); border-color:var(--border-glow); }
+.drawer-body { overflow-y:auto; padding:24px 32px 56px; flex:1; scrollbar-width:thin; scrollbar-color:var(--border-glow) transparent; }
+.md-notice { font-family:var(--font-body); font-size:13.5px; line-height:1.75; color:var(--text-secondary); background:var(--accent-coral-soft); border:1px solid var(--accent-coral); border-left:3px solid var(--accent-coral); border-radius:10px; padding:16px 20px; margin-bottom:22px; }
+.md-notice strong { color:var(--accent-coral); }
+.md-card { background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:22px 24px; margin-bottom:14px; }
+.md-card h2 { font-family:var(--font-mono); font-size:10px; letter-spacing:2.5px; text-transform:uppercase; color:var(--fc-text,var(--accent-warm)); margin-bottom:12px; font-weight:500; }
+.md-card p { font-size:14px; line-height:1.8; color:var(--text-secondary); margin-bottom:12px; }
+.md-card p:last-child { margin-bottom:0; }
+.md-card ul, .md-card ol { padding-left:20px; margin:4px 0 12px; }
+.md-card li { font-size:13.5px; line-height:1.75; color:var(--text-secondary); margin-bottom:6px; }
+.md-card strong { color:var(--text-primary); font-weight:500; }
+.md-card em { color:var(--text-primary); }
+.md-card code { font-family:var(--font-mono); font-size:12px; background:var(--bg-surface); padding:1px 5px; border-radius:4px; }
+.md-card table { width:100%; border-collapse:collapse; margin:8px 0 14px; font-size:12.5px; }
+.md-card th { font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); text-align:left; padding:8px 10px; border-bottom:1px solid var(--border-glow); }
+.md-card td { padding:9px 10px; border-bottom:1px solid var(--border); color:var(--text-secondary); vertical-align:top; line-height:1.55; }
+.md-card tr:last-child td { border-bottom:none; }
+.read-more { font-family:var(--font-mono); font-size:8.5px; letter-spacing:1.5px; text-transform:uppercase; color:var(--fc-text,var(--text-muted)); margin-top:12px; display:inline-block; cursor:pointer; border-bottom:1px solid transparent; transition:border-color .25s ease; }
+.read-more:hover { border-bottom-color:currentColor; }
+.fp-btn.primary { border-color:var(--fc,var(--accent-green)); background:var(--fc,var(--accent-green)); color:#0a0b0f; cursor:pointer; font-weight:500; }
+.fp-btn.primary:hover { filter:brightness(1.1); }
+@media (max-width:700px){ .drawer-head{padding:22px 20px 16px;} .drawer-body{padding:18px 20px 48px;} .drawer-title{font-size:1.4rem;} }
+</style>
+</head>
+<body>
+
+<nav class="tab-nav">
+  <div class="tab-scroll">
+    <span class="tab" data-section="s-diamond" style="color:var(--accent-coral)" onclick="jumpToSection('s-diamond')">The Diamond</span>
+    <span class="tab" data-section="s-earn" style="color:var(--accent-green)" onclick="jumpToSection('s-earn')">Identity 01–08</span>
+    <span class="tab" data-section="s-spend" style="color:var(--accent-warm)" onclick="jumpToSection('s-spend')">Architecture 09–16</span>
+    <span class="tab" data-section="s-graduate" style="color:var(--accent-violet)" onclick="jumpToSection('s-graduate')">Horizon 17–24</span>
+    <span class="tab" data-section="s-appendix" style="color:var(--accent-cyan)" onclick="jumpToSection('s-appendix')">Appendix</span>
+  </div>
+</nav>
+
+<div class="container">
+
+  <header>
+    <div class="header-eyebrow">MALOKA LABS · GOOD VYBE OCTAGON · TAXONOMY CUT</div>
+    <h1>The Practitioner <em>Taxonomy</em></h1>
+    <p class="header-sub">Twenty-four facets of the eight-tier Good Vybe Octagon – Identity, Architecture and Horizon – cut into a single interactive diamond.</p>
+  </header>
+
+  <!-- ════ THE DIAMOND ════ -->
+  <section class="guide-section" id="s-diamond">
+    <div class="diamond-stage">
+      <div class="canvas-wrap" id="canvas-wrap">
+        <div id="tip"></div>
+        <div class="canvas-controls">
+          <span class="ctrl-btn active" data-view="free" onclick="setView('free',this)">All</span>
+          <span class="ctrl-btn" data-view="earn" style="--ctrl:var(--accent-green)" onclick="setView('earn',this)">Identity</span>
+          <span class="ctrl-btn" data-view="spend" style="--ctrl:var(--accent-warm)" onclick="setView('spend',this)">Architecture</span>
+          <span class="ctrl-btn" data-view="graduate" style="--ctrl:var(--accent-violet)" onclick="setView('graduate',this)">Horizon</span>
+          <span class="ctrl-btn active" id="spin-btn" onclick="toggleSpin(this)">Spin</span>
+        </div>
+        <div class="canvas-hint">DRAG TO ROTATE · TAP A FACET · READ IT IN THE DRAWER</div>
+      </div>
+      <div class="facet-panel" id="facet-panel">
+        <div id="fp-eyebrow">THE PRACTITIONER TAXONOMY</div>
+        <div id="fp-title">Choose a facet</div>
+        <div id="fp-sub">24 FACETS · 3 BANDS</div>
+        <div id="fp-desc">Tap any facet on the diamond to see what it carries, then read the full facet in the drawer.</div>
+        <div id="fp-context"></div>
+        <div id="fp-action"></div>
+        <div id="fp-hint"></div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <span><span class="dot" style="background:linear-gradient(135deg,#78f0b8,#2ab868)"></span>IDENTITY · CROWN</span>
+      <span><span class="dot" style="background:linear-gradient(135deg,#f0c078,#c8842a)"></span>ARCHITECTURE · BELT</span>
+      <span><span class="dot" style="background:linear-gradient(135deg,#b0a0f0,#5b4abf)"></span>HORIZON · FOUNDATION</span>
+      <span><span class="dot" style="background:linear-gradient(135deg,#f5988a,#c8482e)"></span>FLAGGED / WEAKEST LINK</span>
+    </div>
+    <div class="section-desc" style="margin-top:20px;">Every facet is part of the Good Vybe Octagon – the eight kinds of practitioner who can build an AI-Twin on Maloka's infrastructure, from Gurus to Elders. Colour marks its band; the crown, the belt and the foundation are simply where each band sits on the diamond, not a ranking. <strong style="color:var(--text-primary);">Seventeen facets are locked, five are TBD and two are placeholders awaiting fuller development.</strong> The octagon is a designed architecture, not eight tiers at equal readiness: Gurus are live in pilot and the other seven tiers have a locked identity and little operational detail yet. The Horizon band says so plainly. The Appendix holds a founding conviction, an accreditation matrix still to be completed, and the internal register of open decisions.</div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ EARN ════ -->
+  <section class="guide-section" id="s-earn">
+    <div class="section-label" style="color:var(--accent-green);">01 · The Crown · Facets 01–08</div>
+    <div class="section-title">The <em style="color:var(--accent-green);">Identity</em> band</div>
+    <div class="section-desc">What each tier is. It opens with the Practitioner Guarantee, the one promise that holds for all eight, then walks the arc from body to legacy. <span class="stat-badge green">8 locked</span></div>
+    <div class="facet-grid" id="grid-earn"></div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ SPEND ════ -->
+  <section class="guide-section" id="s-spend">
+    <div class="section-label" style="color:var(--accent-warm);">02 · The Belt · Facets 09–16</div>
+    <div class="section-title">The <em style="color:var(--accent-warm);">Architecture</em> band</div>
+    <div class="section-desc">What every tier shares: the constitution, the twinning method, the revenue floor, the weight of governance and the safeguarding fences. <span class="stat-badge warm">6 locked</span> <span class="stat-badge violet">2 TBD</span></div>
+    <div class="facet-grid" id="grid-spend"></div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ GRADUATE ════ -->
+  <section class="guide-section" id="s-graduate">
+    <div class="section-label" style="color:var(--accent-violet);">03 · Foundation · Facets 17–24</div>
+    <div class="section-title">The <em style="color:var(--accent-violet);">Horizon</em> band</div>
+    <div class="section-desc">Where each tier leads: the doors it opens, the beachhead that proves the model, and the honest map of which tiers are ready. <span class="stat-badge green">3 locked</span> <span class="stat-badge violet">3 TBD</span> <span class="stat-badge warm">2 placeholder</span></div>
+    <div class="facet-grid" id="grid-graduate"></div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ APPENDIX ════ -->
+  <section class="guide-section" id="s-appendix">
+    <div class="section-label" style="color:var(--accent-cyan);">Appendix · Held off the stone</div>
+    <div class="section-title">Three things that are <em style="color:var(--accent-cyan);">not</em> facets</div>
+    <div class="section-desc">A founding conviction, a matrix still to be completed, and the register of everything still to decide. None is a mechanic, so none belongs on the stone.</div>
+
+    <div class="facet-item dealt" style="--fc:#4ac8e8;cursor:default;">
+      <div class="facet-num" style="background:var(--accent-cyan-soft);color:var(--accent-cyan)">A</div>
+      <div class="facet-body">
+        <div class="facet-top"><span class="facet-name">The Godard Thesis</span><span class="chip locked">CONVICTION</span></div>
+        <div class="facet-sub">THE AI-SENSEI ARGUMENT · FOUNDING CONVICTION</div>
+        <div class="facet-desc">Credible messengers are among the most valuable and least used resources in public life. Lived experience is a form of expertise, and constitutional governance turns it into a practice that can be trusted and paid.</div>
+        <div class="facet-context">The fuller source text is not in this cut and should replace the summary before external use.</div>
+        <span class="read-more" style="--fc-text:#4ac8e8" onclick="openDrawer('A')">Read the appendix –</span>
+      </div>
+    </div>
+
+    <div class="facet-item dealt" style="--fc:#e86a5c;cursor:default;">
+      <div class="facet-num" style="background:var(--accent-coral-soft);color:var(--accent-coral)">B</div>
+      <div class="facet-body">
+        <div class="facet-top"><span class="facet-name">Per-Tier Accreditation Matrix</span><span class="chip tbd">TO COMPLETE</span></div>
+        <div class="facet-sub">REGULATORY AND PROFESSIONAL REQUIREMENTS · CROSS-CUTTING</div>
+        <div class="facet-desc">Which bodies recognise each kind of practitioner, what qualification the tier requires, who supervises, and how a complaint is handled. Gurus are partly set; the other seven tiers are open.</div>
+        <span class="read-more" style="--fc-text:#e86a5c" onclick="openDrawer('B')">Read the appendix –</span>
+      </div>
+    </div>
+
+    <div class="facet-item dealt" style="--fc:#8a6ae8;cursor:default;">
+      <div class="facet-num" style="background:var(--accent-violet-soft);color:var(--accent-violet)">C</div>
+      <div class="facet-body">
+        <div class="facet-top"><span class="facet-name">Decisions &amp; Rulings</span><span class="chip tbd">INTERNAL</span></div>
+        <div class="facet-sub">CANONICAL REGISTER · STRIP BEFORE EXTERNAL USE</div>
+        <div class="facet-desc">Every open decision and legal ruling for the diamond, ordered by the gate it must clear: before launch of a tier, before partner decks, or later.</div>
+        <div class="facet-context">Twenty items, two of them closed. Stripped before any external use.</div>
+        <span class="read-more" style="--fc-text:#8a6ae8" onclick="openDrawer('C')">Read the appendix –</span>
+      </div>
+    </div>
+    <div class="divider"></div>
+  </section>
+
+  <footer>
+    <div class="footer-text">The Practitioner Taxonomy · Maloka Labs · London · October 2026</div>
+    <div class="footer-tagline">The Wellness Intelligence Company</div>
+    <div class="footer-note" style="margin-top:14px;color:var(--text-secondary);">Rough cut by deBrus &amp; Zen Skunkworks Dept.</div>
+    <div class="footer-note">Appendix C is an internal register and is stripped before any external use</div>
+  </footer>
+
+</div>
+
+
+<div id="drawer-backdrop" onclick="closeDrawer()"></div>
+<aside id="drawer" aria-hidden="true">
+  <div class="drawer-head">
+    <button class="drawer-close" onclick="closeDrawer()" aria-label="Close">×</button>
+    <div class="drawer-eyebrow" id="dr-eyebrow"></div>
+    <div class="drawer-title" id="dr-title"></div>
+    <div class="drawer-meta" id="dr-meta"></div>
+  </div>
+  <div class="drawer-body" id="dr-body"></div>
+</aside>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ══ Facet colours — tonal variation within each band ═══════════════
+const FACET_COLOURS = {
+  // Earn — green spectrum (crown)
+  1:"#5af0a0", 2:"#3ec880", 3:"#78f0b8", 4:"#2ab868",
+  5:"#60e8a8", 6:"#48d090", 7:"#88f0c0", 8:"#34c078",
+  // Spend — gold spectrum (belt)
+  9:"#f0c078", 10:"#e2ae52", 11:"#f7d68e", 12:"#caa136",
+  13:"#ecc470", 14:"#dab146", 15:"#f2ce66", 16:"#e8bc5e",
+  // Graduate — violet spectrum (foundation)
+  17:"#9f8fef", 18:"#7660ce", 19:"#b0a0f0", 20:"#6a5acd",
+  21:"#8a78e0", 22:"#9b8af0", 23:"#7050c0", 24:"#a892f0"
+};
+const hexInt = h => parseInt(h.slice(1), 16);
+function textTone(hex, bg) {
+  bg = bg || [0x12,0x13,0x1a];
+  const rgb = [1,3,5].map(i => parseInt(hex.slice(i,i+2),16));
+  const lum = c => { const s = c.map(v => { v/=255; return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4); }); return 0.2126*s[0]+0.7152*s[1]+0.0722*s[2]; };
+  const bgL = lum(bg);
+  const ratio = c => { const a=lum(c), hi=Math.max(a,bgL), lo=Math.min(a,bgL); return (hi+0.05)/(lo+0.05); };
+  let out = rgb;
+  for (let m=0; m<=1.001 && ratio(out)<4.5; m+=0.04) out = rgb.map(v => Math.round(v+(255-v)*m));
+  return "#"+out.map(v=>v.toString(16).padStart(2,"0")).join("");
+}
+
+const TIERS = {
+  earn:     { label:"IDENTITY · THE CROWN",     css:"var(--accent-green)"  },
+  spend:    { label:"ARCHITECTURE · THE BELT",         css:"var(--accent-warm)"   },
+  graduate: { label:"HORIZON · FOUNDATION",    css:"var(--accent-violet)" }
+};
+
+// ══ Facet data ══════════════════════════════════════════════════════
+const FACETS = [
+ {
+  "n": 1,
+  "tier": "earn",
+  "name": "The Practitioner Guarantee",
+  "sub": "THE UNCONDITIONAL PROMISE · DIGNITY BEFORE EFFORT",
+  "status": "locked",
+  "desc": "Before a practitioner has done anything, five things are theirs: an 80% revenue floor, consent as the gate for their voice and method, a ProtoTwin that deletes itself after thirty days unless they sign, the right to leave with their relationships, and a twin that always says what it is.",
+  "context": "80/20 is locked and 85/15 is the stated aspiration. Ownership terms stay off the stone (Appendix C)."
+ },
+ {
+  "n": 2,
+  "tier": "earn",
+  "name": "Good Vybe Gurus",
+  "sub": "WELLNESS PRACTITIONERS · THE FOUNDING COHORT",
+  "status": "locked",
+  "desc": "Practitioners across ten wellness verticals. A Guru's twin carries their method and voice and works with their followers between sessions. The only tier that is real today: onboarding journey, tickets, landing page and a live pilot."
+ },
+ {
+  "n": 3,
+  "tier": "earn",
+  "name": "Good Vybe Tutors",
+  "sub": "EDUCATORS · THE BRaiNERY BRIDGE",
+  "status": "locked",
+  "desc": "Teachers and educators in alternative and formal settings. The tier closest to BRaiNERY and the lightest in regulatory weight.",
+  "context": "Identity and economics locked; operational detail to come."
+ },
+ {
+  "n": 4,
+  "tier": "earn",
+  "name": "Good Vybe Therapists",
+  "sub": "CERTIFIED CLINICIANS · THE REGULATED TIER",
+  "status": "locked",
+  "desc": "Certified clinicians working within professional frameworks. The twin extends the practitioner between sessions. It is not a therapist and does not diagnose.",
+  "context": "Identity and economics locked; the scope of a clinician's twin is the open design question."
+ },
+ {
+  "n": 5,
+  "tier": "earn",
+  "name": "Good Vybe Councillors",
+  "sub": "SOCIAL WORKERS AND COMMUNITY HEALTH WORKERS",
+  "status": "locked",
+  "desc": "Two professions that meet where a person needs help finding help: registered social workers with statutory powers, and frontline community health workers. A twin never carries out a statutory function.",
+  "context": "Identity and economics locked; operational detail to come."
+ },
+ {
+  "n": 6,
+  "tier": "earn",
+  "name": "Good Vybe Mentors",
+  "sub": "CREDIBLE MESSENGERS · CODENAME AI-SENSEI",
+  "status": "locked",
+  "desc": "People whose lived experience, often of the justice system, becomes a constitutionally governed practice. The tier that turns a wellness platform into infrastructure for reintegration.",
+  "context": "Liability for a twin that answers out of hours is unresolved."
+ },
+ {
+  "n": 7,
+  "tier": "earn",
+  "name": "Good Vybe Chaplains",
+  "sub": "SPIRITUAL AND PASTORAL CARE · NON-DENOMINATIONAL",
+  "status": "locked",
+  "desc": "A listening presence at moments of loss, doubt or decision, without a requirement of denomination. A Chaplain's twin never offers guidance that depends on adopting a belief.",
+  "context": "Identity locked; accrediting bodies still to be identified."
+ },
+ {
+  "n": 8,
+  "tier": "earn",
+  "name": "Good Vybe Stewards and Elders",
+  "sub": "LIVELIHOOD AND LEGACY · THE OCTAGON CLOSES",
+  "status": "locked",
+  "desc": "Stewards offer financial wellness to lift the money worry that drives so much poor health. Elders share intergenerational wisdom with younger generations. Two tiers on one card here; they separate in the Horizon band."
+ },
+ {
+  "n": 9,
+  "tier": "spend",
+  "name": "The Doxa",
+  "sub": "THE CONSTITUTION · WHAT HOLDS ACROSS ALL EIGHT",
+  "status": "locked",
+  "desc": "A published constitution that states what a twin will do, what it will refuse and who answers when it fails. GaiA enforces it; Proof-of-Love attests to compliance; the arrangement is designed to be independently auditable.",
+  "context": "Per-tier requirements are extrapolated from the Guru model."
+ },
+ {
+  "n": 10,
+  "tier": "spend",
+  "name": "AI-Twinning Infrastructure",
+  "sub": "ONE METHOD FOR EVERY TIER",
+  "status": "locked",
+  "desc": "A practitioner's material becomes a Seed File, a ProtoTwin and, once a deal is signed, a live twin inside the GaiA harness. The same architecture serves all eight tiers."
+ },
+ {
+  "n": 11,
+  "tier": "spend",
+  "name": "The 80/20 Split",
+  "sub": "HOW THE GUARANTEE WORKS",
+  "status": "locked",
+  "desc": "At launch the practitioner keeps 80% of net subscription revenue; the other 20% is 10% commission, 7% operations and research, and 3% payment-rail charges. The aspiration at scale is 85/15."
+ },
+ {
+  "n": 12,
+  "tier": "spend",
+  "name": "Constitutional Weight",
+  "sub": "GOVERNANCE THAT RISES WITH VULNERABILITY",
+  "status": "locked",
+  "desc": "The more vulnerable the people a tier serves, the heavier its constitutional requirements. One constitution serves eight tiers without lowering the floor for the most vulnerable."
+ },
+ {
+  "n": 13,
+  "tier": "spend",
+  "name": "The Dual Register",
+  "sub": "TWO NAMES FOR EVERY TIER",
+  "status": "locked",
+  "desc": "The public name is Good Vybe plus the tier. The architecture name is AI plus the tier, for the class of twin. Mentors also carry the codename AI-Sensei."
+ },
+ {
+  "n": 14,
+  "tier": "spend",
+  "name": "Safeguarding as Architecture",
+  "sub": "INDEPENDENT FENCES · EACH NAMED FOR WHAT IT CATCHES",
+  "status": "tbd",
+  "desc": "The practitioner, the harness, the audit, the hold and the thirty-day window: five independent fences, each catching a different failure. Per-tier additions are still to be designed.",
+  "context": "Independent outside review is planned and not yet commissioned."
+ },
+ {
+  "n": 15,
+  "tier": "spend",
+  "name": "The WellFi Rails",
+  "sub": "SHARED ECONOMIC INFRASTRUCTURE",
+  "status": "tbd",
+  "desc": "One set of economic rails for every tier: Good Vybe points, the revenue split and WellFi pathways. Pensions and benefits sit on the same rails and are at concept stage."
+ },
+ {
+  "n": 16,
+  "tier": "spend",
+  "name": "The Dan Mirror",
+  "sub": "EIGHT STEPS FOR A PERSON · EIGHT TIERS FOR THE ECOSYSTEM",
+  "status": "locked",
+  "desc": "The Dan System gives each practitioner an eight-fold progression of their own, mirroring the ecosystem's eight tiers.",
+  "context": "Step names come from the Dan System paper and are to be added before partners see this facet."
+ },
+ {
+  "n": 17,
+  "tier": "graduate",
+  "name": "Partnership Corridors",
+  "sub": "THE DOORS EACH TIER OPENS",
+  "status": "tbd",
+  "desc": "Each tier has institutions that would value it, from wellness bodies to divinity schools to ageing research. A working map, not yet a pipeline."
+ },
+ {
+  "n": 18,
+  "tier": "graduate",
+  "name": "The Gurus Beachhead",
+  "sub": "WHY GURUS GO FIRST",
+  "status": "locked",
+  "desc": "A willing, consenting cohort and the least sensitive information in the octagon. What the launch proves for every later tier: a method can become a twin, the harness holds, the split works and the audit is credible."
+ },
+ {
+  "n": 19,
+  "tier": "graduate",
+  "name": "The Mentors Thesis",
+  "sub": "THE MARGIN HOLDS THE NOTEBOOK",
+  "status": "locked",
+  "desc": "The civilisational argument: people at society's edge carry knowledge others lack, and a credible, governed practice gives them a way back into working life.",
+  "context": "Figures belong in a cited annex before external use."
+ },
+ {
+  "n": 20,
+  "tier": "graduate",
+  "name": "The Chaplains Bridge",
+  "sub": "SPIRITUALITY WITHOUT DOGMA",
+  "status": "placeholder",
+  "desc": "A corridor to divinity schools and hospital chaplaincy, aiming at a standard for non-denominational care that different traditions can recognise.",
+  "context": "No conversation has begun."
+ },
+ {
+  "n": 21,
+  "tier": "graduate",
+  "name": "The Stewards Loop",
+  "sub": "FINANCIAL STRESS AS THE UPSTREAM DRIVER",
+  "status": "tbd",
+  "desc": "Practitioners earn under the Guarantee, Stewards help them and their communities understand what that income can do, and WellFi pathways carry the benefit onward."
+ },
+ {
+  "n": 22,
+  "tier": "graduate",
+  "name": "The Elders Corridor",
+  "sub": "LONGEVITY AND CONNECTION ACROSS GENERATIONS",
+  "status": "placeholder",
+  "desc": "A corridor toward research and programmes on longevity, elder technology and intergenerational connection.",
+  "context": "No partner has been approached."
+ },
+ {
+  "n": 23,
+  "tier": "graduate",
+  "name": "Readiness and Sequencing",
+  "sub": "WHICH TIERS ARE READY",
+  "status": "tbd",
+  "desc": "Gurus are live in pilot. The other seven have a locked identity and need specific answers before they can follow. A proposed order is on the table, not yet ruled on."
+ },
+ {
+  "n": 24,
+  "tier": "graduate",
+  "name": "The Complete Model",
+  "sub": "BODY TO LEGACY · THE DOOR",
+  "status": "locked",
+  "desc": "Body, mind, clinical care, social support, lived experience, spirit, livelihood, legacy. A person can meet the octagon at any point and be carried through the rest, and the door leads to the wider ecosystem."
+ }
+];
+
+const STATUS_LABEL = { locked:"LOCKED", tbd:"TBD", placeholder:"PLACEHOLDER", flagged:"FLAGGED" };
+const STATUS_HINT = {
+  locked:"LOCKED — FULLY RESOLVED",
+  tbd:"MECHANISM TO BE DEFINED",
+  placeholder:"PLACEHOLDER — NEEDS FULL DEVELOPMENT",
+  flagged:"FLAGGED — SEE NOTE BELOW"
+};
+
+// ══ Active surface — one panel/card lit at a time ═══════════════════
+const SURFACES = ".facet-panel, .facet-item";
+function setActiveSurface(el) {
+  document.querySelectorAll(SURFACES).forEach(s => { if (s !== el) s.classList.remove("active"); });
+  if (el) el.classList.add("active");
+}
+
+function tintVars(hex, el) {
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  const set = (k,a) => el.style.setProperty(k, `rgba(${r},${g},${b},${a})`);
+  set("--t1",0.92); set("--t2",0.46); set("--t3",0.18); set("--t4",0.07);
+}
+function paintCardTints() {
+  document.querySelectorAll(".facet-item[data-n]").forEach(el => {
+    const n = parseInt(el.getAttribute("data-n"),10);
+    const c = FACET_COLOURS[n];
+    if (c) { el.style.setProperty("--fc", c); el.style.setProperty("--fc-text", textTone(c)); tintVars(c, el); }
+  });
+}
+
+// ══ Helpers ══════════════════════════════════════════════════════
+const pad = n => String(n).padStart(2,"0");
+const clampNum = (v,a,b) => Math.max(a, Math.min(b,v));
+
+// ══ Three.js — the 24-facet diamond ══════════════════════════════
+const wrap = document.getElementById("canvas-wrap");
+const tip = document.getElementById("tip");
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+let camZ = 7.9;
+camera.position.set(0, -0.04, camZ);
+
+const renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setClearColor(0x000000, 0);
+wrap.appendChild(renderer.domElement);
+
+scene.add(new THREE.AmbientLight(0x8890aa, 0.42));
+const dl = new THREE.DirectionalLight(0xffffff, 0.55); dl.position.set(5,8,6); scene.add(dl);
+const pv = new THREE.PointLight(0x4ae88a, 0.55, 40); pv.position.set(-7,2,5); scene.add(pv);
+const pw = new THREE.PointLight(0xe8a44a, 0.5, 40); pw.position.set(6,-5,4); scene.add(pw);
+const orbitLight = new THREE.PointLight(0xffffff, 0.22, 30); orbitLight.position.set(5,0,5); scene.add(orbitLight);
+
+const R = 1.72, BH = 0.52, P = 1.55;
+const upper = [], lower = [];
+for (let i=0; i<8; i++){
+  const a = (i/8)*Math.PI*2 + Math.PI/8;
+  upper.push(new THREE.Vector3(Math.cos(a)*R, BH, Math.sin(a)*R));
+  lower.push(new THREE.Vector3(Math.cos(a)*R, -BH, Math.sin(a)*R));
+}
+const apexTop = new THREE.Vector3(0, BH+P, 0);
+const apexBot = new THREE.Vector3(0, -BH-P, 0);
+
+const diamond = new THREE.Group();
+const meshByN = {};
+const facetMeshes = [];
+
+function triGeom(points) {
+  const tri = points.length === 3 ? points : [points[0],points[1],points[2],points[0],points[2],points[3]];
+  const pos = new Float32Array(tri.length*3);
+  tri.forEach((p,i) => { pos[i*3]=p.x; pos[i*3+1]=p.y; pos[i*3+2]=p.z; });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(pos,3));
+  g.computeVertexNormals();
+  return g;
+}
+function buildFacet(points, facet) {
+  const geom = triGeom(points);
+  const own = hexInt(FACET_COLOURS[facet.n]);
+  const mat = new THREE.MeshPhongMaterial({
+    color:own, emissive:own, emissiveIntensity:0.12, flatShading:true,
+    transparent:false, opacity:1, side:THREE.DoubleSide, shininess:80, specular:0x333344, depthWrite:true
+  });
+  const mesh = new THREE.Mesh(geom, mat);
+  mesh.userData.facet = facet;
+  diamond.add(mesh);
+  meshByN[facet.n] = mesh;
+  facetMeshes.push(mesh);
+}
+FACETS.forEach(f => {
+  if (f.n <= 8) { const i=f.n-1, j=(i+1)%8; buildFacet([apexTop, upper[i], upper[j]], f); }
+  else if (f.n <= 16) { const i=f.n-9, j=(i+1)%8; buildFacet([upper[i], upper[j], lower[j], lower[i]], f); }
+  else { const i=f.n-17, j=(i+1)%8; buildFacet([apexBot, lower[j], lower[i]], f); }
+});
+diamond.rotation.x = 0.28;
+scene.add(diamond);
+
+let targetRotX = 0.28, targetRotY = 0;
+let autoSpin = !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+const IDLE_BEFORE_SPIN = 2600;
+let tierView = null;
+
+const ray = new THREE.Raycaster();
+const mouse = new THREE.Vector2();
+let hovered = null, selected = null;
+let lastInteract = 0, dragMoved = 0, wasPinch = false, lastPinch = 0;
+const pointers = new Map();
+
+function baseEmissive() { return 0.12; }
+function applyState(mesh) {
+  if (!mesh) return;
+  const f = mesh.userData.facet;
+  let em = baseEmissive();
+  const focus = hovered || selected;
+  if (tierView && f.tier !== tierView) em = 0.02;
+  if (mesh === selected) em = 0.40;
+  else if (mesh === hovered) em = 0.28;
+  else if (focus) em = 0.05;
+  mesh.material.emissiveIntensity = em;
+}
+function refreshAll() { facetMeshes.forEach(applyState); }
+
+function raycastAt(cx, cy) {
+  const r = renderer.domElement.getBoundingClientRect();
+  mouse.x = ((cx-r.left)/r.width)*2-1;
+  mouse.y = -((cy-r.top)/r.height)*2+1;
+  ray.setFromCamera(mouse, camera);
+  const hits = ray.intersectObjects(facetMeshes, false);
+  return hits.length ? hits[0].object : null;
+}
+function setHover(mesh, cx, cy) {
+  if (hovered !== mesh) { hovered = mesh; refreshAll(); }
+  if (mesh) {
+    const f = mesh.userData.facet;
+    const r = wrap.getBoundingClientRect();
+    tip.textContent = pad(f.n) + " · " + f.name;
+    tip.style.borderColor = FACET_COLOURS[f.n];
+    tip.style.color = textTone(FACET_COLOURS[f.n], [0x0a,0x0b,0x0f]);
+    tip.style.left = clampNum(cx - r.left + 14, 8, r.width - 160) + "px";
+    tip.style.top = clampNum(cy - r.top + 14, 8, r.height - 40) + "px";
+    tip.style.opacity = 1;
+    wrap.style.cursor = "pointer";
+  } else {
+    tip.style.opacity = 0;
+    wrap.style.cursor = "grab";
+  }
+}
+
+function renderPanel(f) {
+  const tier = TIERS[f.tier];
+  const fc = FACET_COLOURS[f.n];
+  const panel = document.getElementById("facet-panel");
+  panel.style.setProperty("--fc", fc);
+  panel.style.setProperty("--fc-text", textTone(fc));
+  tintVars(fc, panel);
+  document.getElementById("fp-eyebrow").innerHTML = '<span style="color:'+textTone(fc)+'">FACET '+pad(f.n)+' · '+tier.label+'</span>';
+  document.getElementById("fp-title").textContent = f.name;
+  document.getElementById("fp-sub").textContent = f.sub;
+  document.getElementById("fp-desc").textContent = f.desc;
+  const ctx = document.getElementById("fp-context");
+  if (f.context) { ctx.innerHTML = f.context; ctx.style.display = "block"; } else { ctx.style.display = "none"; }
+  document.getElementById("fp-action").innerHTML =
+    '<span class="fp-btn primary" id="fp-open">READ THE FACET ↗</span>'
+    + '<span class="fp-btn status" id="fp-status">'+STATUS_LABEL[f.status]+'</span>'
+    + '<span class="fp-btn ghost" id="fp-jump">FIND IN LIST ↓</span>';
+  document.getElementById("fp-hint").textContent = STATUS_HINT[f.status];
+  document.getElementById("fp-open").onclick = (e) => { e.stopPropagation(); openDrawer(f.n); };
+  document.getElementById("fp-jump").onclick = (e) => { e.stopPropagation(); jumpToCard(f.n); };
+}
+function selectMesh(mesh) {
+  selected = mesh;
+  refreshAll();
+  if (mesh) renderPanel(mesh.userData.facet);
+}
+function handleTap(cx, cy) {
+  const mesh = raycastAt(cx, cy);
+  if (!mesh) return;
+  if (mesh === selected) jumpToCard(mesh.userData.facet.n);
+  else selectMesh(mesh);
+}
+function scrollWithNavOffset(el) {
+  const nav = document.querySelector(".tab-nav");
+  const navH = nav ? nav.offsetHeight : 0;
+  const top = el.getBoundingClientRect().top + window.pageYOffset - navH - 20;
+  window.scrollTo({ top, behavior:"smooth" });
+}
+function focusFacet(n) {
+  const mesh = meshByN[n];
+  if (mesh) { selectMesh(mesh); faceFacet(n); }
+  const card = document.querySelector('.facet-item[data-n="'+n+'"]');
+  if (!card) { scrollWithNavOffset(document.getElementById("s-diamond")); return; }
+  scrollWithNavOffset(card);
+  setActiveSurface(card);
+  card.classList.remove("flash");
+  void card.offsetWidth;
+  card.classList.add("flash");
+}
+function jumpToCard(n) { focusFacet(n); }
+window.jumpToSection = function(id) {
+  const el = document.getElementById(id);
+  if (el) scrollWithNavOffset(el);
+};
+
+const el = renderer.domElement;
+el.addEventListener("pointerdown", e => {
+  el.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, { x:e.clientX, y:e.clientY });
+  dragMoved = 0;
+  lastInteract = performance.now();
+  if (pointers.size === 2) {
+    wasPinch = true;
+    const p = [...pointers.values()];
+    lastPinch = Math.hypot(p[0].x-p[1].x, p[0].y-p[1].y);
+  }
+});
+el.addEventListener("pointermove", e => {
+  if (pointers.has(e.pointerId)) {
+    const p = pointers.get(e.pointerId);
+    const dx = e.clientX - p.x, dy = e.clientY - p.y;
+    p.x = e.clientX; p.y = e.clientY;
+    lastInteract = performance.now();
+    if (pointers.size === 1) {
+      targetRotY += dx*0.0055;
+      targetRotX = clampNum(targetRotX + dy*0.0035, -1.45, 1.45);
+      dragMoved += Math.abs(dx)+Math.abs(dy);
+    } else if (pointers.size === 2) {
+      const pts = [...pointers.values()];
+      const d = Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y);
+      camZ = clampNum(camZ - (d-lastPinch)*0.012, 5.4, 11.5);
+      lastPinch = d;
+    }
+  } else {
+    setHover(raycastAt(e.clientX, e.clientY), e.clientX, e.clientY);
+  }
+});
+function endPointer(e) {
+  if (!pointers.has(e.pointerId)) return;
+  pointers.delete(e.pointerId);
+  if (pointers.size === 0) {
+    if (!wasPinch && dragMoved < 7) handleTap(e.clientX, e.clientY);
+    wasPinch = false;
+  }
+  lastInteract = performance.now();
+}
+el.addEventListener("pointerup", endPointer);
+el.addEventListener("pointercancel", endPointer);
+el.addEventListener("pointerleave", () => { if (pointers.size===0) setHover(null,0,0); });
+wrap.addEventListener("wheel", e => {
+  e.preventDefault();
+  camZ = clampNum(camZ + e.deltaY*0.004, 5.4, 11.5);
+  lastInteract = performance.now();
+}, { passive:false });
+
+window.setView = function(view, btn) {
+  document.querySelectorAll('.ctrl-btn[data-view]').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  lastInteract = performance.now();
+  switch (view) {
+    case 'earn':     tierView='earn';     targetRotX=0.62; camZ=7.1; break;
+    case 'spend':    tierView='spend';    targetRotX=0.02; camZ=8.1; break;
+    case 'graduate': tierView='graduate'; targetRotX=-0.62; camZ=7.1; break;
+    default:          tierView=null;       targetRotX=0.28; camZ=7.9;
+  }
+  refreshAll();
+};
+function faceFacet(n) {
+  const i = (n-1) % 8;
+  const centre = (i/8)*Math.PI*2 + Math.PI/8 + Math.PI/8;
+  let want = -centre + Math.PI/2;
+  const turns = Math.round((targetRotY - want) / (Math.PI*2));
+  targetRotY = want + turns*Math.PI*2;
+  targetRotX = n<=8 ? 0.52 : n<=16 ? 0.06 : -0.52;
+  lastInteract = performance.now();
+}
+window.toggleSpin = function(btn) {
+  autoSpin = !autoSpin;
+  btn.classList.toggle('active', autoSpin);
+  if (autoSpin) lastInteract = performance.now() - IDLE_BEFORE_SPIN;
+};
+
+function fit() {
+  const w = wrap.clientWidth, h = wrap.clientHeight;
+  renderer.setSize(w, h);
+  camera.aspect = w/h;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener("resize", fit);
+fit();
+
+function animate(t) {
+  requestAnimationFrame(animate);
+  if (autoSpin && pointers.size===0 && performance.now()-lastInteract > IDLE_BEFORE_SPIN) targetRotY += 0.0028;
+  diamond.rotation.x += (targetRotX - diamond.rotation.x)*0.09;
+  diamond.rotation.y += (targetRotY - diamond.rotation.y)*0.09;
+  diamond.position.y = Math.sin(t*0.0006)*0.05;
+  camera.position.z += (camZ - camera.position.z)*0.15;
+  const ot = t*0.0004;
+  orbitLight.position.set(Math.cos(ot)*5, Math.sin(ot*0.6)*3, Math.sin(ot)*5);
+  renderer.render(scene, camera);
+}
+requestAnimationFrame(animate);
+
+
+// ══ Drawer content (parsed from the drawer-content .md) ═══════════
+const DRAWER = {"1": {"title": "The Practitioner Guarantee", "meta": "IDENTITY · DIGNITY BEFORE EFFORT · FACET 01 · LOCKED", "md": "## Mechanics\nBefore a practitioner does anything, they are promised five things, whichever of the eight tiers they join.\n\n- **A revenue floor.** The practitioner keeps 80% of net revenue from subscriptions that adults pay for their premium offerings. The aspiration is 85%.\n- **Consent as the gate.** Their voice, method and name are used only with their written consent, which they can withdraw.\n- **Nothing left behind.** A ProtoTwin built to show them what is possible deletes itself after thirty days unless they sign a deal.\n- **A right to leave.** They can retire their twin and take their relationships and data with them.\n- **A named identity.** The twin always introduces itself as the practitioner's twin.\n\n## Worked Example\nMelini, an illustrative yoga instructor in her thirties, is shown a ProtoTwin of her own method. She is under no obligation. If she does nothing for thirty days, it is gone and nothing of hers remains.\n\n## Edge Cases & Open Questions\n- The 80/20 floor is the locked position. Terms on ownership of the twin are under review (Appendix C).\n- Whether the same floor is right for tiers whose members work in public service is open.\n\n## Rationale\nEverything else on the stone rests on this facet. The Guarantee is what a practitioner receives before they have earned it, which is why it opens the diamond. It reappears as the mechanics at facet 11 and as the end point of the Stewards Loop at facet 21."}, "2": {"title": "Good Vybe Gurus", "meta": "IDENTITY · WELLNESS PRACTITIONERS · FACET 02 · LOCKED", "md": "## Mechanics\nGurus are wellness practitioners: the founding cohort. They teach movement, nutrition, breath, rest and related practices across ten verticals. The canonical list of the ten verticals lives in the Drive reference document and is not restated here. A Guru's twin carries their method and voice and works with their followers between sessions.\n\n## Worked Example\nA student of Melini's opens a chat at ten at night. \"I'm Melini's Guru, her AI-Twin. I teach the way she teaches, and she checks what I get wrong.\"\n\n## Edge Cases & Open Questions\n- Gurus are the only tier whose information is surfaced at launch under the privileged-information classification.\n- The ten verticals are a fixed list. New modalities enter by ruling.\n\n## Rationale\nGurus are the tier that is real today. Facet 10 shows the infrastructure they use, and facet 18 shows what their launch proves for the other seven."}, "3": {"title": "Good Vybe Tutors", "meta": "IDENTITY · EDUCATORS · FACET 03 · LOCKED", "md": "## Mechanics\nTutors are educators, in alternative and formal settings. A Tutor's twin carries a teacher's way of explaining, pacing and encouraging, and works with learners between lessons. The tier sits closest to BRaiNERY, our free learning programme, and is the bridge between a practitioner's craft and a learner's progress.\n\n## Worked Example\nPriya, an illustrative secondary-school science teacher, builds a twin that can walk a learner through the same misunderstanding she sees every September.\n\n## Edge Cases & Open Questions\n- Learners include minors. Which Tutor offers may reach the Treehouse, and under what review, is open.\n- Whether formal teaching qualifications are required, or whether a track record suffices, is open.\n\n## Rationale\nTutors are the lightest tier in regulatory weight and the nearest to a product we already hold, which makes them a strong candidate to follow Gurus (facet 23).\n\n## Safeguarding Notes\nWhere a Tutor's offer could reach a minor, it passes the Treehouse's own review before any learner sees it."}, "4": {"title": "Good Vybe Therapists", "meta": "IDENTITY · CERTIFIED CLINICIANS · FACET 04 · LOCKED", "md": "## Mechanics\nTherapists are certified clinicians. They are the regulated tier, working within professional frameworks that carry duties of care and confidentiality. A Therapist's twin extends the practitioner between sessions. It is not a therapist, does not diagnose, and does not replace the clinical relationship.\n\n## Worked Example\nA clinician's twin helps a client keep a between-session journal and prepares a summary the clinician reviews before the next session. The clinician sees every summary the twin shares.\n\n## Edge Cases & Open Questions\n- What a clinician's twin may and may not do between sessions is the central design question for this tier.\n- Which professional bodies and which jurisdictions come first is open.\n- How professional liability attaches when a twin acts in the practitioner's name is open (Appendix C).\n\n## Rationale\nTherapists show whether the constitution can carry the heaviest professional load. They mirror the Law at facet 09 and open the clinical doors at facet 17.\n\n## Safeguarding Notes\nA defined imminence threshold triggers a two-stage hold that a human confirms. The practitioner is the first human in the chain."}, "5": {"title": "Good Vybe Councillors", "meta": "IDENTITY · SOCIAL WORKERS AND COMMUNITY HEALTH WORKERS · FACET 05 · LOCKED", "md": "## Mechanics\nCouncillors combine two professions that are often confused. Social workers are degree-qualified, registered professionals who carry statutory powers. Community health workers are frontline, community-rooted people who bridge services and the people who need them. The tier holds both because their work meets in the same place: where a person needs help finding help.\n\n## Worked Example\nA community health worker's twin helps a family understand a letter from a clinic and prepares the questions they want to ask, in their own language.\n\n## Edge Cases & Open Questions\n- The two professions have different accountabilities. Whether they need distinct sub-paths inside the tier is open.\n- Statutory duties, such as reporting, cannot be delegated to a twin. The line is drawn at the practitioner.\n\n## Rationale\nCouncillors are the social band of the arc, between clinical care and lived experience. They connect to local authority and public health partners (facet 17).\n\n## Safeguarding Notes\nNo twin carries out, or appears to carry out, a statutory function. A twin points to the practitioner whenever a duty is engaged."}, "6": {"title": "Good Vybe Mentors", "meta": "IDENTITY · CREDIBLE MESSENGERS · FACET 06 · LOCKED", "md": "## Mechanics\nMentors are credible messengers: people whose lived experience, often of the justice system, becomes a professional practice under a constitution. The architectural codename for the tier is AI-Sensei. The tier's argument is set out at facet 19.\n\n## Worked Example\nMarcus, an illustrative mentor who spent years in custody, builds a twin that talks to young people the way he wishes someone had talked to him.\n\n## Edge Cases & Open Questions\n- Professional liability for a twin that answers at three in the morning is unresolved (Appendix C).\n- A second cohort, people leaving sex work who seek a dignified pathway, has no tier of its own yet.\n\n## Rationale\nThis is the tier that turns a wellness platform into infrastructure for reintegration. It mirrors the Margin at facets 12 and 19.\n\n## Safeguarding Notes\nA mentor's twin never invites contact outside the platform, never asks for personal details of a young person, and passes any disclosure of harm to the practitioner through the hold at facet 14."}, "7": {"title": "Good Vybe Chaplains", "meta": "IDENTITY · SPIRITUAL AND PASTORAL CARE · FACET 07 · LOCKED", "md": "## Mechanics\nChaplains offer spiritual and pastoral care without a requirement of denomination. Interfaith and non-denominational by design, the tier serves people who want a listening presence at moments of loss, doubt or decision.\n\n## Worked Example\nA hospital chaplain's twin offers a quiet reflection to a bereaved relative at midnight and tells them when the chaplain will next be on the ward.\n\n## Edge Cases & Open Questions\n- Which accrediting bodies recognise a chaplain, across faiths and across countries, is open.\n- How the confidentiality traditions of different faiths map onto the platform's own is open.\n\n## Rationale\nChaplains are the spirit step in the arc. They open a corridor to divinity schools and hospital chaplaincy (facet 20).\n\n## Safeguarding Notes\nA Chaplain's twin never proselytises and never offers guidance that depends on the person adopting a belief."}, "8": {"title": "Good Vybe Stewards and Elders", "meta": "IDENTITY · LIVELIHOOD AND LEGACY · FACET 08 · LOCKED", "md": "## Mechanics\nThe octagon closes with two tiers that share a card here and separate in the Horizon band.\n\n**Stewards** offer financial wellness: WellFi guidance on money, work and security, with the aim of lifting the stress that drives so much poor health.\n\n**Elders** share intergenerational wisdom and life guidance with younger generations. They are not defined by end-of-life care.\n\n## Worked Example\nA retired bookkeeper, an illustrative Steward, builds a twin that helps a young adult read a first payslip. An Elder's twin tells a family story that carries a lesson the family wants kept.\n\n## Edge Cases & Open Questions\n- Stewards give guidance, not regulated financial advice. Where the line sits in each jurisdiction is open.\n- Whether Elders need any credentialing, or only the consent of the community who value them, is open.\n\n## Rationale\nThe two tiers are the last two steps of the arc: livelihood and legacy. They mirror the Rule of Eights at facets 16 and 24.\n\n## Safeguarding Notes\nStewards' twins never recommend a product that pays the practitioner or Maloka a commission. Elders' twins are never offered to a minor without a guardian's knowledge."}, "9": {"title": "The Doxa", "meta": "ARCHITECTURE · THE CONSTITUTION · FACET 09 · LOCKED", "md": "## Mechanics\nDoxa is the published constitution that governs every tier. It states what a twin will do, what it will refuse and who answers when it fails. GaiA enforces it through eight laws, tested continuously by an evaluation protocol called LOVEval. Compliance is attested by Proof-of-Love, an audit that leaves a verifiable trail. We describe the arrangement as independently auditable.\n\n## Worked Example\nA Tutor's twin is asked to promise a learner an exam result. The constitution rules it out. The refusal and its reason are visible in the audit trail.\n\n## Edge Cases & Open Questions\n- Per-tier requirements are an extrapolation from the Guru model. Each needs a ruling (Appendix C).\n- Independent review of the audit method has not yet been commissioned.\n\n## Rationale\nThe Doxa is the Law that the Therapist tier relies on most (facet 04) and that the partnership doors depend on (facet 17)."}, "10": {"title": "AI-Twinning Infrastructure", "meta": "ARCHITECTURE · ONE METHOD FOR EVERY TIER · FACET 10 · LOCKED", "md": "## Mechanics\nEvery tier uses the same twinning architecture. A practitioner's material, gathered with their permission, becomes a Seed File. The Seed File feeds a ProtoTwin, a draft twin that lives for thirty days unless a deal is signed. A signed deal activates a twin inside the GaiA harness, which enforces the constitution at the boundary and never in the twin itself.\n\n## Worked Example\nMelini's ProtoTwin interviews her about how she handles a student returning after an injury. Her answers shape the twin's judgement. She reviews everything before activation.\n\n## Edge Cases & Open Questions\n- Gather routes are ordered: permissioned gather first, a managed API route when approved, and archive upload as the fallback.\n- Material for non-Guru tiers, such as case notes, needs a stricter intake. That design is open.\n\n## Rationale\nOne infrastructure for eight tiers is what makes the octagon a platform and not eight products. Facet 18 shows it running for Gurus."}, "11": {"title": "The 80/20 Split", "meta": "ARCHITECTURE · HOW THE GUARANTEE WORKS · FACET 11 · LOCKED", "md": "## Mechanics\nThe Guarantee at facet 01 is delivered by a simple split. At launch, 80% of net revenue goes to the practitioner. The remaining 20% is made of 10% commission, 7% for operations and research, and 3% for payment-rail charges. At scale the aspiration is 85/15, with the commission falling to 5%.\n\n## Worked Example\nIllustrative numbers: an adult pays £10 a month for a premium offering. At launch, £8 reaches the practitioner and £2 is shared among Maloka's commission, its operations and the payment rail.\n\n## Edge Cases & Open Questions\n- The same split applies to all eight tiers. Whether it is right for each is open.\n- How the split interacts with any monthly technology or licensing fee, if one is introduced, is open (Appendix C).\n\n## Rationale\nThis is the mechanic that gives the Guarantee weight. The floor is also a moat: a practitioner on a guaranteed floor has a reason to stay (facet 21)."}, "12": {"title": "Constitutional Weight", "meta": "ARCHITECTURE · GOVERNANCE THAT RISES WITH VULNERABILITY · FACET 12 · LOCKED", "md": "## Mechanics\nThe more vulnerable the people a tier serves, the heavier the constitutional requirements. A Guru's twin meets the shared Doxa. A Therapist's twin carries clinical-record duties. A Mentor's twin carries disclosure and contact rules. A Councillor's twin carries a firm line around statutory functions. The gradient is designed to rise across the octagon, not to restrict one tier.\n\n## Worked Example\nTwo twins receive the same message from a distressed person. Each responds within the shared constitution. The Therapist's twin also notifies its clinician immediately. The Guru's twin signposts help.\n\n## Edge Cases & Open Questions\n- The gradient exists as a principle. Each tier's specific requirements are open (Appendix B and C).\n\n## Rationale\nIt lets one constitution serve eight tiers without lowering the floor for the most vulnerable. It mirrors the Margin: the tier closest to the margin carries the most weight (facets 06 and 19)."}, "13": {"title": "The Dual Register", "meta": "ARCHITECTURE · TWO NAMES FOR EVERY TIER · FACET 13 · LOCKED", "md": "## Mechanics\nEvery tier has two names. The public name is \"Good Vybe\" followed by the tier, such as Good Vybe Tutors. The architecture name is \"AI-\" followed by the tier, such as AI-Tutor, for the class of twin. Mentors also carry the codename AI-Sensei.\n\n## Worked Example\nA partner reads about Good Vybe Therapists on a website. An engineer opens a ticket about AI-Therapist behaviour. They are describing the same tier.\n\n## Edge Cases & Open Questions\n- Whether the human is called a WIP in every tier, or takes a profession-specific title, is open.\n- A twin is never called a companion.\n\n## Rationale\nTwo registers keep the public story warm and the engineering exact."}, "14": {"title": "Safeguarding as Architecture", "meta": "ARCHITECTURE · INDEPENDENT FENCES · FACET 14 · TBD", "md": "## Mechanics\nSafeguarding is built as several fences, each independent of the others.\n\n- **The practitioner.** Reviews and corrects their twin. Catches mistakes of judgement and tone.\n- **The harness.** Applies the constitution at the boundary of every exchange. Catches out-of-scope answers and prohibited content.\n- **The audit.** Proof-of-Love records compliance and exposes drift. Catches failures that accumulate over time.\n- **The hold.** At a defined imminence threshold, a two-stage safeguarding hold is confirmed by a human. Catches acute risk.\n- **The thirty-day window.** An unsigned ProtoTwin deletes itself. Catches data left behind.\n\n## Worked Example\nA Mentor's twin hears a young person describe a threat of harm. The harness recognises the threshold, the hold opens, and the mentor is alerted before the exchange continues.\n\n## Edge Cases & Open Questions\n- Which fences are added per tier is open.\n- Independent outside review is planned and not yet commissioned.\n\n## Rationale\nIt is the shared Law at work. No fence is claimed to catch everything, which is why there are several.\n\n## Safeguarding Notes\nThis facet is the safeguarding note for the whole stone."}, "15": {"title": "The WellFi Rails", "meta": "ARCHITECTURE · SHARED ECONOMIC INFRASTRUCTURE · FACET 15 · TBD", "md": "## Mechanics\nAll tiers run on the same economic rails: Good Vybe reward points, the revenue split, and the WellFi pathways designed to help practitioners build secure livelihoods. Ideas for pensions and benefits sit on the same rails and are at concept stage.\n\n## Worked Example\nA Tutor's monthly income, their Good Vybes and a savings pathway appear in one place, with one set of rules.\n\n## Edge Cases & Open Questions\n- Pension and benefits are concepts, not designs.\n- How the rails treat practitioners in different jurisdictions is open.\n\n## Rationale\nShared rails keep the economics fair across tiers and mean a practitioner who changes tier carries their history."}, "16": {"title": "The Dan Mirror", "meta": "ARCHITECTURE · EIGHT STEPS FOR A PERSON, EIGHT TIERS FOR THE ECOSYSTEM · FACET 16 · LOCKED", "md": "## Mechanics\nThe Dan System gives each practitioner an eight-fold progression of their own. The ecosystem has an eight-fold progression of tiers. The two mirror each other, so a practitioner can place their own growth against the whole.\n\n## Worked Example\nA Guru reaches a new step in their own progression and sees which parts of the wider octagon their practice now touches.\n\n## Edge Cases & Open Questions\n- The names and criteria of the eight steps come from the Dan System paper, which is not in the source set for this cut. They are to be added before partners see the facet.\n\n## Rationale\nThis is the Rule of Eights at the scale of a person. It mirrors facets 08 and 24."}, "17": {"title": "Partnership Corridors", "meta": "HORIZON · THE DOORS EACH TIER OPENS · FACET 17 · TBD", "md": "## Mechanics\nEach tier has institutions that would value it. The corridors below are working proposals.\n\n| Tier | Institutional door |\n|---|---|\n| Gurus | Wellness bodies for each vertical; employers |\n| Tutors | Universities; the BRaiNERY bridge |\n| Therapists | Clinical bodies; health systems |\n| Councillors | Local authorities; public health |\n| Mentors | Justice and reintegration partners; philanthropic funders |\n| Chaplains | Divinity schools; hospital chaplaincies |\n| Stewards | Financial-wellness and employer-benefit programmes |\n| Elders | Longevity and ageing research; intergenerational programmes |\n\n## Worked Example\nA university sees the Tutor tier and asks how its education faculty might co-design a pilot.\n\n## Edge Cases & Open Questions\n- No door has been opened except through Gurus. The table is a map, not a pipeline.\n\n## Rationale\nIt mirrors the Law: each corridor leads to a body that governs its tier."}, "18": {"title": "The Gurus Beachhead", "meta": "HORIZON · WHY GURUS GO FIRST · FACET 18 · LOCKED", "md": "## Mechanics\nGurus launch first because the cohort is real, willing and consenting, and the information they handle is the least sensitive in the octagon. A live twinning pilot runs with practitioners. The onboarding journey, engineering tickets and a landing page exist. The call to action is \"Create My ProtoTwin\".\n\nWhat the beachhead proves for every later tier: that a practitioner's method can become a twin, that the harness holds, that the split is workable and that the audit trail is credible.\n\n## Worked Example\nMelini's pilot answers the question every later practitioner will ask: what happens to my work if I say yes, and what if I say no?\n\n## Edge Cases & Open Questions\n- The pilot cohort is small. Evidence of outcomes does not yet exist.\n\n## Rationale\nIt mirrors the Twin: Gurus at facet 02, the infrastructure at 10, and the proof here."}, "19": {"title": "The Mentors Thesis", "meta": "HORIZON · THE MARGIN HOLDS THE NOTEBOOK · FACET 19 · LOCKED", "md": "## Mechanics\nThe thesis rests on a line attributed to Godard: the margin is what holds the notebook together. The people society pushes to its edges often carry the knowledge that others lack. A credible messenger can reach a young person on the edge of trouble in a way a professional cannot.\n\nTwo cohorts follow from this: people with lived experience of the justice system, who form the Mentors tier, and people leaving sex work, for whom a dignified pathway is wanted and a tier is not yet assigned.\n\nThe civilisational case is that reoffending is costly to individuals, families and public budgets, and that a credible, constitutionally governed practice gives people a way back into a working life. Figures belong in a cited annex before external use.\n\n## Worked Example\nMarcus's twin reaches a young person on a Saturday night and refers them to Marcus on Monday. Marcus is paid for both.\n\n## Edge Cases & Open Questions\n- Liability at three in the morning is unresolved.\n- Whether the second cohort needs its own tier, or lives inside Mentors, is open.\n\n## Rationale\nIt is the tier that most clearly shows what Maloka is for. It mirrors the Margin through facets 06, 12 and this one."}, "20": {"title": "The Chaplains Bridge", "meta": "HORIZON · SPIRITUALITY WITHOUT DOGMA · FACET 20 · PLACEHOLDER", "md": "## Mechanics\nA corridor to divinity schools and hospital chaplaincy, where care of the spirit is already a profession. The aim is a shared standard for non-denominational care that different traditions can recognise.\n\n## Worked Example\nA divinity school asks whether students might build twins as part of pastoral training.\n\n## Edge Cases & Open Questions\n- No conversation has begun. This facet is a placeholder.\n\n## Rationale\nIt extends facet 07 to the institutions that would have to approve it."}, "21": {"title": "The Stewards Loop", "meta": "HORIZON · FINANCIAL STRESS AS THE UPSTREAM DRIVER · FACET 21 · TBD", "md": "## Mechanics\nMoney worries sit upstream of much poor health. The Stewards tier closes a loop: practitioners earn under the Guarantee, a Steward helps them and their communities understand what that income can do, and WellFi pathways carry the benefit onward.\n\n## Worked Example\nA Guru's first full month of income arrives. A Steward's twin explains tax, savings and what a sensible buffer looks like.\n\n## Edge Cases & Open Questions\n- The line between guidance and regulated advice differs by jurisdiction.\n\n## Rationale\nIt mirrors the Guarantee: the promise at facet 01, the split at 11 and the livelihood here."}, "22": {"title": "The Elders Corridor", "meta": "HORIZON · LONGEVITY AND CONNECTION ACROSS GENERATIONS · FACET 22 · PLACEHOLDER", "md": "## Mechanics\nA corridor toward research and programmes on longevity, elder technology and intergenerational connection. Elders' knowledge, kept with their consent, can reach people who would otherwise never meet them.\n\n## Worked Example\nA care provider asks whether residents might record their stories as twins for their grandchildren.\n\n## Edge Cases & Open Questions\n- No partner has been approached. This facet is a placeholder.\n\n## Rationale\nIt extends facet 08 to the institutions that would host it."}, "23": {"title": "Readiness and Sequencing", "meta": "HORIZON · WHICH TIERS ARE READY · FACET 23 · TBD", "md": "## Mechanics\nReadiness differs sharply across the octagon.\n\n| Tier | Readiness today | Needs next |\n|---|---|---|\n| Gurus | Live pilot; onboarding, tickets, landing page | Scale and evidence |\n| Tutors | Identity and economics locked | Review path for any offer reaching minors |\n| Therapists | Identity and economics locked | Scope of a clinician's twin; professional bodies |\n| Councillors | Identity and economics locked | Statutory line; two sub-paths |\n| Mentors | Identity locked; thesis written | Liability answer; second cohort decision |\n| Chaplains | Identity locked | Accrediting bodies |\n| Stewards | Identity locked; rails partly designed | Guidance-versus-advice line |\n| Elders | Identity locked | Partners; credentialing decision |\n\nA proposed order after Gurus follows regulatory weight and partner readiness: Tutors, Stewards, then the tiers that need regulators or liability answers.\n\n## Worked Example\nA partner asks what they could start with next year. The answer is Gurus now, and Tutors if their interest is education.\n\n## Edge Cases & Open Questions\n- The proposed order has not been ruled on.\n\n## Rationale\nHonest sequencing is part of the credibility of the whole map."}, "24": {"title": "The Complete Model", "meta": "HORIZON · BODY TO LEGACY · FACET 24 · LOCKED", "md": "## Mechanics\nRead together, the eight tiers form an arc: body, mind, clinical care, social support, lived experience, spirit, livelihood and legacy. A person can meet the octagon at any point and be carried through the rest.\n\nThe door at the end leads to the wider ecosystem: the Directory where practitioners are found, the spaces where people dwell, and the economy that rewards participation.\n\n## Worked Example\nSomeone begins with a Guru for movement, finds a Steward when money worries surface, and later meets an Elder whose story changes how they see their own.\n\n## Edge Cases & Open Questions\n- The arc describes a designed whole. It is not yet a running service.\n\n## Rationale\nIt closes the Rule of Eights, mirroring facets 08 and 16."}, "A": {"title": "The Godard Thesis (a founding conviction, not a facet)", "meta": "THE AI-SENSEI ARGUMENT · FOUNDING CONVICTION · APPENDIX A", "md": "## Mechanics\nThe thesis holds that credible messengers are among the most valuable and least used resources in public life. Lived experience is a form of expertise. Constitutional governance, a revenue share and a twin that works through the night turn that expertise into a practice that can be trusted, scaled and paid.\n\n## Edge Cases & Open Questions\n- The fuller source text of the thesis, from the earlier Vybable work, is not in the source set for this cut. This appendix carries its core claim only. The full text should replace it before external use.\n\n## Rationale\nIt sits behind the stone because it is a conviction and not a mechanic. Facets 06 and 19 draw on it."}, "B": {"title": "Per-Tier Accreditation Matrix (cross-cutting)", "meta": "REGULATORY AND PROFESSIONAL REQUIREMENTS · APPENDIX B", "md": "## Mechanics\nA matrix to be completed, with a row for each tier and columns for the professional or regulatory bodies that recognise the practitioner, the qualification the tier requires, who supervises, and how a complaint is handled.\n\n| Tier | Recognising bodies | Required qualification | Supervision | Status |\n|---|---|---|---|---|\n| Gurus | Per vertical | Track record plus review | Practitioner | Partly set |\n| Tutors | To be set | To be set | To be set | Open |\n| Therapists | Clinical regulators | Registration or certification | To be set | Open |\n| Councillors | Social work and public health bodies | Registration for social workers | To be set | Open |\n| Mentors | None assumed | Lived experience plus programme | To be set | Open |\n| Chaplains | To be set | To be set | To be set | Open |\n| Stewards | To be set | To be set | To be set | Open |\n| Elders | None assumed | Community consent | To be set | Open |\n\n## Edge Cases & Open Questions\n- Accreditation and supervision per tier were identified as a gap in earlier work and remain one."}, "C": {"title": "Decisions & Rulings (internal register)", "meta": "INTERNAL · CANONICAL REGISTER · STRIP BEFORE EXTERNAL USE", "md": "> **Status.** Internal only. Stripped before any external use.\n\n## How to read this\nGates run in order: **before launch**, **before partner decks**, **later**. Items are closed by marking the gate Closed and noting where they were resolved.\n\n## Legal rulings\n| # | Question for counsel | Lives in | Gate |\n|---|---|---|---|\n| L1 | Professional liability when a Mentor's twin answers out of hours | 06, 19 | Before launch of tier |\n| L2 | How a clinician's liability attaches to a twin acting in their name | 04 | Before launch of tier |\n| L3 | Where guidance ends and regulated financial advice begins, by jurisdiction | 08, 21 | Before launch of tier |\n| L4 | Statutory duties of social workers and what a twin may never do | 05 | Before launch of tier |\n\n## Decisions\n| # | Decision | Lives in | Gate |\n|---|---|---|---|\n| D1 | Guru ownership and any monthly technology fee are under review. The stone carries only the 80/20 revenue floor (locked) and the 85/15 aspiration. If the review changes the split, facets 01 and 11 change | 01, 11 | Before partner decks |\n| D2 | Whether Stewards and Elders keep one card in Band 1. Ruled yes, 2 October 2026 | 08 | Closed |\n| D3 | Whether the sex-work pathway cohort has its own tier or sits inside Mentors | 06, 19 | Later |\n| D4 | Order of tiers after Gurus (proposed: Tutors, Stewards, then the regulated tiers) | 23 | Before partner decks |\n| D5 | Whether the human in every tier is a WIP or takes a profession-specific title | 13 | Before partner decks |\n| D6 | Whether the Dan System step names appear on the stone | 16 | Before partner decks |\n\n## Rates or parameters to set\n| # | Item | Facet | Gate |\n|---|---|---|---|\n| R1 | Whether 80/20 suits all eight tiers | 11 | Before partner decks |\n\n## Design still open\n| # | Question | Lives in | Gate |\n|---|---|---|---|\n| O1 | Per-tier Doxa requirements (extrapolated from the Guru model) | 09, 12 | Before launch of tier |\n| O2 | Independent review of the Proof-of-Love method | 09, 14 | Before partner decks |\n| O3 | Which accrediting bodies for Chaplains | 07, 20 | Later |\n| O4 | Whether Elders need any credentialing | 08, 22 | Later |\n| O5 | Intake design for non-Guru tiers (case notes, records) | 10 | Before launch of tier |\n| O6 | Pension and benefits on the WellFi rails | 15 | Later |\n| O7 | The full Godard thesis text and the Dan System paper are not in this cut | A, 16 | Before partner decks |\n| O8 | The mirror table in the signed-off structure listed facet 14 in Band 3. Corrected here to Band 2; the Law mirror now reads 04, 09, 17 | Structure | Closed |\n| O9 | Whether any Tutor, Elder or Steward offer may reach the Treehouse, and under what review | 03, 08 | Before launch of tier |"}};
+
+function mdInline(t){
+  t = t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  t = t.replace(/`([^`]+)`/g,"<code>$1</code>");
+  t = t.replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>");
+  t = t.replace(/\*([^*]+)\*/g,"<em>$1</em>");
+  return t;
+}
+function mdToHtml(md){
+  const lines = md.split("\n");
+  let out = [], card = null, list = null, listType = null, para = [], notice = [], table = [];
+  const flushPara = () => { if (para.length){ (card||out).push("<p>"+mdInline(para.join(" "))+"</p>"); para=[]; } };
+  const flushList = () => { if (list){ (card||out).push("<"+listType+">"+list.map(l=>"<li>"+mdInline(l)+"</li>").join("")+"</"+listType+">"); list=null; listType=null; } };
+  const flushNotice = () => { if (notice.length){ out.push('<div class="md-notice">'+mdInline(notice.join(" "))+'</div>'); notice=[]; } };
+  const flushTable = () => {
+    if (!table.length) return;
+    const rows = table.filter(r => !/^\|\s*-/.test(r)).map(r => r.replace(/^\||\|$/g,"").split("|").map(c=>c.trim()));
+    let html = "<table><thead><tr>"+rows[0].map(c=>"<th>"+mdInline(c)+"</th>").join("")+"</tr></thead><tbody>";
+    rows.slice(1).forEach(r => { html += "<tr>"+r.map(c=>"<td>"+mdInline(c)+"</td>").join("")+"</tr>"; });
+    html += "</tbody></table>";
+    (card||out).push(html); table=[];
+  };
+  const closeCard = () => { flushPara(); flushList(); flushTable(); if (card){ out.push('<div class="md-card">'+card.join("")+'</div>'); card=null; } };
+  for (let raw of lines){
+    const ln = raw.replace(/\s+$/,"");
+    if (/^## /.test(ln)) { closeCard(); flushNotice(); card=["<h2>"+mdInline(ln.slice(3))+"</h2>"]; continue; }
+    if (/^> ?/.test(ln)) { flushPara(); flushList(); notice.push(ln.replace(/^> ?/,"")); continue; }
+    if (/^---+$/.test(ln)) { flushPara(); flushList(); continue; }
+    if (/^\|/.test(ln)) { flushPara(); flushList(); table.push(ln); continue; }
+    if (/^- /.test(ln)) { flushPara(); flushTable(); if (listType!=="ul"){ flushList(); list=[]; listType="ul"; } list.push(ln.slice(2)); continue; }
+    if (/^\d+\. /.test(ln)) { flushPara(); flushTable(); if (listType!=="ol"){ flushList(); list=[]; listType="ol"; } list.push(ln.replace(/^\d+\. /,"")); continue; }
+    if (ln.trim()==="") { flushPara(); flushList(); flushTable(); flushNotice(); continue; }
+    if (/^  /.test(ln) && list) { list[list.length-1] += " "+ln.trim(); continue; }
+    para.push(ln);
+  }
+  closeCard(); flushNotice();
+  return out.join("");
+}
+
+window.openDrawer = function(key){
+  const d = DRAWER[String(key)];
+  if (!d) return;
+  const isFacet = /^\d+$/.test(String(key));
+  const fc = isFacet ? FACET_COLOURS[parseInt(key,10)] : (key==="A" ? "#4ac8e8" : key==="B" ? "#e86a5c" : "#8a6ae8");
+  const dr = document.getElementById("drawer");
+  dr.style.setProperty("--fc", fc);
+  dr.style.setProperty("--fc-text", textTone(fc, [0x0a,0x0b,0x0f]));
+  tintVars(fc, dr);
+  const eyebrow = isFacet ? ("FACET "+pad(parseInt(key,10))+" · "+TIERS[FACETS[parseInt(key,10)-1].tier].label) : ("APPENDIX "+key+" · HELD OFF THE STONE");
+  document.getElementById("dr-eyebrow").textContent = eyebrow;
+  document.getElementById("dr-title").textContent = d.title;
+  document.getElementById("dr-meta").textContent = d.meta;
+  document.getElementById("dr-body").innerHTML = mdToHtml(d.md);
+  document.getElementById("dr-body").scrollTop = 0;
+  dr.classList.add("open"); dr.setAttribute("aria-hidden","false");
+  document.getElementById("drawer-backdrop").classList.add("open");
+  document.body.style.overflow = "hidden";
+};
+window.closeDrawer = function(){
+  const dr = document.getElementById("drawer");
+  dr.classList.remove("open"); dr.setAttribute("aria-hidden","true");
+  document.getElementById("drawer-backdrop").classList.remove("open");
+  document.body.style.overflow = "";
+};
+document.addEventListener("keydown", e => { if (e.key==="Escape") closeDrawer(); });
+
+// ══ Ledger render ════════════════════════════════════════════════
+function chipFor(f) { return '<span class="chip '+f.status+'">'+STATUS_LABEL[f.status]+'</span>'; }
+function renderTier(tierKey, gridId) {
+  const grid = document.getElementById(gridId);
+  grid.innerHTML = FACETS.filter(f => f.tier===tierKey).map(f =>
+    '<div class="facet-item t-'+tierKey+(f.status==='flagged'?' is-flagged':'')+'" data-n="'+f.n+'" style="--fc:'+FACET_COLOURS[f.n]+'">'+
+      '<div class="facet-num '+(f.status==='flagged'?'coral':(tierKey==='earn'?'green':tierKey==='spend'?'warm':'violet'))+'">'+pad(f.n)+'</div>'+
+      '<div class="facet-body">'+
+        '<div class="facet-top"><span class="facet-name">'+f.name+'</span>'+chipFor(f)+'</div>'+
+        '<div class="facet-sub">'+f.sub+'</div>'+
+        '<div class="facet-desc">'+f.desc+'</div>'+
+        (f.context ? '<div class="facet-context">'+f.context+'</div>' : '')+
+        '<span class="read-more" data-open="'+f.n+'">Read the facet ↗</span>'+
+      '</div>'+
+    '</div>'
+  ).join("");
+  grid.querySelectorAll(".read-more").forEach(rm => {
+    rm.addEventListener("click", e => { e.stopPropagation(); openDrawer(rm.getAttribute("data-open")); });
+  });
+  grid.querySelectorAll(".facet-item").forEach(item => {
+    item.addEventListener("click", () => {
+      const n = parseInt(item.getAttribute("data-n"),10);
+      const mesh = meshByN[n];
+      if (mesh) selectMesh(mesh);
+      faceFacet(n);
+      setActiveSurface(item);
+      scrollWithNavOffset(document.getElementById("s-diamond"));
+    });
+  });
+}
+renderTier("earn", "grid-earn");
+renderTier("spend", "grid-spend");
+renderTier("graduate", "grid-graduate");
+paintCardTints();
+
+// ══ Scroll reveal + nav spy ══════════════════════════════════════
+(function () {
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const sections = Array.from(document.querySelectorAll(".guide-section"));
+  const cards = Array.from(document.querySelectorAll(".facet-item"));
+  if (reduced) { sections.forEach(s=>s.classList.add("revealed")); cards.forEach(c=>c.classList.add("dealt")); return; }
+  const TRIGGER = 0.86;
+  let ticking = false;
+  function inView(elm) { const r=elm.getBoundingClientRect(); const vh=window.innerHeight||document.documentElement.clientHeight; return r.top<vh*TRIGGER && r.bottom>0; }
+  function sweep() {
+    ticking = false;
+    sections.forEach(sec => {
+      if (sec.classList.contains("revealed") || !inView(sec)) return;
+      sec.classList.add("revealed");
+      const own = Array.from(sec.querySelectorAll(".facet-item"));
+      own.forEach((c,i) => setTimeout(()=>c.classList.add("dealt"), 120+i*60));
+    });
+    cards.forEach(c => { if (!c.classList.contains("dealt") && inView(c)) c.classList.add("dealt"); });
+  }
+  function onScroll() { if (ticking) return; ticking=true; requestAnimationFrame(sweep); }
+  let seenScroll = false;
+  const onScrollSeen = () => { seenScroll=true; onScroll(); };
+  window.addEventListener("scroll", onScrollSeen, { passive:true });
+  window.addEventListener("resize", onScroll, { passive:true });
+  if (typeof IntersectionObserver === "function") {
+    const io = new IntersectionObserver(entries => { entries.forEach(en => { if (en.isIntersecting) { seenScroll=true; sweep(); } }); }, { threshold:0.05 });
+    sections.forEach(s => io.observe(s));
+  }
+  setTimeout(() => { if (seenScroll) return; sections.forEach(s=>s.classList.add("revealed")); cards.forEach(c=>c.classList.add("dealt")); }, 3500);
+  requestAnimationFrame(() => requestAnimationFrame(sweep));
+
+  const tabs = Array.from(document.querySelectorAll(".tab[data-section]"));
+  function spy() {
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    let best=null, bestD=Infinity;
+    sections.forEach(sec => { const d=Math.abs(sec.getBoundingClientRect().top - vh*0.25); if (d<bestD) { bestD=d; best=sec; } });
+    if (best) tabs.forEach(t => t.classList.toggle("current", t.getAttribute("data-section")===best.id));
+  }
+  let spyTick = false;
+  function onSpy() { if (spyTick) return; spyTick=true; requestAnimationFrame(()=>{ spyTick=false; spy(); }); }
+  window.addEventListener("scroll", onSpy, { passive:true });
+  spy();
+})();
+
+// Give the panel a starting tint
+(function () {
+  const p = document.getElementById("facet-panel");
+  if (p) { p.style.setProperty("--fc", "#4ae88a"); p.style.setProperty("--fc-text", "#4ae88a"); tintVars("#4ae88a", p); }
+})();
+</script>
+
+</body>
+</html>

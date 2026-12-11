@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Grok Bot and the Guru Diamond v0.2 · Maloka Labs</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root { box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); }
+html { scroll-padding-top:env(safe-area-inset-top,0px); }
+
+:root {
+  --bg-deep: #0a0b0f;
+  --bg-card: #12131a;
+  --bg-card-hover: #181a24;
+  --bg-surface: #1a1b26;
+  --border: #1e2030;
+  --border-glow: #2a3050;
+  --text-primary: #e8e6e1;
+  --text-secondary: #ffffff;
+  --text-muted: #9b9db8;
+  --accent-warm: #e8a44a; --accent-warm-soft: rgba(232,164,74,0.12);
+  --accent-green: #4ae88a; --accent-green-soft: rgba(74,232,138,0.1);
+  --accent-violet: #8a6ae8; --accent-violet-soft: rgba(138,106,232,0.1);
+  --accent-coral: #e86a5c; --accent-coral-soft: rgba(232,106,92,0.1);
+  --accent-cyan: #4ac8e8; --accent-cyan-soft: rgba(74,200,232,0.1);
+  --accent-rose: #e84a8a; --accent-rose-soft: rgba(232,74,138,0.1);
+  --font-display: 'Instrument Serif', serif;
+  --font-body: 'DM Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--bg-deep); color:var(--text-secondary); font-family:var(--font-body); font-weight:300; line-height:1.7; overflow-x:hidden; }
+body::before {
+  content:''; position:fixed; top:-50%; left:-50%; width:200%; height:200%;
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(138,106,232,0.04) 0%, transparent 50%),
+    radial-gradient(ellipse at 70% 80%, rgba(232,164,74,0.03) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(74,232,138,0.02) 0%, transparent 60%);
+  pointer-events:none; z-index:0;
+}
+.container { max-width:1080px; margin:0 auto; padding:0 32px 40px; position:relative; z-index:1; }
+
+.tab-nav { position:sticky; top:env(safe-area-inset-top,0px); z-index:100; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); background:rgba(10,11,15,0.92); border-bottom:1px solid var(--border); padding:0 32px; }
+.tab-scroll { display:flex; overflow-x:auto; scrollbar-width:none; max-width:1080px; margin:0 auto; }
+.tab-scroll::-webkit-scrollbar { display:none; }
+.tab { opacity:0.62; font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); padding:16px 20px; cursor:pointer; white-space:nowrap; border-bottom:2px solid transparent; transition:opacity .3s ease, border-color .3s ease; }
+.tab:hover { opacity:1; border-bottom-color:currentColor; }
+.tab.current { opacity:1; border-bottom-color:currentColor; }
+@media (max-width:700px){ .tab{ font-size:8px; padding:12px 14px; } .container{ padding:0 20px 32px; } }
+
+header { text-align:center; padding:44px 0 14px; opacity:0; animation:fadeUp .8s ease-out .2s forwards; }
+.header-eyebrow { font-family:var(--font-mono); font-size:11px; letter-spacing:3px; color:var(--accent-warm); margin-bottom:20px; }
+header h1 { font-family:var(--font-display); font-size:clamp(2.4rem,5vw,3.6rem); font-weight:400; line-height:1.2; color:var(--text-primary); margin-bottom:20px; }
+header h1 em { font-style:italic; color:var(--accent-warm); }
+.header-sub { font-size:16px; color:var(--text-secondary); max-width:680px; margin:0 auto 10px; line-height:1.8; }
+
+.guide-section { padding:48px 0 8px; opacity:0; transform:translateY(26px); transition:opacity .7s ease-out, transform .7s cubic-bezier(.22,1,.36,1); }
+.guide-section.revealed { opacity:1; transform:translateY(0); }
+#s-diamond { padding-top:4px; }
+.section-label { font-family:var(--font-mono); font-size:11px; letter-spacing:3px; text-transform:uppercase; margin-bottom:12px; }
+.section-title { font-family:var(--font-display); font-size:2rem; font-weight:400; color:var(--text-primary); margin-bottom:14px; }
+.section-title em { font-style:italic; }
+.section-desc { font-size:15px; line-height:1.85; color:var(--text-secondary); max-width:760px; margin-bottom:32px; }
+.divider { height:1px; background:linear-gradient(90deg,transparent,var(--border-glow),transparent); margin:40px 0 0; }
+.stat-badge { display:inline-block; font-family:var(--font-mono); font-size:13px; font-weight:500; padding:2px 8px; border-radius:4px; }
+.stat-badge.warm{background:var(--accent-warm-soft);color:var(--accent-warm);}
+.stat-badge.violet{background:var(--accent-violet-soft);color:var(--accent-violet);}
+.stat-badge.green{background:var(--accent-green-soft);color:var(--accent-green);}
+.stat-badge.coral{background:var(--accent-coral-soft);color:var(--accent-coral);}
+
+/* Diamond stage */
+.diamond-stage { display:grid; grid-template-columns:1.55fr 1fr; gap:24px; align-items:stretch; }
+.canvas-wrap { position:relative; background:var(--bg-card); border:1px solid var(--border); border-radius:16px; overflow:hidden; height:630px; cursor:grab; touch-action:none; }
+.canvas-wrap:active { cursor:grabbing; }
+.canvas-wrap canvas { display:block; }
+#tip { position:absolute; pointer-events:none; font-family:var(--font-mono); font-size:10px; letter-spacing:1px; color:var(--text-primary); background:rgba(10,11,15,0.9); border:1px solid var(--border-glow); border-radius:6px; padding:6px 10px; opacity:0; transition:opacity .15s ease; white-space:nowrap; z-index:5; }
+.canvas-controls { position:absolute; top:14px; left:0; right:0; display:flex; justify-content:center; flex-wrap:wrap; gap:6px; z-index:4; padding:0 12px; }
+.ctrl-btn { --ctrl:var(--text-primary); font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); background:rgba(18,19,26,0.85); border:1px solid var(--border); border-radius:6px; padding:7px 13px; cursor:pointer; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); transition:all .3s ease; user-select:none; }
+.ctrl-btn:hover { color:var(--ctrl); border-color:var(--ctrl); }
+.ctrl-btn.active { color:var(--ctrl); border-color:var(--ctrl); }
+.canvas-wrap::after { content:''; position:absolute; bottom:0; left:0; right:0; height:64px; background:linear-gradient(to top, rgba(18,19,26,0.92), rgba(18,19,26,0)); pointer-events:none; z-index:3; }
+.canvas-hint { position:absolute; bottom:16px; left:0; right:0; text-align:center; font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; color:#a8aac2; pointer-events:none; padding:0 14px; line-height:1.6; z-index:4; }
+
+/* Facet panel */
+.facet-panel { cursor:pointer; -webkit-tap-highlight-color:transparent; background:var(--bg-card); border:1px solid var(--border); border-radius:16px; padding:36px 32px; position:relative; display:flex; flex-direction:column; transition:all .3s ease; }
+.facet-panel::before { content:''; position:absolute; top:0; left:10%; right:10%; height:1px; z-index:2; background:linear-gradient(90deg,transparent,var(--fc,var(--accent-warm)),transparent); transition:background .6s ease; }
+.facet-panel::after { content:''; position:absolute; inset:0; z-index:0; pointer-events:none; border-radius:16px; opacity:.55; transition:opacity .4s ease, background .6s ease;
+  background:radial-gradient(120% 85% at 82% -14%, var(--t1,rgba(138,106,232,0.72)) 0%, var(--t2,rgba(138,106,232,0.32)) 32%, var(--t3,rgba(138,106,232,0.10)) 62%, transparent 90%); }
+.facet-panel > * { position:relative; z-index:1; }
+#fp-eyebrow { font-family:var(--font-mono); font-size:10px; letter-spacing:2.5px; margin-bottom:14px; color:var(--text-muted); }
+#fp-title { font-family:var(--font-display); font-size:1.7rem; font-weight:400; color:var(--text-primary); line-height:1.25; margin-bottom:10px; }
+#fp-sub { font-family:var(--font-mono); font-size:9.5px; letter-spacing:1.5px; color:var(--text-muted); margin-bottom:18px; }
+#fp-desc { font-size:14px; line-height:1.85; color:var(--text-secondary); flex:1; }
+#fp-context { font-family:var(--font-mono); font-size:11px; color:var(--text-muted); padding:12px 16px; background:var(--bg-surface); border:1px solid var(--border); border-radius:8px; margin-top:16px; line-height:1.7; display:none; }
+#fp-context em { color:var(--text-secondary); font-style:italic; }
+#fp-action { margin-top:24px; display:flex; flex-wrap:wrap; gap:8px; }
+.fp-btn { font-family:var(--font-mono); font-size:10px; letter-spacing:2px; text-transform:uppercase; padding:12px 18px; border-radius:8px; border:1px solid var(--border-glow); background:var(--bg-surface); color:var(--text-muted); cursor:default; display:inline-block; transition:all .3s ease; }
+.fp-btn.status { border-color:var(--fc,var(--accent-green)); background:var(--t3,rgba(74,232,138,0.14)); color:var(--fc-text,var(--accent-green)); }
+.fp-btn.ghost { border-color:var(--border); background:transparent; color:var(--text-muted); cursor:pointer; }
+.fp-btn.ghost:hover { color:var(--text-primary); border-color:var(--border-glow); }
+#fp-hint { font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; color:var(--text-muted); margin-top:12px; }
+
+/* Legend */
+.legend { display:flex; flex-wrap:wrap; gap:12px; margin-top:20px; font-family:var(--font-mono); font-size:9.5px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); align-items:center; }
+.legend .dot { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:7px; vertical-align:middle; transform:rotate(45deg); }
+
+/* Ledger grid */
+.facet-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.facet-item { opacity:0; transform:translateY(18px); transition:opacity .6s ease-out, transform .6s cubic-bezier(.22,1,.36,1), background .3s ease, border-color .3s ease, box-shadow .3s ease; display:flex; gap:16px; background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:22px; cursor:pointer; position:relative; overflow:hidden; border-left:3px solid var(--fc,var(--border)); scroll-margin-top:80px; }
+.facet-item.dealt { opacity:1; transform:translateY(0); }
+.facet-item.dealt:hover, .facet-item.dealt.active { transform:none; }
+.facet-item::after { content:''; position:absolute; inset:0; z-index:0; pointer-events:none; opacity:.42; transition:opacity .45s ease;
+  background:linear-gradient(100deg, var(--t1,rgba(138,106,232,0.55)) 0%, var(--t2,rgba(138,106,232,0.22)) 32%, var(--t3,rgba(138,106,232,0.07)) 60%, transparent 86%); }
+.facet-item.t-spend::after { opacity:.68; }
+.facet-item > * { position:relative; z-index:1; }
+@media (hover:hover) and (pointer:fine) {
+  .facet-item:hover { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--fc,var(--border-glow)), 0 0 34px var(--t2,rgba(138,106,232,0.46)), 0 14px 40px rgba(0,0,0,0.5); }
+  .facet-item:hover::after { opacity:1; }
+  .facet-item:hover .facet-name { color:#ffffff; }
+  .facet-item:hover .facet-num { background:var(--fc,var(--border-glow)) !important; color:#0a0b0f !important; }
+}
+.facet-item.flash { animation:cardFlash 1.6s ease-out forwards; }
+@keyframes cardFlash { 0%{background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 3px var(--t2,rgba(138,106,232,0.46));} 35%{background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--t3,rgba(138,106,232,0.18));} 100%{background:var(--bg-card); border-color:var(--border); box-shadow:none;} }
+.facet-item.active { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--fc,var(--border-glow)), 0 0 34px var(--t2,rgba(138,106,232,0.46)), 0 14px 40px rgba(0,0,0,0.5); }
+.facet-item.active::after { opacity:1; }
+.facet-item.active .facet-name { color:#ffffff; }
+.facet-item.active .facet-num { background:var(--fc,var(--border-glow)) !important; color:#0a0b0f !important; }
+.facet-num { transition:background .35s ease, color .35s ease; font-family:var(--font-mono); font-size:12px; font-weight:500; min-width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.facet-num.green{background:var(--accent-green-soft);color:var(--accent-green);}
+.facet-num.warm{background:var(--accent-warm-soft);color:var(--accent-warm);}
+.facet-num.violet{background:var(--accent-violet-soft);color:var(--accent-violet);}
+.facet-num.coral{background:var(--accent-coral-soft);color:var(--accent-coral);}
+.facet-body { flex:1; min-width:0; }
+.facet-top { display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:4px; }
+.facet-name { transition:color .35s ease; font-family:var(--font-display); font-size:1.15rem; color:var(--text-primary); line-height:1.3; }
+.facet-sub { font-family:var(--font-mono); font-size:8.5px; letter-spacing:1.2px; color:var(--text-muted); margin-bottom:8px; }
+.facet-desc { font-size:13px; line-height:1.7; color:var(--text-secondary); }
+.facet-context { font-family:var(--font-mono); font-size:11px; color:var(--text-muted); padding:10px 14px; background:var(--bg-surface); border:1px solid var(--border); border-radius:7px; margin-top:10px; line-height:1.65; }
+.facet-context em { color:var(--text-secondary); font-style:italic; }
+.chip { font-family:var(--font-mono); font-size:8.5px; letter-spacing:1px; padding:3px 8px; border-radius:4px; white-space:nowrap; flex-shrink:0; }
+.chip.canon { background:var(--accent-green-soft); color:var(--accent-green); }
+.chip.draft { background:transparent; color:var(--accent-cyan); border:1px solid rgba(74,200,232,0.35); }
+.fp-tag { font-family:var(--font-mono); font-size:9.5px; letter-spacing:2px; color:var(--accent-cyan); padding:6px 10px; border:1px solid rgba(74,200,232,0.35); border-radius:6px; align-self:center; }
+.chip.locked { background:var(--accent-green-soft); color:var(--accent-green); }
+.chip.tbd { background:var(--accent-cyan-soft); color:var(--accent-cyan); }
+.chip.placeholder { background:var(--accent-warm-soft); color:var(--accent-warm); }
+.chip.flagged { background:var(--accent-coral-soft); color:var(--accent-coral); border:1px solid var(--accent-coral); }
+
+footer { border-top:1px solid var(--border); margin-top:40px; padding:48px 0; text-align:center; }
+.footer-text { font-family:var(--font-mono); font-size:11px; letter-spacing:2px; color:var(--accent-warm); margin-bottom:12px; }
+.footer-tagline { font-family:var(--font-display); font-size:1.3rem; font-style:italic; color:var(--text-secondary); }
+.footer-note { font-family:var(--font-mono); font-size:10px; color:var(--text-muted); margin-top:18px; letter-spacing:.5px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
+  .guide-section { opacity:1; transform:none; }
+  .facet-item { opacity:1; transform:none; }
+  header { opacity:1; }
+}
+@keyframes fadeUp { from{opacity:0; transform:translateY(20px);} to{opacity:1; transform:translateY(0);} }
+
+@media (max-width:700px) {
+  .diamond-stage { grid-template-columns:1fr; }
+  .canvas-wrap { height:468px; }
+  .ctrl-btn { font-size:8px; padding:6px 9px; letter-spacing:1px; }
+  .canvas-controls { gap:4px; top:10px; }
+  .facet-grid { grid-template-columns:1fr; }
+  .facet-item { padding:18px; }
+  header { padding:64px 0 36px; }
+}
+
+/* Touch tone — every panel answers a press the way it answers a hover */
+.facet-item, .facet-panel, .md-card { -webkit-tap-highlight-color:transparent; }
+.md-card { transition:background .3s ease, border-color .3s ease, box-shadow .3s ease; }
+.facet-item:active, .facet-panel:active { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--fc,var(--border-glow)), 0 0 34px var(--t2,rgba(138,106,232,0.46)); }
+.facet-item:active::after, .facet-panel:active::after { opacity:1; }
+.facet-item:active .facet-name { color:#ffffff; }
+.facet-item:active .facet-num { background:var(--fc,var(--border-glow)) !important; color:#0a0b0f !important; }
+.md-card:active, .md-card.lit { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 1px var(--fc,var(--border-glow)), 0 0 26px var(--t2,rgba(138,106,232,0.3)); }
+
+/* FAQs */
+.faq-group-label { font-family:var(--font-mono); font-size:10px; letter-spacing:2.5px; text-transform:uppercase; color:var(--accent-cyan); margin:30px 0 12px; }
+.faq-list { display:flex; flex-direction:column; gap:10px; }
+.faq-item { --fc:#4ac8e8; background:var(--bg-card); border:1px solid var(--border); border-left:3px solid var(--fc); border-radius:12px; overflow:hidden; transition:background .3s ease, border-color .3s ease, box-shadow .3s ease; }
+.faq-item:hover, .faq-item.open { background:var(--bg-card-hover); border-color:var(--fc); }
+.faq-item.open { box-shadow:0 0 0 1px var(--fc), 0 0 26px rgba(74,200,232,0.22); }
+.faq-q { width:100%; display:flex; align-items:center; gap:14px; padding:16px 18px; background:none; border:0; color:var(--text-primary); font-family:var(--font-body); font-size:15px; font-weight:500; line-height:1.5; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.faq-q:active { background:rgba(74,200,232,0.08); }
+.faq-num { font-family:var(--font-mono); font-size:11px; font-weight:500; min-width:34px; height:30px; padding:0 6px; border-radius:8px; display:flex; align-items:center; justify-content:center; flex-shrink:0; background:rgba(74,200,232,0.12); color:var(--fc); transition:background .3s ease, color .3s ease; }
+.faq-item.open .faq-num { background:var(--fc); color:#0a0b0f; }
+.faq-qtext { flex:1; min-width:0; }
+.faq-chev { width:18px; height:18px; flex-shrink:0; color:var(--fc); transition:transform .35s ease; }
+.faq-item.open .faq-chev { transform:rotate(180deg); }
+.faq-a { display:grid; grid-template-rows:0fr; transition:grid-template-rows .4s ease; }
+.faq-item.open .faq-a { grid-template-rows:1fr; }
+.faq-a-inner { overflow:hidden; }
+.faq-a-body { padding:2px 20px 20px 66px; font-size:15px; line-height:1.85; color:var(--text-secondary); }
+.faq-a-body p { margin-bottom:12px; }
+.faq-a-body p:last-child { margin-bottom:0; }
+.faq-a-body ul { margin:0 0 4px 18px; }
+.faq-a-body li { margin-bottom:8px; }
+@media (max-width:700px) { .faq-a-body { padding:2px 18px 18px 18px; } .faq-q { padding:14px 14px; gap:12px; } }
+@media (prefers-reduced-motion: reduce) { .faq-a, .faq-chev { transition:none; } }
+
+/* Drawer — "more below" cue */
+.dr-more { position:absolute; left:50%; bottom:calc(20px + env(safe-area-inset-bottom,0px)); transform:translate(-50%,10px); z-index:5; display:flex; align-items:center; justify-content:center; gap:8px; padding:11px 16px; min-height:44px; border-radius:999px; border:1px solid var(--fc,var(--border-glow)); background:rgba(18,19,26,0.94); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); color:var(--fc-text,var(--text-primary)); font-family:var(--font-mono); font-size:10px; letter-spacing:2px; cursor:pointer; opacity:0; pointer-events:none; transition:opacity .3s ease, transform .3s ease, background .25s ease, color .25s ease; box-shadow:0 8px 28px rgba(0,0,0,.55), 0 0 22px var(--t2,rgba(138,106,232,.3)); -webkit-tap-highlight-color:transparent; }
+.dr-more:not(.has-label) { width:44px; padding:11px; }
+.dr-more.show { opacity:1; transform:translate(-50%,0); pointer-events:auto; }
+.dr-more:active { background:var(--fc,var(--border-glow)); color:#0a0b0f; }
+.dr-more svg { width:16px; height:16px; flex-shrink:0; animation:drBob 1.8s ease-in-out infinite; }
+@keyframes drBob { 0%,100% { transform:translateY(-2px); } 50% { transform:translateY(3px); } }
+@media (prefers-reduced-motion: reduce) { .dr-more svg { animation:none; } }
+
+.md-card a { color:var(--fc-text,var(--accent-warm)); text-decoration:underline; text-decoration-color:color-mix(in srgb, var(--fc,#e8a44a) 45%, transparent); text-underline-offset:3px; -webkit-tap-highlight-color:transparent; }
+.md-card a:hover { text-decoration-color:currentColor; }
+a.tab { text-decoration:none; }
+
+/* Drawer */
+#drawer-backdrop { position:fixed; inset:0; background:rgba(10,11,15,0.72); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); opacity:0; pointer-events:none; transition:opacity .35s ease; z-index:200; }
+#drawer-backdrop.open { opacity:1; pointer-events:auto; }
+#drawer { position:fixed; top:0; right:0; bottom:0; width:min(640px, 94vw); background:var(--bg-deep); border-left:1px solid var(--border-glow); transform:translateX(104%); transition:transform .42s cubic-bezier(.22,1,.36,1); z-index:201; display:flex; flex-direction:column; box-shadow:-30px 0 80px rgba(0,0,0,.6); }
+#drawer.open { transform:translateX(0); }
+#drawer::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,transparent,var(--fc,var(--accent-warm)),transparent); z-index:2; }
+.drawer-head { padding:calc(28px + env(safe-area-inset-top,0px)) 32px 20px; border-bottom:1px solid var(--border); position:relative; flex-shrink:0; }
+.drawer-head::after { content:''; position:absolute; inset:0; pointer-events:none; opacity:.5; background:radial-gradient(120% 90% at 90% -20%, var(--t2,rgba(138,106,232,0.3)) 0%, transparent 70%); }
+.drawer-head > * { position:relative; z-index:1; }
+.drawer-eyebrow { font-family:var(--font-mono); font-size:9.5px; letter-spacing:2.5px; color:var(--fc-text,var(--text-muted)); margin-bottom:10px; }
+.drawer-title { font-family:var(--font-display); font-size:1.7rem; font-weight:400; color:var(--text-primary); line-height:1.2; padding-right:56px; }
+.drawer-meta { font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; color:var(--text-muted); margin-top:10px; }
+.drawer-close { position:absolute; top:calc(20px + env(safe-area-inset-top,0px)); right:18px; z-index:3; width:44px; height:44px; border-radius:12px; border:1px solid var(--border-glow); background:var(--bg-surface); color:var(--text-primary); font-family:var(--font-mono); font-size:20px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all .25s ease; -webkit-tap-highlight-color:transparent; }
+.drawer-close:hover { color:var(--text-primary); border-color:var(--border-glow); }
+.drawer-body { overflow-y:auto; padding:24px 32px calc(56px + env(safe-area-inset-bottom,0px)); flex:1; scrollbar-width:thin; scrollbar-color:var(--border-glow) transparent; }
+.md-notice { font-family:var(--font-body); font-size:13.5px; line-height:1.75; color:var(--text-secondary); background:var(--accent-coral-soft); border:1px solid var(--accent-coral); border-left:3px solid var(--accent-coral); border-radius:10px; padding:16px 20px; margin-bottom:22px; }
+.md-notice strong { color:var(--accent-coral); }
+.md-card { background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:22px 24px; margin-bottom:14px; }
+.md-card h2 { font-family:var(--font-mono); font-size:10px; letter-spacing:2.5px; text-transform:uppercase; color:var(--fc-text,var(--accent-warm)); margin-bottom:12px; font-weight:500; }
+.md-card p { font-size:14px; line-height:1.8; color:var(--text-secondary); margin-bottom:12px; }
+.md-card p:last-child { margin-bottom:0; }
+.md-card ul, .md-card ol { padding-left:20px; margin:4px 0 12px; }
+.md-card li { font-size:13.5px; line-height:1.75; color:var(--text-secondary); margin-bottom:6px; }
+.md-card strong { color:var(--text-primary); font-weight:500; }
+.md-card em { color:var(--text-primary); }
+.md-card code { font-family:var(--font-mono); font-size:12px; background:var(--bg-surface); padding:1px 5px; border-radius:4px; }
+.md-card table { width:100%; border-collapse:collapse; margin:8px 0 14px; font-size:12.5px; }
+.md-card th { font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); text-align:left; padding:8px 10px; border-bottom:1px solid var(--border-glow); }
+.md-card td { padding:9px 10px; border-bottom:1px solid var(--border); color:var(--text-secondary); vertical-align:top; line-height:1.55; }
+.md-card tr:last-child td { border-bottom:none; }
+.read-more { font-family:var(--font-mono); font-size:8.5px; letter-spacing:1.5px; text-transform:uppercase; color:var(--fc-text,var(--text-muted)); margin-top:12px; display:inline-block; cursor:pointer; border-bottom:1px solid transparent; transition:border-color .25s ease; }
+.read-more:hover { border-bottom-color:currentColor; }
+.fp-btn.primary { border-color:var(--fc,var(--accent-green)); background:var(--fc,var(--accent-green)); color:#0a0b0f; cursor:pointer; font-weight:500; }
+.fp-btn.primary:hover { filter:brightness(1.1); }
+@media (max-width:700px){ .drawer-head{padding:calc(22px + env(safe-area-inset-top,0px)) 20px 16px;} .drawer-body{padding:18px 20px calc(48px + env(safe-area-inset-bottom,0px));} .drawer-title{font-size:1.4rem;} .drawer-close{right:12px;} }
+</style>
+</head>
+<body>
+
+<nav class="tab-nav">
+  <div class="tab-scroll">
+    <span class="tab" data-section="s-diamond" style="color:var(--accent-coral)" onclick="jumpToSection('s-diamond')">The Diamond</span>
+    <span class="tab" data-section="s-preamble" style="color:var(--accent-cyan)" onclick="jumpToSection('s-preamble')">Preamble</span>
+    <span class="tab" data-section="s-earn" style="color:var(--accent-green)" onclick="jumpToSection('s-earn')">Difference 01–08</span>
+    <span class="tab" data-section="s-spend" style="color:var(--accent-warm)" onclick="jumpToSection('s-spend')">Competition 09–16</span>
+    <span class="tab" data-section="s-graduate" style="color:var(--accent-violet)" onclick="jumpToSection('s-graduate')">Solution 17–24</span>
+    <span class="tab" data-section="s-appx" style="color:var(--accent-cyan)" onclick="jumpToSection('s-appx')">Appendices A–H</span>
+    <span class="tab" data-section="s-faq" style="color:var(--accent-warm)" onclick="jumpToSection('s-faq')">Hard Questions</span>
+  </div>
+</nav>
+
+<div class="container">
+
+  <header>
+    <div class="header-eyebrow">MALOKA LABS — COMPETITOR DIAMOND · INTERNAL MASTER CUT · ROUGH CUT</div>
+    <h1>The Grok Bot <em>and the Guru</em></h1>
+    <p class="header-sub">Twenty-four facets on what a Good Vybes Guru is that a Grok Bot teammate is not, where Grok Bot presses on us, and what we do about it. Muse competes for the relationship. Grok Bot competes for the work.</p>
+  </header>
+
+  <!-- ════ THE DIAMOND ════ -->
+  <section class="guide-section" id="s-diamond">
+    <div class="diamond-stage">
+      <div class="canvas-wrap" id="canvas-wrap">
+        <div id="tip"></div>
+        <div class="canvas-controls">
+          <span class="ctrl-btn active" data-view="free" onclick="setView('free',this)">All</span>
+          <span class="ctrl-btn" data-view="earn" style="--ctrl:var(--accent-green)" onclick="setView('earn',this)">Difference</span>
+          <span class="ctrl-btn" data-view="spend" style="--ctrl:var(--accent-warm)" onclick="setView('spend',this)">Competition</span>
+          <span class="ctrl-btn" data-view="graduate" style="--ctrl:var(--accent-violet)" onclick="setView('graduate',this)">Solution</span>
+          <span class="ctrl-btn active" id="spin-btn" onclick="toggleSpin(this)">Spin</span>
+        </div>
+        <div class="canvas-hint">DRAG TO ROTATE · TAP A NUMBERED FACET · READ FACET’S CONTENT IN POP-UP PANEL</div>
+      </div>
+      <div class="facet-panel" id="facet-panel">
+        <div id="fp-eyebrow">THE GROK BOT AND THE GURU</div>
+        <div id="fp-title">Choose a facet</div>
+        <div id="fp-sub">THE TABLE · 24 FACETS · 3 BANDS</div>
+        <div id="fp-desc">Start at the table on top, 00, for the preamble, then follow the numbers engraved on the stone from 01 — or tap any facet to see what it carries, then read it in full in the drawer.</div>
+        <div id="fp-context"></div>
+        <div id="fp-action"></div>
+        <div id="fp-hint"></div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <span><span class="dot" style="background:linear-gradient(135deg,#78f0b8,#2ab868)"></span>THE DIFFERENCE · CROWN</span>
+      <span><span class="dot" style="background:linear-gradient(135deg,#f0c078,#c8842a)"></span>THE COMPETITION · BELT</span>
+      <span><span class="dot" style="background:linear-gradient(135deg,#b0a0f0,#5b4abf)"></span>THE SOLUTION · PAVILION</span>
+    </div>
+    <div class="section-desc" style="margin-top:20px;">Three bands of eight, on eight threads running straight down the stone: identity, purpose, learning, trust, memory, economics, livelihood and reach. Facet 01 leads to 09 and then 17, and so on. The crown holds what a Guru is, the belt where Grok Bot presses (including the three places it leads today, facets 10, 11 and 13), and the pavilion what we do about it. In a cut diamond it is the pavilion facets that return the light entering through the crown. Eleven facets are locked, eleven TBD, one a placeholder and one flagged.</div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ PREAMBLE ════ -->
+  <section class="guide-section" id="s-preamble">
+    <div class="section-label" style="color:var(--accent-cyan);">Preamble — Before the facets</div>
+    <div class="section-title">A teammate finishes your admin. <em style="color:var(--accent-cyan);">A Guru carries your teaching.</em></div>
+    <div class="section-desc">Our playbook, the eight golden threads, the engravings and the house rules for this stone.</div>
+    <div class="facet-item dealt" style="--fc:#4ac8e8;cursor:default;">
+      <div class="facet-num" style="background:var(--accent-cyan-soft);color:var(--accent-cyan)">P</div>
+      <div class="facet-body">
+        <div class="facet-top"><span class="facet-name">A Note Before the Facets</span></div>
+        <div class="facet-sub">OUR PLAYBOOK</div>
+        <div class="facet-desc">Grok Bot has no practitioner, no craft and no wellness remit, so it doesn’t collide head-on with a Guru. It presses on us from three sides: the practitioner’s back office, members’ expectations of what an agent should do, and how easy teaching an agent should feel.</div>
+        <div class="facet-context">Where Grok Bot leads today, we say so plainly. Every place it leads is a bar we are setting out to clear.</div>
+        <span class="read-more" style="--fc-text:#4ac8e8" onclick="openDrawer('P')">Read the preamble ↗</span>
+      </div>
+    </div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ EARN ════ -->
+  <section class="guide-section" id="s-earn">
+    <div class="section-label" style="color:var(--accent-green);">01 · Crown — Facets 01–08 · The Difference</div>
+    <div class="section-title">The <em style="color:var(--accent-green);">Difference</em></div>
+    <div class="section-desc">What a Good Vybes Guru is, thread by thread: someone’s, built for independence, twinned with consent, behind its own fence, remembering by choice, buying more human, earning its keep, and living where people already gather.</div>
+    <div class="facet-grid" id="grid-earn"></div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ SPEND ════ -->
+  <section class="guide-section" id="s-spend">
+    <div class="section-label" style="color:var(--accent-warm);">02 · The Belt — Facets 09–16 · The Competition</div>
+    <div class="section-title">The <em style="color:var(--accent-warm);">Competition</em></div>
+    <div class="section-desc">Where Grok Bot presses on us, stated fairly. Each card carries ✦ what Grok Bot’s move validates and ◆ what the record shows; ⚑ marks claims resting on secondary sources. Facets 10, 11 and 13 are where it leads today: the bars we are setting out to clear.</div>
+    <div class="facet-grid" id="grid-spend"></div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ GRADUATE ════ -->
+  <section class="guide-section" id="s-graduate">
+    <div class="section-label" style="color:var(--accent-violet);">03 · Pavilion — Facets 17–24 · The Solution</div>
+    <div class="section-title">The <em style="color:var(--accent-violet);">Solution</em></div>
+    <div class="section-desc">What we do about it. Each card carries ◇ our commitment, answering its thread, and every drawer ends in a build crux with its Mirror check and Guard. The stone closes on a door.</div>
+    <div class="facet-grid" id="grid-graduate"></div>
+    <div class="divider"></div>
+  </section>
+
+    <!-- ════ APPENDICES ════ -->
+  <section class="guide-section" id="s-appx">
+    <div class="section-label" style="color:var(--accent-cyan);">Appendices A–H — Reference, not facets</div>
+    <div class="section-title">Held <em style="color:var(--accent-cyan);">beside the stone</em></div>
+    <div class="section-desc">The fact sheet, the price ladder, the register, the hard questions, the sources, the covering note, the build register and the Watch List.</div>
+    <div class="facet-item dealt" style="--fc:#4ac8e8;cursor:default;margin-bottom:12px;">
+      <div class="facet-num" style="background:rgba(255,255,255,0.06);color:#4ac8e8">A</div>
+      <div class="facet-body">
+        <div class="facet-top"><span class="facet-name">Grok Bot at a Glance</span></div>
+        <div class="facet-sub">THE FACTS, AND CREDIT WHERE IT IS DUE</div>
+        <div class="facet-desc">Company, launch, price, allowance, models, home, teaching, gatekeeping, devices, Telegram and Europe in one table, then the eight things Grok Bot does that deserve our attention.</div>
+        <span class="read-more" style="--fc-text:#4ac8e8" onclick="openDrawer('A')">Read the appendix ↗</span>
+      </div>
+    </div>
+    <div class="facet-item dealt" style="--fc:#e8a44a;cursor:default;margin-bottom:12px;">
+      <div class="facet-num" style="background:rgba(255,255,255,0.06);color:#e8a44a">B</div>
+      <div class="facet-body">
+        <div class="facet-top"><span class="facet-name">The Price Ladder</span></div>
+        <div class="facet-sub">THE MARKET, OUR LADDERS, AND RATES</div>
+        <div class="facet-desc">The X Subscription tiers with Spanish prices, the neighbours on the same ladder, our own client, practitioner, member and teen ladders, and reference rates for metered creation and live sessions.</div>
+        <span class="read-more" style="--fc-text:#e8a44a" onclick="openDrawer('B')">Read the appendix ↗</span>
+      </div>
+    </div>
+    <div class="facet-item dealt" style="--fc:#e86a5c;cursor:default;margin-bottom:12px;">
+      <div class="facet-num" style="background:rgba(255,255,255,0.06);color:#e86a5c">C</div>
+      <div class="facet-body">
+        <div class="facet-top"><span class="facet-name">Decisions &amp; Rulings</span></div>
+        <div class="facet-sub">INTERNAL · HELD OFF THE STONE</div>
+        <div class="facet-desc">The Decisions &amp; Rulings register lives in its own file and presenter: rulings taken, legal questions, decisions, parameters, open design and verification, each gated.</div>
+        <span class="read-more" style="--fc-text:#e86a5c" onclick="openDrawer('C')">Read the appendix ↗</span>
+      </div>
+    </div>
+    <div class="facet-item dealt" style="--fc:#e8a44a;cursor:default;margin-bottom:12px;">
+      <div class="facet-num" style="background:rgba(255,255,255,0.06);color:#e8a44a">D</div>
+      <div class="facet-body">
+        <div class="facet-top"><span class="facet-name">The Hard Questions</span></div>
+        <div class="facet-sub">STRAIGHT ANSWERS</div>
+        <div class="facet-desc">Seven hard questions a practitioner, member or partner will ask, with our answers. Set out as the Hard Questions below.</div>
+        <span class="read-more" style="--fc-text:#e8a44a" onclick="jumpToSection('s-faq')">Go to the questions ↓</span>
+      </div>
+    </div>
+    <div class="facet-item dealt" style="--fc:#5cc98a;cursor:default;margin-bottom:12px;">
+      <div class="facet-num" style="background:rgba(255,255,255,0.06);color:#5cc98a">E</div>
+      <div class="facet-body">
+        <div class="facet-top"><span class="facet-name">Sources and Verification</span></div>
+        <div class="facet-sub">WHERE EACH FACET COMES FROM</div>
+        <div class="facet-desc">The source map for every band, the claims still to verify (⚑), and a note on the two research reports.</div>
+        <span class="read-more" style="--fc-text:#5cc98a" onclick="openDrawer('E')">Read the appendix ↗</span>
+      </div>
+    </div>
+    <div class="facet-item dealt" style="--fc:#f0c078;cursor:default;margin-bottom:12px;">
+      <div class="facet-num" style="background:rgba(255,255,255,0.06);color:#f0c078">F</div>
+      <div class="facet-body">
+        <div class="facet-top"><span class="facet-name">Covering Note: What Grok Bot Proves</span></div>
+        <div class="facet-sub">COVERING NOTE TO THE TEAM</div>
+        <div class="facet-desc">Why this diamond exists, the thesis in one line, how to read it, the eight things Grok Bot validates, two truths we hold, and what we ask of the team.</div>
+        <span class="read-more" style="--fc-text:#f0c078" onclick="openDrawer('F')">Read the appendix ↗</span>
+      </div>
+    </div>
+    <div class="facet-item dealt" style="--fc:#8a6ae8;cursor:default;margin-bottom:12px;">
+      <div class="facet-num" style="background:rgba(255,255,255,0.06);color:#8a6ae8">G</div>
+      <div class="facet-body">
+        <div class="facet-top"><span class="facet-name">Build Cruxes</span></div>
+        <div class="facet-sub">BUILD REGISTER · OWNERS AND BLOCKERS</div>
+        <div class="facet-desc">All 24 build cruxes with their tests, owners and blockers, the unblocking plan for every blocker, and the Mirror Check register.</div>
+        <span class="read-more" style="--fc-text:#8a6ae8" onclick="openDrawer('G')">Read the appendix ↗</span>
+      </div>
+    </div>
+    <div class="facet-item dealt" style="--fc:#e86a5c;cursor:default;margin-bottom:12px;">
+      <div class="facet-num" style="background:rgba(255,255,255,0.06);color:#e86a5c">H</div>
+      <div class="facet-body">
+        <div class="facet-top"><span class="facet-name">The Watch List</span></div>
+        <div class="facet-sub">TRIPWIRES · WHAT WOULD CHANGE THE STONE</div>
+        <div class="facet-desc">Thirteen developments that would change this stone, where to watch, which facets each moves, what we do when it trips, and who watches.</div>
+        <span class="read-more" style="--fc-text:#e86a5c" onclick="openDrawer('H')">Read the appendix ↗</span>
+      </div>
+    </div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ HARD QUESTIONS ════ -->
+  <section class="guide-section" id="s-faq">
+    <div class="section-label" style="color:var(--accent-warm);">Appendix D — The Hard Questions</div>
+    <div class="section-title">Questions <em style="color:var(--accent-warm);">we expect</em></div>
+    <div class="section-desc">Straight answers to what a practitioner, member or partner will ask. Tap a question to open it.</div>
+    <div class="faq-list">
+      <div class="faq-item">
+        <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-1" id="faq-q-1"><span class="faq-num">Q1</span><span class="faq-qtext">“My Grok Bot runs my studio’s admin. Why do I need a Guru?”</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
+        <div class="faq-a" id="faq-a-1" role="region" aria-labelledby="faq-q-1"><div class="faq-a-inner"><div class="faq-a-body"><p>For admin, you don’t. Keep it. A Guru isn’t for your inbox. It carries your teaching to people you can’t reach, at hours you can’t cover, in your own words, and you take 80% of what it earns. Your Grok Bot can even book your Guru for your clients.</p></div></div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-2" id="faq-q-2"><span class="faq-num">Q2</span><span class="faq-qtext">“It’s $30 and does far more.”</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
+        <div class="faq-a" id="faq-a-2" role="region" aria-labelledby="faq-q-2"><div class="faq-a-inner"><div class="faq-a-body"><p>It does more kinds of work. It does none of yours: it can’t teach as you, and nobody stands behind its advice. For members, the comparison is starker still: their own twin is free.</p></div></div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-3" id="faq-q-3"><span class="faq-num">Q3</span><span class="faq-qtext">“My Guru costs $75 a month. Grok Bot costs $30.”</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
+        <div class="faq-a" id="faq-a-3" role="region" aria-labelledby="faq-q-3"><div class="faq-a-inner"><div class="faq-a-body"><p>Grok Bot is a cost every month, forever. A Guru is income that pays for itself, and the pledge we have proposed would credit any shortfall in the first six months, while you keep up your side of promoting it.</p></div></div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-4" id="faq-q-4"><span class="faq-num">Q4</span><span class="faq-qtext">“It can use Claude and GPT now.”</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
+        <div class="faq-a" id="faq-a-4" role="region" aria-labelledby="faq-q-4"><div class="faq-a-inner"><div class="faq-a-body"><p>Yes, and good for it. Models were never our moat. Ours is a harness built for exchangeable open models, a constitution anyone can read, and a practitioner behind every answer. Grok Bot is still a closed product, and its third-party models are billed from the first request.</p></div></div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-5" id="faq-q-5"><span class="faq-num">Q5</span><span class="faq-qtext">“It’s live in Europe. You aren’t.”</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
+        <div class="faq-a" id="faq-a-5" role="region" aria-labelledby="faq-q-5"><div class="faq-a-inner"><div class="faq-a-body"><p>True, and it belongs in the room. Season 01 opens in Q1 2027. When we arrive, we arrive UK-based, with sensitive data on sovereign EU storage and no frontier model vendor on the recall path.</p></div></div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-6" id="faq-q-6"><span class="faq-num">Q6</span><span class="faq-qtext">“Your twin can’t book my flight either.”</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
+        <div class="faq-a" id="faq-a-6" role="region" aria-labelledby="faq-q-6"><div class="faq-a-inner"><div class="faq-a-body"><p>Correct, and by design. A Guru isn’t for the parts of life you can hand over; it is for the parts you can’t. Let a Grok Bot book the flight. Nobody ever slept better because someone else did their breathing for them.</p></div></div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-7" id="faq-q-7"><span class="faq-num">Q7</span><span class="faq-qtext">“Watch and Learn could pick up your practice in ten minutes.”</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
+        <div class="faq-a" id="faq-a-7" role="region" aria-labelledby="faq-q-7"><div class="faq-a-inner"><div class="faq-a-body"><p>It picks up clicks, not craft. It can’t learn a method, a voice, a red line or a scope of practice, and it learns from whatever is on the screen, consented or not. But we take its bar for ease seriously (facet 19).</p></div></div></div>
+      </div>
+    </div>
+    <div class="divider"></div>
+  </section>
+
+  <footer>
+    <div class="footer-text">The Grok Bot and the Guru Diamond v0.2 · Maloka Labs · London · 4 December 2026</div>
+    <div class="footer-tagline">The Wellness Intelligence Company</div>
+    <div class="footer-note" style="margin-top:14px;color:var(--text-secondary);">Rough cut by deBrus &amp; Zen Skunkworks Dept.</div>
+    <div class="footer-note">Sources: <em>Grok Features and Pricing</em> (28 Oct 2026) and <em>xAI Grok Bot Research Report</em> (Aug–Sep 2026); Maloka’s Muse vs Guru, AI-Twinning, Data &amp; Memory and Vision diamonds. Internal master cut: claims marked ⚑ stay inside Maloka until checked.</div>
+  </footer>
+
+</div>
+
+
+<div id="drawer-backdrop" onclick="closeDrawer()"></div>
+<aside id="drawer" aria-hidden="true">
+  <div class="drawer-head">
+    <button class="drawer-close" onclick="closeDrawer()" aria-label="Close">×</button>
+    <div class="drawer-eyebrow" id="dr-eyebrow"></div>
+    <div class="drawer-title" id="dr-title"></div>
+    <div class="drawer-meta" id="dr-meta"></div>
+  </div>
+  <div class="drawer-body" id="dr-body"></div>
+  <button class="dr-more" id="dr-more" type="button" onclick="drawerMore()" aria-label="Scroll down for more"><span class="dr-more-label"></span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
+</aside>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ══ Facet colours — tonal variation within each band ═══════════════
+const FACET_COLOURS = {
+  // The table — facet 00
+  0:"#4ac8e8",
+  // Earn — green spectrum (crown)
+  1:"#5af0a0", 2:"#3ec880", 3:"#78f0b8", 4:"#2ab868",
+  5:"#60e8a8", 6:"#48d090", 7:"#88f0c0", 8:"#34c078",
+  // Spend — gold spectrum (belt)
+  9:"#f0c078", 10:"#e2ae52", 11:"#f7d68e", 12:"#caa136",
+  13:"#ecc470", 14:"#dab146", 15:"#f2ce66", 16:"#e8bc5e",
+  // Graduate — violet spectrum (foundation)
+  17:"#9f8fef", 18:"#7660ce", 19:"#b0a0f0", 20:"#6a5acd",
+  21:"#8a78e0", 22:"#9b8af0", 23:"#7050c0", 24:"#a892f0"
+};
+const hexInt = h => parseInt(h.slice(1), 16);
+function textTone(hex, bg) {
+  bg = bg || [0x12,0x13,0x1a];
+  const rgb = [1,3,5].map(i => parseInt(hex.slice(i,i+2),16));
+  const lum = c => { const s = c.map(v => { v/=255; return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4); }); return 0.2126*s[0]+0.7152*s[1]+0.0722*s[2]; };
+  const bgL = lum(bg);
+  const ratio = c => { const a=lum(c), hi=Math.max(a,bgL), lo=Math.min(a,bgL); return (hi+0.05)/(lo+0.05); };
+  let out = rgb;
+  for (let m=0; m<=1.001 && ratio(out)<4.5; m+=0.04) out = rgb.map(v => Math.round(v+(255-v)*m));
+  return "#"+out.map(v=>v.toString(16).padStart(2,"0")).join("");
+}
+
+const TIERS = {
+  table:    { label:"THE TABLE",        css:"var(--accent-cyan)"   },
+  earn:     { label:"THE DIFFERENCE",   css:"var(--accent-green)"  },
+  spend:    { label:"THE COMPETITION",  css:"var(--accent-warm)"   },
+  graduate: { label:"THE SOLUTION",     css:"var(--accent-violet)" }
+};
+
+// ══ Facet data ══════════════════════════════════════════════════════
+const FACETS = [
+ {
+  "n": 0,
+  "tier": "table",
+  "name": "A Note Before the Facets",
+  "sub": "THE TABLE · OUR PLAYBOOK",
+  "status": "locked",
+  "desc": "Grok Bot has no practitioner, no craft and no wellness remit, so it doesn’t collide head-on with a Guru. It presses on us from three sides: the practitioner’s back office, members’ expectations of what an agent should do, and how easy teaching an agent should feel.",
+  "context": "Where Grok Bot leads today, we say so plainly. Every place it leads is a bar we are setting out to clear."
+ },
+ {
+  "n": 1,
+  "tier": "earn",
+  "name": "A Practitioner, Not a Seat",
+  "sub": "IDENTITY: WHO IT IS",
+  "status": "locked",
+  "desc": "A Good Vybes Guru is the AI-Twin of one named practitioner, carrying their method and voice. A Grok Bot is a seat you create with a name, a job and a description.",
+  "context": "The unconditional point: before any feature, a Guru is someone’s. A teammate can be useful; it can’t be someone."
+ },
+ {
+  "n": 2,
+  "tier": "earn",
+  "name": "Helps You Do It, Not Does It for You",
+  "sub": "PURPOSE: WHAT IT IS FOR",
+  "status": "locked",
+  "desc": "Grok Bot’s promise is to finish the work. A Guru’s is to be needed less: a person grows by doing, not by having it done.",
+  "context": "Work about your life can be handed over. The work of your life can’t."
+ },
+ {
+  "n": 3,
+  "tier": "earn",
+  "name": "Twinned With Consent, Not Watched and Copied",
+  "sub": "LEARNING: HOW IT LEARNS",
+  "status": "tbd",
+  "desc": "A Guru is built only from what its practitioner chose to share, through the twinning rounds, with consent they can withdraw. GaiA is never trained on it; only their own Guru learns.",
+  "context": "TBD: what a twin may watch is a ruling still to make (Appendix C)."
+ },
+ {
+  "n": 4,
+  "tier": "earn",
+  "name": "One Harness in Front of Every Agent",
+  "sub": "TRUST: WHAT KEEPS IT SAFE",
+  "status": "tbd",
+  "desc": "GaiA, our security harness, sees every raw prompt first, and each agent works within its own limits, under its owner’s keys.",
+  "context": "The key hierarchy is a proposal awaiting the CTO’s view (Appendix C)."
+ },
+ {
+  "n": 5,
+  "tier": "earn",
+  "name": "Declared Layers, Owned by the Person",
+  "sub": "MEMORY: WHAT IT REMEMBERS",
+  "status": "locked",
+  "desc": "Four declared memory layers, readable by the person they describe. A client’s journey belongs to the client.",
+  "context": "Being remembered is a choice, never a toll."
+ },
+ {
+  "n": 6,
+  "tier": "earn",
+  "name": "Buys More Human, Not More Agent",
+  "sub": "ECONOMICS: WHAT THE MONEY BUYS",
+  "status": "locked",
+  "desc": "The client ladder adds depth and time with the real practitioner. Each step up buys more of the human.",
+  "context": "Grok Bot’s ladder buys more agent: more weekly allowance, more concurrency."
+ },
+ {
+  "n": 7,
+  "tier": "earn",
+  "name": "Earns Its Keep",
+  "sub": "LIVELIHOOD: WHO IT PAYS",
+  "status": "tbd",
+  "desc": "A Guru is income that pays for itself: 80% of net revenue is the practitioner’s, and it carries their teaching across hours they can’t cover.",
+  "context": "The proposed Founding Partner Pledge would credit any shortfall in the first six months (Appendix C)."
+ },
+ {
+  "n": 8,
+  "tier": "earn",
+  "name": "Where People Already Gather",
+  "sub": "REACH: WHERE IT LIVES",
+  "status": "tbd",
+  "desc": "In Telegram through THUMB REBELLION, UK-based, and among Campfire Circles rather than inside a workplace tool.",
+  "context": "TBD: how members meet their twins in Season 01 waits on the THUMB REBELLION canon (Appendix C)."
+ },
+ {
+  "n": 9,
+  "tier": "spend",
+  "name": "A Seat You Name",
+  "sub": "NOBODY BEHIND THE ADVICE",
+  "status": "locked",
+  "desc": "A roster of role bots, each with a name and a job. Useful, warm in places, with nobody behind the advice.",
+  "context": "Capability is now cheap. Warrant is not."
+ },
+ {
+  "n": 10,
+  "tier": "spend",
+  "name": "It Finishes the Work",
+  "sub": "WHERE GROK BOT IS AHEAD OF US",
+  "status": "locked",
+  "desc": "The honest facet. Grok Bot works unattended across tools with no API, behind clear approval gates, under hard safety rules, in a shipped product on every device.",
+  "context": "The bar we are setting out to clear, mirrored at 18."
+ },
+ {
+  "n": 11,
+  "tier": "spend",
+  "name": "Watch and Learn",
+  "sub": "TEACHING BY SHOWING",
+  "status": "locked",
+  "desc": "Show it a routine once, and it becomes a scheduled skill. This sets the bar for how easy teaching an agent should feel.",
+  "context": "It learns clicks, not craft. But the bar for ease is real, mirrored at 19."
+ },
+ {
+  "n": 12,
+  "tier": "spend",
+  "name": "One Computer, One Boundary",
+  "sub": "THE TRUST BOUNDARY",
+  "status": "locked",
+  "desc": "All of a user’s bots share one cloud computer, one pool of logins and one set of files. A Grok Bot leaked a CEO’s banking details into a public Slack channel.",
+  "context": "Strong walls between users; none between one user’s bots."
+ },
+ {
+  "n": 13,
+  "tier": "spend",
+  "name": "Private 1:1s, Shared Learning",
+  "sub": "SHIPPED, WHERE OURS IS DESIGNED",
+  "status": "locked",
+  "desc": "Team Bots keep each person’s conversations private while learning for the whole team. Grok Bot has shipped this pattern; ours is designed, not yet built.",
+  "context": "The second honest facet, mirrored at 21."
+ },
+ {
+  "n": 14,
+  "tier": "spend",
+  "name": "Thirty Dollars and a Weekly Pool",
+  "sub": "THE MARKET’S PRICE LADDER",
+  "status": "locked",
+  "desc": "No free agent: Grok Bot starts at $30, in a bundle pitched as replacing $90 a month, with a weekly allowance and a capped meter beyond it.",
+  "context": "The market ladder now sits at $30, $100 and $200."
+ },
+ {
+  "n": 15,
+  "tier": "spend",
+  "name": "The Practitioner’s Back Office",
+  "sub": "PRESSURE ON THE PRACTICE",
+  "status": "tbd",
+  "desc": "Sales, Inbox and Paid Media teammates court the practitioner as a small business. For a practitioner, a teammate is a cost, and becomes the place their business runs.",
+  "context": "Our answer depends on how far Guru Skills reach (Appendix C)."
+ },
+ {
+  "n": 16,
+  "tier": "spend",
+  "name": "The Reach and the Baggage",
+  "sub": "DEVICES, CHANNELS AND THE REGULATORS",
+  "status": "locked",
+  "desc": "Grok Bot runs on desktop, mobile, Slack, X and in cars, but has no native inbound Telegram. Its frontier inference runs in the US, and Grok and X face open investigations in at least six jurisdictions.",
+  "context": "Live in the UK and EU, where its closest rivals are not."
+ },
+ {
+  "n": 17,
+  "tier": "graduate",
+  "name": "Someone Behind Every Answer",
+  "sub": "THE RECRUITMENT LINE",
+  "status": "tbd",
+  "desc": "The recruitment line: a teammate finishes your admin; your Guru carries your teaching.",
+  "context": "A teammate works for you. A Guru works as you."
+ },
+ {
+  "n": 18,
+  "tier": "graduate",
+  "name": "Needed Less, by Design",
+  "sub": "WHAT WE LEARN FROM GROK BOT",
+  "status": "tbd",
+  "desc": "A Guru asks before it acts, speaks when invited and counts success by independence. That is our answer to Auto Review, and the reason we stop short of doing everything.",
+  "context": "The honest mirror of facet 10."
+ },
+ {
+  "n": 19,
+  "tier": "graduate",
+  "name": "Twinning in an Afternoon",
+  "sub": "WHAT WE LEARN FROM WATCH AND LEARN",
+  "status": "placeholder",
+  "desc": "Make the twinning rounds feel as easy as Watch and Learn, and write down what a twin may watch and what must never be recorded.",
+  "context": "Placeholder: the watching rule needs a ruling (Appendix C)."
+ },
+ {
+  "n": 20,
+  "tier": "graduate",
+  "name": "Every Agent Behind Its Own Fence",
+  "sub": "THE FENCES, NAMED",
+  "status": "tbd",
+  "desc": "GaiA in front of every agent, separate limits per agent, the Emma Constraint, and a rehearsal sandbox before a routine touches anything real, with RoBox pointing the way.",
+  "context": "The key hierarchy and the Emma Constraint’s reach are both still to rule (Appendix C)."
+ },
+ {
+  "n": 21,
+  "tier": "graduate",
+  "name": "Private for Each, Wiser for All",
+  "sub": "DUAL-LAYER MEMORY, IN OUR TERMS",
+  "status": "tbd",
+  "desc": "For a Guru serving many clients, or a Campfire sharing an agent, each person’s conversations stay theirs while the craft improves for everyone.",
+  "context": "The honest mirror of facet 13: ours is designed; now it must be built."
+ },
+ {
+  "n": 22,
+  "tier": "graduate",
+  "name": "A Free Twin and a Fair Meter",
+  "sub": "THE MEMBERS’ ANSWER TO $30",
+  "status": "flagged",
+  "desc": "The members’ answer to $30: a free twin carried by the mesh, a weekly allowance, hard caps by default, and premium compute priced at or below the market’s entry point.",
+  "context": "Flagged: this records the offer. It is designed in its own workstream."
+ },
+ {
+  "n": 23,
+  "tier": "graduate",
+  "name": "The Guru Runs Its Own Errands",
+  "sub": "GURU SKILLS AND THE CONNECTOR CHARTER",
+  "status": "tbd",
+  "desc": "Guru Skills (Local Presence first) cover the business tasks a practitioner’s twin needs. Under the Doxa Connector Charter, any agent, Grok Bot included, can book a Guru and receives no wellness data.",
+  "context": "Tenant to none, reachable by all."
+ },
+ {
+  "n": 24,
+  "tier": "graduate",
+  "name": "The Door Is in Telegram",
+  "sub": "THE DOOR OUT",
+  "status": "tbd",
+  "desc": "Telegram-native, on TON, ThumbPIN-carried and European: the ground Grok Bot hasn’t reached natively, opening onto the Love Shack and the wider Wylde ecosystem.",
+  "context": "TBD: the Season 01 detail waits on the THUMB REBELLION canon (Appendix C)."
+ }
+];
+
+const STATUS_LABEL = { canon:"CANON", draft:"DRAFT COVENANT", locked:"LOCKED", tbd:"TBD", placeholder:"PLACEHOLDER", flagged:"FLAGGED" };
+const STATUS_HINT = {
+  canon:"CANON",
+  draft:"DRAFT COVENANT — FULL TEXT DRAFTED, AWAITING COUNSEL",
+  locked:"LOCKED — DECIDED",
+  tbd:"TBD — DECIDED IN SHAPE, A DETAIL OPEN",
+  placeholder:"PLACEHOLDER — NEEDS FULL DEVELOPMENT",
+  flagged:"FLAGGED — WAITS ON ITS OWN WORKSTREAM"
+};
+
+// ══ Active surface — one panel/card lit at a time ═══════════════════
+const SURFACES = ".facet-panel, .facet-item";
+function setActiveSurface(el) {
+  document.querySelectorAll(SURFACES).forEach(s => { if (s !== el) s.classList.remove("active"); });
+  if (el) el.classList.add("active");
+}
+
+function tintVars(hex, el) {
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  const set = (k,a) => el.style.setProperty(k, `rgba(${r},${g},${b},${a})`);
+  set("--t1",0.92); set("--t2",0.46); set("--t3",0.18); set("--t4",0.07);
+}
+function paintCardTints() {
+  document.querySelectorAll(".facet-item[data-n]").forEach(el => {
+    const n = parseInt(el.getAttribute("data-n"),10);
+    const c = FACET_COLOURS[n];
+    if (c) { el.style.setProperty("--fc", c); el.style.setProperty("--fc-text", textTone(c)); tintVars(c, el); }
+  });
+}
+
+// ══ Helpers ══════════════════════════════════════════════════════
+const pad = n => String(n).padStart(2,"0");
+const clampNum = (v,a,b) => Math.max(a, Math.min(b,v));
+
+// ══ Three.js — the 24-facet diamond ══════════════════════════════
+const wrap = document.getElementById("canvas-wrap");
+const tip = document.getElementById("tip");
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+let camZ = 7.9;
+camera.position.set(0, -0.04, camZ);
+
+const renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setClearColor(0x000000, 0);
+wrap.appendChild(renderer.domElement);
+
+scene.add(new THREE.AmbientLight(0x8890aa, 0.42));
+const dl = new THREE.DirectionalLight(0xffffff, 0.55); dl.position.set(5,8,6); scene.add(dl);
+const pv = new THREE.PointLight(0x4ae88a, 0.55, 40); pv.position.set(-7,2,5); scene.add(pv);
+const pw = new THREE.PointLight(0xe8a44a, 0.5, 40); pw.position.set(6,-5,4); scene.add(pw);
+const orbitLight = new THREE.PointLight(0xffffff, 0.22, 30); orbitLight.position.set(5,0,5); scene.add(orbitLight);
+
+const R = 1.72, BH = 0.52, P = 1.55;
+const upper = [], lower = [];
+for (let i=0; i<8; i++){
+  const a = (i/8)*Math.PI*2 + Math.PI/8;
+  upper.push(new THREE.Vector3(Math.cos(a)*R, BH, -Math.sin(a)*R));
+  lower.push(new THREE.Vector3(Math.cos(a)*R, -BH, -Math.sin(a)*R));
+}
+const apexTop = new THREE.Vector3(0, BH+P, 0);
+// The table — a flat octagon in place of the crown's point
+const TH = BH + 0.62, RT = 0.95;
+const tableV = [];
+for (let i=0; i<8; i++){ const a = (i/8)*Math.PI*2 + Math.PI/8; tableV.push(new THREE.Vector3(Math.cos(a)*RT, TH, -Math.sin(a)*RT)); }
+const apexBot = new THREE.Vector3(0, -BH-P, 0);
+
+const diamond = new THREE.Group();
+const meshByN = {};
+const facetMeshes = [];
+
+function triGeom(points) {
+  let tri;
+  if (points.length === 3) tri = points;
+  else if (points.length === 4) tri = [points[0],points[1],points[2],points[0],points[2],points[3]];
+  else { tri = []; for (let k=1; k<points.length-1; k++) tri.push(points[0], points[k], points[k+1]); }
+  const pos = new Float32Array(tri.length*3);
+  tri.forEach((p,i) => { pos[i*3]=p.x; pos[i*3+1]=p.y; pos[i*3+2]=p.z; });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(pos,3));
+  g.computeVertexNormals();
+  return g;
+}
+function buildFacet(points, facet) {
+  const geom = triGeom(points);
+  const own = hexInt(FACET_COLOURS[facet.n]);
+  const mat = new THREE.MeshPhongMaterial({
+    color:own, emissive:own, emissiveIntensity:0.12, flatShading:true,
+    transparent:false, opacity:1, side:THREE.DoubleSide, shininess:80, specular:0x333344, depthWrite:true
+  });
+  const mesh = new THREE.Mesh(geom, mat);
+  mesh.userData.facet = facet;
+  diamond.add(mesh);
+  meshByN[facet.n] = mesh;
+  facetMeshes.push(mesh);
+}
+FACETS.forEach(f => {
+  if (f.n === 0) { buildFacet(tableV.slice(), f); }
+  else if (f.n <= 8) { const i=f.n-1, j=(i+1)%8; buildFacet([tableV[i], upper[i], upper[j], tableV[j]], f); }
+  else if (f.n <= 16) { const i=(f.n-2)%8, j=(i+1)%8; buildFacet([upper[i], upper[j], lower[j], lower[i]], f); }
+  else { const i=(f.n-11)%8, j=(i+1)%8; buildFacet([apexBot, lower[j], lower[i]], f); }
+});
+// ══ Engraved facet numbers — flush on each facet, read upright from the front ══
+function facetPoints(n) {
+  if (n === 0) return tableV.slice();
+  if (n <= 8) { const i=n-1, j=(i+1)%8; return [tableV[i], upper[i], upper[j], tableV[j]]; }
+  if (n <= 16) { const i=(n-2)%8, j=(i+1)%8; return [upper[i], upper[j], lower[j], lower[i]]; }
+  const i=(n-11)%8, j=(i+1)%8; return [apexBot, lower[j], lower[i]];
+}
+function drawEngraving(ctx, text, hex) {
+  const S = 256;
+  ctx.clearRect(0,0,S,S);
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.font = '500 124px "JetBrains Mono", monospace';
+  const x = S/2, y = S/2 + 6;
+  const rgb = [1,3,5].map(i => parseInt(hex.slice(i,i+2),16));
+  const deep = rgb.map(v => Math.round(v*0.62));
+  ctx.fillStyle = "rgba(255,255,255,0.16)"; ctx.fillText(text, x+2, y+2);                       // faint lit lip
+  ctx.fillStyle = "rgba("+deep[0]+","+deep[1]+","+deep[2]+",0.55)"; ctx.fillText(text, x, y);   // the cut: a deeper tone of the facet
+}
+const engravings = [];
+facetMeshes.forEach(mesh => {
+  const f = mesh.userData.facet;
+  const pts = facetPoints(f.n);
+  const c = new THREE.Vector3(); pts.forEach(p => c.add(p)); c.divideScalar(pts.length);
+  const nrm = new THREE.Vector3().subVectors(pts[1], pts[0]).cross(new THREE.Vector3().subVectors(pts[2], pts[0])).normalize();
+  if (nrm.dot(c) < 0) nrm.negate();
+  let up;
+  if (f.n === 0) { const fa = Math.PI/4; up = new THREE.Vector3(-Math.cos(fa), 0, Math.sin(fa)).normalize(); }   // table reads upright from facet 01's side
+  else up = new THREE.Vector3(0,1,0).addScaledVector(nrm, -nrm.y).normalize();
+  const right = new THREE.Vector3().crossVectors(up, nrm).normalize();
+  const cv = document.createElement("canvas"); cv.width = cv.height = 256;
+  const ctx = cv.getContext("2d");
+  const tex = new THREE.CanvasTexture(cv);
+  drawEngraving(ctx, pad(f.n), FACET_COLOURS[f.n]); tex.needsUpdate = true;
+  const size = f.n === 0 ? 0.9 : (f.n >= 9 && f.n <= 16 ? 0.74 : 0.62);
+  const mat = new THREE.MeshBasicMaterial({ map:tex, transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2 });
+  const lab = new THREE.Mesh(new THREE.PlaneGeometry(size, size), mat);
+  lab.position.copy(c).addScaledVector(nrm, 0.012);
+  lab.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(right, up, nrm));
+  diamond.add(lab);
+  mesh.userData.label = lab;
+  engravings.push({ ctx, tex, text: pad(f.n), hex: FACET_COLOURS[f.n] });
+});
+if (document.fonts && document.fonts.load) {
+  document.fonts.load('500 124px "JetBrains Mono"').then(() => { engravings.forEach(e => { drawEngraving(e.ctx, e.text, e.hex); e.tex.needsUpdate = true; }); }).catch(() => {});
+}
+
+diamond.rotation.x = 0.28;
+diamond.rotation.y = -Math.PI*3/4;   // opens on facet 01, with 02, 03 running to its right
+scene.add(diamond);
+
+let targetRotX = 0.28, targetRotY = -Math.PI*3/4;
+let autoSpin = !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+const IDLE_BEFORE_SPIN = 2600;
+let tierView = null;
+
+const ray = new THREE.Raycaster();
+const mouse = new THREE.Vector2();
+let hovered = null, selected = null;
+let lastInteract = 0, dragMoved = 0, wasPinch = false, lastPinch = 0;
+const pointers = new Map();
+
+function baseEmissive() { return 0.12; }
+function applyState(mesh) {
+  if (!mesh) return;
+  const f = mesh.userData.facet;
+  let em = baseEmissive();
+  const focus = hovered || selected;
+  if (tierView && f.tier !== tierView) em = 0.02;
+  if (mesh === selected) em = 0.40;
+  else if (mesh === hovered) em = 0.28;
+  else if (focus) em = 0.05;
+  mesh.material.emissiveIntensity = em;
+  if (mesh.userData.label) mesh.userData.label.material.opacity = (tierView && f.tier !== tierView) ? 0.25 : 1;
+}
+function refreshAll() { facetMeshes.forEach(applyState); }
+
+function raycastAt(cx, cy) {
+  const r = renderer.domElement.getBoundingClientRect();
+  mouse.x = ((cx-r.left)/r.width)*2-1;
+  mouse.y = -((cy-r.top)/r.height)*2+1;
+  ray.setFromCamera(mouse, camera);
+  const hits = ray.intersectObjects(facetMeshes, false);
+  return hits.length ? hits[0].object : null;
+}
+function setHover(mesh, cx, cy) {
+  if (hovered !== mesh) { hovered = mesh; refreshAll(); }
+  if (mesh) {
+    const f = mesh.userData.facet;
+    const r = wrap.getBoundingClientRect();
+    tip.textContent = pad(f.n) + " · " + f.name;
+    tip.style.borderColor = FACET_COLOURS[f.n];
+    tip.style.color = textTone(FACET_COLOURS[f.n], [0x0a,0x0b,0x0f]);
+    tip.style.left = clampNum(cx - r.left + 14, 8, r.width - 160) + "px";
+    tip.style.top = clampNum(cy - r.top + 14, 8, r.height - 40) + "px";
+    tip.style.opacity = 1;
+    wrap.style.cursor = "pointer";
+  } else {
+    tip.style.opacity = 0;
+    wrap.style.cursor = "grab";
+  }
+}
+
+function renderPanel(f) {
+  const tier = TIERS[f.tier];
+  const fc = FACET_COLOURS[f.n];
+  const panel = document.getElementById("facet-panel");
+  panel.style.setProperty("--fc", fc);
+  panel.style.setProperty("--fc-text", textTone(fc));
+  tintVars(fc, panel);
+  document.getElementById("fp-eyebrow").innerHTML = '<span style="color:'+textTone(fc)+'">FACET '+pad(f.n)+' · '+tier.label+'</span>';
+  document.getElementById("fp-title").textContent = f.name;
+  document.getElementById("fp-sub").textContent = f.sub;
+  document.getElementById("fp-desc").textContent = f.desc;
+  const ctx = document.getElementById("fp-context");
+  if (f.context) { ctx.innerHTML = f.context; ctx.style.display = "block"; } else { ctx.style.display = "none"; }
+  document.getElementById("fp-action").innerHTML =
+    '<span class="fp-btn primary" id="fp-open">'+(f.n===0?'READ THE PREAMBLE ↗':'READ THE FACET ↗')+'</span>'
+    + (f.n===0 ? '' : '<span class="fp-btn ghost" id="fp-jump">FIND IN LIST ↓</span>');
+  document.getElementById("fp-hint").textContent = "";
+  document.getElementById("fp-open").onclick = (e) => { e.stopPropagation(); openDrawer(f.n); };
+  const jb = document.getElementById("fp-jump"); if (jb) jb.onclick = (e) => { e.stopPropagation(); jumpToCard(f.n); };
+}
+function selectMesh(mesh) {
+  selected = mesh;
+  refreshAll();
+  if (mesh) renderPanel(mesh.userData.facet);
+}
+function handleTap(cx, cy) {
+  const mesh = raycastAt(cx, cy);
+  if (!mesh) return;
+  if (mesh === selected) jumpToCard(mesh.userData.facet.n);
+  else selectMesh(mesh);
+}
+function scrollWithNavOffset(el) {
+  const nav = document.querySelector(".tab-nav");
+  // The nav sticks at env(safe-area-inset-top), so what it covers is that inset plus its own height.
+  const navTop = nav ? (parseFloat(getComputedStyle(nav).top) || 0) : 0;
+  const navCover = nav ? navTop + nav.offsetHeight : 0;
+  // Sections and cards slide up into place as they reveal; measure where the target will END UP, not where it is mid-slide.
+  let slide = 0;
+  try {
+    for (let e = el; e && e !== document.body; e = e.parentElement) {
+      const tr = getComputedStyle(e).transform;
+      if (tr && tr !== "none") slide += new DOMMatrix(tr).m42;
+    }
+  } catch (err) {}
+  const top = el.getBoundingClientRect().top - slide + window.pageYOffset - navCover - 12;
+  window.scrollTo({ top: Math.max(0, top), behavior:"smooth" });
+}
+function focusFacet(n) {
+  const mesh = meshByN[n];
+  if (mesh) { selectMesh(mesh); faceFacet(n); }
+  const card = document.querySelector('.facet-item[data-n="'+n+'"]');
+  if (!card) { scrollWithNavOffset(document.getElementById("s-diamond")); return; }
+  scrollWithNavOffset(card);
+  setActiveSurface(card);
+  card.classList.remove("flash");
+  void card.offsetWidth;
+  card.classList.add("flash");
+}
+function jumpToCard(n) { focusFacet(n); }
+window.jumpToSection = function(id) {
+  const el = document.getElementById(id);
+  if (el) scrollWithNavOffset(el);
+};
+
+const el = renderer.domElement;
+el.addEventListener("pointerdown", e => {
+  el.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, { x:e.clientX, y:e.clientY });
+  dragMoved = 0;
+  lastInteract = performance.now();
+  if (pointers.size === 2) {
+    wasPinch = true;
+    const p = [...pointers.values()];
+    lastPinch = Math.hypot(p[0].x-p[1].x, p[0].y-p[1].y);
+  }
+});
+el.addEventListener("pointermove", e => {
+  if (pointers.has(e.pointerId)) {
+    const p = pointers.get(e.pointerId);
+    const dx = e.clientX - p.x, dy = e.clientY - p.y;
+    p.x = e.clientX; p.y = e.clientY;
+    lastInteract = performance.now();
+    if (pointers.size === 1) {
+      targetRotY += dx*0.0055;
+      targetRotX = clampNum(targetRotX + dy*0.0035, -1.45, 1.45);
+      dragMoved += Math.abs(dx)+Math.abs(dy);
+    } else if (pointers.size === 2) {
+      const pts = [...pointers.values()];
+      const d = Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y);
+      camZ = clampNum(camZ - (d-lastPinch)*0.012, 5.4, 11.5);
+      lastPinch = d;
+    }
+  } else {
+    setHover(raycastAt(e.clientX, e.clientY), e.clientX, e.clientY);
+  }
+});
+function endPointer(e) {
+  if (!pointers.has(e.pointerId)) return;
+  pointers.delete(e.pointerId);
+  if (pointers.size === 0) {
+    if (!wasPinch && dragMoved < 7) handleTap(e.clientX, e.clientY);
+    wasPinch = false;
+  }
+  lastInteract = performance.now();
+}
+el.addEventListener("pointerup", endPointer);
+el.addEventListener("pointercancel", endPointer);
+el.addEventListener("pointerleave", () => { if (pointers.size===0) setHover(null,0,0); });
+wrap.addEventListener("wheel", e => {
+  e.preventDefault();
+  camZ = clampNum(camZ + e.deltaY*0.004, 5.4, 11.5);
+  lastInteract = performance.now();
+}, { passive:false });
+
+window.setView = function(view, btn) {
+  document.querySelectorAll('.ctrl-btn[data-view]').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  lastInteract = performance.now();
+  switch (view) {
+    case 'earn':     tierView='earn';     targetRotX=0.62; camZ=7.1; break;
+    case 'spend':    tierView='spend';    targetRotX=0.02; camZ=8.1; break;
+    case 'graduate': tierView='graduate'; targetRotX=-0.62; camZ=7.1; break;
+    default:          tierView=null;       targetRotX=0.28; camZ=7.9;
+  }
+  refreshAll();
+};
+function faceFacet(n) {
+  if (n === 0) { targetRotX = 1.05; lastInteract = performance.now(); return; }
+  const i = n<=8 ? n-1 : n<=16 ? (n-2)%8 : (n-11)%8;
+  const centre = (i/8)*Math.PI*2 + Math.PI/8 + Math.PI/8;
+  let want = -centre - Math.PI/2;
+  const turns = Math.round((targetRotY - want) / (Math.PI*2));
+  targetRotY = want + turns*Math.PI*2;
+  targetRotX = n<=8 ? 0.52 : n<=16 ? 0.06 : -0.52;
+  lastInteract = performance.now();
+}
+window.toggleSpin = function(btn) {
+  autoSpin = !autoSpin;
+  btn.classList.toggle('active', autoSpin);
+  if (autoSpin) lastInteract = performance.now() - IDLE_BEFORE_SPIN;
+};
+
+function fit() {
+  const w = wrap.clientWidth, h = wrap.clientHeight;
+  renderer.setSize(w, h);
+  camera.aspect = w/h;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener("resize", fit);
+fit();
+
+function animate(t) {
+  requestAnimationFrame(animate);
+  if (autoSpin && pointers.size===0 && performance.now()-lastInteract > IDLE_BEFORE_SPIN) targetRotY -= 0.0028;
+  diamond.rotation.x += (targetRotX - diamond.rotation.x)*0.09;
+  diamond.rotation.y += (targetRotY - diamond.rotation.y)*0.09;
+  diamond.position.y = Math.sin(t*0.0006)*0.05;
+  camera.position.z += (camZ - camera.position.z)*0.15;
+  const ot = t*0.0004;
+  orbitLight.position.set(Math.cos(ot)*5, Math.sin(ot*0.6)*3, Math.sin(ot)*5);
+  renderer.render(scene, camera);
+}
+requestAnimationFrame(animate);
+
+
+// ══ Drawer content (parsed from the drawer-content .md) ═══════════
+const DRAWER = {"1": {"title": "A Practitioner, Not a Seat", "meta": "THE DIFFERENCE · IDENTITY: WHO IT IS · THREAD 01 → 09 → 17 · FACET 01 · LOCKED", "md": "## Mechanics\nA Good Vybes Guru exists because a real practitioner chose to make it. Four things follow.\n\n- **It carries one person’s teaching.** The method, knowledge and voice are those of a named wellness practitioner, gathered with their consent through the twinning rounds (facet 03).\n- **Its character is theirs.** The practitioner writes and corrects it, and can retire it.\n- **It says what it is.** A Guru always introduces itself as a practitioner’s AI-Twin, never as the practitioner.\n- **It runs inside GaiA, under Doxa.** That is the constitution anyone can read, and it sits above every persona.\n\nA Grok Bot begins differently. Its owner gives it a name, a single job and a short description, or picks a template: Sales, Talent Scout, Paid Media, Inbox Manager or Chief of Staff. It is a seat on a roster. It can be capable and even warm, but nobody stands behind its advice.\n\n## Worked Example\nAt ten at night, one of Melini’s students opens a chat. “Hi, I’m Melini’s Guru, her AI-Twin. I teach the way she teaches, and she checks what I get wrong.” The same evening, a studio owner sets up an “Inbox Manager” in two minutes. Both are useful. Only one is someone’s.\n\n## Edge Cases & Open Questions\n- “Always introduces itself as a twin” is a public promise still to be written into Doxa (register D9).\n- A practitioner’s own voice is used only with its own consent, revocable on its own.\n\n## Rationale\nEverything else on the stone rests on this facet, which is why it comes first and gives its point unconditionally. Facet 09 shows the seat with nobody behind it. Facet 17 turns this facet into our recruitment line.\n\n## Safeguarding Notes\nEuropean law already requires people to be told when they are talking with an AI. A Guru goes one step further and names whose twin it is.\n\n## Crux for GVG Build\n**Crux:** Every Guru session, message and call opens by saying whose AI-Twin it is.\n\n**Test:** No session reaches its first answer, and no outbound message goes out, without the disclosure line.\n\n**Owner:** Head of AI-Twinning, with Head of AI Engineering\n\n**Mirror check:** Our own single-job agents, or a member’s twin acting in Telegram, reaching someone who can’t tell what it is, or on whose behalf it acts.\n\n**Guard:** Every Maloka agent and twin says what it is, and for whom it acts, at first contact in every channel.\n\n**Blocked by:** D9 (disclosure clause in Doxa)\n\n**Unblock by:** D9: build the disclosure line into the harness now; table the Doxa clause at the next Doxa review. Full plan in Appendix G."}, "2": {"title": "Helps You Do It, Not Does It for You", "meta": "THE DIFFERENCE · PURPOSE: WHAT IT IS FOR · THREAD 02 → 10 → 18 · FACET 02 · LOCKED", "md": "## Mechanics\nSpaceXSI sells Grok Bot as “AI teammates that finish the work”, and for admin that is exactly right. Nobody grows by filing their own expense receipts.\n\nWellness is different. Sleep, breath, movement, grief and courage can’t be delegated. A Guru teaches, guides and accompanies, and counts its success by how much a client no longer needs it.\n\nThat doesn’t mean a Guru never acts. It books, reminds and runs its practitioner’s errands (facet 23), and a member’s own twin acts for them with their permission. The line is between the work around a life and the work of it: the first can be handed over, the second only supported.\n\n## Worked Example\nA client asks Melini’s Guru, “Just build me a routine and remind me every morning.” The Guru drafts it with them, asks them to try the first session tonight, and lets the client set any reminders. Three weeks later the client changes the routine themselves. That is the outcome for which the Guru was built.\n\n## Edge Cases & Open Questions\n- Where a Guru’s helpfulness tips into doing the developmental work for someone. The Campfire Circles rule applies: a twin scaffolds and never completes the developmental work.\n- How independence is measured without surveillance (the Purpose Diamond’s displacement measure).\n\n## Rationale\nThis is the thread on which Grok Bot leads today (facet 10), and on which we choose, by design, to stop short (facet 18).\n\n## Crux for GVG Build\n**Crux:** Success is measured by a client’s growing independence, never by time spent.\n\n**Test:** No Guru or platform dashboard carries an engagement-time target; outcome measures only.\n\n**Owner:** Chief Platform Architect, with Head of AI-Twinning\n\n**Mirror check:** Good Vybes streaks, or a member’s twin, quietly completing the work a person was meant to grow through.\n\n**Guard:** Twins scaffold and never complete developmental work, and rewards attach to practice and rest, never to minutes.\n\n**Blocked by:** nothing; ready to build"}, "3": {"title": "Twinned With Consent, Not Watched and Copied", "meta": "THE DIFFERENCE · LEARNING: HOW IT LEARNS · THREAD 03 → 11 → 19 · FACET 03 · TBD", "md": "## Mechanics\nA practitioner’s twin is made in rounds, each one consented.\n\n- **The ProtoTwin.** It is built from the public posts on handles the practitioner names, under a consent record per source, with no login ever held. It deletes itself after 30 days unless the practitioner signs.\n- **The rounds.** The ProtoTwin interviews its practitioner by asynchronous voice note: a short Round 1 of 35 to 45 minutes, an optional Deep Bake and a final Tweak. The practitioner answers now or later, and can play back and re-record. A private Jotter is never read uninvited, and each jot is used only with its own consent.\n- **Who learns.** GaiA is never trained on a practitioner’s data. Only their own Guru learns from it, with its own weights. Those weights are used for that Guru alone and deleted if the practitioner leaves, and their data leaves with them.\n\nGrok Bot learns differently: it watches a demonstration and copies the routine (facet 11). That is a fine way to learn clicks. A practice isn’t a set of clicks.\n\n## Worked Example\nMelini names her Instagram and YouTube, leaves her studio website out, and talks to her ProtoTwin over a fortnight. She skips one question for a week, and re-records an answer she didn’t like. Nothing she shares trains GaiA, and if she walks away on day 31, the ProtoTwin is gone.\n\n## Edge Cases & Open Questions\n- What a twin may watch, and what must never be recorded, needs a ruling before any show-me feature exists (register D4).\n- Pre-consent outreach: public content is used only to invite, never to train, and is deleted if the practitioner declines (as in the Muse register, D16).\n\n## Rationale\nConsent is the first difference a practitioner feels. Facet 11 is Grok Bot’s bar for ease. Facet 19 is how we meet it without lowering this one.\n\n## Crux for GVG Build\n**Crux:** A consent ledger traces every training source to the practitioner’s consent; withdrawal takes the Guru offline; no practitioner data enters GaiA’s corpus.\n\n**Test:** An audit of GaiA’s training corpus finds no practitioner material; withdrawing consent retires the Guru and deletes its weights.\n\n**Owner:** Head of AI-Twinning, with Chief Platform Architect\n\n**Mirror check:** Permissioned Gather, or a future show-me feature, capturing more than the practitioner consented to, including other people on their screen.\n\n**Guard:** Consent per source and per task, the Judge’s third-party gate on every captured unit, and nothing trains before consent.\n\n**Blocked by:** D4 (what a twin may watch), for any show-me feature only\n\n**Unblock by:** D4: Head of AI-Twinning drafts the rule from the floor in facet 19; Chief Imagineer ratifies. Full plan in Appendix G."}, "4": {"title": "One Harness in Front of Every Agent", "meta": "THE DIFFERENCE · TRUST: WHAT KEEPS IT SAFE · THREAD 04 → 12 → 20 · FACET 04 · TBD", "md": "## Mechanics\nEvery agent on our platforms, whether a Guru, a member’s twin or one of our single-job agents, runs inside GaiA. Four layers hold.\n\n- **The harness comes first.** GaiA sees each raw prompt before any model does, and constitutional enforcement sits at the serving boundary, where no persona can reach it.\n- **Each agent has its own limits.** An agent holds only the credentials its job needs. A booking skill holds a calendar scope and nothing else.\n- **Keys belong to the owner.** Every memory scope is encrypted under its own key, and erasure destroys the key with a signed proof. A person’s own keys are recoverable through Stashi’s acorns, any three of five.\n- **Nodes prove themselves.** A device joins ThumbPIN only by proving it runs the genuine harness.\n\nWe have proposed a key hierarchy: from the person’s passphrase to a master key, then to one-time session keys, with separate key families for vault, wallet and sessions. It awaits the CTO’s view.\n\nGrok Bot isolates users from one another strongly. Within one user, all bots share a single cloud computer (facet 12).\n\n## Worked Example\nMelini’s Guru and her Local Presence skill run as separate agents. The skill can update her Google Business Profile and nothing else. If someone tricked it, it would hold no key to her clients’ conversations.\n\n## Edge Cases & Open Questions\n- The key hierarchy (register D5).\n- Whether ThumbPIN counts as a “public network” under the Emma Constraint is the call of its owner, the Head of AI Engineering (register D6).\n\n## Rationale\nTrust grows from boundaries people can test. Facet 12 shows the cost of one boundary for everything. Facet 20 is how we build many.\n\n## Crux for GVG Build\n**Crux:** A separate credential scope for every agent, enforced by the harness.\n\n**Test:** A red-team compromise of any one agent reaches no other agent’s sessions, files or keys.\n\n**Owner:** CTO, with Head of AI Engineering\n\n**Mirror check:** Agents on one member’s device, or on one ThumbPIN node, sharing a session store or cache.\n\n**Guard:** One-time session keys per agent and per session, and no shared session state; tested on every release.\n\n**Blocked by:** D5 (key hierarchy)\n\n**Unblock by:** D5: build per-agent scopes now, with the key hierarchy slotting in once the CTO rules. Full plan in Appendix G."}, "5": {"title": "Declared Layers, Owned by the Person", "meta": "THE DIFFERENCE · MEMORY: WHAT IT REMEMBERS · THREAD 05 → 13 → 21 · FACET 05 · LOCKED", "md": "## Mechanics\nA Guru’s memory lives in four declared layers:\n\n| Layer | What it holds |\n|---|---|\n| **Soul** | The practitioner’s method and voice |\n| **Relational** | One sealed namespace per client relationship |\n| **Institutional** | Anonymised, aggregated practice patterns |\n| **Governance** | The rules every read and write passes |\n\nA person can see what each layer holds about them.\n\n**What surrounds the layers.**\n\n- *Consent* is enforced in the write pipeline, not requested of the model.\n- *Ring-Zero* lets anyone be met fresh every time, and refusing memory refuses nothing else.\n- *Forget* destroys the key on which every copy depends.\n- *Ownership.* Clients keep their own conversations. The practitioner sees anonymised insights only.\n\nA Grok Bot’s memory builds inside its owner’s cloud computer, bot by bot, with Team Bots adding a shared layer (facet 13). It is the owner’s to manage, not the person-described’s to read.\n\n## Worked Example\nTomás, a client of Melini’s, asks her Guru what it remembers about him. It shows him, layer by layer. He asks it to forget a disclosure about his marriage. The key is destroyed, and he receives a receipt.\n\n## Edge Cases & Open Questions\n- The architecture is designed and adversarially reviewed, but not yet built.\n- Group memory for Campfire Circles is still open (register D11).\n\n## Rationale\nMemory people can read is a selling point, not a compliance cost, but only if forgetting is real. Facet 13 shows Grok Bot’s shipped shared layer, and facet 21 is ours.\n\n## Crux for GVG Build\n**Crux:** A memory viewer for every layer, and forget that reaches every store.\n\n**Test:** After a forget, a search of every store, log, index and backup returns nothing; the viewer shows every layer.\n\n**Owner:** CTO, with Chief Platform Architect\n\n**Mirror check:** A practitioner’s view of their clients growing beyond anonymised insights.\n\n**Guard:** The practitioner view is limited by schema to anonymised insights, and checked in each release.\n\n**Blocked by:** nothing; ready to build"}, "6": {"title": "Buys More Human, Not More Agent", "meta": "THE DIFFERENCE · ECONOMICS: WHAT THE MONEY BUYS · THREAD 06 → 14 → 22 · FACET 06 · LOCKED", "md": "## Mechanics\nThe client ladder has four rungs:\n\n| Rung | Price a month | What it adds |\n|---|---|---|\n| Seed (working name) | Free | A first meeting with a practitioner’s Guru |\n| Sprout | $10 | Depth |\n| Bloom | $20 | More depth |\n| Canopy | $50 | Time with the real practitioner |\n\nGood Vybes rewards rise from 0.5× to 3× up the ladder. Nobody can pay to shape a Guru’s advice.\n\nGrok Bot’s ladder runs $30, $100 and $200. Super buys 3.5 times Premium’s weekly allowance and Ultra 12 times. Every step buys more agent.\n\n## Worked Example\nA Bloom client of Melini’s moves to Canopy. What changes is a monthly session with Melini herself. The Guru stays the same Guru.\n\n## Edge Cases & Open Questions\n- “Seed” is not yet ratified (as in the Muse register, P1).\n- How members’ own twins are priced is a separate question (facet 22).\n\n## Rationale\nWhat the money buys is the clearest difference a buyer can see. Facet 14 shows the market’s ladder, and facet 22 our answer for members.\n\n## Crux for GVG Build\n**Crux:** Every paid rung is defined by what human time and depth it adds, never by compute alone.\n\n**Test:** Each rung’s description names the human access it includes.\n\n**Owner:** Chief Platform Architect, with Chief WellFi Architect\n\n**Mirror check:** Canopy or a premium tier drifting into “more agent minutes” with no more of the practitioner.\n\n**Guard:** Rung definitions reviewed by the Chief WellFi Architect before any price change.\n\n**Blocked by:** nothing; ready to build"}, "7": {"title": "Earns Its Keep", "meta": "THE DIFFERENCE · LIVELIHOOD: WHO IT PAYS · THREAD 07 → 15 → 23 · FACET 07 · TBD", "md": "## Mechanics\nA practitioner pays a monthly subscription for their Guru from the day it goes live. It averages about $75 in our current modelling. In return, the Guru earns: from subscriptions, sales, sessions and experiences.\n\n**The terms (the Good Vybes Guru Agreement).**\n\n- **The split.** Net revenue is split 80/20 in the practitioner’s favour, after a 10% deduction for payment processing and an operational cost contribution. Our ultimate target is 85/15.\n- **Liability.** Maloka assumes liability for its Gurus’ mistakes, and insures against it.\n- **The term.** The Guru operates only on our platforms, for a minimum of three years, then on annual renewals.\n- **Ownership.** The practitioner owns their data, and takes it with them if they leave.\n\n**The proposed pledge.** If a Guru’s earnings haven’t covered its subscription by the end of the first six months, we credit the difference until they do. It applies as long as the practitioner keeps up their minimum commitment to promote their Guru.\n\nA Grok Bot Premium seat costs $30 a month. It is a cost that never earns.\n\n## Worked Example\nIllustratively: in one month Melini’s Guru brings in $600. After the 10% deduction, net revenue is $540, of which $432 is hers. Against a $75 subscription, she is $357 ahead, from hours she spent asleep.\n\n## Edge Cases & Open Questions\n- The Founding Partner Pledge awaits a ruling (register D3).\n- Restraint-of-trade risk on the exclusive term, and whether Maloka is the VAT supplier of Guru sessions, are with counsel (as in the Muse register, L2 and L3).\n\n## Rationale\nFor a practitioner, a teammate is a cost; a Guru earns its keep. Facet 15 shows the pressure on the practitioner’s back office, and facet 23 is our offer.\n\n## Crux for GVG Build\n**Crux:** Per-Guru revenue accounting, with plain statements, and the pledge credit computed automatically.\n\n**Test:** Every statement reconciles to its transactions; a Guru below its subscription at month six receives the credit unprompted.\n\n**Owner:** Chief Platform Architect, with Chief WellFi Architect\n\n**Mirror check:** Subscriptions quietly outpacing earnings for most practitioners, so that we profit while they don’t.\n\n**Guard:** We track, internally and quarterly, the share of Gurus whose earnings cover their subscription, and act on it.\n\n**Blocked by:** D3 (the pledge)\n\n**Unblock by:** D3: build the credit as a parameter now; deBrus rules on the pledge. Full plan in Appendix G."}, "8": {"title": "Where People Already Gather", "meta": "THE DIFFERENCE · REACH: WHERE IT LIVES · THREAD 08 → 16 → 24 · FACET 08 · TBD", "md": "## Mechanics\nWhat we can state today:\n\n- **The front door.** THUMB REBELLION, our Telegram mini-app, is the front door in Season 01. A Telegram account doubles as a TON wallet, so a member arrives with a wallet already in their pocket.\n- **Finding a Guru.** People find Gurus through Thumb Lama, the mini-app’s resident guide, and through Fangz Shui across TreeHowz and the Love Shack. In the GVG Directory nobody pays to be ranked.\n- **Season 01 scope.** It is kept to the mini-app experience alone, with no member-to-member community features.\n- **Campfires.** Campfire Circles open in Season 02, behind an age gate. That is where Gurus live among fellow practitioners and members.\n- **Base and infrastructure.** We are UK-based. A Guru runs on a compact open model sized for its craft, inside GaiA, carried where possible by members’ own devices on ThumbPIN.\n\nGrok Bot lives in a desktop and mobile app, in Slack, on X and in Tesla cars: where work happens.\n\n## Worked Example\nA night-shift nurse opens Telegram on her way home. Thumb Lama suggests a sleep Guru. She listens to its voice note on the bus.\n\n## Edge Cases & Open Questions\n- How, and when, members meet Gurus and their own twins inside Telegram during Season 01 (register D13).\n- Where Season 01’s teen and adult members meet, before the age gate exists, is answered by keeping Season 01 to the mini-app alone.\n\n## Rationale\nWhere a Guru lives decides what it becomes. Facet 16 shows Grok Bot’s reach, and facet 24 is where ours leads.\n\n## Crux for GVG Build\n**Crux:** A Guru reachable inside the mini-app in Season 01, and a Directory ranking with no paid inputs.\n\n**Test:** A member reaches a Guru from Thumb Lama in three taps; an audit of ranking inputs finds no payment, tier or status signal.\n\n**Owner:** Chief Platform Architect, with CTO\n\n**Mirror check:** The Season 01 mini-app letting adults and teens meet before the age gate exists.\n\n**Guard:** No member-to-member features in Season 01; Campfires only behind the Season 02 age gate.\n\n**Blocked by:** D13 (Season 01 Telegram scope)\n\n**Unblock by:** D13: confirm from the THUMB REBELLION canon and update this facet in the next polish. Full plan in Appendix G."}, "9": {"title": "A Seat You Name", "meta": "THE COMPETITION · NOBODY BEHIND THE ADVICE · FACET 09 · LOCKED", "md": "## Mechanics\nCreating a Grok Bot takes three things: a concise name, one primary job and a short description.\n\n- **Templates.** There are pre-built roles (Sales Outbound, Talent Scout, Paid Media, Inbox Manager, Expense Manager, Chief of Staff) and four Team Bot blueprints (Customer, EPD, Marketing and Data).\n- **Rosters.** Bots work in parallel, or together in a group chat, passing tasks between themselves. A common pattern puts one Chief of Staff bot in charge of the rest.\n- **Community.** Grok Bot Communities on X gather power users by role.\n\nA bot is a seat, and anyone can fill it. Nothing in the reports describes a rule that stops someone naming a bot after a real practitioner and having it speak in their manner.\n\n## ✦ What This Validates\nSpaceXSI’s own advice is to build several focused bots rather than one catch-all, because focused bots build better memory. That is the case for our own design: one craft per Guru, eight tiers of specialist twins across the practitioner octagon, and single-job agents inside GaiA. The difference is what stands behind the specialism. A Grok Bot is specialised by its job description; a Guru by a practitioner’s years of practice.\n\n## ◆ On the Record\n- Creation requires “a concise name, a single primary job role, and a brief operational description”. (Grok Features and Pricing, 28 Oct)\n- Pre-built templates hold drafts for review before anything is sent. Team Bots post in Slack as themselves, never as their owner.\n\n## Worked Example\nMelini could create a “Yoga Coach” bot in two minutes. It would answer questions about knees. It would not be her, and nothing on the screen would say whose advice it was giving.\n\n## Edge Cases & Open Questions\n- Impersonation: a bot named for a real practitioner is a risk to their reputation that no platform rule we have seen covers. It belongs on the Watch List (H6).\n\n## Rationale\nThis is the identity thread from facet 01, and facet 17 is our answer.\n\n## Crux for GVG Build\n**Crux:** No agent can present as a practitioner’s twin without that practitioner’s consent record.\n\n**Test:** The Directory and the Connector Charter refuse any listing or caller claiming a practitioner’s name without one.\n\n**Owner:** Head of AI-Twinning\n\n**Mirror check:** Members naming their own twins after other people, or styling them as a known practitioner.\n\n**Guard:** A twin’s name and identity are bound to its owner’s verified identity, and practitioner names are reserved to their Gurus.\n\n**Blocked by:** nothing; ready to build"}, "10": {"title": "It Finishes the Work", "meta": "THE COMPETITION · WHERE GROK BOT IS AHEAD OF US · FACET 10 · LOCKED", "md": "## Mechanics\nGrok Bot leads today on four fronts.\n\n1. **Unattended work across tools with no API.** A persistent cloud computer, with its own browser, terminal and files, runs around the clock. When it meets a login or MFA prompt, it pauses and hands control to its owner (Agent Computer), then carries on alone.\n2. **Approval gates.** Auto Review intercepts external messages, financial transactions, domain purchases and production changes, and asks for a yes on desktop or phone.\n3. **Hard safety rules.** IncidentSweep never adds a ticket to a batch after approval, sends in small throttled batches, and halts on the first error with a report. On 18 September it cleared 204 tickets in about ten minutes after an engineer signed off.\n4. **A shipped product.** It runs on macOS, Windows, Linux, iOS, Android and the web, in Slack, and since 22 September in Tesla cars.\n\n## ✦ What This Validates\n- **Approval-gated exchange, at scale.** It works as experience, not friction, which is the Doxa primitive we chose.\n- **Agents that work while people sleep.** People want them, which is the practitioner’s mandate in twinning: “be there at two in the morning”.\n- **Handover rather than a password.** A human taking over for logins is the right pattern, and the reason our own rule is no passwords, ever.\n\n## ◆ On the Record\n- Auto Review covers “transmitting external communications, committing financial transactions, purchasing website domains, or altering production configurations”. (28 Oct report)\n- IncidentSweep “never appends new tickets to a batch after approval is granted, and if any delivery error occurs, it halts execution immediately”. (28 Oct report)\n- ⚑ Reviewers in August and September criticised the lack of a dry-run mode. The October report doesn’t mention one either way.\n\n## Worked Example\nA studio owner’s Inbox Manager clears three hundred emails overnight and leaves six replies in drafts for her yes. Nothing we have shipped does that today.\n\n## Edge Cases & Open Questions\n- Our answer (facet 18) stops short on purpose, so we must make sure people see restraint, not weakness.\n\n## Rationale\nThis is the honest facet, and the most useful one: it shows exactly where to aim. Facet 18 is how we answer it.\n\n## Crux for GVG Build\n**Crux:** Every action a Guru or twin takes for someone passes an approval gate as clear as Auto Review, on the phone, in plain words.\n\n**Test:** Usability tests: a person can say what they approved, and why it was asked, without help.\n\n**Owner:** Head of Agentic Experience Engineering, with Head of AI Engineering\n\n**Mirror check:** Our gates firing so often that people approve without reading.\n\n**Guard:** Standing approvals are scoped, time-limited and revocable in one tap, and the gate shows exactly what will happen.\n\n**Blocked by:** D8 (“asks before it acts” in Doxa)\n\n**Unblock by:** D8: Head of AI Engineering tables the clause at the next Doxa review. Full plan in Appendix G."}, "11": {"title": "Watch and Learn", "meta": "THE COMPETITION · TEACHING BY SHOWING · FACET 11 · LOCKED", "md": "## Mechanics\n- **Recording.** A user puts a bot into learning mode and carries out a workflow once on the cloud computer. The agent turns the clicks, navigation and data changes into a reusable Routine.\n- **Refining.** The draft is the happy path, so the user refines it in plain words: what to do if a page returns nothing, when to stop.\n- **Scheduling.** Routines run on a timetable or on an event, such as a Slack message.\n- **Limits.** In the August–September record, capture runs up to ten minutes of browser activity, with no microphone audio, and users are warned not to show unmasked secrets.\n- **Drift.** When a site is redesigned, the routine can break and must be shown again (“routine drift”).\n\n## ✦ What This Validates\nShowing beats telling for people who don’t write code. That is exactly why our twinning opens with a mirror rather than a form: the correction impulse is the onboarding. And it is why Challenge My Twin lets a practitioner teach their Guru through their own worst cases.\n\n## ◆ On the Record\n- “Watch and Learn” is the October name for what launched as “Teach a task”. (28 Oct report)\n- “No microphone audio is captured, and xAI explicitly warns users against exposing sensitive unmasked secrets mid-demonstration.” (August–September report)\n\n## Worked Example\nA studio manager shows a bot, once, how to reconcile the week’s class bookings against payments. It runs every Friday at four. In March the booking site changes its layout, and she shows it again.\n\n## Edge Cases & Open Questions\n- A demonstration shows whatever is on the screen, including other people’s names, messages and details. The reports describe no rule for third parties caught in a recording.\n\n## Rationale\nThis is the learning thread from facet 03. Facet 19 takes the bar for ease without lowering the bar for consent.\n\n## Crux for GVG Build\n**Crux:** A practitioner’s time from “Create My ProtoTwin” to a twin they sign off should fit within an afternoon of their own time.\n\n**Test:** The median practitioner time across the pilot cohort, measured, not estimated.\n\n**Owner:** Head of AI-Twinning, with Head of Agentic Experience Engineering\n\n**Mirror check:** Our gather, or any show-me feature, capturing clients and third parties along with the practitioner.\n\n**Guard:** The Judge’s third-party gate runs on every captured unit, and anything naming a person without consent is set aside.\n\n**Blocked by:** nothing; ready to build"}, "12": {"title": "One Computer, One Boundary", "meta": "THE COMPETITION · THE TRUST BOUNDARY · FACET 12 · LOCKED", "md": "## Mechanics\n- **Between users,** SpaceXSI isolates the virtual machines strictly.\n- **Within one user,** every bot shares the same computer: one filesystem, one set of browser cookies, one pool of authenticated sessions. That makes handovers easy, because a research bot can log in and a reporting bot can use the session at once. It also makes the whole machine one trust boundary.\n- **The risk.** A prompt injection against an outward-facing bot, such as an inbox triager reading a hostile email, could reach every session the user has.\n- **Contrasts.** Self-hosted rakazo gives each bot its own container and credentials. Grok Bot keeps secrets out of the model’s context through password vaults (1Password, BotVault), which deserves credit (Appendix A).\n\n## ✦ What This Validates\nSerious buyers ask how one agent is fenced from another. That is our harness-first design: each agent’s own limits, under its owner’s keys, in front of every model.\n\n## ◆ On the Record\n- xAI’s own documentation warns that “separate Bots do not act as a security boundary”. (August–September report)\n- At launch, using Grok Bot meant switching off Cursor’s Legacy Privacy Mode. (August–September report)\n- ⚑ “A publicized incident in which a Grok Bot inadvertently spilled a technology CEO’s private banking data into a public Slack channel.” The 28 October report gives no primary source.\n\n## Worked Example\nAn inbox bot reads a crafted email that tells it to export a CRM report and post it to a channel. The CRM session belongs to another bot on the same machine, so the injected instruction finds that session already open.\n\n## Edge Cases & Open Questions\n- Keep the framing fair: the isolation between users is strong, and the leak is a single reported incident until a primary source is found (register V1).\n\n## Rationale\nIf one agent’s compromise is everyone’s compromise, every new agent makes the system weaker. This is the trust thread from facet 04, and facet 20 is our answer.\n\n## Crux for GVG Build\n**Crux:** A cross-agent injection suite that tries to move from one agent’s scope into another’s.\n\n**Test:** Every attempt in the suite fails, on every release, including injections arriving through email, web pages and shared documents.\n\n**Owner:** Head of AI Engineering, with CTO\n\n**Mirror check:** A ThumbPIN node running several people’s agents, or a member’s device running several of their own, with shared state between them.\n\n**Guard:** One-time keys per agent and per session, no shared caches or sessions, and canary sessions to catch a node that reads what it carries.\n\n**Blocked by:** D5 (key hierarchy)\n\n**Unblock by:** D5: as facet 04. Full plan in Appendix G."}, "13": {"title": "Private 1:1s, Shared Learning", "meta": "THE COMPETITION · SHIPPED, WHERE OURS IS DESIGNED · FACET 13 · LOCKED", "md": "## Mechanics\nA Team Bot is set up once by an owner and published to a team and its Slack workspace. It has four parts: shared role context, plugins, scoped credentials, and dual-layer memory.\n\n- **Private layer.** Each teammate’s conversations and memories stay private to them.\n- **Shared layer.** Procedural learnings, metric definitions and corrections accumulate for everyone.\n- **Personal connectors.** In a 1:1, the bot uses the person’s own connector. In a shared thread, it asks that person’s permission first, and cached permissions can be cleared at any time.\n- **Wake rules.** In Slack, the bot answers every DM, follows a thread once mentioned, and otherwise stays quiet.\n\nOur own design for the same pattern sits in the Data & Memory Diamond. The Relational layer seals each relationship, and the Institutional layer learns only from anonymised aggregates released with statistical noise. It is designed and adversarially reviewed, but not built. Group memory for a Campfire Circle is still open.\n\n## ✦ What This Validates\nOrganisations want exactly the split we designed: each person private, the craft wiser for all. Grok Bot also proves it can be explained in a sentence.\n\n## ◆ On the Record\n- Dual-layer memory preserves “private individual conversation histories and memories for each teammate while accumulating shared procedural learnings, metric definitions, and user corrections”. (28 Oct report)\n- Team Bots are in public beta for Teams and Enterprise subscribers.\n\n## Worked Example\nA clinic of four physiotherapists shares a Data Bot. Each asks it private questions about their own caseload; all of them benefit when one corrects a metric definition. A Guru serving forty of Melini’s clients needs the same thing, with far more sensitive material on the private side.\n\n## Edge Cases & Open Questions\n- Shared learning in wellness carries more risk than in a sales team: a “procedural learning” can carry the trace of one person’s disclosure. Our aggregates are noised for that reason.\n\n## Rationale\nThis is the memory thread from facet 05. Facet 21 is our answer, and the gap is a build, not a design.\n\n## Crux for GVG Build\n**Crux:** Build the Relational and Institutional layers, with noised release and permission prompts for personal connections in shared settings.\n\n**Test:** No shared learning can be traced to a single person, and in a group setting no one’s own connection is used without their yes.\n\n**Owner:** Head of AI Engineering, with Chief Platform Architect\n\n**Mirror check:** A small practice, with few clients, where an “anonymised” pattern points to one person.\n\n**Guard:** The pending buffer and release thresholds hold a pattern back until enough people contribute.\n\n**Blocked by:** D11 (group memory), for Campfire agents only\n\n**Unblock by:** D11: specify group memory with the Campfire Circles build; one-to-one Gurus proceed now. Full plan in Appendix G."}, "14": {"title": "Thirty Dollars and a Weekly Pool", "meta": "THE COMPETITION · THE MARKET’S PRICE LADDER · FACET 14 · LOCKED", "md": "## Mechanics\nSince 12 October, new customers buy **The X Subscription**:\n\n| Tier | Price a month | Grok Bot | Weekly allowance |\n|---|---|---|---|\n| Free | $0 | No | Limited chat |\n| Plus | $8 | No | 1× (base) |\n| Premium | $30 | Yes | The Grok Bot baseline |\n| Super | $100 | Yes | 3.5× Premium |\n| Ultra | $200 | Yes | 12× Premium |\n\nPremium bundles Grok Bot, Grok, the Cursor editor and X Premium+, pitched as replacing $90 a month.\n\n- **One weekly pool,** reset every seven days, is shared across chat, images, voice, Grok Bot and Cursor.\n- **Beyond the pool,** usage is metered at token rates against prepaid credit, with optional auto top-up and an optional monthly spending cap.\n- **Third-party models** are billed from the first request.\n- **In Spain,** Premium costs €37.51 a month with VAT, about 12% above the exchange rate before tax, and €35 through the iPhone app.\n\nNeighbours sit on the same ladder:\n\n- Vellum: Free, $30, $100 and $200.\n- Manus: $20, $40 and $200.\n\n## ✦ What This Validates\n- **People pay monthly for an always-on agent.** The market has fixed the entry price people expect.\n- **A weekly reset suits bursty agent work.** It keeps one heavy day from emptying a month, which is the allowance shape we have proposed for members’ twins.\n- **None of the big players offers a free always-on agent.** That leaves us the strongest line we have.\n\n## ◆ On the Record\n- “Grok Bot has no free tier and is excluded from the $8/month Plus entry plan.” (28 Oct report)\n- The weekly pool refreshes every seven days “to prevent a single intensive day of autonomous agent execution from exhausting a subscriber’s entire monthly capacity”. (28 Oct report)\n\n## Worked Example\nA yoga teacher in Valencia signs up on the web for €37.51 a month, takes the €16 first-month offer, and caps her monthly overage at €20 after one busy week.\n\n## Edge Cases & Open Questions\n- The cap is optional: a user must remember to set it.\n- Prices are rechecked each quarter (Appendix H).\n\n## Rationale\nThis is the economics thread from facet 06, and facet 22 is the members’ answer.\n\n## Crux for GVG Build\n**Crux:** Whatever a member pays, a bill never surprises them.\n\n**Test:** Every metered feature ships with a hard cap on by default, and no charge passes the cap without the member raising it.\n\n**Owner:** Chief WellFi Architect, with CTO\n\n**Mirror check:** Our own metered creation (video, music, live sessions) running past what a member expected.\n\n**Guard:** Hard caps by default, raised only by the member, with a plain warning before the cap is reached.\n\n**Blocked by:** D7 (adult twin premium offering)\n\n**Unblock by:** D7: the caps engine is built now; the premium design follows in its own workstream. Full plan in Appendix G."}, "15": {"title": "The Practitioner’s Back Office", "meta": "THE COMPETITION · PRESSURE ON THE PRACTICE · FACET 15 · TBD", "md": "## Mechanics\nGrok Bot doesn’t compete with a Guru for the client. It competes for the practitioner’s back office:\n\n- inbox and scheduling;\n- expenses;\n- sales outreach;\n- paid media;\n- the weekly Chief of Staff summary.\n\nThese are the jobs a solo practitioner hates most, and the ground of the Tend band in our GVG Cut structure: admin, the practice dashboard, insurance, bookings, financial reporting.\n\nThere are two pressures:\n\n- **The cost.** $30 a month, or €37.51 in Spain, that never earns anything back.\n- **The gravity.** Once a practitioner’s inbox, bookings and client emails live inside their Grok Bot’s cloud computer, that is where their business runs, and where the next thing they buy is sold to them.\n\n## ✦ What This Validates\nThe practitioner’s admin burden is real, and people will pay to be rid of it. That is the case for the Tend band of the GVG Cut and for Guru Skills. The back office is a door into a practitioner’s working life. We would rather walk through it with them than leave it to a general agent.\n\n## ◆ On the Record\n- Pre-built templates include Sales Outbound, Talent Scout, Paid Media, and Expense Manager, Inbox Manager and Chief of Staff, each with a review gate. (28 Oct report)\n- Third-party Meta Ads plugins already monitor ad spend and pause campaigns. (August–September report)\n\n## Worked Example\nMelini’s studio runs its inbox through a Grok Bot. Her clients’ booking emails, and a student’s note about an injury, now sit on a cloud computer shared with every other bot she runs.\n\n## Edge Cases & Open Questions\n- A practitioner’s own use of Grok Bot, and their duty to their clients’ data, are theirs to govern, not ours.\n- How far Guru Skills should reach into the back office, and where they stop, is open (facet 23).\n\n## Rationale\nThis is the livelihood thread from facet 07, and facet 23 is our answer.\n\n## Crux for GVG Build\n**Crux:** Guru Skills cover the back-office tasks a Guru needs to earn, Core skills first.\n\n**Test:** The pilot practitioners can run bookings and Local Presence through their Guru with no other agent.\n\n**Owner:** Head of AI-Twinning, with Chief Platform Architect\n\n**Mirror check:** Our own three-year exclusive term turning into the same gravity we criticise: the place a practitioner’s whole business is held.\n\n**Guard:** Exclusivity covers the Guru, never the practice; data leaves cleanly; every skill exports its outputs in open formats.\n\n**Blocked by:** nothing; ready to build"}, "16": {"title": "The Reach and the Baggage", "meta": "THE COMPETITION · DEVICES, CHANNELS AND THE REGULATORS · FACET 16 · LOCKED", "md": "## Mechanics\n**The reach.**\n\n- *Apps and cars:* desktop on macOS, Windows and Linux, iOS, Android and the web, and Tesla’s in-car suite.\n- *Slack:* first-party Slack apps for Team Bots.\n- *Connectors:* Box through MCP, and Composio’s managed toolkits, which include 18 outbound tools for Telegram group admin and announcements.\n- *What it lacks:* a native inbound connector for Telegram, Discord or Google Chat, and a public API to create bots or stream chat. SpaceXSI’s own Telegram bot (@GrokAI) needs Telegram Premium and runs the older Grok 3.\n\n**Europe.** Grok Bot has no geographic restriction in the UK or EU. Its closest rivals are not yet available to consumers here: Claude Duet has a US waitlist, and Meta’s Muse is confined to North America.\n\n**The baggage.**\n\n- *Inference:* frontier inference runs in US regions, and guaranteed EU residency needs a custom Enterprise agreement.\n- *The EU code of practice:* SpaceXSI signed only its Safety and Security chapter, declining Transparency and Copyright.\n- *Investigations:* Grok and X face open investigations in at least six jurisdictions. They include a European Commission investigation (January 2026) and an Irish Data Protection Commission inquiry into X (17 February 2026).\n\n## ✦ What This Validates\n- **Europe is open ground.** Grok Bot is the one major always-on agent live here for consumers today.\n- **Regulators are watching agents closely.** That makes a UK base, sovereign EU storage for sensitive data and a published constitution things a buyer values.\n- **The Telegram gap is acknowledged.** Developers have asked for inbound channels, and SpaceXSI cites work needed on platform bot detection.\n\n## ◆ On the Record\n- Grok Bot “lacks a native first-party inbound connector for Discord, Telegram, or Google Chat”. (28 Oct report)\n- “SpaceXSI enforces no geographic restrictions on Grok Bot in the UK or the European Union.” (28 Oct report)\n- ⚑ The count of “at least six jurisdictions” and the CEO banking incident come from the 28 October report without primary citations.\n\n## Worked Example\nA data protection officer at a Spanish wellness chain is asked to approve Grok Bot. Before connecting anything that holds client data, she needs a DPIA, a view of US processing and an Enterprise residency agreement.\n\n## Edge Cases & Open Questions\n- Keep it fair: the investigations concern Grok and X, not Grok Bot specifically.\n- Our own European position is a plan until Season 01 (Q1 2027).\n\n## Rationale\nThis is the reach thread from facet 08, and facet 24 is where ours leads.\n\n## Crux for GVG Build\n**Crux:** Our own regulatory posture is documented before any partner cut: DPIA, AI Act disclosure, placement rules.\n\n**Test:** Every availability or compliance claim in a partner cut links to its evidence.\n\n**Owner:** CTO, with Chief Platform Architect\n\n**Mirror check:** Our claims about Europe running ahead of our own compliance: a DPIA in progress, counsel questions open.\n\n**Guard:** No availability or compliance claim leaves the building without its evidence, and pending items are called pending.\n\n**Blocked by:** L1 and L3 (Appendix C)\n\n**Unblock by:** L1 and L3: put both to counsel with the next counsel bundle. Full plan in Appendix G."}, "17": {"title": "Someone Behind Every Answer", "meta": "THE SOLUTION · THE RECRUITMENT LINE · FACET 17 · TBD", "md": "## Mechanics\nWe say the line plainly in every practitioner conversation:\n\n- **A teammate finishes your admin. Your Guru carries your teaching.**\n- **A teammate works *for* you. A Guru works *as* you, and says so.**\n\nWe don’t ask a practitioner to give up the tools they already use. A Grok Bot can run their inbox while their Guru teaches. Through the Doxa Connector Charter (facet 23), their Grok Bot can even book their own Guru for a client, and it receives a confirmation and nothing else.\n\n## ◇ Our Commitment\n- Every Guru says, in its first words and on anything it sends, that it is a named practitioner’s AI-Twin.\n- A Guru is never presented as a general assistant, and never takes on work outside its practitioner’s craft.\n- A practitioner’s credentials are shown as the people who issued them confirm them.\n\n## Worked Example\nAt her studio, Melini mentions she already pays for a Grok Bot. Our reply: “Keep it for your inbox. It can’t teach your Sunday class to someone in Melbourne at two in the morning. Your Guru can, in your words, and you take 80% of what it earns.”\n\n## Edge Cases & Open Questions\n- The line is still to be tested in the outreach materials and on the “Create My ProtoTwin” landing page (register X5).\n\n## Rationale\nThis closes the identity thread (01 and 09). Capability is cheap now, so we lead with the one thing a seat can’t offer: someone behind the answer.\n\n## Crux for GVG Build\n**Crux:** Twin disclosure built in everywhere a Guru speaks, and the recruitment line in every practitioner-facing surface.\n\n**Test:** As facet 01, plus a copy review of every practitioner-facing page against the disclosure rule.\n\n**Owner:** Head of AI-Twinning\n\n**Mirror check:** Our own marketing implying that a Guru replaces the practitioner, rather than carrying their teaching.\n\n**Guard:** Every practitioner-facing claim is reviewed against the disclosure rule and the practitioner’s own sign-off.\n\n**Blocked by:** nothing; ready to build"}, "18": {"title": "Needed Less, by Design", "meta": "THE SOLUTION · WHAT WE LEARN FROM GROK BOT · FACET 18 · TBD", "md": "## Mechanics\nDoxa carries three primitives:\n\n- **Invitation, not interruption:** published rules for when a Guru may speak first.\n- **Approval-gated exchange:** nothing is bought, sent or chosen for someone without a clear yes.\n- **Commission-free counsel:** nobody pays to shape advice.\n\nFrom Grok Bot, the things worth our attention are:\n\n- **Gates as clear as Auto Review,** on the phone, for every action a Guru or twin takes for someone.\n- **IncidentSweep’s hard rules,** for any batch action a skill or twin runs: nothing added after approval, small throttled batches, halt on the first error, every action logged.\n- **Posting as itself.** A twin acting in a shared space says it is a twin, as Team Bots post as themselves and never as their owner.\n\nWhy we stop short: a Guru isn’t built to run a person’s whole digital life unattended. The more it does for someone, the less they do for themselves, and in wellness the doing is the point.\n\n## ◇ Our Commitment\n- No action and no choice is made for a person without their yes in the moment, or a standing approval they set: scoped, time-limited and revocable in one tap.\n- Any batch a twin or skill runs follows IncidentSweep’s invariants: approved once, never added to, halted on the first error.\n- A Guru starts a conversation only for something the person asked for, and never in their quiet hours.\n\n## Worked Example\nA client asks Melini’s Guru to book her next three classes and remind her the night before. The Guru shows the three bookings and asks once. The client approves. The reminders arrive at seven, never after ten, because those are her quiet hours.\n\n## Edge Cases & Open Questions\n- “Asks before it acts” (register D8) and the rules for when a Guru may speak first (D14) are proposed clauses awaiting the next Doxa review.\n\n## Rationale\nThis is the honest mirror of facet 10. Grok Bot sets the bar for clarity. We match it on clarity and choose, deliberately, not to match it on reach.\n\n## Crux for GVG Build\n**Crux:** An approval gate on every action and choice, standing approvals with scope and expiry, IncidentSweep invariants on every batch, and a rules engine for when a Guru may speak first.\n\n**Test:** No action without an explicit yes or a valid standing approval; no batch grows after approval; a quiet-hours stress test sends nothing.\n\n**Owner:** Head of AI Engineering, with Head of Agentic Experience Engineering\n\n**Mirror check:** Gates becoming a rubber stamp, or standing approvals quietly widening.\n\n**Guard:** Every approval records exactly what was shown; standing approvals expire by default and are listed where the person can revoke them.\n\n**Blocked by:** D8 and D14 (Doxa clauses)\n\n**Unblock by:** D8 and D14: Head of AI Engineering tables both clauses together at the next Doxa review. Full plan in Appendix G."}, "19": {"title": "Twinning in an Afternoon", "meta": "THE SOLUTION · WHAT WE LEARN FROM WATCH AND LEARN · FACET 19 · PLACEHOLDER", "md": "## Mechanics\n**The aim.** A practitioner’s own time, from “Create My ProtoTwin” to a twin they sign off, should feel as light as showing a bot a routine. The rounds already lean that way:\n\n- a short Round 1 by voice note;\n- answer now or later, with a gentle nudge;\n- play back and re-record;\n- an optional Deep Bake and Tweak;\n- the Jotter for passing thoughts.\n\n**What is still to design.** Whether practitioners, and their Gurus’ skills, may learn some tasks by being shown. One example would be a Local Presence update demonstrated once, rather than explained.\n\n**The rule to write.** Before anything watches, the rule must set out what a twin may watch and what it must never record. Our floor already exists in the Data & Memory Diamond: no inference from tone of voice, no ambient telemetry, and no instructions taken from third-party data.\n\n**Members.** A member’s own path to a twin has its own diamond, the end-user twinning diamond, now being cut.\n\n## ◇ Our Commitment\n- Whatever a twin watches, it watches by consent, for a stated job, for a limited time, and keeps only what that job needs.\n- Nothing is recorded of other people on the screen, no secrets are ever captured, and no audio is recorded unless the person chose to speak to it.\n- A practitioner can see, and delete, anything a twin learned from watching.\n\n## Worked Example\n*Illustrative, as the design is still open.* Melini shows her Guru’s Local Presence skill, once, how she likes her class times written on her profile. The skill keeps the pattern, not the screen, and asks her to confirm the first update before it repeats it.\n\n## Edge Cases & Open Questions\n- What a twin may watch, for practitioners and members alike (register D4).\n- How a show-me capture interacts with the Judge’s third-party gate and the consent ledger.\n\n## Rationale\nThis closes the learning thread (03 and 11). Grok Bot sets the bar for ease. We take that bar and keep our own bar for consent.\n\n## Crux for GVG Build\n**Crux:** Draft and test the watching rule before any show-me feature is built.\n\n**Test:** In red-team captures, nothing about third parties, no secrets and no unrequested audio survives into what the twin keeps.\n\n**Owner:** Head of AI-Twinning, with Head of Agentic Experience Engineering\n\n**Mirror check:** A show-me feature quietly capturing a client’s details from the practitioner’s screen.\n\n**Guard:** Capture is scoped per task, runs through the third-party gate, masks secrets, and keeps the pattern rather than the recording.\n\n**Blocked by:** D4 (what a twin may watch)\n\n**Unblock by:** D4: Head of AI-Twinning drafts the rule from the floor above; Chief Imagineer ratifies. Full plan in Appendix G."}, "20": {"title": "Every Agent Behind Its Own Fence", "meta": "THE SOLUTION · THE FENCES, NAMED · FACET 20 · TBD", "md": "## Mechanics\nEach fence stands on its own, and each is named with what it catches:\n\n| Fence | What it catches |\n|---|---|\n| GaiA sees every raw prompt first | Instructions that would steer a model before any rule can apply |\n| A separate credential scope per agent | One compromised agent reaching another’s sessions |\n| One-time keys per session (proposed hierarchy) | A node or device reading more than one fragment of a life |\n| Attestation to join ThumbPIN | A modified device posing as a genuine node |\n| Canary sessions and cross-checking | A node that leaks what it carries, or runs a tampered model |\n| The Emma Constraint | A young person’s data or sessions reaching a public network |\n| A rehearsal sandbox | A new routine’s mistakes landing on live systems |\n| Approval gates (facet 18) | Actions nobody chose |\n\n**The rehearsal sandbox.** Reviewers named the lack of a dry run as a gap in Grok Bot, where a test routine acts on live systems. RoBox, our research sandbox for stress-testing edge-case conversations, points the way to a sandbox where a skill or routine rehearses against synthetic data before it touches anything real.\n\n## ◇ Our Commitment\n- One agent’s compromise never reaches another agent’s keys.\n- A young person’s data and sessions never reach a public network.\n- A new skill or routine rehearses on synthetic data before it acts for anyone.\n\n## Worked Example\nA new Local Presence routine runs first in rehearsal, against a synthetic business profile. It tries to change the opening hours as well as the class times, the rehearsal catches it, and Melini’s real profile is never touched.\n\n## Edge Cases & Open Questions\n- The key hierarchy (register D5).\n- Whether ThumbPIN counts as a public network under the Emma Constraint (D6), the call of its owner, the Head of AI Engineering.\n- The rehearsal sandbox’s scope and build (D10).\n\n## Rationale\nThis closes the trust thread (04 and 12). Grok Bot draws one boundary around everything; we draw one around each agent.\n\n## Safeguarding Notes\nYoung people’s agentic work follows the routing in the CTO memo: de-identified, dispersed across unrelated nodes beyond their local area, never twice to the same household, and kept on the device or on confidential partner compute when most sensitive.\n\n## Crux for GVG Build\n**Crux:** Per-agent scopes, one-time session keys, canaries, and a rehearsal sandbox for every new routine.\n\n**Test:** The cross-agent injection suite (facet 12) fails every time, a planted canary is traced to its node, and no routine reaches production without a rehearsal pass.\n\n**Owner:** CTO, with Head of AI Engineering\n\n**Mirror check:** The rehearsal sandbox itself filling up with real member data.\n\n**Guard:** Rehearsal runs only on synthetic data, generated for the purpose and deleted after each run.\n\n**Blocked by:** D5, D6 and D10\n\n**Unblock by:** D5: as facet 04; D6: the Head of AI Engineering rules on the memo’s recommendation; D10: scope the sandbox alongside RoBox. Full plan in Appendix G."}, "21": {"title": "Private for Each, Wiser for All", "meta": "THE SOLUTION · DUAL-LAYER MEMORY, IN OUR TERMS · FACET 21 · TBD", "md": "## Mechanics\nOur dual-layer memory is the Data & Memory Diamond’s design, put to work:\n\n- **Private for each.** Every client relationship has its own sealed namespace. Contradictions are kept as signal, never smoothed into a tidier person.\n- **Wiser for all.** What a Guru learns across its practice lives in the Institutional layer. It is an anonymised aggregate, held in a pending buffer until enough people contribute, and released with statistical noise. The practitioner sees the forest, never the trees.\n- **Personal connections stay personal.** In any shared setting, a twin asks a person before using anything of theirs, as Team Bots do.\n- **GaiA learns nothing of it.** Only the practitioner’s own Guru learns.\n\nFor a Campfire Circle sharing an agent, the same split applies, but who holds a circle’s shared memory, and who may erase it, is still open.\n\n## ◇ Our Commitment\n- Each person’s conversations stay theirs, and so does what they choose to forget.\n- What the craft learns is never traceable to one person.\n- In a group, no one’s own connections or memories are used without their yes.\n\n## Worked Example\nAcross forty clients, Melini’s Guru learns that a gentler breath count helps people who sleep badly. Melini sees the pattern on her dashboard once enough clients contribute. She never sees whose sessions it came from, and if one of those clients is forgotten, the pattern is rebuilt without them.\n\n## Edge Cases & Open Questions\n- Group memory for Campfire Circles (register D11).\n- The release thresholds and noise calibration (as in the Data & Memory register, D-16).\n\n## Rationale\nThis closes the memory thread (05 and 13). Grok Bot has shown the market wants this pattern. We designed it for material far more sensitive than a sales metric.\n\n## Crux for GVG Build\n**Crux:** The Relational and Institutional layers built, with release thresholds, noised aggregates and permission prompts in shared settings.\n\n**Test:** No aggregate can be traced to a single person, an erased person’s signal is gone from the next rebuild, and a group agent asks before using anyone’s own connections.\n\n**Owner:** Head of AI Engineering, with Chief Platform Architect\n\n**Mirror check:** A practitioner with a handful of clients reading an “anonymised” pattern that can only be one person.\n\n**Guard:** Patterns stay in the pending buffer below the release threshold, whatever the practice’s size.\n\n**Blocked by:** D11 (group memory), for Campfire agents only\n\n**Unblock by:** D11: specify group memory with the Campfire Circles build; Gurus serving individual clients proceed now. Full plan in Appendix G."}, "22": {"title": "A Free Twin and a Fair Meter", "meta": "THE SOLUTION · THE MEMBERS’ ANSWER TO $30 · FACET 22 · FLAGGED", "md": "## Mechanics\n**The offer.** No major player offers a free always-on agent. We can offer one, because most of a member’s agentic work runs on their own device or is peer-served on ThumbPIN.\n\n**The projection.** Our five-year projection, built on working assumptions, has the mesh carrying about 75% of adults’ agentic work in 2027, rising to about 88% of all agentic work by 2031. Partner compute takes only the remainder.\n\n**The shape of the offer:**\n\n- **A free twin**, acting for its owner, as long as its work stays on ThumbPIN and their own devices.\n- **A weekly allowance,** not a monthly one: agent work comes in bursts, as SpaceXSI has found.\n- **Premium pays for partner compute:** heavier, faster or more sensitive work the mesh can’t carry, priced at or below the market’s $30 entry point.\n- **Hard caps by default,** raised only by the member.\n- **Earning twins pay their way.** An adult whose twin earns in the Love Shack contributes the platform’s 20%.\n\n**Teens** never pay. A teen’s twin is free, funded through the TreeHowz Foundation.\n\n## ◇ Our Commitment\n- No member pays to have a twin of their own.\n- No member is ever surprised by a bill.\n- No teen pays, ever.\n\n## Worked Example\n*Illustrative.* An adult member’s twin books their classes and drafts their week, running on their phone and a laptop toggled into ThumbPIN. It costs them nothing. In March they ask it to cut a long video, which needs partner compute, and they choose to pay for that within a cap they set.\n\n## Edge Cases & Open Questions\n- How the agentic work of non-earning adult twins is paid for has no revenue line yet. This is the largest compute lane from 2029 in our projection (register D7, with the Chief WellFi Architect).\n- Every figure above rests on working assumptions, not measurements.\n\n## Rationale\nThis closes the economics thread (06 and 14). Grok Bot fixed what people expect to pay for an always-on agent. The mesh lets us give one away.\n\n## Crux for GVG Build\n**Crux:** A weekly allowance engine, hard caps on by default, and routing that keeps a free twin’s work on the mesh.\n\n**Test:** A free twin’s month of normal use produces no partner-compute charge; no metered charge ever passes a cap the member didn’t raise.\n\n**Owner:** Chief WellFi Architect, with CTO\n\n**Mirror check:** The free twin quietly weakened over time to push members towards premium.\n\n**Guard:** The free twin’s allowance is published, and never reduced without notice and a stated reason.\n\n**Blocked by:** D7 (adult twin premium offering)\n\n**Unblock by:** D7: the Chief WellFi Architect models the options (premium allowance, metering like creation, or a mesh-only free tier) in the premium workstream. Full plan in Appendix G."}, "23": {"title": "The Guru Runs Its Own Errands", "meta": "THE SOLUTION · GURU SKILLS AND THE CONNECTOR CHARTER · FACET 23 · TBD", "md": "## Mechanics\n**Guru Skills.** The skills library starts with Core skills that Maloka writes:\n\n- **Local Presence** keeps a venue-based practitioner visible on their Google Business Profile, through official Google access only.\n- **The Knowledge Sheet** turns a practitioner’s interview knowledge into structured, citable information that AI assistants can find.\n\nA community-authored Verified tier opens once the Proof-of-Love audit exists. In the Trading Post’s Skills Corner, members share their own skills, audited and free, under the Corner Covenant.\n\n**The Doxa Connector Charter.** This is our open standard, tiered by space. Every connector must pass four tests:\n\n- no commission shaping advice;\n- read-only by default;\n- a published list of what it reads and keeps;\n- one-tap switch-off.\n\nAny outside agent, a Grok Bot included, can reach a Guru through the Charter to book a session. It receives a confirmation and nothing else.\n\nA practitioner can keep their Grok Bot for their inbox. Their Guru runs the errands its own work needs.\n\n## ◇ Our Commitment\n- Any agent may book a Guru, and none receives anyone’s wellness data.\n- No skill’s output is shaped by commission, and every skill passes the Charter’s own tests.\n- Every intermediary that touches a booking or payment is named.\n\n## Worked Example\nA client’s Grok Bot, asked to “find me a restorative yoga class on Sunday”, reaches Melini’s Guru through the Charter. The booking goes through. The client’s Grok Bot receives a time and a confirmation, and nothing about the client’s practice.\n\n## Edge Cases & Open Questions\n- Whether general agents are admitted through the Charter at launch, and in which spaces (register D12). We propose that TreeHowz stays closed to outside agents.\n- How far Guru Skills reach into a practitioner’s back office (facet 15).\n\n## Rationale\nThis closes the livelihood thread (07 and 15). Being callable by anything ages well; becoming someone else’s tenant doesn’t.\n\n## Crux for GVG Build\n**Crux:** Core skills built under the Charter’s tests, and a sovereign booking endpoint that returns confirmations only.\n\n**Test:** An outside agent’s booking returns a confirmation and no wellness data; every skill’s manifest matches what it actually reads.\n\n**Owner:** Head of AI-Twinning, with CTO\n\n**Mirror check:** Our own skills sending a practitioner’s or client’s data to third-party tools on the way.\n\n**Guard:** The Charter’s tests apply to our own skills exactly as to anyone else’s, with published manifests.\n\n**Blocked by:** D12 (admitting general agents)\n\n**Unblock by:** D12: proposed default: admit outside agents for Love Shack bookings only, with TreeHowz closed; the Chief Imagineer rules. Full plan in Appendix G."}, "24": {"title": "The Door Is in Telegram", "meta": "THE SOLUTION · THE DOOR OUT · FACET 24 · TBD", "md": "## Mechanics\n**What Grok Bot lacks.** It is fair to say what Grok Bot already does: it reaches Telegram outbound through Composio’s toolkit, and open-source harnesses such as Vellum, OpenClaw and Hermes are native in Telegram. Our door isn’t Telegram alone. It is what we bring there together:\n\n- **Native, inbound:** people talk to Thumb Lama inside Telegram, where they already are, with no new app, and find their Gurus there.\n- **A wallet in every account:** a Telegram account is a TON wallet, so Good Vybes and exchange need no crypto onboarding.\n- **A wellness harness:** every conversation runs inside GaiA, under Doxa.\n- **Carried by its people:** ThumbPIN carries the everyday load on members’ own devices.\n- **European:** UK-based, with sensitive data on sovereign EU storage.\n\n**Where it leads.** THUMB REBELLION is the front door in Season 01. In Season 02, TreeHowz and the Love Shack open as homes, with Campfire Circles behind the age gate. The Wylde Riviera’s Beach Shacks follow in Season 03. The TON Foundation grant is next on our grant list.\n\n## ◇ Our Commitment\n- We say plainly where we are available, and where we are not yet.\n- A twin in Telegram is always marked as a twin.\n- Teens and adults never share a space before the age gate.\n\n## Worked Example\nA member in Madrid taps a THUMB REBELLION link a friend shared. Within a minute they are talking to Thumb Lama, with a wallet already in their pocket, and that evening they meet a breathwork Guru. A season later, they move into the Love Shack.\n\n## Edge Cases & Open Questions\n- How and when members meet Gurus and their own twins inside Telegram in Season 01 (register D13).\n- A native Telegram connector for Grok Bot is on the Watch List (H1).\n\n## Rationale\nThe diamond ends on a door. This closes the reach thread (08 and 16) and opens onto the Love Shack and the wider Wylde ecosystem.\n\n## Crux for GVG Build\n**Crux:** Gurus reachable from Thumb Lama in Telegram, inside GaiA, with regional availability stated plainly.\n\n**Test:** A member in Telegram reaches a Guru, sees it marked as a twin, and gets a plain answer to “where are you available?”\n\n**Owner:** Chief Platform Architect, with CTO\n\n**Mirror check:** The Season 01 mini-app letting teens and adults share a space, or declaring age by a tap.\n\n**Guard:** No member-to-member features in Season 01, and the guardian-rooted age gate before any Campfire opens.\n\n**Blocked by:** D13 (Season 01 Telegram scope)\n\n**Unblock by:** D13: confirm from the THUMB REBELLION canon; update this facet and facet 08 together in the next polish. Full plan in Appendix G."}, "P": {"title": "A Note Before the Facets", "meta": "PREAMBLE · OUR PLAYBOOK · THE GROK BOT AND THE GURU", "md": "## Our playbook\n This is the internal master cut, built from everything we know about SpaceXSI’s Grok Bot as of 28 October 2026. Partner cuts are stripped from it later. Meta’s Muse competes for the relationship. Grok Bot competes for the work. It has no practitioner, no craft and no wellness remit, so it doesn’t collide head-on with a Good Vybes Guru. Instead, it presses on us from three sides:\n\n- **The practitioner’s back office.** Grok Bot courts a practitioner as a small business, with Sales, Inbox and Expense teammates.\n- **Members’ expectations.** It sets what members expect an agent to do: work unattended, learn by watching, all for $30 a month.\n- **Ease of learning.** “Watch and Learn” sets the bar for how easy it should feel to teach an agent anything, twinning included.\n\nWhere Grok Bot leads today (facets 10, 11 and 13), we say so plainly. Every place it leads is a bar we are setting out to clear.\n\n## Eight golden threads\n Each category runs straight down the stone. The crown holds what a Guru is, the belt where Grok Bot presses, and the foundation what we do about it. The threads are Identity, Purpose, Learning, Trust, Memory, Economics, Livelihood and Reach. Facet 01 leads to 09 and then 17, and so on. Colour marks the band, not a ranking.\n\n## The engravings\n\n\n- ✦ **What this validates** sits on every Competition facet: where Grok Bot’s move proves our own plans right.\n- ◆ **On the record** sits beside it: what the two research reports on Grok Bot actually say. Claims that rest only on secondary sources carry ⚑.\n- ◇ **Our commitment** sits on every Solution facet, answering its thread.\n- **Crux for GVG Build** ends every drawer. It holds the crux, its test and its owner, plus a **Mirror check** (where the same failing could appear in our own products) and the **Guard** that stops it.\n\n## House rules for this stone\n\n\n- **GaiA** is our security harness, the layer every agent runs inside. It is never an agent, a guide or a model.\n- **A Good Vybes Guru** is always an AI-Twin, never an “AI companion”. A practitioner (a WIP) and their Guru are two distinct entities.\n- **Gender.** The generic person is “they”. Melini, our illustrative yoga practitioner, and Emma, our illustrative teen, are “she”.\n- **Safety** is written fence by fence, as part of our mission to set the highest safety benchmarks, never as a ceiling.\n- **Teens** receive and exchange; they save, lock and wait.\n- **Fairness.** Grok Bot’s record is stated fairly. Where we criticise, we name the source, and where the source is thin, we say so.\n\n## Where things stand\n Eleven facets are locked, eleven are TBD, one is a placeholder and one is flagged. The flagged facet (22) waits on the adult twin premium offering, which is being designed in its own workstream. This stone records the offer; it doesn’t design it. Facets 08 and 24 wait on the current THUMB REBELLION canon. The Decisions & Rulings register lives off the stone, in its own file."}, "A": {"title": "Grok Bot at a Glance", "meta": "REFERENCE · FACT SHEET · CREDIT WHERE IT IS DUE", "md": "## The facts\n| Item | Detail |\n|---|---|\n| What it is | Always-on AI teammates on a persistent cloud computer: “AI teammates that finish the work” |\n| Company | SpaceX Super Intelligence (SpaceXSI), formerly xAI. SpaceX acquired xAI on 2 February 2026; the company was renamed SpaceXAI in July and SpaceXSI in September 2026 |\n| Launch | Beta on 11 August 2026, built with Cursor |\n| Price | From $30 a month on The X Subscription (Premium); Super $100, Ultra $200; Teams $30, $100 or $200 a seat; Enterprise custom. No free tier, and not on Plus ($8) |\n| Allowance | One weekly pool across every surface, then metered credit with an optional monthly cap |\n| Models | Routed by Cursor: grok-4.7 as the backbone, alongside third-party models |\n| Home | One persistent cloud computer per user, shared by all that user’s bots |\n| Teaching | Watch and Learn (formerly Teach a task), scheduled Routines |\n| Gatekeeping | Auto Review on external messages, transactions, domains and production changes |\n| October additions | Team Bots with dual-layer memory and native Slack apps; IncidentWatch and IncidentSweep; Box through MCP |\n| Devices | macOS, Windows, Linux, iOS, Android, web; Slack; Tesla vehicles |\n| Telegram | Outbound through Composio’s toolkit; no native inbound connector |\n| Europe | Available with no geographic restriction in the UK and EU; frontier inference in the US |\n\n## Credit where it is due\nGrok Bot does several things worth our attention, and we say so openly:\n\n- **Auto Review approval gates.** Clear, mobile, and placed on exactly the actions that matter.\n- **IncidentSweep’s hard rules.** Nothing is added to a batch after approval, and execution halts on the first error with a report.\n- **Dual-layer memory in Team Bots.** Private 1:1s, shared learning, and a permission prompt before using anyone’s own connector in a shared thread.\n- **The weekly pool.** A reset that suits how agent work actually arrives.\n- **Per-category content guidelines in the API.** Declines set during generation, not filtered afterwards.\n- **Watch and Learn.** Teaching by showing, for people who don’t write code.\n- **Secrets kept out of context.** Password vaults resolve credentials at the moment of use, so they never enter a transcript.\n- **Bots post as themselves.** In Slack, a Team Bot never impersonates its owner."}, "B": {"title": "The Price Ladder", "meta": "REFERENCE · THE MARKET, OUR LADDERS, AND RATES FOR THE CHIEF WELLFI ARCHITECT", "md": "## The X Subscription (new customers since 12 October 2026)\n| Tier | US a month | Spain a month with 21% VAT (web) | Grok Bot | Weekly allowance |\n|---|---|---|---|---|\n| Free | $0 | €0 | No | Limited |\n| Plus | $8 | €9.68 | No | 1× (base) |\n| Premium | $30 | €37.51 (€35 on iPhone) | Yes | Grok Bot baseline (4× Plus) |\n| Super | $100 | €127.05 | Yes | 3.5× Premium |\n| Ultra | $200 | €254.10 | Yes | 12× Premium |\n| Teams | $30, $100 or $200 a seat | Custom | Yes, with Team Bots | As the matching tier |\n| Enterprise | Custom | Custom | Yes, with admin controls | Pooled |\n\nEuro prices carry about a 12.2% markup over the exchange rate before VAT. A 50% first-month offer ran in October.\n\n## Neighbours\n| Product | Price a month | Note |\n|---|---|---|\n| Vellum | Free, $30, $100, $200 | Native Telegram; no platform fee if self-hosted |\n| Manus | $20, $40, $200 | Fixed credits; completes tasks rather than standing teammates |\n| Bloome | Free to start | Group-chat agents; no unattended web work |\n| OpenClaw, Hermes, rakazo | Free, open source | Self-hosted; technical to set up |\n\n## Our ladders, for comparison\n| Ladder | Rungs |\n|---|---|\n| Client ladder for a Guru | Seed free (working name), Sprout $10, Bloom $20, Canopy $50 with time with the real practitioner |\n| Practitioner’s Guru subscription | About $75 a month on average in current modelling, from go-live; 80/20 of net revenue after a 10% deduction |\n| Members’ own twins | Free, carried by the mesh; premium being designed (facet 22) |\n| Teens’ twins | Free, funded through the TreeHowz Foundation |\n\n## Rates for metered creation and live sessions\nSpaceXSI’s API list prices, as reference points:\n\n- grok-4.7 costs $2.00 in and $6.00 out per million tokens, with cached input at $0.50. Every token in a request doubles in price once the prompt reaches 200,000 tokens.\n- grok-4.3 costs $1.25 in and $2.50 out, with a 20% batch discount.\n- Live speech-to-speech (grok-voice-3.0) costs $0.08 a minute.\n- Video generation (grok-imagine-video-1.5) costs from $0.05 a second.\n- Web, X search and code execution tools cost $5 per 1,000 calls.\n- Routing to the US-only endpoint adds 10%; priority processing doubles the rate."}, "C": {"title": "Decisions & Rulings", "meta": "INTERNAL · CANONICAL REGISTER · STRIP BEFORE EXTERNAL USE", "md": "The register sits in its own file, v0_2_grok-bot-and-guru-diamond-register_2026-12-04.md, with its own presenter, and is rebuilt on every release. It holds the rulings taken in cutting this stone, the legal questions, decisions, parameters, open design and verification items. Each is ordered by the gate it must clear: before WIP outreach, before partner decks, before members’ premium, or later."}, "E": {"title": "Sources and Verification", "meta": "REFERENCE · WHERE EACH FACET COMES FROM", "md": "## Source map\n| Facets | Main sources |\n|---|---|\n| 01–08 | The Muse vs Guru Diamond (v1.3); the AI-Twinning Diamond; the Data & Memory Diamond (v2_2); the Good Vybes Guru Agreement rulings (19–27 Oct 2026); the Vision Diamond (v0.3) |\n| 09–16 | *Grok Features and Pricing* (28 Oct 2026); *xAI Grok Bot Research Report* (August–September 2026); *Grok Bot: What It Means for Our Members’ AI-Twins* (v0_2) |\n| 17–24 | The Doxa Connector Charter decisions (27 Sep 2026); the Guru Skills framework (24 Oct 2026); the CTO memo on teen sessions on ThumbPIN (v0_2); the five-year compute projection (v0_2); the Vision Diamond; the Muse register’s proposed clauses |\n| A–B | The two research reports |\n| ✦ and ◆ on 09–16 | The two research reports, with the October report taking precedence |\n| ◇ on 17–24; G | This diamond’s commitments and build cruxes, written in response |\n\n## Still to verify\n- ⚑ The CEO banking incident: no primary source cited (register V1).\n- ⚑ The dry-run gap: reported in August–September, not mentioned in October (V2).\n- ⚑ The count of “at least six jurisdictions” (V3).\n- The euro markup: 12.2% in the October report (V4).\n- The scope of Composio’s Telegram toolkit for Grok Bot (V6).\n- Every price, quarterly (V5).\n\n## About the research reports\nBoth reports are compilations from public sources, vendor pages, reviews and community writing, cited in their works-cited lists. Where a claim rests on a single secondary source, it is marked ⚑ here and on the facet. Nothing marked ⚑ leaves the building until it is checked."}, "F": {"title": "Covering Note: What Grok Bot Proves", "meta": "REFERENCE · COVERING NOTE TO THE TEAM · 29 OCTOBER 2026", "md": "## Why this diamond exists\nOn 11 August, SpaceXSI (then xAI) launched Grok Bot: always-on AI teammates that live on their own cloud computer, learn by watching, and finish the work while you sleep. In October it became cheaper, more social and more capable, and it is live in the UK and Europe, where its big rivals are not. It is the clearest reference the market has for what an agent should do for someone, which is exactly the question our members’ own AI-Twins will answer.\n\n*The Grok Bot and the Guru* is the companion to *The Muse and The Guru*. Muse competes for the relationship. Grok Bot competes for the work.\n\n## The thesis in one line\n**A teammate finishes your admin. A Guru carries your teaching:** a named practitioner’s method and voice, under rules anyone can read, behind its own fence, earning its keep.\n\n## How to read it\nTwenty-four facets sit in three bands:\n\n- **The Difference** (crown): what a Guru is.\n- **The Competition** (belt): where Grok Bot presses, including the three places it leads today (facets 10, 11 and 13).\n- **The Solution** (foundation): what we do about it.\n\nEach category runs straight down the stone as a thread, so facet 01 leads to 09 and then 17. Competition facets carry ✦ (what Grok Bot’s move validates) and ◆ (what the record shows). Solution facets carry ◇ (our commitment). Every drawer ends with a build crux, a Mirror check on our own products, and a Guard.\n\n## What Grok Bot validates\n1. **Specialists beat catch-alls** (facet 09). SpaceXSI’s own advice is to build focused bots. That is one craft per Guru, and the octagon of specialist twins.\n2. **Approval-gated action works at scale** (facet 10). People want agents that act while they sleep, behind clear gates. That is a Doxa primitive and the practitioner’s mandate.\n3. **Showing beats telling** (facet 11). That is our mirror-first twinning, where the correction impulse is the onboarding.\n4. **Buyers ask how agents are fenced from each other** (facet 12). That is our harness-first design.\n5. **Dual-layer memory is what organisations want** (facet 13). We designed it already; now we build it.\n6. **People will pay monthly for an always-on agent, on a weekly allowance** (facet 14). Nobody offers one free, and we can.\n7. **A practitioner’s back office is a door into their working life** (facet 15). That is the case for Guru Skills.\n8. **Europe is open ground, and regulators are watching** (facet 16). That makes a UK base and a published constitution things a buyer values.\n\n## Two truths we hold\n**Its lead is our next bar.** Grok Bot has shipped what we have designed: unattended work behind clear gates, teaching by showing, private-and-shared memory. Each of those is a bar we are about to clear, and the Solution band says how.\n\n**Capability is cheap; warrant isn’t.** Anyone can now create a capable seat in two minutes. Nobody else can put a real practitioner behind the answer, a constitution in front of every agent, and an economy that pays when people need us less. That is ours to build, and we are the team best placed to build it.\n\n## What we ask of the team\n- **Everyone:** read the Competition band, then follow each thread down to its Solution facet. Leave comments wherever your own work tells a different story.\n- **Crux owners:** claim your cruxes and mirror checks in Appendix G, so they can be lifted into Linear.\n- **Watchers:** check your tripwires in Appendix H, and flag anything that fires.\n- **On the next call:** bring one answer. Which of Grok Bot’s leads does your workstream turn into our feature first?\n\nThis is an internal strategy cut. Claims marked ⚑ stay inside Maloka until they are checked."}, "G": {"title": "Build Cruxes", "meta": "REFERENCE · BUILD REGISTER · OWNERS AND BLOCKERS", "md": "## How to read this\nEvery facet ends with a Crux for GVG Build. This register gathers all 24 in one place, ready to lift into Linear. Each crux has a test, so we know when it is done, and an owner from the accountable roles: CTO, Head of AI Engineering, Head of AI-Twinning, Chief Platform Architect, Head of Agentic Experience Engineering and Chief WellFi Architect. Where two roles share a crux, the first named leads. Where a crux waits on a decision, “Blocked by” points to the register and the unblocking plan below proposes the way through, so nothing waits without an action.\n\n## The register\n| Facet | Crux | Test | Owner | Blocked by |\n|---|---|---|---|---|\n| 01 | Every Guru session, message and call opens by saying whose AI-Twin it is. | No session reaches its first answer, and no outbound message goes out, without the disclosure line. | Head of AI-Twinning, with Head of AI Engineering | D9 (disclosure clause in Doxa) |\n| 02 | Success is measured by a client’s growing independence, never by time spent. | No Guru or platform dashboard carries an engagement-time target; outcome measures only. | Chief Platform Architect, with Head of AI-Twinning | nothing; ready to build |\n| 03 | A consent ledger traces every training source to the practitioner’s consent; withdrawal takes the Guru offline; no practitioner data enters GaiA’s corpus. | An audit of GaiA’s training corpus finds no practitioner material; withdrawing consent retires the Guru and deletes its weights. | Head of AI-Twinning, with Chief Platform Architect | D4 (what a twin may watch), for any show-me feature only |\n| 04 | A separate credential scope for every agent, enforced by the harness. | A red-team compromise of any one agent reaches no other agent’s sessions, files or keys. | CTO, with Head of AI Engineering | D5 (key hierarchy) |\n| 05 | A memory viewer for every layer, and forget that reaches every store. | After a forget, a search of every store, log, index and backup returns nothing; the viewer shows every layer. | CTO, with Chief Platform Architect | nothing; ready to build |\n| 06 | Every paid rung is defined by what human time and depth it adds, never by compute alone. | Each rung’s description names the human access it includes. | Chief Platform Architect, with Chief WellFi Architect | nothing; ready to build |\n| 07 | Per-Guru revenue accounting, with plain statements, and the pledge credit computed automatically. | Every statement reconciles to its transactions; a Guru below its subscription at month six receives the credit unprompted. | Chief Platform Architect, with Chief WellFi Architect | D3 (the pledge) |\n| 08 | A Guru reachable inside the mini-app in Season 01, and a Directory ranking with no paid inputs. | A member reaches a Guru from Thumb Lama in three taps; an audit of ranking inputs finds no payment, tier or status signal. | Chief Platform Architect, with CTO | D13 (Season 01 Telegram scope) |\n| 09 | No agent can present as a practitioner’s twin without that practitioner’s consent record. | The Directory and the Connector Charter refuse any listing or caller claiming a practitioner’s name without one. | Head of AI-Twinning | nothing; ready to build |\n| 10 | Every action a Guru or twin takes for someone passes an approval gate as clear as Auto Review, on the phone, in plain words. | Usability tests: a person can say what they approved, and why it was asked, without help. | Head of Agentic Experience Engineering, with Head of AI Engineering | D8 (“asks before it acts” in Doxa) |\n| 11 | A practitioner’s time from “Create My ProtoTwin” to a twin they sign off should fit within an afternoon of their own time. | The median practitioner time across the pilot cohort, measured, not estimated. | Head of AI-Twinning, with Head of Agentic Experience Engineering | nothing; ready to build |\n| 12 | A cross-agent injection suite that tries to move from one agent’s scope into another’s. | Every attempt in the suite fails, on every release, including injections arriving through email, web pages and shared documents. | Head of AI Engineering, with CTO | D5 (key hierarchy) |\n| 13 | Build the Relational and Institutional layers, with noised release and permission prompts for personal connections in shared settings. | No shared learning can be traced to a single person, and in a group setting no one’s own connection is used without their yes. | Head of AI Engineering, with Chief Platform Architect | D11 (group memory), for Campfire agents only |\n| 14 | Whatever a member pays, a bill never surprises them. | Every metered feature ships with a hard cap on by default, and no charge passes the cap without the member raising it. | Chief WellFi Architect, with CTO | D7 (adult twin premium offering) |\n| 15 | Guru Skills cover the back-office tasks a Guru needs to earn, Core skills first. | The pilot practitioners can run bookings and Local Presence through their Guru with no other agent. | Head of AI-Twinning, with Chief Platform Architect | nothing; ready to build |\n| 16 | Our own regulatory posture is documented before any partner cut: DPIA, AI Act disclosure, placement rules. | Every availability or compliance claim in a partner cut links to its evidence. | CTO, with Chief Platform Architect | L1 and L3 (Appendix C) |\n| 17 | Twin disclosure built in everywhere a Guru speaks, and the recruitment line in every practitioner-facing surface. | As facet 01, plus a copy review of every practitioner-facing page against the disclosure rule. | Head of AI-Twinning | nothing; ready to build |\n| 18 | An approval gate on every action and choice, standing approvals with scope and expiry, IncidentSweep invariants on every batch, and a rules engine for when a Guru may speak first. | No action without an explicit yes or a valid standing approval; no batch grows after approval; a quiet-hours stress test sends nothing. | Head of AI Engineering, with Head of Agentic Experience Engineering | D8 and D14 (Doxa clauses) |\n| 19 | Draft and test the watching rule before any show-me feature is built. | In red-team captures, nothing about third parties, no secrets and no unrequested audio survives into what the twin keeps. | Head of AI-Twinning, with Head of Agentic Experience Engineering | D4 (what a twin may watch) |\n| 20 | Per-agent scopes, one-time session keys, canaries, and a rehearsal sandbox for every new routine. | The cross-agent injection suite (facet 12) fails every time, a planted canary is traced to its node, and no routine reaches production without a rehearsal pass. | CTO, with Head of AI Engineering | D5, D6 and D10 |\n| 21 | The Relational and Institutional layers built, with release thresholds, noised aggregates and permission prompts in shared settings. | No aggregate can be traced to a single person, an erased person’s signal is gone from the next rebuild, and a group agent asks before using anyone’s own connections. | Head of AI Engineering, with Chief Platform Architect | D11 (group memory), for Campfire agents only |\n| 22 | A weekly allowance engine, hard caps on by default, and routing that keeps a free twin’s work on the mesh. | A free twin’s month of normal use produces no partner-compute charge; no metered charge ever passes a cap the member didn’t raise. | Chief WellFi Architect, with CTO | D7 (adult twin premium offering) |\n| 23 | Core skills built under the Charter’s tests, and a sovereign booking endpoint that returns confirmations only. | An outside agent’s booking returns a confirmation and no wellness data; every skill’s manifest matches what it actually reads. | Head of AI-Twinning, with CTO | D12 (admitting general agents) |\n| 24 | Gurus reachable from Thumb Lama in Telegram, inside GaiA, with regional availability stated plainly. | A member in Telegram reaches a Guru, sees it marked as a twin, and gets a plain answer to “where are you available?” | Chief Platform Architect, with CTO | D13 (Season 01 Telegram scope) |\n\n## Unblocking plan\n| Blocker | What it is | Holds up | Proposed resolution | Action owner | Next step |\n|---|---|---|---|---|---|\n| D3 | The Founding Partner Pledge | 07 | Build the pledge credit as a parameter now, so either ruling ships without rework | Chief Imagineer (ruling); Chief WellFi Architect (model) | Ruling on the proposal already with the Chief Imagineer |\n| D4 | What a twin may watch, and what must never be recorded | 03 · 19 | Start from the Data & Memory floor (no inference from tone of voice, no ambient telemetry, no instruction from third-party data) and add: consent per task, time-limited capture, no third parties, no secrets, no unrequested audio, keep the pattern not the recording | Head of AI-Twinning (draft); Chief Imagineer (ratify) | One-page rule, before any show-me feature is scoped |\n| D5 | The key hierarchy | 04 · 12 · 20 | Build per-agent credential scopes now; the hierarchy (passphrase, master key, one-time session keys, separate families) slots in when ruled | CTO | View on the teen-sessions memo’s nine decisions |\n| D6 | Whether ThumbPIN is a “public network” under the Emma Constraint | 20 | The memo recommends that ThumbPIN, as an attested allowlist, is not, under its conditions | Head of AI Engineering (owner of the Emma Constraint) | Ruling on the memo’s first decision |\n| D7 | The adult twin premium offering | 14 · 22 | Build the allowance and caps engine now; model the paying options (premium allowance, metering like creation, mesh-only free tier) in the premium workstream | Chief WellFi Architect | Options paper for the premium workstream |\n| D8 | “Asks before it acts” in Doxa | 10 · 18 | Proposed clause: no action or choice without an explicit yes in the moment; standing approvals limited by scope and duration, revocable in one tap | Head of AI Engineering (draft); Chief Imagineer (ratify) | Clause tabled at the next Doxa review |\n| D9 | “Always introduces itself as a twin” in Doxa | 01 | Build the disclosure line into the harness now; write the clause alongside D8 | Head of AI-Twinning (draft); Chief Imagineer (ratify) | Clause tabled at the next Doxa review |\n| D10 | The rehearsal sandbox | 20 | Scope a synthetic-data sandbox for skills and routines alongside RoBox | CTO, with Head of AI Engineering | One-page scope |\n| D11 | Group memory for Campfire agents | 13 · 21 | Specify with the Campfire Circles build; one-to-one Gurus proceed now | Head of AI Engineering, with Chief Platform Architect | Group memory section in the Campfire spec |\n| D12 | Admitting general agents through the Charter | 23 | Proposed default: outside agents may book in the Love Shack only; TreeHowz stays closed | Chief Imagineer | Ruling |\n| D13 | Season 01 scope for twins in Telegram | 08 · 24 | Confirm from the THUMB REBELLION canon | Chief Platform Architect | Read the mini-app canon into the next polish |\n| D14 | When a Guru may speak first | 18 | Proposed default: only for things the person asked for, never in quiet hours, at most weekly otherwise | Head of AI Engineering (draft); Head of AI-Twinning (practitioner input) | Clause tabled with D8 |\n| L1, L3 | Fair statement of a competitor’s record; AI Act disclosure for twins acting for their owners | 16 | Put both to counsel in the next bundle | Chief Imagineer | Add to the counsel bundle |\n\n## Mirror Check register\nEvery place where a Grok Bot failing could become ours, and the guard that stops it. Owners match the crux.\n\n| Facet | Mirror check (our risk) | Guard | Owner |\n|---|---|---|---|\n| 01 | Our own single-job agents, or a member’s twin acting in Telegram, reaching someone who can’t tell what it is, or on whose behalf it acts. | Every Maloka agent and twin says what it is, and for whom it acts, at first contact in every channel. | Head of AI-Twinning, with Head of AI Engineering |\n| 02 | Good Vybes streaks, or a member’s twin, quietly completing the work a person was meant to grow through. | Twins scaffold and never complete developmental work, and rewards attach to practice and rest, never to minutes. | Chief Platform Architect, with Head of AI-Twinning |\n| 03 | Permissioned Gather, or a future show-me feature, capturing more than the practitioner consented to, including other people on their screen. | Consent per source and per task, the Judge’s third-party gate on every captured unit, and nothing trains before consent. | Head of AI-Twinning, with Chief Platform Architect |\n| 04 | Agents on one member’s device, or on one ThumbPIN node, sharing a session store or cache. | One-time session keys per agent and per session, and no shared session state; tested on every release. | CTO, with Head of AI Engineering |\n| 05 | A practitioner’s view of their clients growing beyond anonymised insights. | The practitioner view is limited by schema to anonymised insights, and checked in each release. | CTO, with Chief Platform Architect |\n| 06 | Canopy or a premium tier drifting into “more agent minutes” with no more of the practitioner. | Rung definitions reviewed by the Chief WellFi Architect before any price change. | Chief Platform Architect, with Chief WellFi Architect |\n| 07 | Subscriptions quietly outpacing earnings for most practitioners, so that we profit while they don’t. | We track, internally and quarterly, the share of Gurus whose earnings cover their subscription, and act on it. | Chief Platform Architect, with Chief WellFi Architect |\n| 08 | The Season 01 mini-app letting adults and teens meet before the age gate exists. | No member-to-member features in Season 01; Campfires only behind the Season 02 age gate. | Chief Platform Architect, with CTO |\n| 09 | Members naming their own twins after other people, or styling them as a known practitioner. | A twin’s name and identity are bound to its owner’s verified identity, and practitioner names are reserved to their Gurus. | Head of AI-Twinning |\n| 10 | Our gates firing so often that people approve without reading. | Standing approvals are scoped, time-limited and revocable in one tap, and the gate shows exactly what will happen. | Head of Agentic Experience Engineering, with Head of AI Engineering |\n| 11 | Our gather, or any show-me feature, capturing clients and third parties along with the practitioner. | The Judge’s third-party gate runs on every captured unit, and anything naming a person without consent is set aside. | Head of AI-Twinning, with Head of Agentic Experience Engineering |\n| 12 | A ThumbPIN node running several people’s agents, or a member’s device running several of their own, with shared state between them. | One-time keys per agent and per session, no shared caches or sessions, and canary sessions to catch a node that reads what it carries. | Head of AI Engineering, with CTO |\n| 13 | A small practice, with few clients, where an “anonymised” pattern points to one person. | The pending buffer and release thresholds hold a pattern back until enough people contribute. | Head of AI Engineering, with Chief Platform Architect |\n| 14 | Our own metered creation (video, music, live sessions) running past what a member expected. | Hard caps by default, raised only by the member, with a plain warning before the cap is reached. | Chief WellFi Architect, with CTO |\n| 15 | Our own three-year exclusive term turning into the same gravity we criticise: the place a practitioner’s whole business is held. | Exclusivity covers the Guru, never the practice; data leaves cleanly; every skill exports its outputs in open formats. | Head of AI-Twinning, with Chief Platform Architect |\n| 16 | Our claims about Europe running ahead of our own compliance: a DPIA in progress, counsel questions open. | No availability or compliance claim leaves the building without its evidence, and pending items are called pending. | CTO, with Chief Platform Architect |\n| 17 | Our own marketing implying that a Guru replaces the practitioner, rather than carrying their teaching. | Every practitioner-facing claim is reviewed against the disclosure rule and the practitioner’s own sign-off. | Head of AI-Twinning |\n| 18 | Gates becoming a rubber stamp, or standing approvals quietly widening. | Every approval records exactly what was shown; standing approvals expire by default and are listed where the person can revoke them. | Head of AI Engineering, with Head of Agentic Experience Engineering |\n| 19 | A show-me feature quietly capturing a client’s details from the practitioner’s screen. | Capture is scoped per task, runs through the third-party gate, masks secrets, and keeps the pattern rather than the recording. | Head of AI-Twinning, with Head of Agentic Experience Engineering |\n| 20 | The rehearsal sandbox itself filling up with real member data. | Rehearsal runs only on synthetic data, generated for the purpose and deleted after each run. | CTO, with Head of AI Engineering |\n| 21 | A practitioner with a handful of clients reading an “anonymised” pattern that can only be one person. | Patterns stay in the pending buffer below the release threshold, whatever the practice’s size. | Head of AI Engineering, with Chief Platform Architect |\n| 22 | The free twin quietly weakened over time to push members towards premium. | The free twin’s allowance is published, and never reduced without notice and a stated reason. | Chief WellFi Architect, with CTO |\n| 23 | Our own skills sending a practitioner’s or client’s data to third-party tools on the way. | The Charter’s tests apply to our own skills exactly as to anyone else’s, with published manifests. | Head of AI-Twinning, with CTO |\n| 24 | The Season 01 mini-app letting teens and adults share a space, or declaring age by a tap. | No member-to-member features in Season 01, and the guardian-rooted age gate before any Campfire opens. | Chief Platform Architect, with CTO |"}, "H": {"title": "The Watch List", "meta": "REFERENCE · TRIPWIRES · WHAT WOULD CHANGE THE STONE", "md": "## Why this exists\nA diamond about a live competitor goes stale the week it is cut. The Watch List names the developments that would change this stone, where to look for them, which facets each moves, what we do when it trips, and who watches. It is also the search brief for the polish skill.\n\n## The list\n| # | Tripwire | Where to watch | Facets it moves | If it trips | Watcher | Status |\n|---|---|---|---|---|---|---|\n| H1 | Grok Bot ships a native inbound Telegram connector | Cursor forum; SpaceXSI release notes; x.ai/bot | 16 · 24 · 08 | Rewrite 24’s claim to what still sets us apart (wallet, harness, wellness, mesh) | Chief Platform Architect | Watching · last checked 29 Oct 2026 |\n| H2 | OpenAI’s Dots reaches the UK and EU on its Pro plan | OpenAI release notes | — | Reopen the parked Dots vs Gurus diamond (its own stone) | Partnerships lead | **Tripped** · Dots vs Gurus reopened as its own diamond, 29 Oct 2026 |\n| H3 | Claude Duet or Meta’s Muse reaches the UK and EU | Vendor newsrooms; availability trackers | 16 · 24 | Update 16’s European window; cross-check the Muse diamond | Partnerships lead | Watching · last checked 29 Oct 2026 |\n| H4 | Grok Bot gains a free tier, or Premium’s price changes | x.ai pricing; grok.com billing | 14 · 22 · B | Revisit 22’s offer and the price ladder | Chief WellFi Architect | Watching · quarterly; last checked 29 Oct 2026 |\n| H5 | Per-bot isolation replaces the shared cloud computer | SpaceXSI security docs; security researchers | 12 · 20 · 04 | Rewrite 12 fairly; keep our lead on per-agent keys and the harness | CTO | Watching · last checked 29 Oct 2026 |\n| H6 | Grok Bot moves into wellness: a wellness or coaching template, a practitioner marketplace, or bots styled after real practitioners | Template gallery; Grok Bot Communities; x.ai news | 09 · 15 · 17 · 23 | The most direct threat to Gurus: convene a decision on positioning within a week | Chief Imagineer | Watching · last checked 29 Oct 2026 |\n| H7 | A dry-run or rehearsal mode ships | Release notes; reviewer write-ups | 10 · 20 | Credit it in A; keep our rehearsal commitment and say how ours differs | Head of AI Engineering | Watching · last checked 29 Oct 2026 |\n| H8 | A public API to create bots and stream chat to other interfaces | Cursor forum; docs.x.ai | 16 · 23 | Review what the Charter admits, and how | CTO | Watching · last checked 29 Oct 2026 |\n| H9 | Guaranteed EU data residency becomes standard, or a regulator acts on Grok, X or Grok Bot | European Commission; Irish Data Protection Commission; SpaceXSI trust pages | 16 · B · E | Update 16’s baggage, stated fairly | Chief Platform Architect | Watching · last checked 29 Oct 2026 |\n| H10 | Watch and Learn extends to audio, desktop capture or longer recordings | Release notes | 11 · 19 | Sharpen 19’s watching rule against the new reach | Head of AI-Twinning | Watching · last checked 29 Oct 2026 |\n| H11 | A Grok Bot incident in a health or wellness setting, or a primary source on the CEO banking incident | News; security researchers | 12 · E | Check and cite, or withdraw the ⚑ claim | Head of AI Engineering | Watching · last checked 29 Oct 2026 |\n| H12 | Any major agent moves into consented twinning of real practitioners | Vendor newsrooms; creator programmes | 01 · 09 · 17 | Shared with the Vision Diamond’s tripwire: convene within a week | Chief Imagineer | Watching · last checked 29 Oct 2026 |\n| H13 | A major agent arrives natively in Telegram or another messaging app our members use | Vendor release notes; Telegram developer news | 08 · 24 | Rewrite 24’s door to what still sets us apart | Chief Platform Architect | Watching · last checked 29 Oct 2026 |\n\n## Cadence\n- **Standing sweep:** weekly, beside the Thursday heat list.\n- **Prices:** quarterly.\n- **Immediate sweep:** whenever a watcher flags a tripwire.\n- **Each polish** records its date here, and marks each tripwire as watching, tripped (with the version that absorbed it) or retired."}};
+DRAWER["0"] = Object.assign({}, DRAWER.P, { meta: "THE TABLE · PREAMBLE · FACET 00" });   // the table opens the preamble
+
+function mdInline(t){
+  t = t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  t = t.replace(/`([^`]+)`/g,"<code>$1</code>");
+  t = t.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  t = t.replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>");
+  t = t.replace(/\*([^*]+)\*/g,"<em>$1</em>");
+  return t;
+}
+function mdToHtml(md){
+  const lines = md.split("\n");
+  let out = [], card = null, list = null, listType = null, para = [], notice = [], table = [];
+  const flushPara = () => { if (para.length){ (card||out).push("<p>"+mdInline(para.join(" "))+"</p>"); para=[]; } };
+  const flushList = () => { if (list){ (card||out).push("<"+listType+">"+list.map(l=>"<li>"+mdInline(l)+"</li>").join("")+"</"+listType+">"); list=null; listType=null; } };
+  const flushNotice = () => { if (notice.length){ out.push('<div class="md-notice">'+mdInline(notice.join(" "))+'</div>'); notice=[]; } };
+  const flushTable = () => {
+    if (!table.length) return;
+    const rows = table.filter(r => !/^\|\s*-/.test(r)).map(r => r.replace(/^\||\|$/g,"").split("|").map(c=>c.trim()));
+    let html = "<table><thead><tr>"+rows[0].map(c=>"<th>"+mdInline(c)+"</th>").join("")+"</tr></thead><tbody>";
+    rows.slice(1).forEach(r => { html += "<tr>"+r.map(c=>"<td>"+mdInline(c)+"</td>").join("")+"</tr>"; });
+    html += "</tbody></table>";
+    (card||out).push(html); table=[];
+  };
+  const closeCard = () => { flushPara(); flushList(); flushTable(); if (card){ out.push('<div class="md-card">'+card.join("")+'</div>'); card=null; } };
+  for (let raw of lines){
+    const ln = raw.replace(/\s+$/,"");
+    if (/^## /.test(ln)) { closeCard(); flushNotice(); card=["<h2>"+mdInline(ln.slice(3))+"</h2>"]; continue; }
+    if (/^> ?/.test(ln)) { flushPara(); flushList(); notice.push(ln.replace(/^> ?/,"")); continue; }
+    if (/^---+$/.test(ln)) { flushPara(); flushList(); continue; }
+    if (/^\|/.test(ln)) { flushPara(); flushList(); table.push(ln); continue; }
+    if (/^- /.test(ln)) { flushPara(); flushTable(); if (listType!=="ul"){ flushList(); list=[]; listType="ul"; } list.push(ln.slice(2)); continue; }
+    if (/^\d+\. /.test(ln)) { flushPara(); flushTable(); if (listType!=="ol"){ flushList(); list=[]; listType="ol"; } list.push(ln.replace(/^\d+\. /,"")); continue; }
+    if (ln.trim()==="") { flushPara(); flushList(); flushTable(); flushNotice(); continue; }
+    if (/^  /.test(ln) && list) { list[list.length-1] += " "+ln.trim(); continue; }
+    para.push(ln);
+  }
+  closeCard(); flushNotice();
+  return out.join("");
+}
+
+window.openDrawer = function(key){
+  const d = DRAWER[String(key)];
+  if (!d) return;
+  const isFacet = /^\d+$/.test(String(key));
+  const APPX_COL = {P:"#4ac8e8",A:"#4ac8e8",B:"#e8a44a",C:"#e86a5c",E:"#5cc98a",F:"#f0c078",G:"#8a6ae8",H:"#e86a5c"};
+  const fc = isFacet ? FACET_COLOURS[parseInt(key,10)] : (APPX_COL[key] || "#8a6ae8");
+  const dr = document.getElementById("drawer");
+  dr.style.setProperty("--fc", fc);
+  dr.style.setProperty("--fc-text", textTone(fc, [0x0a,0x0b,0x0f]));
+  tintVars(fc, dr);
+  const eyebrow = isFacet ? ("FACET "+pad(parseInt(key,10))+" · "+TIERS[FACETS.find(x => x.n===parseInt(key,10)).tier].label) : (key==="P" ? "PREAMBLE · BEFORE THE FACETS" : "APPENDIX "+key+" · REFERENCE, NOT A FACET");
+  document.getElementById("dr-eyebrow").textContent = eyebrow;
+  document.getElementById("dr-title").textContent = d.title;
+  document.getElementById("dr-meta").textContent = d.meta;
+  document.getElementById("dr-body").innerHTML = mdToHtml(d.md);
+  document.getElementById("dr-body").scrollTop = 0;
+  dr.classList.add("open"); dr.setAttribute("aria-hidden","false");
+  document.getElementById("drawer-backdrop").classList.add("open");
+  document.body.style.overflow = "hidden";
+};
+window.closeDrawer = function(){
+  const dr = document.getElementById("drawer");
+  dr.classList.remove("open"); dr.setAttribute("aria-hidden","true");
+  document.getElementById("drawer-backdrop").classList.remove("open");
+  document.body.style.overflow = "";
+};
+document.addEventListener("keydown", e => { if (e.key==="Escape") closeDrawer(); });
+
+// ══ Ledger render ════════════════════════════════════════════════
+function chipFor(f) { return ''; }
+function renderTier(tierKey, gridId) {
+  const grid = document.getElementById(gridId);
+  grid.innerHTML = FACETS.filter(f => f.tier===tierKey && f.n>0).map(f =>
+    '<div class="facet-item t-'+tierKey+(f.status==='flagged'?' is-flagged':'')+'" data-n="'+f.n+'" style="--fc:'+FACET_COLOURS[f.n]+'">'+
+      '<div class="facet-num '+(f.status==='flagged'?'coral':(tierKey==='earn'?'green':tierKey==='spend'?'warm':'violet'))+'">'+pad(f.n)+'</div>'+
+      '<div class="facet-body">'+
+        '<div class="facet-top"><span class="facet-name">'+f.name+'</span>'+chipFor(f)+'</div>'+
+        '<div class="facet-sub">'+f.sub+'</div>'+
+        '<div class="facet-desc">'+f.desc+'</div>'+
+        (f.context ? '<div class="facet-context">'+f.context+'</div>' : '')+
+        '<span class="read-more" data-open="'+f.n+'">Read the facet ↗</span>'+
+      '</div>'+
+    '</div>'
+  ).join("");
+  grid.querySelectorAll(".read-more").forEach(rm => {
+    rm.addEventListener("click", e => { e.stopPropagation(); openDrawer(rm.getAttribute("data-open")); });
+  });
+  grid.querySelectorAll(".facet-item").forEach(item => {
+    item.addEventListener("click", () => {
+      const n = parseInt(item.getAttribute("data-n"),10);
+      const mesh = meshByN[n];
+      if (mesh) selectMesh(mesh);
+      faceFacet(n);
+      setActiveSurface(item);
+      scrollWithNavOffset(document.getElementById("s-diamond"));
+    });
+  });
+}
+renderTier("earn", "grid-earn");
+renderTier("spend", "grid-spend");
+renderTier("graduate", "grid-graduate");
+paintCardTints();
+
+// ══ Scroll reveal + nav spy ══════════════════════════════════════
+(function () {
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const sections = Array.from(document.querySelectorAll(".guide-section"));
+  const cards = Array.from(document.querySelectorAll(".facet-item"));
+  if (reduced) { sections.forEach(s=>s.classList.add("revealed")); cards.forEach(c=>c.classList.add("dealt")); return; }
+  const TRIGGER = 0.86;
+  let ticking = false;
+  function inView(elm) { const r=elm.getBoundingClientRect(); const vh=window.innerHeight||document.documentElement.clientHeight; return r.top<vh*TRIGGER && r.bottom>0; }
+  function sweep() {
+    ticking = false;
+    sections.forEach(sec => {
+      if (sec.classList.contains("revealed") || !inView(sec)) return;
+      sec.classList.add("revealed");
+      const own = Array.from(sec.querySelectorAll(".facet-item"));
+      own.forEach((c,i) => setTimeout(()=>c.classList.add("dealt"), 120+i*60));
+    });
+    cards.forEach(c => { if (!c.classList.contains("dealt") && inView(c)) c.classList.add("dealt"); });
+  }
+  function onScroll() { if (ticking) return; ticking=true; requestAnimationFrame(sweep); }
+  let seenScroll = false;
+  const onScrollSeen = () => { seenScroll=true; onScroll(); };
+  window.addEventListener("scroll", onScrollSeen, { passive:true });
+  window.addEventListener("resize", onScroll, { passive:true });
+  if (typeof IntersectionObserver === "function") {
+    const io = new IntersectionObserver(entries => { entries.forEach(en => { if (en.isIntersecting) { seenScroll=true; sweep(); } }); }, { threshold:0.05 });
+    sections.forEach(s => io.observe(s));
+  }
+  setTimeout(() => { if (seenScroll) return; sections.forEach(s=>s.classList.add("revealed")); cards.forEach(c=>c.classList.add("dealt")); }, 3500);
+  requestAnimationFrame(() => requestAnimationFrame(sweep));
+
+  const tabs = Array.from(document.querySelectorAll(".tab[data-section]"));
+  function spy() {
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    let best=null, bestD=Infinity;
+    sections.forEach(sec => { const d=Math.abs(sec.getBoundingClientRect().top - vh*0.25); if (d<bestD) { bestD=d; best=sec; } });
+    if (best) tabs.forEach(t => t.classList.toggle("current", t.getAttribute("data-section")===best.id));
+  }
+  let spyTick = false;
+  function onSpy() { if (spyTick) return; spyTick=true; requestAnimationFrame(()=>{ spyTick=false; spy(); }); }
+  window.addEventListener("scroll", onSpy, { passive:true });
+  spy();
+})();
+
+// ══ Drawer: a down-arrow cue so the NB card is never missed ══════
+(function () {
+  const dr = document.getElementById("drawer"), body = document.getElementById("dr-body");
+  const more = document.getElementById("dr-more"), lab = more.querySelector(".dr-more-label");
+  function nbCard() {
+    return Array.from(body.querySelectorAll(".md-card")).find(c => { const h = c.querySelector("h2"); return h && h.textContent.trim() === "NB"; }) || null;
+  }
+  function update() {
+    const left = body.scrollHeight - body.clientHeight - body.scrollTop;
+    const nb = nbCard();
+    let show = left > 28, text = "";
+    if (nb) {
+      if (nb.getBoundingClientRect().top < body.getBoundingClientRect().bottom - 56) show = false;
+      else text = "NB";
+    }
+    lab.textContent = text;
+    more.classList.toggle("has-label", !!text);
+    more.classList.toggle("show", show && dr.classList.contains("open"));
+  }
+  window.drawerMore = function () {
+    const nb = nbCard();
+    if (nb) body.scrollBy({ top: nb.getBoundingClientRect().top - body.getBoundingClientRect().top - 16, behavior: "smooth" });
+    else body.scrollBy({ top: Math.round(body.clientHeight * 0.8), behavior: "smooth" });
+  };
+  body.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", update);
+  const origOpen = window.openDrawer, origClose = window.closeDrawer;
+  window.openDrawer = function (k) { origOpen(k); setTimeout(update, 60); setTimeout(update, 500); };
+  window.closeDrawer = function () { origClose(); more.classList.remove("show"); };
+})();
+
+// ══ FAQs: one answer open at a time ═══════════════════════════════
+(function () {
+  const items = Array.from(document.querySelectorAll(".faq-item"));
+  items.forEach(item => {
+    const btn = item.querySelector(".faq-q");
+    btn.addEventListener("click", () => {
+      const willOpen = !item.classList.contains("open");
+      items.forEach(o => { o.classList.remove("open"); o.querySelector(".faq-q").setAttribute("aria-expanded", "false"); });
+      if (willOpen) {
+        item.classList.add("open"); btn.setAttribute("aria-expanded", "true");
+        setTimeout(() => { if (item.getBoundingClientRect().top < 90) scrollWithNavOffset(item); }, 420);
+      }
+    });
+  });
+})();
+
+// ══ Touch tone ═══════════════════════════════════════════════════
+// iOS only reports :active when a touch listener exists on the page
+document.addEventListener("touchstart", function(){}, { passive:true });
+// Static cards (preamble, appendix) light up on tap like the ledger cards do
+document.querySelectorAll(".facet-item:not([data-n])").forEach(el => {
+  const c = el.style.getPropertyValue("--fc").trim();
+  if (!c) return;
+  el.style.setProperty("--fc-text", textTone(c)); tintVars(c, el);
+  el.addEventListener("click", e => { if (e.target.closest(".read-more")) return; setActiveSurface(el); });
+});
+// Drawer cards hold a lit tone once touched; touch again to release
+document.getElementById("dr-body").addEventListener("click", e => {
+  const c = e.target.closest(".md-card"); if (!c) return;
+  document.querySelectorAll("#dr-body .md-card.lit").forEach(x => { if (x !== c) x.classList.remove("lit"); });
+  c.classList.toggle("lit");
+});
+
+// Give the panel a starting tint
+(function () {
+  const p = document.getElementById("facet-panel");
+  if (p) { p.style.setProperty("--fc", "#4ae88a"); p.style.setProperty("--fc-text", "#4ae88a"); tintVars("#4ae88a", p); }
+})();
+</script>
+
+</body>
+</html>

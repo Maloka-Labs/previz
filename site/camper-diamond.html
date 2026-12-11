@@ -44,13 +44,37 @@
   </div>
 
   <div id="webgl" data-dome="diamond"></div>
+  <div id="explore" class="explore" hidden>
+    <div class="explore__stage" id="exploreStage" aria-hidden="true"></div>
+    <div class="explore__top">
+      <div class="explore__title">
+        <span class="explore__eyebrow">Maloka Labs · Wylde Ecosystem</span>
+        <strong>The Diamond Dome</strong>
+        <span class="explore__hint">Drag to turn · scroll or pinch to zoom · tap a glowing diamond</span>
+      </div>
+      <div class="explore__actions">
+        <button class="explore__btn" id="exploreIndexBtn" type="button" aria-expanded="false" aria-controls="exploreIndex">All 28</button>
+        <button class="explore__btn explore__btn--back" id="exploreBack" type="button">← Back<span class="explore__more"> to the tour</span></button>
+      </div>
+    </div>
+    <nav class="explore__index" id="exploreIndex" aria-label="The diamonds cut so far" hidden></nav>
+    <p class="explore__readout" id="exploreReadout" aria-live="polite">Rings A to C, from the crown down, hold the 28 diamonds cut so far. They glow.</p>
+    <aside class="sheet" id="diamondSheet" aria-label="Diamond" hidden>
+      <div class="sheet__head">
+        <div><div class="sheet__eyebrow" id="sheetEyebrow"></div><div class="sheet__title" id="sheetTitle"></div></div>
+        <button class="sheet__close" id="sheetClose" type="button" aria-label="Close">×</button>
+      </div>
+      <div class="sheet__body" id="sheetBody"></div>
+    </aside>
+  </div>
   <div id="cinematic" aria-hidden="true"></div>
   <div id="grain" aria-hidden="true"></div>
 
   <header class="nav">
     <a class="nav__brand" href="#top">GOOD&nbsp;VYBE&nbsp;GURUS</a>
     <span class="nav__mid">THE&nbsp;MAGICAL&nbsp;MYSTERY&nbsp;TOUR</span>
-    <a class="nav__cta" id="navJump" href="#" target="_blank" rel="noopener">Jump on</a>
+    <span class="nav__right"><button class="nav__dome" type="button" data-explore aria-label="Explore the Diamond Dome"><span aria-hidden="true">◆</span><span class="nav__dome-txt"> Diamonds</span></button>
+    <a class="nav__cta" id="navJump" href="#" target="_blank" rel="noopener">Jump on</a></span>
   </header>
 
   <main id="content">
@@ -69,6 +93,7 @@
           Jump on the bus
         </a>
         <button class="film" id="heroFilm" type="button" data-reveal><span class="film__play" aria-hidden="true"></span>Watch the film <span class="film__len">0:38</span></button>
+        <button class="film film--dome" type="button" data-explore data-reveal><span aria-hidden="true">◆</span> Explore the Diamond Dome</button>
         <div class="scrollcue" data-reveal><span></span>come aboard</div>
       </div>
     </section>

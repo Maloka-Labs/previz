@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The YouTube Strategy Diamond · Maloka Labs</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root { box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); }
+html { scroll-padding-top:env(safe-area-inset-top,0px); }
+
+:root {
+  --bg-deep: #0a0b0f;
+  --bg-card: #12131a;
+  --bg-card-hover: #181a24;
+  --bg-surface: #1a1b26;
+  --border: #1e2030;
+  --border-glow: #2a3050;
+  --text-primary: #e8e6e1;
+  --text-secondary: #ffffff;
+  --text-muted: #9b9db8;
+  --accent-warm: #e8a44a; --accent-warm-soft: rgba(232,164,74,0.12);
+  --accent-green: #4ae88a; --accent-green-soft: rgba(74,232,138,0.1);
+  --accent-violet: #8a6ae8; --accent-violet-soft: rgba(138,106,232,0.1);
+  --accent-coral: #e86a5c; --accent-coral-soft: rgba(232,106,92,0.1);
+  --accent-cyan: #4ac8e8; --accent-cyan-soft: rgba(74,200,232,0.1);
+  --accent-rose: #e84a8a; --accent-rose-soft: rgba(232,74,138,0.1);
+  --font-display: 'Instrument Serif', serif;
+  --font-body: 'DM Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--bg-deep); color:var(--text-secondary); font-family:var(--font-body); font-weight:300; line-height:1.7; overflow-x:hidden; }
+body::before {
+  content:''; position:fixed; top:-50%; left:-50%; width:200%; height:200%;
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(138,106,232,0.04) 0%, transparent 50%),
+    radial-gradient(ellipse at 70% 80%, rgba(232,164,74,0.03) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(74,232,138,0.02) 0%, transparent 60%);
+  pointer-events:none; z-index:0;
+}
+.container { max-width:1080px; margin:0 auto; padding:0 32px 40px; position:relative; z-index:1; }
+
+.tab-nav { position:sticky; top:env(safe-area-inset-top,0px); z-index:100; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); background:rgba(10,11,15,0.92); border-bottom:1px solid var(--border); padding:0 32px; }
+.tab-scroll { display:flex; overflow-x:auto; scrollbar-width:none; max-width:1080px; margin:0 auto; }
+.tab-scroll::-webkit-scrollbar { display:none; }
+.tab { opacity:0.62; font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); padding:16px 20px; cursor:pointer; white-space:nowrap; border-bottom:2px solid transparent; transition:opacity .3s ease, border-color .3s ease; }
+.tab:hover { opacity:1; border-bottom-color:currentColor; }
+.tab.current { opacity:1; border-bottom-color:currentColor; }
+@media (max-width:700px){ .tab{ font-size:8px; padding:12px 14px; } .container{ padding:0 20px 32px; } }
+
+header { text-align:center; padding:44px 0 14px; opacity:0; animation:fadeUp .8s ease-out .2s forwards; }
+.header-eyebrow { font-family:var(--font-mono); font-size:11px; letter-spacing:3px; color:var(--accent-warm); margin-bottom:20px; }
+header h1 { font-family:var(--font-display); font-size:clamp(2.4rem,5vw,3.6rem); font-weight:400; line-height:1.2; color:var(--text-primary); margin-bottom:20px; }
+header h1 em { font-style:italic; color:var(--accent-warm); }
+.header-sub { font-size:16px; color:var(--text-secondary); max-width:680px; margin:0 auto 10px; line-height:1.8; }
+
+.guide-section { padding:48px 0 8px; opacity:0; transform:translateY(26px); transition:opacity .7s ease-out, transform .7s cubic-bezier(.22,1,.36,1); }
+.guide-section.revealed { opacity:1; transform:translateY(0); }
+#s-diamond { padding-top:4px; }
+.section-label { font-family:var(--font-mono); font-size:11px; letter-spacing:3px; text-transform:uppercase; margin-bottom:12px; }
+.section-title { font-family:var(--font-display); font-size:2rem; font-weight:400; color:var(--text-primary); margin-bottom:14px; }
+.section-title em { font-style:italic; }
+.section-desc { font-size:15px; line-height:1.85; color:var(--text-secondary); max-width:760px; margin-bottom:32px; }
+.divider { height:1px; background:linear-gradient(90deg,transparent,var(--border-glow),transparent); margin:40px 0 0; }
+
+/* Diamond stage */
+.diamond-stage { display:grid; grid-template-columns:1.55fr 1fr; gap:24px; align-items:stretch; }
+.canvas-wrap { position:relative; background:var(--bg-card); border:1px solid var(--border); border-radius:16px; overflow:hidden; height:630px; cursor:grab; touch-action:none; }
+.canvas-wrap:active { cursor:grabbing; }
+.canvas-wrap canvas { display:block; }
+#tip { position:absolute; pointer-events:none; font-family:var(--font-mono); font-size:10px; letter-spacing:1px; color:var(--text-primary); background:rgba(10,11,15,0.9); border:1px solid var(--border-glow); border-radius:6px; padding:6px 10px; opacity:0; transition:opacity .15s ease; white-space:nowrap; z-index:5; }
+.canvas-controls { position:absolute; top:14px; left:0; right:0; display:flex; justify-content:center; flex-wrap:wrap; gap:6px; z-index:4; padding:0 12px; }
+.ctrl-btn { --ctrl:var(--text-primary); font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); background:rgba(18,19,26,0.85); border:1px solid var(--border); border-radius:6px; padding:7px 13px; cursor:pointer; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); transition:all .3s ease; user-select:none; }
+.ctrl-btn:hover { color:var(--ctrl); border-color:var(--ctrl); }
+.ctrl-btn.active { color:var(--ctrl); border-color:var(--ctrl); }
+.canvas-wrap::after { content:''; position:absolute; bottom:0; left:0; right:0; height:64px; background:linear-gradient(to top, rgba(18,19,26,0.92), rgba(18,19,26,0)); pointer-events:none; z-index:3; }
+.canvas-hint { position:absolute; bottom:16px; left:0; right:0; text-align:center; font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; color:#a8aac2; pointer-events:none; padding:0 14px; line-height:1.6; z-index:4; }
+
+/* Facet panel */
+.facet-panel { cursor:pointer; -webkit-tap-highlight-color:transparent; background:var(--bg-card); border:1px solid var(--border); border-radius:16px; padding:36px 32px; position:relative; display:flex; flex-direction:column; transition:all .3s ease; }
+.facet-panel::before { content:''; position:absolute; top:0; left:10%; right:10%; height:1px; z-index:2; background:linear-gradient(90deg,transparent,var(--fc,var(--accent-warm)),transparent); transition:background .6s ease; }
+.facet-panel::after { content:''; position:absolute; inset:0; z-index:0; pointer-events:none; border-radius:16px; opacity:.55; transition:opacity .4s ease, background .6s ease;
+  background:radial-gradient(120% 85% at 82% -14%, var(--t1,rgba(138,106,232,0.72)) 0%, var(--t2,rgba(138,106,232,0.32)) 32%, var(--t3,rgba(138,106,232,0.10)) 62%, transparent 90%); }
+.facet-panel > * { position:relative; z-index:1; }
+#fp-eyebrow { font-family:var(--font-mono); font-size:10px; letter-spacing:2.5px; margin-bottom:14px; color:var(--text-muted); }
+#fp-title { font-family:var(--font-display); font-size:1.7rem; font-weight:400; color:var(--text-primary); line-height:1.25; margin-bottom:10px; }
+#fp-sub { font-family:var(--font-mono); font-size:9.5px; letter-spacing:1.5px; color:var(--text-muted); margin-bottom:18px; }
+#fp-desc { font-size:14px; line-height:1.85; color:var(--text-secondary); flex:1; }
+#fp-context { font-family:var(--font-mono); font-size:11px; color:var(--text-muted); padding:12px 16px; background:var(--bg-surface); border:1px solid var(--border); border-radius:8px; margin-top:16px; line-height:1.7; display:none; }
+#fp-context em { color:var(--text-secondary); font-style:italic; }
+#fp-action { margin-top:24px; display:flex; flex-wrap:wrap; gap:8px; }
+.fp-btn { font-family:var(--font-mono); font-size:10px; letter-spacing:2px; text-transform:uppercase; padding:12px 18px; border-radius:8px; border:1px solid var(--border-glow); background:var(--bg-surface); color:var(--text-muted); cursor:default; display:inline-block; transition:all .3s ease; }
+.fp-btn.ghost { border-color:var(--border); background:transparent; color:var(--text-muted); cursor:pointer; }
+.fp-btn.ghost:hover { color:var(--text-primary); border-color:var(--border-glow); }
+.fp-btn.primary { border-color:var(--fc,var(--accent-green)); background:var(--fc,var(--accent-green)); color:#0a0b0f; cursor:pointer; font-weight:500; }
+.fp-btn.primary:hover { filter:brightness(1.1); }
+#fp-hint { font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; color:var(--text-muted); margin-top:12px; }
+
+/* Legend */
+.legend { display:flex; flex-wrap:wrap; gap:12px; margin-top:20px; font-family:var(--font-mono); font-size:9.5px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); align-items:center; }
+.legend .dot { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:7px; vertical-align:middle; transform:rotate(45deg); }
+
+/* Ledger grid */
+.facet-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.facet-item { opacity:0; transform:translateY(18px); transition:opacity .6s ease-out, transform .6s cubic-bezier(.22,1,.36,1), background .3s ease, border-color .3s ease, box-shadow .3s ease; display:flex; gap:16px; background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:22px; cursor:pointer; position:relative; overflow:hidden; border-left:3px solid var(--fc,var(--border)); scroll-margin-top:80px; }
+.facet-item.dealt { opacity:1; transform:translateY(0); }
+.facet-item.dealt:hover, .facet-item.dealt.active { transform:none; }
+.facet-item::after { content:''; position:absolute; inset:0; z-index:0; pointer-events:none; opacity:.42; transition:opacity .45s ease;
+  background:linear-gradient(100deg, var(--t1,rgba(138,106,232,0.55)) 0%, var(--t2,rgba(138,106,232,0.22)) 32%, var(--t3,rgba(138,106,232,0.07)) 60%, transparent 86%); }
+.facet-item.t-spend::after { opacity:.68; }
+.facet-item > * { position:relative; z-index:1; }
+@media (hover:hover) and (pointer:fine) {
+  .facet-item:hover { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--fc,var(--border-glow)), 0 0 34px var(--t2,rgba(138,106,232,0.46)), 0 14px 40px rgba(0,0,0,0.5); }
+  .facet-item:hover::after { opacity:1; }
+  .facet-item:hover .facet-name { color:#ffffff; }
+  .facet-item:hover .facet-num { background:var(--fc,var(--border-glow)) !important; color:#0a0b0f !important; }
+}
+.facet-item.flash { animation:cardFlash 1.6s ease-out forwards; }
+@keyframes cardFlash { 0%{background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 3px var(--t2,rgba(138,106,232,0.46));} 35%{background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--t3,rgba(138,106,232,0.18));} 100%{background:var(--bg-card); border-color:var(--border); box-shadow:none;} }
+.facet-item.active { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--fc,var(--border-glow)), 0 0 34px var(--t2,rgba(138,106,232,0.46)), 0 14px 40px rgba(0,0,0,0.5); }
+.facet-item.active::after { opacity:1; }
+.facet-item.active .facet-name { color:#ffffff; }
+.facet-item.active .facet-num { background:var(--fc,var(--border-glow)) !important; color:#0a0b0f !important; }
+.facet-num { transition:background .35s ease, color .35s ease; font-family:var(--font-mono); font-size:12px; font-weight:500; min-width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.facet-num.green{background:var(--accent-green-soft);color:var(--accent-green);}
+.facet-num.warm{background:var(--accent-warm-soft);color:var(--accent-warm);}
+.facet-num.violet{background:var(--accent-violet-soft);color:var(--accent-violet);}
+.facet-body { flex:1; min-width:0; }
+.facet-top { display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:4px; }
+.facet-name { transition:color .35s ease; font-family:var(--font-display); font-size:1.15rem; color:var(--text-primary); line-height:1.3; }
+.facet-sub { font-family:var(--font-mono); font-size:8.5px; letter-spacing:1.2px; color:var(--text-muted); margin-bottom:8px; }
+.facet-desc { font-size:13px; line-height:1.7; color:var(--text-secondary); }
+.facet-context { font-family:var(--font-mono); font-size:11px; color:var(--text-muted); padding:10px 14px; background:var(--bg-surface); border:1px solid var(--border); border-radius:7px; margin-top:10px; line-height:1.65; }
+.facet-context em { color:var(--text-secondary); font-style:italic; }
+
+footer { border-top:1px solid var(--border); margin-top:40px; padding:48px 0; text-align:center; }
+.footer-text { font-family:var(--font-mono); font-size:11px; letter-spacing:2px; color:var(--accent-warm); margin-bottom:12px; }
+.footer-tagline { font-family:var(--font-display); font-size:1.3rem; font-style:italic; color:var(--text-secondary); }
+.footer-note { font-family:var(--font-mono); font-size:10px; color:var(--text-muted); margin-top:18px; letter-spacing:.5px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
+  .guide-section { opacity:1; transform:none; }
+  .facet-item { opacity:1; transform:none; }
+  header { opacity:1; }
+}
+@keyframes fadeUp { from{opacity:0; transform:translateY(20px);} to{opacity:1; transform:translateY(0);} }
+
+@media (max-width:700px) {
+  .diamond-stage { grid-template-columns:1fr; }
+  .canvas-wrap { height:468px; }
+  .ctrl-btn { font-size:8px; padding:6px 9px; letter-spacing:1px; }
+  .canvas-controls { gap:4px; top:10px; }
+  .facet-grid { grid-template-columns:1fr; }
+  .facet-item { padding:18px; }
+  header { padding:64px 0 36px; }
+}
+
+/* Touch tone — every panel answers a press the way it answers a hover */
+.facet-item, .facet-panel, .md-card { -webkit-tap-highlight-color:transparent; }
+.md-card { transition:background .3s ease, border-color .3s ease, box-shadow .3s ease; }
+.facet-item:active, .facet-panel:active { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--fc,var(--border-glow)), 0 0 34px var(--t2,rgba(138,106,232,0.46)); }
+.facet-item:active::after, .facet-panel:active::after { opacity:1; }
+.facet-item:active .facet-name { color:#ffffff; }
+.facet-item:active .facet-num { background:var(--fc,var(--border-glow)) !important; color:#0a0b0f !important; }
+.md-card:active, .md-card.lit { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 1px var(--fc,var(--border-glow)), 0 0 26px var(--t2,rgba(138,106,232,0.3)); }
+
+/* FAQs */
+.faq-group-label { font-family:var(--font-mono); font-size:10px; letter-spacing:2.5px; text-transform:uppercase; color:var(--accent-cyan); margin:30px 0 12px; }
+.faq-list { display:flex; flex-direction:column; gap:10px; }
+.faq-item { --fc:#4ac8e8; background:var(--bg-card); border:1px solid var(--border); border-left:3px solid var(--fc); border-radius:12px; overflow:hidden; transition:background .3s ease, border-color .3s ease, box-shadow .3s ease; }
+.faq-item:hover, .faq-item.open { background:var(--bg-card-hover); border-color:var(--fc); }
+.faq-item.open { box-shadow:0 0 0 1px var(--fc), 0 0 26px rgba(74,200,232,0.22); }
+.faq-q { width:100%; display:flex; align-items:center; gap:14px; padding:16px 18px; background:none; border:0; color:var(--text-primary); font-family:var(--font-body); font-size:15px; font-weight:500; line-height:1.5; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.faq-q:active { background:rgba(74,200,232,0.08); }
+.faq-num { font-family:var(--font-mono); font-size:11px; font-weight:500; min-width:34px; height:30px; padding:0 6px; border-radius:8px; display:flex; align-items:center; justify-content:center; flex-shrink:0; background:rgba(74,200,232,0.12); color:var(--fc); transition:background .3s ease, color .3s ease; }
+.faq-item.open .faq-num { background:var(--fc); color:#0a0b0f; }
+.faq-qtext { flex:1; min-width:0; }
+.faq-chev { width:18px; height:18px; flex-shrink:0; color:var(--fc); transition:transform .35s ease; }
+.faq-item.open .faq-chev { transform:rotate(180deg); }
+.faq-a { display:grid; grid-template-rows:0fr; transition:grid-template-rows .4s ease; }
+.faq-item.open .faq-a { grid-template-rows:1fr; }
+.faq-a-inner { overflow:hidden; }
+.faq-a-body { padding:2px 20px 20px 66px; font-size:15px; line-height:1.85; color:var(--text-secondary); }
+.faq-a-body p { margin-bottom:12px; }
+.faq-a-body p:last-child { margin-bottom:0; }
+@media (max-width:700px) { .faq-a-body { padding:2px 18px 18px 18px; } .faq-q { padding:14px 14px; gap:12px; } }
+@media (prefers-reduced-motion: reduce) { .faq-a, .faq-chev { transition:none; } }
+
+/* Drawer — "more below" cue */
+.dr-more { position:absolute; left:50%; bottom:calc(20px + env(safe-area-inset-bottom,0px)); transform:translate(-50%,10px); z-index:5; display:flex; align-items:center; justify-content:center; gap:8px; padding:11px 16px; min-height:44px; border-radius:999px; border:1px solid var(--fc,var(--border-glow)); background:rgba(18,19,26,0.94); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); color:var(--fc-text,var(--text-primary)); font-family:var(--font-mono); font-size:10px; letter-spacing:2px; cursor:pointer; opacity:0; pointer-events:none; transition:opacity .3s ease, transform .3s ease, background .25s ease, color .25s ease; box-shadow:0 8px 28px rgba(0,0,0,.55), 0 0 22px var(--t2,rgba(138,106,232,.3)); -webkit-tap-highlight-color:transparent; }
+.dr-more:not(.has-label) { width:44px; padding:11px; }
+.dr-more.show { opacity:1; transform:translate(-50%,0); pointer-events:auto; }
+.dr-more:active { background:var(--fc,var(--border-glow)); color:#0a0b0f; }
+.dr-more svg { width:16px; height:16px; flex-shrink:0; animation:drBob 1.8s ease-in-out infinite; }
+@keyframes drBob { 0%,100% { transform:translateY(-2px); } 50% { transform:translateY(3px); } }
+@media (prefers-reduced-motion: reduce) { .dr-more svg { animation:none; } }
+
+.md-card a { color:var(--fc-text,var(--accent-warm)); text-decoration:underline; text-decoration-color:color-mix(in srgb, var(--fc,#e8a44a) 45%, transparent); text-underline-offset:3px; -webkit-tap-highlight-color:transparent; }
+.md-card a:hover { text-decoration-color:currentColor; }
+a.tab { text-decoration:none; }
+
+/* Drawer */
+#drawer-backdrop { position:fixed; inset:0; background:rgba(10,11,15,0.72); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); opacity:0; pointer-events:none; transition:opacity .35s ease; z-index:200; }
+#drawer-backdrop.open { opacity:1; pointer-events:auto; }
+#drawer { position:fixed; top:0; right:0; bottom:0; width:min(640px, 94vw); background:var(--bg-deep); border-left:1px solid var(--border-glow); transform:translateX(104%); transition:transform .42s cubic-bezier(.22,1,.36,1); z-index:201; display:flex; flex-direction:column; box-shadow:-30px 0 80px rgba(0,0,0,.6); }
+#drawer.open { transform:translateX(0); }
+#drawer::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,transparent,var(--fc,var(--accent-warm)),transparent); z-index:2; }
+.drawer-head { padding:calc(28px + env(safe-area-inset-top,0px)) 32px 20px; border-bottom:1px solid var(--border); position:relative; flex-shrink:0; }
+.drawer-head::after { content:''; position:absolute; inset:0; pointer-events:none; opacity:.5; background:radial-gradient(120% 90% at 90% -20%, var(--t2,rgba(138,106,232,0.3)) 0%, transparent 70%); }
+.drawer-head > * { position:relative; z-index:1; }
+.drawer-eyebrow { font-family:var(--font-mono); font-size:9.5px; letter-spacing:2.5px; color:var(--fc-text,var(--text-muted)); margin-bottom:10px; }
+.drawer-title { font-family:var(--font-display); font-size:1.7rem; font-weight:400; color:var(--text-primary); line-height:1.2; padding-right:56px; }
+.drawer-meta { font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; color:var(--text-muted); margin-top:10px; }
+.drawer-close { position:absolute; top:calc(20px + env(safe-area-inset-top,0px)); right:18px; z-index:3; width:44px; height:44px; border-radius:12px; border:1px solid var(--border-glow); background:var(--bg-surface); color:var(--text-primary); font-family:var(--font-mono); font-size:20px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all .25s ease; -webkit-tap-highlight-color:transparent; }
+.drawer-close:hover { color:var(--text-primary); border-color:var(--border-glow); }
+.drawer-body { overflow-y:auto; padding:24px 32px calc(56px + env(safe-area-inset-bottom,0px)); flex:1; scrollbar-width:thin; scrollbar-color:var(--border-glow) transparent; }
+.md-notice { font-family:var(--font-body); font-size:13.5px; line-height:1.75; color:var(--text-secondary); background:var(--accent-coral-soft); border:1px solid var(--accent-coral); border-left:3px solid var(--accent-coral); border-radius:10px; padding:16px 20px; margin-bottom:22px; }
+.md-notice strong { color:var(--accent-coral); }
+.md-card { background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:22px 24px; margin-bottom:14px; }
+.md-card h2 { font-family:var(--font-mono); font-size:10px; letter-spacing:2.5px; text-transform:uppercase; color:var(--fc-text,var(--accent-warm)); margin-bottom:12px; font-weight:500; }
+.md-card p { font-size:14px; line-height:1.8; color:var(--text-secondary); margin-bottom:12px; }
+.md-card p:last-child { margin-bottom:0; }
+.md-card ul, .md-card ol { padding-left:20px; margin:4px 0 12px; }
+.md-card li { font-size:13.5px; line-height:1.75; color:var(--text-secondary); margin-bottom:6px; }
+.md-card strong { color:var(--text-primary); font-weight:500; }
+.md-card em { color:var(--text-primary); }
+.md-card code { font-family:var(--font-mono); font-size:12px; background:var(--bg-surface); padding:1px 5px; border-radius:4px; }
+.md-card table { width:100%; border-collapse:collapse; margin:8px 0 14px; font-size:12.5px; }
+.md-card th { font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); text-align:left; padding:8px 10px; border-bottom:1px solid var(--border-glow); }
+.md-card td { padding:9px 10px; border-bottom:1px solid var(--border); color:var(--text-secondary); vertical-align:top; line-height:1.55; }
+.md-card tr:last-child td { border-bottom:none; }
+.read-more { font-family:var(--font-mono); font-size:8.5px; letter-spacing:1.5px; text-transform:uppercase; color:var(--fc-text,var(--text-muted)); margin-top:12px; display:inline-block; cursor:pointer; border-bottom:1px solid transparent; transition:border-color .25s ease; }
+.read-more:hover { border-bottom-color:currentColor; }
+@media (max-width:700px){ .drawer-head{padding:calc(22px + env(safe-area-inset-top,0px)) 20px 16px;} .drawer-body{padding:18px 20px calc(48px + env(safe-area-inset-bottom,0px));} .drawer-title{font-size:1.4rem;} .drawer-close{right:12px;} }
+</style>
+</head>
+<body>
+
+<nav class="tab-nav">
+  <div class="tab-scroll">
+    <span class="tab" data-section="s-diamond" style="color:var(--accent-coral)" onclick="jumpToSection('s-diamond')">The Diamond</span>
+    <span class="tab" data-section="s-preamble" style="color:var(--accent-cyan)" onclick="jumpToSection('s-preamble')">Preamble</span>
+    <span class="tab" data-section="s-earn" style="color:var(--accent-green)" onclick="jumpToSection('s-earn')">Read 01–08</span>
+    <span class="tab" data-section="s-spend" style="color:var(--accent-warm)" onclick="jumpToSection('s-spend')">Make 09–16</span>
+    <span class="tab" data-section="s-graduate" style="color:var(--accent-violet)" onclick="jumpToSection('s-graduate')">Tend 17–24</span>
+    <span class="tab" data-section="s-appendix" style="color:var(--accent-cyan)" onclick="jumpToSection('s-appendix')">Appendix</span>
+    <span class="tab" data-section="s-watch" style="color:var(--accent-coral)" onclick="jumpToSection('s-watch')">Watch List</span>
+    <a class="tab" id="tab-research" style="color:var(--accent-warm)" href="https://docs.google.com/document/d/1t0yFBv5LUlklKk5_0NKrJpCIlY1OxtGPvlu7V0BufgM" target="_blank" rel="noopener noreferrer">Research ↗</a>
+    <a class="tab" id="tab-notebook" style="color:var(--accent-rose)" href="https://notebooklm.link.google/Ach3om74nmda" target="_blank" rel="noopener noreferrer">Notebook ↗</a>
+  </div>
+</nav>
+
+<div class="container">
+
+  <header>
+    <div class="header-eyebrow">MALOKA LABS — YOUTUBE STRATEGY DIAMOND · ROUGH CUT v0.6</div>
+    <h1>The YouTube <em>Strategy Diamond</em></h1>
+    <p class="header-sub">Twenty-four facets of Maloka’s YouTube strategy — Read, Make and Tend — cut into a single interactive diamond. Read downwards, it is eight columns: a lesson, a show and a practice.</p>
+  </header>
+
+  <!-- ════ THE DIAMOND ════ -->
+  <section class="guide-section" id="s-diamond">
+    <div class="diamond-stage">
+      <div class="canvas-wrap" id="canvas-wrap">
+        <div id="tip"></div>
+        <div class="canvas-controls">
+          <span class="ctrl-btn active" data-view="free" onclick="setView('free',this)">All</span>
+          <span class="ctrl-btn" data-view="earn" style="--ctrl:var(--accent-green)" onclick="setView('earn',this)">Read</span>
+          <span class="ctrl-btn" data-view="spend" style="--ctrl:var(--accent-warm)" onclick="setView('spend',this)">Make</span>
+          <span class="ctrl-btn" data-view="graduate" style="--ctrl:var(--accent-violet)" onclick="setView('graduate',this)">Tend</span>
+          <span class="ctrl-btn active" id="spin-btn" onclick="toggleSpin(this)">Spin</span>
+        </div>
+        <div class="canvas-hint">DRAG TO ROTATE · TAP A NUMBERED FACET · READ FACET’S CONTENT IN POP-UP PANEL</div>
+      </div>
+      <div class="facet-panel" id="facet-panel">
+        <div id="fp-eyebrow">THE YOUTUBE STRATEGY DIAMOND</div>
+        <div id="fp-title">Choose a facet</div>
+        <div id="fp-sub">THE TABLE · 24 FACETS · 3 BANDS</div>
+        <div id="fp-desc">Start at the table on top, 00, for the preamble, then follow the numbers engraved on the stone from 01 — or tap any facet to see what it carries, then read it in the pop-up panel.</div>
+        <div id="fp-context"></div>
+        <div id="fp-action"></div>
+        <div id="fp-hint"></div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <span><span class="dot" style="background:linear-gradient(135deg,#78f0b8,#2ab868)"></span>READ — WHAT YOUTUBE REWARDS · CROWN</span>
+      <span><span class="dot" style="background:linear-gradient(135deg,#f0c078,#c8842a)"></span>MAKE — THE SHOWS · BELT</span>
+      <span><span class="dot" style="background:linear-gradient(135deg,#b0a0f0,#5b4abf)"></span>TEND — THE PRACTICES · FOUNDATION</span>
+    </div>
+    <div class="section-desc" style="margin-top:20px;">Every facet is one part of how Maloka shows up on YouTube. Colour marks its band — the crown, the belt and the foundation are simply where each band sits on the diamond, not a ranking. <strong style="color:var(--text-primary);">Eight facets are settled (five evidenced, three ruled), three are part-settled, one rests on thin evidence, and twelve are placeholders awaiting fuller development.</strong> Each facet’s standing is given in the header line of its panel. The source register, the safeguarding architecture, the production plan and the Watch List are held beside the stone rather than on it, because none of them is a lesson, a show or a practice.</div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ PREAMBLE ════ -->
+  <section class="guide-section" id="s-preamble">
+    <div class="section-label" style="color:var(--accent-cyan);">Preamble — Before facet 01</div>
+    <div class="section-title">A Note <em style="color:var(--accent-cyan);">Before the Facets</em></div>
+    <div class="section-desc">The note that sits before the first facet. The table on top of the stone, facet 00, opens it.</div>
+    <div class="facet-item dealt" style="--fc:#4ac8e8;cursor:default;"><div class="facet-num" style="background:var(--accent-cyan-soft);color:#4ac8e8">00</div><div class="facet-body"><div class="facet-top"><span class="facet-name">A note before the facets</span></div><div class="facet-sub">THE TABLE · FACET 00 · BEFORE FACET 01</div><div class="facet-desc">This diamond is Maloka’s YouTube strategy: what the platform rewards now that most of its viewing happens on the television, what we make for it, and how we look after the channel until our shows can move home to WellTube.</div><div class="facet-context">Three bands of eight, read as eight columns, under four house rules: each video has one home, plain words in public, honest status, and evidence that is marked.</div><span class="read-more" style="--fc-text:#4ac8e8" onclick="openDrawer('0')">Read the preamble ↗</span></div></div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ READ ════ -->
+  <section class="guide-section" id="s-earn">
+    <div class="section-label" style="color:var(--accent-green);">01 · Crown — Facets 01–08 · What YouTube rewards</div>
+    <div class="section-title">The <em style="color:var(--accent-green);">Read</em> band</div>
+    <div class="section-desc">Eight things YouTube now rewards, drawn from two interviews with the strategist Paddy Galloway and a research report whose sources are still to be checked. Five are evidenced, two are evidenced in part, and one, Packaging, rests on thin evidence.</div>
+    <div class="facet-grid" id="grid-earn"></div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ MAKE ════ -->
+  <section class="guide-section" id="s-spend">
+    <div class="section-label" style="color:var(--accent-warm);">02 · The Belt — Facets 09–16 · The shows</div>
+    <div class="section-title">The <em style="color:var(--accent-warm);">Make</em> band</div>
+    <div class="section-desc">The show we make in answer to each lesson. Three are ruled; five are working ideas whose names are working titles.</div>
+    <div class="facet-grid" id="grid-spend"></div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ TEND ════ -->
+  <section class="guide-section" id="s-graduate">
+    <div class="section-label" style="color:var(--accent-violet);">03 · Foundation — Facets 17–24 · The practices</div>
+    <div class="section-title">The <em style="color:var(--accent-violet);">Tend</em> band</div>
+    <div class="section-desc">The practice that keeps each show honest, ending on the door home to WellTube. Seven are placeholders and the last is still to be defined.</div>
+    <div class="facet-grid" id="grid-graduate"></div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ APPENDIX ════ -->
+  <section class="guide-section" id="s-appendix">
+    <div class="section-label" style="color:var(--accent-cyan);">Appendix — Held off the stone</div>
+    <div class="section-title">Three things that are <em style="color:var(--accent-cyan);">not</em> facets</div>
+    <div class="section-desc">Three things that sit beside the diamond rather than on it — where every claim comes from, how young viewers are protected, and the plan for a bootstrapped first season. The Decisions &amp; Rulings register is an internal file of its own and is not carried here.</div>
+    <div class="facet-item dealt" style="--fc:#4ac8e8;cursor:default;"><div class="facet-num" style="background:var(--accent-cyan-soft);color:#4ac8e8">A</div><div class="facet-body"><div class="facet-top"><span class="facet-name">Source register</span></div><div class="facet-sub">EVERY CLAIM TRACED · NOTHING YET CHECKED AT SOURCE</div><div class="facet-desc">Each source is marked as read in full or in part, and each figure it supplies as primary or secondary, checked or unchecked.</div><div class="facet-context">Open: check every top-band figure against its original source before it leaves the team, and read the Platform Cast Animation Base in full before facet 15 is developed.</div><span class="read-more" style="--fc-text:#4ac8e8" onclick="openDrawer('A')">Read the appendix ↗</span></div></div>
+    <div class="facet-item dealt" style="--fc:#e86a5c;cursor:default;"><div class="facet-num" style="background:var(--accent-coral-soft);color:#e86a5c">B</div><div class="facet-body"><div class="facet-top"><span class="facet-name">Teens, safeguarding and the channel</span></div><div class="facet-sub">SAFEGUARDING · ARCHITECTURE, NOT A SHOW · WRITTEN BEFORE LAUNCH</div><div class="facet-desc">The channel takes teens and parents from day one. Seven independent fences, each named with what it catches. Our aim is to set the highest safety benchmark for a channel that young people watch.</div><div class="facet-context">Open: whether a young person may appear on camera or post a reply video, and our stance on under-16 rules, country by country.</div><span class="read-more" style="--fc-text:#e86a5c" onclick="openDrawer('B')">Read the appendix ↗</span></div></div>
+    <div class="facet-item dealt" style="--fc:#e8a44a;cursor:default;"><div class="facet-num" style="background:var(--accent-warm-soft);color:#e8a44a">D</div><div class="facet-body"><div class="facet-top"><span class="facet-name">Production plan</span></div><div class="facet-sub">A BOOTSTRAPPED FIRST SEASON · DECEMBER TO JANUARY</div><div class="facet-desc">Who holds the channel, who approves each post, and what happens when: prepare in December 2026, go live in January 2027, and report the first month’s scorecard.</div><div class="facet-context">Not yet known: the budget, the 18 to 24 month commitment and who carries it, and whether YouTube’s thumbnail testing and show pages work for us. Each carries an action.</div><span class="read-more" style="--fc-text:#e8a44a" onclick="openDrawer('D')">Read the appendix ↗</span></div></div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ WATCH LIST ════ -->
+  <section class="guide-section" id="s-watch">
+    <div class="section-label" style="color:var(--accent-coral);">Appendix — Watch List</div>
+    <div class="section-title">What would <em style="color:var(--accent-coral);">change the stone</em></div>
+    <div class="section-desc">The tripwires that would change this diamond, each with a watcher, so the stone never becomes a snapshot.</div>
+    <div class="facet-item dealt" style="--fc:#e86a5c;cursor:default;"><div class="facet-num" style="background:var(--accent-coral-soft);color:#e86a5c">W</div><div class="facet-body"><div class="facet-top"><span class="facet-name">Watch List</span></div><div class="facet-sub">TRIPWIRES THAT WOULD CHANGE THE STONE</div><div class="facet-desc">Eleven things that would change this diamond, each with someone watching for it: platform rules, our own rulings, and what the first month teaches us.</div><div class="facet-context">Reviewed at every polish.</div><span class="read-more" style="--fc-text:#e86a5c" onclick="openDrawer('W')">Read the Watch List ↗</span></div></div>
+    <div class="divider"></div>
+  </section>
+
+  <footer>
+    <div class="footer-text">The YouTube Strategy Diamond v0.6 · Maloka Labs · 7 December 2026</div>
+    <div class="footer-tagline">The Wellness Intelligence Company</div>
+    <div class="footer-note" style="margin-top:14px;color:var(--text-secondary);">Rough cut by deBrus &amp; Zen Skunkworks Dept.</div>
+    <div class="footer-note">Evidence: two Paddy Galloway interviews and a research report of November 2026, its cited sources unchecked</div>
+  </footer>
+
+</div>
+
+
+<div id="drawer-backdrop" onclick="closeDrawer()"></div>
+<aside id="drawer" aria-hidden="true">
+  <div class="drawer-head">
+    <button class="drawer-close" onclick="closeDrawer()" aria-label="Close">×</button>
+    <div class="drawer-eyebrow" id="dr-eyebrow"></div>
+    <div class="drawer-title" id="dr-title"></div>
+    <div class="drawer-meta" id="dr-meta"></div>
+  </div>
+  <div class="drawer-body" id="dr-body"></div>
+  <button class="dr-more" id="dr-more" type="button" onclick="drawerMore()" aria-label="Scroll down for more"><span class="dr-more-label"></span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
+</aside>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ══ Facet colours — tonal variation within each band ═══════════════
+const FACET_COLOURS = {
+  0:"#4ac8e8",
+  1:"#5af0a0", 2:"#3ec880", 3:"#78f0b8", 4:"#2ab868",
+  5:"#60e8a8", 6:"#48d090", 7:"#88f0c0", 8:"#34c078",
+  9:"#f0c078", 10:"#e2ae52", 11:"#f7d68e", 12:"#caa136",
+  13:"#ecc470", 14:"#dab146", 15:"#f2ce66", 16:"#e8bc5e",
+  17:"#9f8fef", 18:"#7660ce", 19:"#b0a0f0", 20:"#6a5acd",
+  21:"#8a78e0", 22:"#9b8af0", 23:"#7050c0", 24:"#a892f0"
+};
+const hexInt = h => parseInt(h.slice(1), 16);
+function textTone(hex, bg) {
+  bg = bg || [0x12,0x13,0x1a];
+  const rgb = [1,3,5].map(i => parseInt(hex.slice(i,i+2),16));
+  const lum = c => { const s = c.map(v => { v/=255; return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4); }); return 0.2126*s[0]+0.7152*s[1]+0.0722*s[2]; };
+  const bgL = lum(bg);
+  const ratio = c => { const a=lum(c), hi=Math.max(a,bgL), lo=Math.min(a,bgL); return (hi+0.05)/(lo+0.05); };
+  let out = rgb;
+  for (let m=0; m<=1.001 && ratio(out)<4.5; m+=0.04) out = rgb.map(v => Math.round(v+(255-v)*m));
+  return "#"+out.map(v=>v.toString(16).padStart(2,"0")).join("");
+}
+
+const TIERS = {
+  table:    { label:"THE TABLE",  css:"var(--accent-cyan)"   },
+  earn:     { label:"READ — THE CROWN",     css:"var(--accent-green)"  },
+  spend:    { label:"MAKE — THE BELT",         css:"var(--accent-warm)"   },
+  graduate: { label:"TEND — THE FOUNDATION",    css:"var(--accent-violet)" }
+};
+
+// ══ Facet data ══════════════════════════════════════════════════════
+const FACETS = [
+ {
+  "n": 0,
+  "tier": "table",
+  "name": "The Table",
+  "sub": "START HERE · THE PREAMBLE",
+  "status": "canon",
+  "desc": "This diamond is Maloka's YouTube strategy: what the platform rewards now that most of its viewing happens on the television, what we make for it, and how we look after the channel until our shows can move home to WellTube.",
+  "context": "Facet 00 · the preamble · then follow the numbers from 01"
+ },
+ {
+  "n": 1,
+  "tier": "earn",
+  "name": "The living-room shift",
+  "sub": "TELEVISION FIRST · WATCHED TOGETHER",
+  "status": "locked",
+  "desc": "YouTube is now watched on the television more than anywhere else, and viewing there is slower, longer and often shared. The stone opens with what a viewer is owed before they do anything for us: time well spent on the big screen.",
+  "context": "Mirrors: facet 09 (Campfire) and facet 17 (The TV standard). The 7pm to 11pm peak needs checking."
+ },
+ {
+  "n": 2,
+  "tier": "earn",
+  "name": "Shelf space and sessions",
+  "sub": "HOMEPAGE · RECOMMENDATION · SHORTS",
+  "status": "tbd",
+  "desc": "A viewer meets the channel on a shelf (the homepage) or in a session (what plays after the first click). We cannot buy shelf space and we do not advertise, so we build sessions, with Shorts as the bridge into long videos.",
+  "context": "Evidenced in part: whether the homepage layout helps or hurts long videos is disputed. Mirrors: facets 10 and 18."
+ },
+ {
+  "n": 3,
+  "tier": "earn",
+  "name": "From format to show",
+  "sub": "REPEATABLE · NAMED · SEASONS",
+  "status": "locked",
+  "desc": "A format that works is repeated until it becomes a show with a name. Every episode stands alone, and YouTube now packages playlists as show pages with seasons.",
+  "context": "Mirrors: facet 11 (Meet Your AI-Twin) and facet 19 (Pilot to show)."
+ },
+ {
+  "n": 4,
+  "tier": "earn",
+  "name": "Packaging",
+  "sub": "TITLE · THUMBNAIL · THE FIRST SECONDS",
+  "status": "flagged",
+  "desc": "Before anyone watches, they choose. A title and thumbnail make a promise, and the opening keeps it. A stranger should understand the idea in one second, in words they already know.",
+  "context": "Thin evidence: this facet rests on Paddy Galloway alone. The research report says little about titles and finds no platform-wide figures behind \"every\" formats. Mirrors: facets 12 and 20."
+ },
+ {
+  "n": 5,
+  "tier": "earn",
+  "name": "What we count",
+  "sub": "ENGAGED VIEWS · RETURNING VIEWERS",
+  "status": "locked",
+  "desc": "A public view no longer means what it did: YouTube counts from the first frame and estimates the other people in the room. Engaged views and returning viewers still mean attention.",
+  "context": "Mirrors: facet 13 (The one-in-five) and facet 21 (The scorecard)."
+ },
+ {
+  "n": 6,
+  "tier": "earn",
+  "name": "The human advantage",
+  "sub": "ACCESS · EXPERIENCE · A VOICE",
+  "status": "locked",
+  "desc": "AI video is now ordinary on YouTube, and both the platform and its viewers have cooled on it. What is left is the advantage of being a person: access nobody else has, and saying the thing only we can say.",
+  "context": "We build AI-Twins. This facet asks us to label them and keep people visibly in charge. Mirrors: facets 14 and 22."
+ },
+ {
+  "n": 7,
+  "tier": "earn",
+  "name": "Curation and taste",
+  "sub": "SOMEONE TRUSTED WHO CHOOSES",
+  "status": "tbd",
+  "desc": "When anyone can upload anything, the scarce thing is someone trusted who chooses. In wellness the need is sharp, and YouTube's own answer, clinical credentials, leaves most practitioners out.",
+  "context": "Evidenced in part: the report covers trust and credentials more than curation as such. Mirrors: facets 15 and 23."
+ },
+ {
+  "n": 8,
+  "tier": "earn",
+  "name": "Beyond the channel",
+  "sub": "FUNDING · LICENSING · A HOME OF OUR OWN",
+  "status": "locked",
+  "desc": "A YouTube channel is a place to start. Advertising is harder to reach, established channels earn mostly elsewhere, and shows leave for platforms their makers own.",
+  "context": "Whether the channel takes advertising revenue at all is open, for DeBrus to rule. Mirrors: facets 16 and 24."
+ },
+ {
+  "n": 9,
+  "tier": "spend",
+  "name": "Campfire",
+  "sub": "WORKING TITLE · SLOW TV · 25 TO 30 MINUTES",
+  "status": "locked",
+  "desc": "The channel's first format: a slow session made for the television, led by the Thumb Lama with practitioners as guest teachers. One Thumb Fu movement, a guided breath and a quiet stretch of time.",
+  "context": "Ruled 26 November 2026. The show needs its own name, since \"Campfire\" overlaps with Campfire Circles. Judged in its first month by parents and teens watching together."
+ },
+ {
+  "n": 10,
+  "tier": "spend",
+  "name": "Shorts as signposts",
+  "sub": "THUMB FU SAMPLERS · LINKED TO THE SESSION",
+  "status": "locked",
+  "desc": "Vertical samplers of up to three minutes, each linked to its full session. Shorts do one job: pointing people towards the long form. They are the doorway and never the destination.",
+  "context": "Ruled 26 November 2026. Every Short is original."
+ },
+ {
+  "n": 11,
+  "tier": "spend",
+  "name": "Meet Your AI-Twin",
+  "sub": "TWO SEASONS · THE GRASSHOPPER SERIES",
+  "status": "placeholder",
+  "desc": "Season one: a practitioner meets their AI-Twin for the first time. Season two: that twin, now a Guru, mentors its first Grasshoppers across eight episodes, ending on the pebble.",
+  "context": "The ladder names six steps for eight episodes. Whether each practitioner appears beside their twin needs a ruling. Starts on YouTube and moves to WellTube."
+ },
+ {
+  "n": 12,
+  "tier": "spend",
+  "name": "The \"every\" episodes",
+  "sub": "EIGHT PREMISES · ONE VIEWER",
+  "status": "placeholder",
+  "desc": "\"I tried every…\" promises something complete. Eight premises are drafted, all for one viewer: someone who wants their time back from social media.",
+  "context": "The first season is our own test of the format. Premise 4 waits for the ruling on teens on camera."
+ },
+ {
+  "n": 13,
+  "tier": "spend",
+  "name": "The one-in-five",
+  "sub": "THE VIDEO WE CANNOT NOT MAKE",
+  "status": "placeholder",
+  "desc": "One upload in every four or five is honest and unoptimised, made because it has to be said. It is a habit and not a show, judged on one question: could anyone else have made it?",
+  "context": "It needs an owner, or it will be the first thing dropped in a busy month."
+ },
+ {
+  "n": 14,
+  "tier": "spend",
+  "name": "Skunkworks",
+  "sub": "DEBRUS ON CAMERA · BUILDING IN THE OPEN",
+  "status": "locked",
+  "desc": "The show about building an alternative wellness company in the open. DeBrus appears on camera in his own shows, this one and the Maloka Thesis essay, on the same channel.",
+  "context": "Ruled 26 November 2026. Whether one channel can hold families and partners together is the open question."
+ },
+ {
+  "n": 15,
+  "tier": "spend",
+  "name": "The papercraft cast",
+  "sub": "FANGZ SHUI · THUMB LAMA · HOO · MACSTASHIE",
+  "status": "placeholder",
+  "desc": "Our guides are made of paper. On the channel the cast act as guides and curators in a stop-motion style, and BRaiNERY's eight-minute modules are natural episodes.",
+  "context": "Animating paper in code is untested; one character is to be tried first. The cast is drawn for teens and adults."
+ },
+ {
+  "n": 16,
+  "tier": "spend",
+  "name": "Co-productions",
+  "sub": "SPONSORS FUND THE WORK · NO ATTENTION SOLD",
+  "status": "placeholder",
+  "desc": "Some shows are made with practitioners and partners who share the mission. Sponsors fund the work and receive a credit. They buy no attention and no data.",
+  "context": "Unruled: commercial sponsors on teen-facing content, sponsor vetting against the Doxa, and the practitioner's share."
+ },
+ {
+  "n": 17,
+  "tier": "graduate",
+  "name": "The TV standard",
+  "sub": "LENGTH · PACE · SOUND · PICTURE",
+  "status": "placeholder",
+  "desc": "Every session is made for a television across a room: slow, lightly edited, clear voice first, pictures readable from three metres, and an opening that delivers what the title promised.",
+  "context": "Written for sessions. Shorts and DeBrus's shows need their own short versions."
+ },
+ {
+  "n": 18,
+  "tier": "graduate",
+  "name": "The playlist path",
+  "sub": "EVERY SESSION NAMES THE NEXT",
+  "status": "placeholder",
+  "desc": "A viewer should never reach the end of a session and wonder what comes next. Every session sits in a playlist, every Short links to its session, and each show has its own playlist.",
+  "context": "Where the path leads beyond YouTube is open."
+ },
+ {
+  "n": 19,
+  "tier": "graduate",
+  "name": "Pilot to show",
+  "sub": "A HUNDRED · TEN · ONE",
+  "status": "placeholder",
+  "desc": "Ideas are cheap and episodes are not, so we choose hard: gather a hundred ideas, cut to ten, make one. A pilot earns a second episode when viewers return for it.",
+  "context": "How many episodes earn a format its name is a number to set."
+ },
+ {
+  "n": 20,
+  "tier": "graduate",
+  "name": "The packaging kit",
+  "sub": "TITLE FIRST · ONE-SECOND TEST · PLAIN WORDS",
+  "status": "placeholder",
+  "desc": "Every upload passes through one kit: at least ten titles before any design, three thumbnails, the one-second test, plain words, and honest packaging in the papercraft style.",
+  "context": "Packaging takes 10 to 20% of a video's hours, a real cost to plan for a small team."
+ },
+ {
+  "n": 21,
+  "tier": "graduate",
+  "name": "The scorecard",
+  "sub": "RETURNING VIEWERS FIRST",
+  "status": "placeholder",
+  "desc": "We report returning viewers, engaged views, Shorts viewers who go on to the session, comments, and viewers who go on into the Wylde ecosystem. Each upload is judged against a written prediction.",
+  "context": "Grasshopper reply videos count as viewers going on into the ecosystem. Rewards for reply videos need reconciling with our rule for young people."
+ },
+ {
+  "n": 22,
+  "tier": "graduate",
+  "name": "The AI line",
+  "sub": "WELCOME · NEVER · DISCLOSED",
+  "status": "placeholder",
+  "desc": "Where AI is welcome in our work, where it never goes, and how we say so. Every Guru episode is labelled on screen as an AI-Twin, and no twin appears before its practitioner has seen it and signed a release.",
+  "context": "Three independent fences: consent, labelling and human approval of every post."
+ },
+ {
+  "n": 23,
+  "tier": "graduate",
+  "name": "The editorial circle",
+  "sub": "WHO DECIDES · BY WHAT TEST",
+  "status": "placeholder",
+  "desc": "One person holds the channel, a second approves every post, and a person approves every public reply the Thumb Lama makes. The taste test: would we be glad to watch this with our own family?",
+  "context": "The circle is two people today. Who has the last word needs naming."
+ },
+ {
+  "n": 24,
+  "tier": "graduate",
+  "name": "The road to WellTube",
+  "sub": "YOUTUBE PROVES · WELLTUBE KEEPS",
+  "status": "tbd",
+  "desc": "YouTube is where our shows prove themselves. WellTube, our own planned platform with no advertising, is where they live. We keep the master files and reply videos on our side from the first upload.",
+  "context": "TBD: whether each show moves when proved or the whole library moves at once."
+ }
+];
+
+// ══ Active surface — one panel/card lit at a time ═══════════════════
+const SURFACES = ".facet-panel, .facet-item";
+function setActiveSurface(el) {
+  document.querySelectorAll(SURFACES).forEach(s => { if (s !== el) s.classList.remove("active"); });
+  if (el) el.classList.add("active");
+}
+
+function tintVars(hex, el) {
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  const set = (k,a) => el.style.setProperty(k, `rgba(${r},${g},${b},${a})`);
+  set("--t1",0.92); set("--t2",0.46); set("--t3",0.18); set("--t4",0.07);
+}
+function paintCardTints() {
+  document.querySelectorAll(".facet-item[data-n]").forEach(el => {
+    const n = parseInt(el.getAttribute("data-n"),10);
+    const c = FACET_COLOURS[n];
+    if (c) { el.style.setProperty("--fc", c); el.style.setProperty("--fc-text", textTone(c)); tintVars(c, el); }
+  });
+}
+
+// ══ Helpers ══════════════════════════════════════════════════════
+const pad = n => String(n).padStart(2,"0");
+const clampNum = (v,a,b) => Math.max(a, Math.min(b,v));
+
+// ══ Three.js — the 24-facet diamond ══════════════════════════════
+const wrap = document.getElementById("canvas-wrap");
+const tip = document.getElementById("tip");
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+let camZ = 7.9;
+camera.position.set(0, -0.04, camZ);
+
+const renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setClearColor(0x000000, 0);
+wrap.appendChild(renderer.domElement);
+
+scene.add(new THREE.AmbientLight(0x8890aa, 0.42));
+const dl = new THREE.DirectionalLight(0xffffff, 0.55); dl.position.set(5,8,6); scene.add(dl);
+const pv = new THREE.PointLight(0x4ae88a, 0.55, 40); pv.position.set(-7,2,5); scene.add(pv);
+const pw = new THREE.PointLight(0xe8a44a, 0.5, 40); pw.position.set(6,-5,4); scene.add(pw);
+const orbitLight = new THREE.PointLight(0xffffff, 0.22, 30); orbitLight.position.set(5,0,5); scene.add(orbitLight);
+
+const R = 1.72, BH = 0.52, P = 1.55;
+const upper = [], lower = [];
+for (let i=0; i<8; i++){
+  const a = (i/8)*Math.PI*2 + Math.PI/8;
+  upper.push(new THREE.Vector3(Math.cos(a)*R, BH, -Math.sin(a)*R));
+  lower.push(new THREE.Vector3(Math.cos(a)*R, -BH, -Math.sin(a)*R));
+}
+const apexTop = new THREE.Vector3(0, BH+P, 0);
+// The table — a flat octagon in place of the crown's point
+const TH = BH + 0.62, RT = 0.95;
+const tableV = [];
+for (let i=0; i<8; i++){ const a = (i/8)*Math.PI*2 + Math.PI/8; tableV.push(new THREE.Vector3(Math.cos(a)*RT, TH, -Math.sin(a)*RT)); }
+const apexBot = new THREE.Vector3(0, -BH-P, 0);
+
+const diamond = new THREE.Group();
+const meshByN = {};
+const facetMeshes = [];
+
+function triGeom(points) {
+  let tri;
+  if (points.length === 3) tri = points;
+  else if (points.length === 4) tri = [points[0],points[1],points[2],points[0],points[2],points[3]];
+  else { tri = []; for (let k=1; k<points.length-1; k++) tri.push(points[0], points[k], points[k+1]); }
+  const pos = new Float32Array(tri.length*3);
+  tri.forEach((p,i) => { pos[i*3]=p.x; pos[i*3+1]=p.y; pos[i*3+2]=p.z; });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(pos,3));
+  g.computeVertexNormals();
+  return g;
+}
+function buildFacet(points, facet) {
+  const geom = triGeom(points);
+  const own = hexInt(FACET_COLOURS[facet.n]);
+  const mat = new THREE.MeshPhongMaterial({
+    color:own, emissive:own, emissiveIntensity:0.12, flatShading:true,
+    transparent:false, opacity:1, side:THREE.DoubleSide, shininess:80, specular:0x333344, depthWrite:true
+  });
+  const mesh = new THREE.Mesh(geom, mat);
+  mesh.userData.facet = facet;
+  diamond.add(mesh);
+  meshByN[facet.n] = mesh;
+  facetMeshes.push(mesh);
+}
+FACETS.forEach(f => {
+  if (f.n === 0) { buildFacet(tableV.slice(), f); }
+  else if (f.n <= 8) { const i=f.n-1, j=(i+1)%8; buildFacet([tableV[i], upper[i], upper[j], tableV[j]], f); }
+  else if (f.n <= 16) { const i=(f.n-2)%8, j=(i+1)%8; buildFacet([upper[i], upper[j], lower[j], lower[i]], f); }
+  else { const i=(f.n-11)%8, j=(i+1)%8; buildFacet([apexBot, lower[j], lower[i]], f); }
+});
+// ══ Engraved facet numbers — flush on each facet, read upright from the front ══
+function facetPoints(n) {
+  if (n === 0) return tableV.slice();
+  if (n <= 8) { const i=n-1, j=(i+1)%8; return [tableV[i], upper[i], upper[j], tableV[j]]; }
+  if (n <= 16) { const i=(n-2)%8, j=(i+1)%8; return [upper[i], upper[j], lower[j], lower[i]]; }
+  const i=(n-11)%8, j=(i+1)%8; return [apexBot, lower[j], lower[i]];
+}
+function drawEngraving(ctx, text, hex) {
+  const S = 256;
+  ctx.clearRect(0,0,S,S);
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.font = '500 124px "JetBrains Mono", monospace';
+  const x = S/2, y = S/2 + 6;
+  const rgb = [1,3,5].map(i => parseInt(hex.slice(i,i+2),16));
+  const deep = rgb.map(v => Math.round(v*0.62));
+  ctx.fillStyle = "rgba(255,255,255,0.16)"; ctx.fillText(text, x+2, y+2);
+  ctx.fillStyle = "rgba("+deep[0]+","+deep[1]+","+deep[2]+",0.55)"; ctx.fillText(text, x, y);
+}
+const engravings = [];
+facetMeshes.forEach(mesh => {
+  const f = mesh.userData.facet;
+  const pts = facetPoints(f.n);
+  const c = new THREE.Vector3(); pts.forEach(p => c.add(p)); c.divideScalar(pts.length);
+  const nrm = new THREE.Vector3().subVectors(pts[1], pts[0]).cross(new THREE.Vector3().subVectors(pts[2], pts[0])).normalize();
+  if (nrm.dot(c) < 0) nrm.negate();
+  let up;
+  if (f.n === 0) { const fa = Math.PI/4; up = new THREE.Vector3(-Math.cos(fa), 0, Math.sin(fa)).normalize(); }   // table reads upright from facet 01's side
+  else up = new THREE.Vector3(0,1,0).addScaledVector(nrm, -nrm.y).normalize();
+  const right = new THREE.Vector3().crossVectors(up, nrm).normalize();
+  const cv = document.createElement("canvas"); cv.width = cv.height = 256;
+  const ctx = cv.getContext("2d");
+  const tex = new THREE.CanvasTexture(cv);
+  drawEngraving(ctx, pad(f.n), FACET_COLOURS[f.n]); tex.needsUpdate = true;
+  const size = f.n === 0 ? 0.9 : (f.n >= 9 && f.n <= 16 ? 0.74 : 0.62);
+  const mat = new THREE.MeshBasicMaterial({ map:tex, transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2 });
+  const lab = new THREE.Mesh(new THREE.PlaneGeometry(size, size), mat);
+  lab.position.copy(c).addScaledVector(nrm, 0.012);
+  lab.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(right, up, nrm));
+  diamond.add(lab);
+  mesh.userData.label = lab;
+  engravings.push({ ctx, tex, text: pad(f.n), hex: FACET_COLOURS[f.n] });
+});
+if (document.fonts && document.fonts.load) {
+  document.fonts.load('500 124px "JetBrains Mono"').then(() => { engravings.forEach(e => { drawEngraving(e.ctx, e.text, e.hex); e.tex.needsUpdate = true; }); }).catch(() => {});
+}
+
+diamond.rotation.x = 0.28;
+diamond.rotation.y = -Math.PI*3/4;   // opens on facet 01, with 02, 03 running to its right
+scene.add(diamond);
+
+let targetRotX = 0.28, targetRotY = -Math.PI*3/4;
+let autoSpin = !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+const IDLE_BEFORE_SPIN = 2600;
+let tierView = null;
+
+const ray = new THREE.Raycaster();
+const mouse = new THREE.Vector2();
+let hovered = null, selected = null;
+let lastInteract = 0, dragMoved = 0, wasPinch = false, lastPinch = 0;
+const pointers = new Map();
+
+function baseEmissive() { return 0.12; }
+function applyState(mesh) {
+  if (!mesh) return;
+  const f = mesh.userData.facet;
+  let em = baseEmissive();
+  const focus = hovered || selected;
+  if (tierView && f.tier !== tierView) em = 0.02;
+  if (mesh === selected) em = 0.40;
+  else if (mesh === hovered) em = 0.28;
+  else if (focus) em = 0.05;
+  mesh.material.emissiveIntensity = em;
+  if (mesh.userData.label) mesh.userData.label.material.opacity = (tierView && f.tier !== tierView) ? 0.25 : 1;
+}
+function refreshAll() { facetMeshes.forEach(applyState); }
+
+function raycastAt(cx, cy) {
+  const r = renderer.domElement.getBoundingClientRect();
+  mouse.x = ((cx-r.left)/r.width)*2-1;
+  mouse.y = -((cy-r.top)/r.height)*2+1;
+  ray.setFromCamera(mouse, camera);
+  const hits = ray.intersectObjects(facetMeshes, false);
+  return hits.length ? hits[0].object : null;
+}
+function setHover(mesh, cx, cy) {
+  if (hovered !== mesh) { hovered = mesh; refreshAll(); }
+  if (mesh) {
+    const f = mesh.userData.facet;
+    const r = wrap.getBoundingClientRect();
+    tip.textContent = pad(f.n) + " · " + f.name;
+    tip.style.borderColor = FACET_COLOURS[f.n];
+    tip.style.color = textTone(FACET_COLOURS[f.n], [0x0a,0x0b,0x0f]);
+    tip.style.left = clampNum(cx - r.left + 14, 8, r.width - 160) + "px";
+    tip.style.top = clampNum(cy - r.top + 14, 8, r.height - 40) + "px";
+    tip.style.opacity = 1;
+    wrap.style.cursor = "pointer";
+  } else {
+    tip.style.opacity = 0;
+    wrap.style.cursor = "grab";
+  }
+}
+
+function esc(s) { return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function renderPanel(f) {
+  const tier = TIERS[f.tier];
+  const fc = FACET_COLOURS[f.n];
+  const panel = document.getElementById("facet-panel");
+  panel.style.setProperty("--fc", fc);
+  panel.style.setProperty("--fc-text", textTone(fc));
+  tintVars(fc, panel);
+  document.getElementById("fp-eyebrow").innerHTML = '<span style="color:'+textTone(fc)+'">FACET '+pad(f.n)+' · '+tier.label+'</span>';
+  document.getElementById("fp-title").textContent = f.name;
+  document.getElementById("fp-sub").textContent = f.sub;
+  document.getElementById("fp-desc").textContent = f.desc;
+  const ctx = document.getElementById("fp-context");
+  if (f.context) { ctx.innerHTML = esc(f.context); ctx.style.display = "block"; } else { ctx.style.display = "none"; }
+  document.getElementById("fp-action").innerHTML =
+    '<span class="fp-btn primary" id="fp-open">'+(f.n===0?'READ THE INTRODUCTION ↗':'READ THE FACET ↗')+'</span>'
+    + (f.n===0 ? '' : '<span class="fp-btn ghost" id="fp-jump">FIND IN LIST ↓</span>');
+  document.getElementById("fp-hint").textContent = "";
+  document.getElementById("fp-open").onclick = (e) => { e.stopPropagation(); openDrawer(f.n); };
+  const jb = document.getElementById("fp-jump"); if (jb) jb.onclick = (e) => { e.stopPropagation(); jumpToCard(f.n); };
+}
+function selectMesh(mesh) {
+  selected = mesh;
+  refreshAll();
+  if (mesh) renderPanel(mesh.userData.facet);
+}
+function handleTap(cx, cy) {
+  const mesh = raycastAt(cx, cy);
+  if (!mesh) return;
+  if (mesh === selected) jumpToCard(mesh.userData.facet.n);
+  else selectMesh(mesh);
+}
+function scrollWithNavOffset(el) {
+  const nav = document.querySelector(".tab-nav");
+  const navTop = nav ? (parseFloat(getComputedStyle(nav).top) || 0) : 0;
+  const navCover = nav ? navTop + nav.offsetHeight : 0;
+  let slide = 0;
+  try {
+    for (let e = el; e && e !== document.body; e = e.parentElement) {
+      const tr = getComputedStyle(e).transform;
+      if (tr && tr !== "none") slide += new DOMMatrix(tr).m42;
+    }
+  } catch (err) {}
+  const top = el.getBoundingClientRect().top - slide + window.pageYOffset - navCover - 12;
+  window.scrollTo({ top: Math.max(0, top), behavior:"smooth" });
+}
+function focusFacet(n) {
+  const mesh = meshByN[n];
+  if (mesh) { selectMesh(mesh); faceFacet(n); }
+  const card = document.querySelector('.facet-item[data-n="'+n+'"]');
+  if (!card) { scrollWithNavOffset(document.getElementById("s-diamond")); return; }
+  scrollWithNavOffset(card);
+  setActiveSurface(card);
+  card.classList.remove("flash");
+  void card.offsetWidth;
+  card.classList.add("flash");
+}
+function jumpToCard(n) { focusFacet(n); }
+window.jumpToSection = function(id) {
+  const el = document.getElementById(id);
+  if (el) scrollWithNavOffset(el);
+};
+
+const el = renderer.domElement;
+el.addEventListener("pointerdown", e => {
+  el.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, { x:e.clientX, y:e.clientY });
+  dragMoved = 0;
+  lastInteract = performance.now();
+  if (pointers.size === 2) {
+    wasPinch = true;
+    const p = [...pointers.values()];
+    lastPinch = Math.hypot(p[0].x-p[1].x, p[0].y-p[1].y);
+  }
+});
+el.addEventListener("pointermove", e => {
+  if (pointers.has(e.pointerId)) {
+    const p = pointers.get(e.pointerId);
+    const dx = e.clientX - p.x, dy = e.clientY - p.y;
+    p.x = e.clientX; p.y = e.clientY;
+    lastInteract = performance.now();
+    if (pointers.size === 1) {
+      targetRotY += dx*0.0055;
+      targetRotX = clampNum(targetRotX + dy*0.0035, -1.45, 1.45);
+      dragMoved += Math.abs(dx)+Math.abs(dy);
+    } else if (pointers.size === 2) {
+      const pts = [...pointers.values()];
+      const d = Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y);
+      camZ = clampNum(camZ - (d-lastPinch)*0.012, 5.4, 11.5);
+      lastPinch = d;
+    }
+  } else {
+    setHover(raycastAt(e.clientX, e.clientY), e.clientX, e.clientY);
+  }
+});
+function endPointer(e) {
+  if (!pointers.has(e.pointerId)) return;
+  pointers.delete(e.pointerId);
+  if (pointers.size === 0) {
+    if (!wasPinch && dragMoved < 7) handleTap(e.clientX, e.clientY);
+    wasPinch = false;
+  }
+  lastInteract = performance.now();
+}
+el.addEventListener("pointerup", endPointer);
+el.addEventListener("pointercancel", endPointer);
+el.addEventListener("pointerleave", () => { if (pointers.size===0) setHover(null,0,0); });
+wrap.addEventListener("wheel", e => {
+  e.preventDefault();
+  camZ = clampNum(camZ + e.deltaY*0.004, 5.4, 11.5);
+  lastInteract = performance.now();
+}, { passive:false });
+
+window.setView = function(view, btn) {
+  document.querySelectorAll('.ctrl-btn[data-view]').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  lastInteract = performance.now();
+  switch (view) {
+    case 'earn':     tierView='earn';     targetRotX=0.62; camZ=7.1; break;
+    case 'spend':    tierView='spend';    targetRotX=0.02; camZ=8.1; break;
+    case 'graduate': tierView='graduate'; targetRotX=-0.62; camZ=7.1; break;
+    default:          tierView=null;       targetRotX=0.28; camZ=7.9;
+  }
+  refreshAll();
+};
+function faceFacet(n) {
+  if (n === 0) { targetRotX = 1.05; lastInteract = performance.now(); return; }
+  const i = n<=8 ? n-1 : n<=16 ? (n-2)%8 : (n-11)%8;
+  const centre = (i/8)*Math.PI*2 + Math.PI/8 + Math.PI/8;
+  let want = -centre - Math.PI/2;
+  const turns = Math.round((targetRotY - want) / (Math.PI*2));
+  targetRotY = want + turns*Math.PI*2;
+  targetRotX = n<=8 ? 0.52 : n<=16 ? 0.06 : -0.52;
+  lastInteract = performance.now();
+}
+window.toggleSpin = function(btn) {
+  autoSpin = !autoSpin;
+  btn.classList.toggle('active', autoSpin);
+  if (autoSpin) lastInteract = performance.now() - IDLE_BEFORE_SPIN;
+};
+
+function fit() {
+  const w = wrap.clientWidth, h = wrap.clientHeight;
+  renderer.setSize(w, h);
+  camera.aspect = w/h;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener("resize", fit);
+fit();
+
+function animate(t) {
+  requestAnimationFrame(animate);
+  if (autoSpin && pointers.size===0 && performance.now()-lastInteract > IDLE_BEFORE_SPIN) targetRotY -= 0.0028;
+  diamond.rotation.x += (targetRotX - diamond.rotation.x)*0.09;
+  diamond.rotation.y += (targetRotY - diamond.rotation.y)*0.09;
+  diamond.position.y = Math.sin(t*0.0006)*0.05;
+  camera.position.z += (camZ - camera.position.z)*0.15;
+  const ot = t*0.0004;
+  orbitLight.position.set(Math.cos(ot)*5, Math.sin(ot*0.6)*3, Math.sin(ot)*5);
+  renderer.render(scene, camera);
+}
+requestAnimationFrame(animate);
+
+
+// ══ Drawer content (parsed from the diamond mine, v0_6_youtube-strategy-diamond-mine_2026-12-07.md) ═══
+const DRAWER = {"0": {"title": "The Table", "meta": "THE TABLE · START HERE · FACET 00", "md": "## A note before the facets\n\nThis diamond is Maloka's YouTube strategy. It says what the platform rewards now that most of its viewing happens on the television, what we make for it, and how we look after the channel until our shows can move home to WellTube, our own planned platform for members' video, music and games.\n\nThe stone has three bands of eight facets. **Read** is the top band: eight things YouTube now rewards. **Make** is the middle band: the show we make in answer to each. **Tend** is the bottom band: the practice that keeps each show honest. Read downwards, the stone is eight columns, each running from a lesson to a show to a practice.\n\nFour house rules apply to every facet.\n\n1. **Each video has one home.** A video belongs to the facet that matches its format. Other columns may shape it, but none may claim it.\n2. **Plain words in public.** Titles, thumbnails and opening lines use words a stranger understands. Our own terms stay inside the videos, explained when they first appear.\n3. **Honest status.** Three shows are ruled. Five are working ideas, and their names are working titles. Each facet says which it is.\n4. **Evidence is marked.** The top band rests on two interviews with the YouTube strategist Paddy Galloway and on a research report produced with Gemini in November 2026. The report's cited sources have not been checked, so no figure here leaves the team until it has been.\n\n***The table on top of the stone, facet 00, opens this note. The numbers engraved on the stone then run from 01 to 24. Every open decision and ruling is kept in the Decisions & Rulings register, an internal file that travels beside the stone and never on it.***\n\nThree people recur in the worked examples. Emma is our illustrative teen member, aged fifteen. Melini is our illustrative partner practitioner, a yoga teacher. DeBrus is our founder and Chief Imagineer. Every number in a worked example is illustrative."}, "1": {"title": "The living-room shift", "meta": "READ · CROWN · FACET 01 · EVIDENCED", "md": "## Mechanics\nYouTube is now watched on the television more than anywhere else. Nielsen measured it at 15.8% of all US TV viewing in August 2026, ahead of every other streaming service. YouTube reports more than a billion hours a day on TV screens worldwide. In the UK, Ofcom found that 46% of YouTube viewing at home happens on a TV set.\n\nViewing on a TV is slower, longer and often shared. Galloway's clients saw TV grow from about a quarter of their viewing in 2021 to more than half. His example is Red Bull's 31-minute film of a ski descent of Everest: almost no cuts, no narration, left to breathe.\n\nThis facet opens the stone with what the viewer is owed before they do anything for us: time well spent on the big screen, watched together.\n\n## Worked Example\nOn a Tuesday evening Emma and her father put a session on the television after supper. Nobody is holding a phone. Half an hour later they have done one thing together and neither of them scrolled.\n\n## Edge Cases & Open Questions\n- TV viewers are about twice as likely to be doing something else at the same time. A session has to survive a half-attentive room.\n- Viewing peaks between 7pm and 11pm. That figure comes from a secondary source and needs checking.\n\n## Rationale\nThe feed is watched alone, in the hand. The television is watched together, across a room. Our line is \"No feeds allowed\", and the living room is the one place on YouTube where that line is already true. Facet 09 is the show we make for this room, and facet 17 is its standard."}, "2": {"title": "Shelf space and sessions", "meta": "READ · CROWN · FACET 02 · EVIDENCED IN PART", "md": "## Mechanics\nA viewer meets our channel in one of two ways: on a shelf, or in a session.\n\nThe shelf is the homepage. In 2025 and 2026 YouTube cut the desktop homepage to two large thumbnails a row, with shelves of Shorts beside them. Creators say this cost long videos their reach. YouTube says it helped. Nobody outside YouTube has the figures.\n\nThe session is what happens after the first click. YouTube's head of discovery says no single measure decides what is recommended. The system weighs satisfaction surveys, the device and the time of day, and about nine in ten subscribers skip any given upload in their feed. A subscriber count is a weak promise of an audience.\n\nYouTube runs two recommendation systems, one for long videos and one for Shorts. Shorts reach 200 billion views a day. Their best use is as a bridge into long videos, through the Related Video link.\n\n## Worked Example\nA parent sees one of our Shorts on a phone at lunchtime and taps through to the full session. That evening the television offers the next session without being asked. The session, not the homepage, did the work.\n\n## Edge Cases & Open Questions\n- Whether the homepage layout helps or hurts long videos is disputed.\n- YouTube shows us no satisfaction score. Returning viewers are the closest sign we can see.\n\n## Rationale\nWe cannot buy shelf space, and we do not advertise. We can build sessions. Facet 10 is the bridge, and facet 18 is the path a viewer walks once they arrive."}, "3": {"title": "From format to show", "meta": "READ · CROWN · FACET 03 · EVIDENCED", "md": "## Mechanics\nA channel finds a format that works, repeats it, and over time the format becomes a show with a name. Galloway's shorthand is Top Gear, not Breaking Bad: every episode stands alone, and a viewer can start anywhere.\n\nYouTube now builds for this. Since August 2026 a channel in its Partner Programme can package playlists as TV show pages with seasons, and the TV app has Show tabs and Previous and Next buttons, as a streaming service does.\n\nShows also travel. Netflix and Amazon are licensing creators' shows, and YouTube is paying to keep premieres. In May 2026 Jay Shetty's new episodes left YouTube for Netflix and Spotify, which leaves room on YouTube for other voices in mindfulness and purpose.\n\n## Worked Example\nA viewer who liked one session finds it sitting in \"Season one\", with seven more beside it. They watch three in a week. A single upload would have been watched once.\n\n## Edge Cases & Open Questions\n- The risk of a working format is milking it until the audience tires. Facet 19 says when to keep digging and when to stop.\n- Show pages belong to Partner Programme channels. Whether a new channel outside the programme can use them needs checking.\n\n## Rationale\nOne-off videos ask the viewer to choose us again every time. A show asks once. Facet 11 is our first show with seasons, and facet 19 is how a pilot earns that status."}, "4": {"title": "Packaging", "meta": "READ · CROWN · FACET 04 · THIN EVIDENCE", "md": "## Mechanics\nBefore anyone watches, they choose. Galloway calls the click half the game. A title and thumbnail make a promise, and the first seconds of the video either keep it or lose the viewer.\n\nHis tests are simple. A stranger should understand the idea in one second. The title should pose a question that can only be answered by clicking. The words should be ones a stranger already knows.\n\n\"Every\" formats work because they promise something complete: \"I tried every…\". \"Every\" need not be literal. A lot is enough.\n\n## Worked Example\n\"I Tried Every Hack to Quit Social Media\" tells a stranger what the video is, who it is for and what they will find out, in nine words.\n\n## Edge Cases & Open Questions\n- The research report says little about titles and thumbnails, and it finds no platform-wide figures behind \"every\" formats, only examples. This facet rests on Galloway alone.\n- Our own vocabulary is a risk here. A title carrying a house term loses every viewer who has not met us yet.\n\n## Rationale\nPackaging is where a counterculture brand is most tempted to be clever and least able to afford it. Facet 12 is the show built on this lesson, and facet 20 is the kit that keeps every title honest and plain."}, "5": {"title": "What we count", "meta": "READ · CROWN · FACET 05 · EVIDENCED", "md": "## Mechanics\nA public view no longer means what it did. Since 24 August 2026 YouTube counts a view from the first frame. Since 16 November 2026 it adds an estimate of the other people in the room when a video plays on a television. Both changes raise the public number without anyone watching more.\n\nTwo measures still mean attention. Engaged views count only people who stayed past the opening seconds. Returning viewers count people who came back. YouTube also asks viewers whether a video was worth their time, and feeds the answers into what it recommends.\n\nGalloway draws the same line between watch time a viewer regrets and watch time that felt special.\n\n## Worked Example\nA session shows 10,000 public views. Its engaged views are 4,000, and 900 of those viewers have watched us before. The 900 is the figure we report first.\n\n## Edge Cases & Open Questions\n- Galloway also argues that views are the one measure that matters. The two positions meet here: views among the right viewers, with returning viewers as the test.\n- The co-viewing estimate is YouTube's own model, and its workings are unpublished.\n\n## Rationale\nOur thesis is that attention should be given, not taken. A scoreboard that rewards regret would contradict it. Facet 13 is the video we make whatever the count, and facet 21 is the scorecard."}, "6": {"title": "The human advantage", "meta": "READ · CROWN · FACET 06 · EVIDENCED", "md": "## Mechanics\nAI is now ordinary on YouTube. In surveys, 72% of people who upload video use it. One study found that about a fifth of the Shorts shown to a new account were low-quality AI video.\n\nYouTube has answered in three steps. It labels realistic synthetic video automatically (May 2026). It bars mass-produced AI content from earning. Since July 2026 it pays nothing to AI personas that cover health, legal, financial or political topics.\n\nViewers have cooled as well. The share who say they are enthusiastic about AI-made work fell from 60% in 2023 to 26% in 2025.\n\nWhat is left is the advantage of being a person: access nobody else has, first-hand experience, and saying the thing only we can say. Galloway's advice is that every \"strategically right\" video is already being made by someone else.\n\n## Worked Example\nDeBrus films the week a decision went wrong and says so on camera. No AI channel can make that video, because no AI channel was there.\n\n## Edge Cases & Open Questions\n- We build AI-Twins. This facet does not ask us to hide them. It asks us to label them and to keep people visibly in charge. Facet 22 draws that line.\n- Season two of facet 11 puts AI-Twins on camera, and so meets the July 2026 rule directly.\n\n## Rationale\nA company that makes AI guides has more reason than most to show its humans. Facet 14 is the show with the most access, and facet 22 is the line."}, "7": {"title": "Curation and taste", "meta": "READ · CROWN · FACET 07 · EVIDENCED IN PART", "md": "## Mechanics\nWhen anyone can upload anything, the scarce thing is someone trusted who chooses. Galloway expects curators to matter more as the volume of uploads climbs.\n\nIn wellness the need is sharp. Half of US adults under 50 get health and wellness information from social media and podcasts. A peer-reviewed review in March 2026 found that 22% of mental-health videos on YouTube carried inaccurate claims. That was far better than TikTok and still more than one in five.\n\nYouTube's own answer is credentials. Its health panels and shelves favour licensed doctors, nurses, psychologists and therapists. Most wellness practitioners do not qualify.\n\n## Worked Example\nMelini teaches yoga. She holds no clinical licence, so YouTube gives her no health panel. A viewer trusts her session because of the channel it sits on and the company it keeps.\n\n## Edge Cases & Open Questions\n- The report covers trust and credentials more than curation as such. This facet is partly evidenced.\n- We make no health claims. A session is a calm exercise, never a treatment.\n\n## Rationale\nMaloka already curates: practitioners are chosen, and the Doxa, our constitution, governs what an agent may say. The channel can be the visible face of that choosing. Facet 15 gives the curating a cast, and facet 23 says who decides."}, "8": {"title": "Beyond the channel", "meta": "READ · CROWN · FACET 08 · EVIDENCED", "md": "## Mechanics\nA YouTube channel is a place to start, and three facts shape where it leads.\n\nFirst, advertising is harder to reach. From 1 February 2027 a new channel needs 8,000 watch hours or 20 million Shorts views before it earns from ads. Memberships and shopping stay open to smaller channels.\n\nSecond, established channels earn mostly elsewhere. In one self-reported benchmark, mid-sized channels took about 8% of their income from YouTube's ads and 38% from sponsorship. Popular guided-practice videos already advertise that they carry no ads, because an advert breaks the calm.\n\nThird, shows leave. Streaming services license them, and creators move them to platforms they own.\n\n## Worked Example\nA sponsor who shares our mission funds a season so that every session is free to watch. Their name appears once, as a credit. They are told how many people watched, and nothing about who.\n\n## Edge Cases & Open Questions\n- Whether our channel takes advertising revenue at all is open, for DeBrus to rule. The recommendation on record is none.\n- The income figures are self-reported and secondary.\n\n## Rationale\nWellTube will never carry advertising. A YouTube channel that depended on adverts would teach our audience the opposite habit. Facet 16 is how shows are funded, and facet 24 is the door home."}, "9": {"title": "Campfire", "meta": "MAKE · BELT · FACET 09 · RULED", "md": "## Mechanics\nCampfire (a working title) is the channel's first format: a slow session of 25 to 30 minutes, made for the television. There is a fire on the screen and a guide beside it.\n\nThe Thumb Lama leads. He is our llama guide in a saffron-orange robe, made of layered paper, and voiced by LamaKlaw, one of our AI agents. Practitioners join as guest teachers. A session holds one Thumb Fu movement, a guided breath and a quiet stretch of time.\n\nSessions sit in a playlist that a viewer can follow evening by evening. Nothing interrupts a session in the middle.\n\n## Worked Example\nEmma's father searches for something to help him wind down. He finds a Campfire session, and Emma wanders in halfway through and stays. The next evening it is Emma who reaches for the remote.\n\n## Edge Cases & Open Questions\n- \"Campfire\" is also the first word of Campfire Circles, our community product. The show needs its own name before launch.\n- The research finds that slow video holds adults and wellness viewers, while teens favour fast editing. Campfire is judged in its first month by parents and teens watching together.\n- LamaKlaw is due by 1 January 2027. Until then a person writes the Lama's lines.\n\n## Rationale\nThe research supports the length: viewing of videos over two hours fell by more than 90% in 2025, and the winning range looks like 15 to 45 minutes. Campfire answers facet 01 and is held to the standard in facet 17.\n\n## Safeguarding Notes\nThe channel takes teens and parents from day one and is never designed for under-13s. A gentle cartoon guide could lead YouTube to class the channel as made for children, which would switch off comments. The look and the music stay calm and grown-up, and the audience setting is agreed before launch. Appendix B carries the full set of fences."}, "10": {"title": "Shorts as signposts", "meta": "MAKE · BELT · FACET 10 · RULED", "md": "## Mechanics\nA Short is a taste. Ours are vertical Thumb Fu samplers of up to three minutes, cut from the same material as the sessions. Each one links to its full Campfire session through YouTube's Related Video link.\n\nShorts are used for one job: pointing people towards the long form. They are the doorway and never the destination.\n\nThe samplers come from Dojo to the Mountain, our campaign that carries free Thumb Fu samples across eight platforms.\n\n## Worked Example\nA sixty-second Short shows one thumb movement and ends on the Lama beside the fire. A viewer taps the link and lands in the 28-minute session that taught the movement.\n\n## Edge Cases & Open Questions\n- Shorts carry the faster pace that teens favour. They may do more of the work with young viewers than the sessions do.\n- From October 2026 YouTube cuts the reach of Shorts that are re-uploads. Every Short is original.\n\n## Rationale\nShorts reach enormous numbers and earn almost nothing, and a feed of them is the very habit we ask people to loosen. Used as signposts they serve the session. This facet answers facet 02 and hands the viewer to facet 18.\n\n## Safeguarding Notes\nYouTube lets parents set a teen's Shorts time to zero. A family that has done so still finds the sessions, because the sessions never depend on the Shorts."}, "11": {"title": "Meet Your AI-Twin", "meta": "MAKE · BELT · FACET 11 · PLACEHOLDER", "md": "## Mechanics\nA practitioner meets their AI-Twin for the first time. It is a first-meeting format: a contrast, a meeting and a change the viewer can watch happen. It becomes a show, and it feeds the practitioner landing page, the Mystery Tour.\n\n**Season one** shows a practitioner meeting their twin for the first time.\n\n**Season two** follows that twin, now a Guru, mentoring its first Grasshoppers. A Grasshopper is a member who is growing a craft of their own towards a livelihood. Each Guru's eight episodes run as their own strand, \"Grasshopper with [Guru name]\", and follow the ladder: find your craft, shape it, try it on yourself, open your stall, teach your twin, and the final episode is the pebble. Taking the pebble is the moment a Grasshopper's own AI-Twin clears the quality bar and becomes a Guru.\n\nOne cohort can be followed from the first episode to the pebble ceremony, a format that could travel to VOD and television. Grasshoppers post progress videos in reply to their Guru's episodes, which gives our user-generated content its first natural loop.\n\nThe series starts on YouTube and moves to WellTube once ThumbPIN, our peer-to-peer network, is stable.\n\n## Worked Example\nIn season one Melini hears her twin answer a question in her own voice and laughs. In season two her Guru mentors three Grasshoppers. One of them, a retired nurse who runs a walking group, takes the pebble in episode eight.\n\n## Edge Cases & Open Questions\n- The ladder names six steps and the strand has eight episodes. Two episodes have no subject yet.\n- YouTube pays nothing to AI personas covering health topics and rewards real people. Whether each practitioner appears beside their twin needs a ruling.\n- The Grasshopper programme itself awaits DeBrus's rulings, including the quality bar for the pebble.\n\n## Rationale\nYouTube's show pages with seasons suit this two-season shape. The show answers facet 03 and is governed by facet 19.\n\n## Safeguarding Notes\nNo practitioner's twin appears until that practitioner has consented (facet 22). A teen may be a Grasshopper, and the pebble waits until 18. Whether a teen may post a reply video is unruled and sits in Appendix B."}, "12": {"title": "The \"every\" episodes", "meta": "MAKE · BELT · FACET 12 · PLACEHOLDER", "md": "## Mechanics\n\"I tried every…\" is a format that promises something complete. Our episodes are fronted by DeBrus, the team or practitioners, and they serve one viewer: someone who wants their time back from social media.\n\nEight premises are drafted:\n\n1. I Tried Every Hack to Quit Social Media\n2. I got my Agent to Read Every social platform's terms of service\n3. I Deleted Every Social Media App for a Month\n4. I talked to every one of my nephews about their Doomscrolling Habits\n5. I Hacked Every Algorithm for Every Social Media Platform\n6. I Tried Every App That Promises to Cure Phone Addiction\n7. I Switched Instagram Scrolling For In Real World Strolling\n8. I got my Agent to Read Every Book on Quitting Social Media\n\nEach ends on a result the viewer has to watch to find out.\n\n## Worked Example\nDeBrus tries every popular hack to quit social media and ranks them by one test: which ones still hold thirty days later? The ranking is whatever the thirty days show.\n\n## Edge Cases & Open Questions\n- The research finds no platform-wide figures behind this format. The first season is our own test.\n- Premise 7 has no \"every\" in its title.\n- Outcomes are never written before filming.\n\n## Rationale\nAll eight premises suit the same viewer, which is Galloway's test for a channel: most of its videos should serve the same people. The show answers facet 04 and uses the kit in facet 20.\n\n## Safeguarding Notes\nPremise 4 puts young people on camera. It waits for the ruling on teens on camera in Appendix B."}, "13": {"title": "The one-in-five", "meta": "MAKE · BELT · FACET 13 · PLACEHOLDER", "md": "## Mechanics\nOne upload in every four or five is the video we cannot not make. It is honest and unoptimised, and it is made because it has to be said.\n\nIt is a habit and not a show. It has no format, no season and no target. It may sit inside any other show, and when it does it keeps that show's home.\n\nIt is judged on one question: could anyone else have made it?\n\n## Worked Example\nAfter a month of sessions, the fifth upload is ten minutes of DeBrus explaining why Maloka will not run advertising, filmed in one take.\n\n## Edge Cases & Open Questions\n- It needs an owner, or it will be the first thing dropped in a busy month.\n- \"One in five\" is a rhythm to keep and not a quota to hit.\n\n## Rationale\nGalloway's warning is that a channel made only of sensible choices looks like every other channel. The one-in-five is where the comments say \"only Maloka could make this\". It answers facet 05 and is counted, lightly, in facet 21."}, "14": {"title": "Skunkworks", "meta": "MAKE · BELT · FACET 14 · RULED", "md": "## Mechanics\nSkunkworks is the show about building an alternative wellness company in the open. DeBrus appears on camera in his own shows: this one, and the Maloka Thesis essay. They live on the same channel as the Thumb Lama's sessions, as their own playlists.\n\nThe show's strength is access. Nobody else can film inside this company.\n\n## Worked Example\nAn episode follows one decision from the first argument to the ruling: whether a teen's twin may ever speak to a stranger. The viewer sees the reasoning and not only the result.\n\n## Edge Cases & Open Questions\n- Skunkworks speaks to partners, funders and the curious. Campfire speaks to families. Whether one channel can hold both audiences is the question Galloway would ask first.\n- Nothing commercially sensitive, and nothing personal to a team member's terms, is filmed.\n\n## Rationale\nYouTube and its viewers reward real, present people in wellness. DeBrus on camera answers that directly, and it is the show a partner at NVIDIA or a university would actually watch. It answers facet 06 and is bounded by facet 22."}, "15": {"title": "The papercraft cast", "meta": "MAKE · BELT · FACET 15 · PLACEHOLDER", "md": "## Mechanics\nOur guides are made of paper. Fangz Shui the fox is folded, with visible creases. The Thumb Lama is layered paper-cut. Hoo the owl and MacStashie the red squirrel complete the cast. They share one warm palette, and each carries one accent that is theirs alone.\n\nOn the channel the cast act as guides and curators, in a stop-motion style. BRaiNERY, our alternative-education programme, builds its courses from eight-minute modules, and those modules are natural episodes.\n\nThe cast's look is fixed in model sheets, so that any animator, human or agent, draws each of them the same way every time.\n\n## Worked Example\nHoo introduces an eight-minute module on sleep, recommends one book and one practice, and hands over to a practitioner. The owl chose them, and the viewer knows who chose.\n\n## Edge Cases & Open Questions\n- The test for every frame: if it looks like a 3D render or a vector mascot, it fails. If it looks as though patient hands made it from paper, it passes.\n- Animating paper in code is untested. One character is to be tried first.\n\n## Rationale\nA cast gives curation a face and gives the channel a look nobody else has. It answers facet 07 and reports to facet 23.\n\n## Safeguarding Notes\nDignity, not cuteness. A cast that reads as a children's cartoon risks the made-for-children setting, so the cast is drawn for teens and adults."}, "16": {"title": "Co-productions", "meta": "MAKE · BELT · FACET 16 · PLACEHOLDER", "md": "## Mechanics\nSome shows are made with others: practitioners, and partners who share the mission.\n\nThe funding rule is the facet. Advertising sells an audience's attention to a third party. Our sponsors fund the work and receive a credit. They buy no attention and no data.\n\nSponsorship co-branding is the creator route from the first episode. A practitioner's own series builds their name, and \"Your Guru will mentor the next generation on camera\" is a line for the practitioner landing page.\n\n## Worked Example\nA foundation funds a season of sessions for families. The credit reads \"This season is free to watch thanks to\" and their name. They choose nothing about the content.\n\n## Edge Cases & Open Questions\n- Whether any commercial sponsor may attach to teen-facing content is unruled.\n- How a sponsor is vetted against the Doxa needs writing down.\n- The share between a practitioner and Maloka on a co-produced series is not set.\n\n## Rationale\nThis is how a channel with no adverts pays its way, and how it keeps faith with the promise WellTube makes. It answers facet 08 and prepares the ground for facet 24."}, "17": {"title": "The TV standard", "meta": "TEND · FOUNDATION · FACET 17 · PLACEHOLDER", "md": "## Mechanics\nEvery session is made for a television across a room.\n\n- **Length.** 25 to 30 minutes for a session.\n- **Pace.** Slow, lightly edited, with room to breathe. No editing tricks designed to stop a viewer leaving.\n- **Sound.** Clear voice first. A viewer in a busy room should follow the session by ear.\n- **Picture.** Uncluttered, and readable from three metres.\n- **The opening.** The first ten seconds deliver what the title promised. The introduction runs under 45 seconds.\n\n## Worked Example\nBefore a session is published, someone plays it on a television, stands at the far side of the room and makes a cup of tea. If they can still follow it, it passes.\n\n## Edge Cases & Open Questions\n- The standard is written for sessions. Shorts and DeBrus's shows need their own short versions.\n- Galloway's order of work for a new channel: first be watchable, then get the ideas and packaging right, then polish.\n\n## Rationale\nTV viewers are twice as likely to be doing something else, so clear voice audio and pictures that read from across the room come first. This facet keeps facets 01 and 09 honest."}, "18": {"title": "The playlist path", "meta": "TEND · FOUNDATION · FACET 18 · PLACEHOLDER", "md": "## Mechanics\nA viewer should never reach the end of a session and wonder what comes next.\n\n- Every session sits in a playlist, in the order to watch it.\n- Every Short links to its session.\n- Every session ends by naming the next one.\n- Each show has its own playlist, packaged as a show with seasons where YouTube allows.\n\nFor now, \"home\" on this channel is the next session.\n\n## Worked Example\nA viewer finishes the third Campfire session. The fourth begins on its own. On the fifth evening they open the playlist themselves.\n\n## Edge Cases & Open Questions\n- Where the path leads beyond YouTube is open. Teens are not linked to Telegram until its age terms have been checked.\n- An opening line such as \"as we said last week\" shuts out a new viewer. Each session stands alone.\n\n## Rationale\nRecommendation rewards sessions, and a path is how we build one without a feed. This facet keeps facets 02 and 10 honest."}, "19": {"title": "Pilot to show", "meta": "TEND · FOUNDATION · FACET 19 · PLACEHOLDER", "md": "## Mechanics\nIdeas are cheap and episodes are not, so we choose hard.\n\n- **A hundred, ten, one.** Gather a hundred ideas, cut to ten, make one.\n- **Three sources.** Our own past successes, other channels' videos that did three times their usual numbers or better, and about one idea in five that is new.\n- **A test for cutting.** Can it be titled plainly? Can we actually film it? Does it suit our viewer?\n- **A pilot earns a second episode** when viewers return for it.\n- **A format earns a name and an introduction** when it has worked several times running.\n\n## Worked Example\nThe team lists a hundred \"every\" ideas. Ten survive the test. One is filmed. It brings viewers back, so a second is made, and after four the format is given a name.\n\n## Edge Cases & Open Questions\n- How many episodes make \"several\" is a number to set.\n- When a format tires, it rests. We do not flog it.\n\n## Rationale\nGalloway holds that a hit can be engineered and is more predictable than people think. This facet keeps facets 03 and 11 honest."}, "20": {"title": "The packaging kit", "meta": "TEND · FOUNDATION · FACET 20 · PLACEHOLDER", "md": "## Mechanics\nEvery upload passes through one kit, owned by the design team.\n\n- **Title first.** Write at least ten titles before designing anything.\n- **Three thumbnails,** each different from the others, planned before the shoot.\n- **The one-second test.** A stranger says what the video is after a single glance.\n- **Plain words.** No house terms in a title or thumbnail. Under 60 characters where possible.\n- **The thumbnail adds to the title** and does not repeat it.\n- **Honest packaging.** The title says what the video is, with no clickbait.\n- **The papercraft style** for thumbnails, drawn from the cast's model sheets.\n\n## Worked Example\nFor a session on sleep, the team writes twelve titles and picks \"A Slow Half Hour Before Bed\". Three thumbnails are shot. A colleague who has never seen it is shown each for one second.\n\n## Edge Cases & Open Questions\n- Galloway spends 10 to 20% of a video's hours on packaging. For a small team that is a real cost to plan.\n- We have not yet tested thumbnails against each other on a live upload. Action: try it on the first session.\n\n## Rationale\nThe kit is where plain words are enforced. It keeps facets 04 and 12 honest."}, "21": {"title": "The scorecard", "meta": "TEND · FOUNDATION · FACET 21 · PLACEHOLDER", "md": "## Mechanics\nWhat we measure and report:\n\n- **Returning viewers,** the closest sign that a session was worth someone's time.\n- **Engaged views** and how long people stay.\n- **How many Shorts viewers go on to the full session.**\n- **Comments,** above all the ones that say \"only Maloka could make this\".\n- **Viewers who go on into the Wylde ecosystem.** Grasshopper reply videos count as viewers going on into the ecosystem.\n\nBefore each upload the team writes down what it expects. The video is judged against that expectation.\n\nPublic view counts are no longer a fair measure (facet 05), so the scorecard reports engaged views and returning viewers.\n\n## Worked Example\nThe team predicts 300 returning viewers for a session. It brings 450. The prediction and the result are both recorded, and the team asks what it misjudged.\n\n## Edge Cases & Open Questions\n- An \"every\" episode about quitting social media could be measured by whether viewers actually cut back. We have no way to count that yet.\n- No points or rewards are tied to YouTube activity for young people. The Grasshopper programme proposes rewarding reply videos at milestones. The two need reconciling.\n\n## Rationale\nA scorecard built on returning viewers measures wellbeing, where one built on watch time measures capture. This facet keeps facets 05 and 13 honest."}, "22": {"title": "The AI line", "meta": "TEND · FOUNDATION · FACET 22 · PLACEHOLDER", "md": "## Mechanics\nWhere AI is welcome in our work, where it never goes, and how we say so.\n\n- **Welcome:** research, gathering ideas, drafts, thumbnail sketches, and voicing the Thumb Lama.\n- **Never:** an AI presented as a human, a health claim from any voice, or a practitioner's twin without that practitioner's consent.\n- **Disclosed:** every Guru episode carries clear on-screen labelling as an AI-Twin. The channel's About section says who runs it and that the Lama is an AI-voiced guide.\n\nNo practitioner's twin appears on camera until that practitioner has consented, following the consent and release order agreed for the demo twins: the practitioner sees their twin first and signs a release before it is shown to anyone else.\n\n## Worked Example\nMelini is shown her twin in private. She asks for one change to its voice, sees it again and signs. Only then is season one filmed.\n\n## Edge Cases & Open Questions\n- YouTube's labels are written for realistic synthetic video. A paper llama may not need one. If in doubt, we label.\n- Whether a practitioner may withdraw consent after an episode is published, and what happens to the episode, is unruled.\n\n## Rationale\nYouTube labels synthetic video automatically, and our Doxa asks for honesty regardless. This facet keeps facets 06 and 14 honest.\n\n## Safeguarding Notes\nThree fences, each independent. Consent catches a twin appearing against its practitioner's wishes. Labelling catches a viewer mistaking a twin for a person. Human approval of every post catches anything the first two miss."}, "23": {"title": "The editorial circle", "meta": "TEND · FOUNDATION · FACET 23 · PLACEHOLDER", "md": "## Mechanics\nWho decides what goes on the channel, and by what test.\n\n- **One person holds the channel** and is responsible for it.\n- **A second person approves every post** before it goes public.\n- **A person approves every public reply** the Thumb Lama makes.\n- **The Doxa,** our constitution, and the Emma Constraint, our rule protecting young people's data, govern every word.\n- **The taste test:** would we be glad to watch this with our own family?\n\n## Worked Example\nA session is ready on a Thursday. The approver watches it on a television, asks for one line to be cut because it sounds like a health claim, and approves the second version.\n\n## Edge Cases & Open Questions\n- The circle is two people today. Who joins it as the slate grows is undecided.\n- Who has the last word when the two disagree needs naming.\n\n## Rationale\nCuration is only trusted when someone is answerable for it. This facet keeps facets 07 and 15 honest.\n\n## Safeguarding Notes\nNeither LamaKlaw nor any member of the team ever sends a teen a direct message. Comments are moderated, and anything worrying is passed on at once."}, "24": {"title": "The road to WellTube", "meta": "TEND · FOUNDATION · FACET 24 · TBD", "md": "## Mechanics\nYouTube is where our shows prove themselves. WellTube is where they live.\n\nWellTube is our own planned platform for members' video, music, games and other experiences. It travels on ThumbPIN, a peer-to-peer network made of members' own devices, and it will never carry advertising.\n\nFrom the first upload we keep the master files and the community's reply videos on our side. When ThumbPIN is stable enough to carry them, the library moves home and YouTube remains the signpost pointing to it.\n\n## Worked Example\nA viewer who has followed the sessions for a year sees a line at the end of one: \"This series now lives on WellTube.\" The old sessions stay on YouTube. The new season begins at home.\n\n## Edge Cases & Open Questions\n- Two shapes are on record. In one, each show moves when it has proved itself. In the other, the whole library moves at once. This needs a ruling.\n- Nothing yet says how WellTube recommends work, or what \"stable enough\" means for ThumbPIN.\n\n## Rationale\nA channel on someone else's platform is a tenancy. This facet is the door out of it, and it is where facets 08 and 16 lead."}, "A": {"title": "Source register", "meta": "APPENDIX · SOURCES · EVERY CLAIM TRACED", "md": "## How to read this\nEach source is marked as read in full or in part, and each figure it supplies is marked as primary or secondary and as checked or unchecked. Nothing here has yet been checked against its original source.\n\n## Sources\n| Source | Read | Supplies |\n|---|---|---|\n| Paddy Galloway on the Colin and Samir show (65 minutes, timestamped) | In full | Facets 01 to 08 |\n| Paddy Galloway on the Open Residency podcast (2 hours 45 minutes, timestamped) | In full | Facets 04, 05 and 17 to 21 |\n| \"YouTube in 2027: An Evidence-Led Briefing\" (Gemini, November 2026) | In full; its cited sources unchecked | Facets 01 to 10, 17 and 21 |\n| The Guru Grasshopper Guidance Programme framework, v0.4, 7 December 2026 | In full | Facets 11, 16, 21, 22 and 24 |\n| The 02 YouTube spoke brief of Dojo to the Mountain, v0.1, 26 November 2026 | In full | Facets 09, 10, 14, 18, 22 and 23; Appendices B and D |\n| Eight \"every\" premises, v0.5, 18 November 2026 | In full | Facet 12 |\n| The Platform Cast Animation Base | Excerpts only | Facet 15 |\n| \"Monetising WellTube without advertising\", 2 November 2026 | Summary only | Facet 16 |\n\n## Open\n- Check every figure in the top band against its original source before it leaves the team.\n- Read the Platform Cast Animation Base in full before facet 15 is developed."}, "B": {"title": "Teens, safeguarding and the channel", "meta": "APPENDIX · SAFEGUARDING · WRITTEN BEFORE LAUNCH", "md": "## Why this is off the stone\nThe channel takes teens and parents from day one. Safeguarding is architecture and not a show, so it sits beside the stone where it cannot be mistaken for one. Our aim is to set the highest safety benchmark for a channel that young people watch.\n\n## The fences\nEach fence is independent, and each is named with what it catches.\n\n- **The audience setting.** The channel is never designed for under-13s. This catches the channel being classed as made for children.\n- **No direct messages.** Neither LamaKlaw nor any team member ever messages a teen. This catches private contact between an adult or an agent and a young person.\n- **Human approval.** A person approves every post and every public reply the Lama makes. This catches an agent saying something it should not.\n- **Comment moderation.** Comments are moderated, with Treehouse-level care on Grasshopper series, and anything worrying is passed on at once. This catches harm arriving from other viewers.\n- **No personal data.** No teen's personal data is collected. This catches the channel becoming a way to profile young people.\n- **No body talk.** No weight, body-shape or fitness-goal framing. This catches content YouTube itself limits for teens.\n- **No health claims.** A session is a calm exercise, never a treatment.\n\n## How this squares with \"Get off your socials\"\nThe TreeHowz line asks teens to give their socials a break. A session on the family television, watched together, is the opposite of a feed in the hand. YouTube is the one place a parent and a teen may watch the same thing together, and our sessions are made only for that shared screen.\n\n## Open\n- **Teens on camera.** Whether a young person may appear in a video, or post a reply video, is unruled. It affects facets 11 and 12.\n- **Under-16 rules.** The UK has announced an under-16 social media ban for spring 2027. Australia's has been in force since December 2025. Whether the UK ban covers YouTube is not settled. Our stance is set country by country before launch."}, "D": {"title": "Production plan", "meta": "APPENDIX · PRODUCTION · A BOOTSTRAPPED FIRST SEASON", "md": "## Who\n- Our Chief Branding Officer holds the YouTube spoke of Dojo to the Mountain and the look of the whole operation.\n- Our operations lead approves every post before it goes public.\n- DeBrus plans and fronts his own shows.\n- LamaKlaw voices the Thumb Lama, and is due by 1 January 2027.\n\n## When\n- **December 2026: prepare.** Agree the first session and DeBrus's first show. Check YouTube's guidance on content made for children and agree the audience setting. List ten phrases a stressed person would type into a search box. Build the packaging kit. Make the first session and three Shorts.\n- **January 2027: go live.** Publish the first session and its Shorts, then add sessions steadily. Publish DeBrus's first show when it is ready. Report the first month's scorecard.\n\n## What we do not know yet\n- **Budget.** None is set. Action: cost the first eight sessions before January.\n- **Commitment.** Galloway's advice to any organisation is to commit for 18 to 24 months or not begin, and to put someone who lives and breathes YouTube in charge. Action: name that person (***decision D8 in the register***).\n- **Tooling.** YouTube's thumbnail testing and show pages are untried by us. Action: try both in December."}, "W": {"title": "Watch List", "meta": "APPENDIX · TRIPWIRES THAT WOULD CHANGE THE STONE", "md": "## Watch List\n***The things that would change this diamond, each with someone watching for it, so that the stone never becomes a snapshot. Reviewed at every polish.***\n\n| Tripwire | What it would change | Watcher |\n|---|---|---|\n| The UK settles whether its under-16 ban, announced for spring 2027, covers YouTube | Facets 09 and 10; Appendix B | Skunkworks |\n| YouTube classes the channel as made for children | Facets 09, 15 and 23; Appendix B | Chief Branding Officer |\n| YouTube changes its rule on pay for AI personas that cover health topics | Facets 06, 11 and 22 | Skunkworks |\n| YouTube moves its Partner Programme thresholds again after 1 February 2027 | Facets 08 and 16 | Skunkworks |\n| YouTube changes how public views are counted once more | Facets 05 and 21 | Skunkworks |\n| DeBrus rules on advertising revenue | Facets 08 and 16 | Skunkworks |\n| The Grasshopper programme's rulings land, including the quality bar for the pebble | Facets 11 and 21 | Skunkworks |\n| LamaKlaw arrives later than 1 January 2027 | Facet 09; Appendix D | Operations lead |\n| The first month's scorecard shows teens leaving the slow sessions early | Facets 09, 10 and 17 | Chief Branding Officer |\n| A source check finds a top-band figure wrong | Facets 01 to 08; Appendix A | Skunkworks |\n| ThumbPIN is judged stable enough to carry video | Facets 11 and 24 | Skunkworks |"}};
+
+function mdInline(t){
+  t = t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  t = t.replace(/`([^`]+)`/g,"<code>$1</code>");
+  t = t.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  t = t.replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>");
+  t = t.replace(/\*([^*]+)\*/g,"<em>$1</em>");
+  return t;
+}
+function mdToHtml(md){
+  const lines = md.split("\n");
+  let out = [], card = null, list = null, listType = null, para = [], notice = [], table = [];
+  const flushPara = () => { if (para.length){ (card||out).push("<p>"+mdInline(para.join(" "))+"</p>"); para=[]; } };
+  const flushList = () => { if (list){ (card||out).push("<"+listType+">"+list.map(l=>"<li>"+mdInline(l)+"</li>").join("")+"</"+listType+">"); list=null; listType=null; } };
+  const flushNotice = () => { if (notice.length){ (card||out).push('<div class="md-notice">'+mdInline(notice.join(" "))+'</div>'); notice=[]; } };
+  const flushTable = () => {
+    if (!table.length) return;
+    const rows = table.filter(r => !/^\|\s*-/.test(r)).map(r => r.replace(/^\||\|$/g,"").split("|").map(c=>c.trim()));
+    let html = "<table><thead><tr>"+rows[0].map(c=>"<th>"+mdInline(c)+"</th>").join("")+"</tr></thead><tbody>";
+    rows.slice(1).forEach(r => { html += "<tr>"+r.map(c=>"<td>"+mdInline(c)+"</td>").join("")+"</tr>"; });
+    html += "</tbody></table>";
+    (card||out).push(html); table=[];
+  };
+  const closeCard = () => { flushPara(); flushList(); flushTable(); flushNotice(); if (card){ out.push('<div class="md-card">'+card.join("")+'</div>'); card=null; } };
+  for (let raw of lines){
+    const ln = raw.replace(/\s+$/,"");
+    if (/^## /.test(ln)) { closeCard(); flushNotice(); card=["<h2>"+mdInline(ln.slice(3))+"</h2>"]; continue; }
+    if (/^> ?/.test(ln)) { flushPara(); flushList(); notice.push(ln.replace(/^> ?/,"")); continue; }
+    if (/^---+$/.test(ln)) { flushPara(); flushList(); continue; }
+    if (/^\|/.test(ln)) { flushPara(); flushList(); table.push(ln); continue; }
+    if (/^- /.test(ln)) { flushPara(); flushTable(); if (listType!=="ul"){ flushList(); list=[]; listType="ul"; } list.push(ln.slice(2)); continue; }
+    if (/^\d+\. /.test(ln)) { flushPara(); flushTable(); if (listType!=="ol"){ flushList(); list=[]; listType="ol"; } list.push(ln.replace(/^\d+\. /,"")); continue; }
+    if (ln.trim()==="") { flushPara(); flushList(); flushTable(); flushNotice(); continue; }
+    if (/^  /.test(ln) && list) { list[list.length-1] += " "+ln.trim(); continue; }
+    para.push(ln);
+  }
+  closeCard(); flushNotice();
+  return out.join("");
+}
+
+const SPECIAL = {
+  A: { colour:"#4ac8e8", eyebrow:"APPENDIX A · HELD OFF THE STONE" },
+  B: { colour:"#e86a5c", eyebrow:"APPENDIX B · HELD OFF THE STONE" },
+  D: { colour:"#e8a44a", eyebrow:"APPENDIX D · HELD OFF THE STONE" },
+  W: { colour:"#e86a5c", eyebrow:"APPENDIX · WATCH LIST" }
+};
+window.openDrawer = function(key){
+  const d = DRAWER[String(key)];
+  if (!d) return;
+  const isFacet = /^\d+$/.test(String(key));
+  const sp = SPECIAL[String(key)];
+  const fc = isFacet ? FACET_COLOURS[parseInt(key,10)] : (sp ? sp.colour : "#8a6ae8");
+  const dr = document.getElementById("drawer");
+  dr.style.setProperty("--fc", fc);
+  dr.style.setProperty("--fc-text", textTone(fc, [0x0a,0x0b,0x0f]));
+  tintVars(fc, dr);
+  const fk = isFacet ? FACETS.find(x => x.n===parseInt(key,10)) : null;
+  const eyebrow = isFacet ? ("FACET "+pad(parseInt(key,10))+" · "+TIERS[fk.tier].label) : (sp ? sp.eyebrow : "APPENDIX");
+  document.getElementById("dr-eyebrow").textContent = eyebrow;
+  document.getElementById("dr-title").textContent = d.title;
+  document.getElementById("dr-meta").textContent = d.meta;
+  document.getElementById("dr-body").innerHTML = mdToHtml(d.md);
+  document.getElementById("dr-body").scrollTop = 0;
+  dr.classList.add("open"); dr.setAttribute("aria-hidden","false");
+  document.getElementById("drawer-backdrop").classList.add("open");
+  document.body.style.overflow = "hidden";
+};
+window.closeDrawer = function(){
+  const dr = document.getElementById("drawer");
+  dr.classList.remove("open"); dr.setAttribute("aria-hidden","true");
+  document.getElementById("drawer-backdrop").classList.remove("open");
+  document.body.style.overflow = "";
+};
+document.addEventListener("keydown", e => { if (e.key==="Escape") closeDrawer(); });
+
+// ══ Ledger render ════════════════════════════════════════════════
+function renderTier(tierKey, gridId) {
+  const grid = document.getElementById(gridId);
+  grid.innerHTML = FACETS.filter(f => f.tier===tierKey && f.n>0).map(f =>
+    '<div class="facet-item t-'+tierKey+'" data-n="'+f.n+'" style="--fc:'+FACET_COLOURS[f.n]+'">'+
+      '<div class="facet-num '+(tierKey==='earn'?'green':tierKey==='spend'?'warm':'violet')+'">'+pad(f.n)+'</div>'+
+      '<div class="facet-body">'+
+        '<div class="facet-top"><span class="facet-name">'+esc(f.name)+'</span></div>'+
+        '<div class="facet-sub">'+esc(f.sub)+'</div>'+
+        '<div class="facet-desc">'+esc(f.desc)+'</div>'+
+        (f.context ? '<div class="facet-context">'+esc(f.context)+'</div>' : '')+
+        '<span class="read-more" data-open="'+f.n+'">Read the facet ↗</span>'+
+      '</div>'+
+    '</div>'
+  ).join("");
+  grid.querySelectorAll(".read-more").forEach(rm => {
+    rm.addEventListener("click", e => { e.stopPropagation(); openDrawer(rm.getAttribute("data-open")); });
+  });
+  grid.querySelectorAll(".facet-item").forEach(item => {
+    item.addEventListener("click", () => {
+      const n = parseInt(item.getAttribute("data-n"),10);
+      const mesh = meshByN[n];
+      if (mesh) selectMesh(mesh);
+      faceFacet(n);
+      setActiveSurface(item);
+      scrollWithNavOffset(document.getElementById("s-diamond"));
+    });
+  });
+}
+const LEDGER_FACETS = FACETS.filter(f => f.n > 0);
+renderTier("earn", "grid-earn");
+renderTier("spend", "grid-spend");
+renderTier("graduate", "grid-graduate");
+paintCardTints();
+
+// ══ Scroll reveal + nav spy ══════════════════════════════════════
+(function () {
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const sections = Array.from(document.querySelectorAll(".guide-section"));
+  const cards = Array.from(document.querySelectorAll(".facet-item"));
+  if (reduced) { sections.forEach(s=>s.classList.add("revealed")); cards.forEach(c=>c.classList.add("dealt")); return; }
+  const TRIGGER = 0.86;
+  let ticking = false;
+  function inView(elm) { const r=elm.getBoundingClientRect(); const vh=window.innerHeight||document.documentElement.clientHeight; return r.top<vh*TRIGGER && r.bottom>0; }
+  function sweep() {
+    ticking = false;
+    sections.forEach(sec => {
+      if (sec.classList.contains("revealed") || !inView(sec)) return;
+      sec.classList.add("revealed");
+      const own = Array.from(sec.querySelectorAll(".facet-item"));
+      own.forEach((c,i) => setTimeout(()=>c.classList.add("dealt"), 120+i*60));
+    });
+    cards.forEach(c => { if (!c.classList.contains("dealt") && inView(c)) c.classList.add("dealt"); });
+  }
+  function onScroll() { if (ticking) return; ticking=true; requestAnimationFrame(sweep); }
+  let seenScroll = false;
+  const onScrollSeen = () => { seenScroll=true; onScroll(); };
+  window.addEventListener("scroll", onScrollSeen, { passive:true });
+  window.addEventListener("resize", onScroll, { passive:true });
+  if (typeof IntersectionObserver === "function") {
+    const io = new IntersectionObserver(entries => { entries.forEach(en => { if (en.isIntersecting) { seenScroll=true; sweep(); } }); }, { threshold:0.05 });
+    sections.forEach(s => io.observe(s));
+  }
+  setTimeout(() => { if (seenScroll) return; sections.forEach(s=>s.classList.add("revealed")); cards.forEach(c=>c.classList.add("dealt")); }, 3500);
+  requestAnimationFrame(() => requestAnimationFrame(sweep));
+
+  const tabs = Array.from(document.querySelectorAll(".tab[data-section]"));
+  function spy() {
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    let best=null, bestD=Infinity;
+    sections.forEach(sec => { const d=Math.abs(sec.getBoundingClientRect().top - vh*0.25); if (d<bestD) { bestD=d; best=sec; } });
+    if (best) tabs.forEach(t => t.classList.toggle("current", t.getAttribute("data-section")===best.id));
+  }
+  let spyTick = false;
+  function onSpy() { if (spyTick) return; spyTick=true; requestAnimationFrame(()=>{ spyTick=false; spy(); }); }
+  window.addEventListener("scroll", onSpy, { passive:true });
+  spy();
+})();
+
+// ══ Drawer: a down-arrow cue so the NB card is never missed ══════
+(function () {
+  const dr = document.getElementById("drawer"), body = document.getElementById("dr-body");
+  const more = document.getElementById("dr-more"), lab = more.querySelector(".dr-more-label");
+  function nbCard() {
+    return Array.from(body.querySelectorAll(".md-card")).find(c => { const h = c.querySelector("h2"); return h && h.textContent.trim() === "NB"; }) || null;
+  }
+  function update() {
+    const left = body.scrollHeight - body.clientHeight - body.scrollTop;
+    const nb = nbCard();
+    let show = left > 28, text = "";
+    if (nb) {
+      if (nb.getBoundingClientRect().top < body.getBoundingClientRect().bottom - 56) show = false;
+      else text = "NB";
+    }
+    lab.textContent = text;
+    more.classList.toggle("has-label", !!text);
+    more.classList.toggle("show", show && dr.classList.contains("open"));
+  }
+  window.drawerMore = function () {
+    const nb = nbCard();
+    if (nb) body.scrollBy({ top: nb.getBoundingClientRect().top - body.getBoundingClientRect().top - 16, behavior: "smooth" });
+    else body.scrollBy({ top: Math.round(body.clientHeight * 0.8), behavior: "smooth" });
+  };
+  body.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", update);
+  const origOpen = window.openDrawer, origClose = window.closeDrawer;
+  window.openDrawer = function (k) { origOpen(k); setTimeout(update, 60); setTimeout(update, 500); };
+  window.closeDrawer = function () { origClose(); more.classList.remove("show"); };
+})();
+
+// ══ FAQs: one answer open at a time ═══════════════════════════════
+(function () {
+  const items = Array.from(document.querySelectorAll(".faq-item"));
+  items.forEach(item => {
+    const btn = item.querySelector(".faq-q");
+    btn.addEventListener("click", () => {
+      const willOpen = !item.classList.contains("open");
+      items.forEach(o => { o.classList.remove("open"); o.querySelector(".faq-q").setAttribute("aria-expanded", "false"); });
+      if (willOpen) {
+        item.classList.add("open"); btn.setAttribute("aria-expanded", "true");
+        setTimeout(() => { if (item.getBoundingClientRect().top < 90) scrollWithNavOffset(item); }, 420);
+      }
+    });
+  });
+})();
+
+// ══ Touch tone ═══════════════════════════════════════════════════
+document.addEventListener("touchstart", function(){}, { passive:true });
+document.querySelectorAll(".facet-item:not([data-n])").forEach(el => {
+  const c = el.style.getPropertyValue("--fc").trim();
+  if (!c) return;
+  el.style.setProperty("--fc-text", textTone(c)); tintVars(c, el);
+  el.addEventListener("click", e => { if (e.target.closest(".read-more")) return; setActiveSurface(el); });
+});
+document.getElementById("dr-body").addEventListener("click", e => {
+  const c = e.target.closest(".md-card"); if (!c) return;
+  document.querySelectorAll("#dr-body .md-card.lit").forEach(x => { if (x !== c) x.classList.remove("lit"); });
+  c.classList.toggle("lit");
+});
+
+(function () {
+  const p = document.getElementById("facet-panel");
+  if (p) { p.style.setProperty("--fc", "#4ae88a"); p.style.setProperty("--fc-text", "#4ae88a"); tintVars("#4ae88a", p); }
+})();
+</script>
+
+</body>
+</html>

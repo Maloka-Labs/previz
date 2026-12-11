@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Product Market Fit Diamond v1.1 · Maloka Labs</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root { box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); }
+html { scroll-padding-top:env(safe-area-inset-top,0px); }
+
+:root {
+  --bg-deep: #0a0b0f;
+  --bg-card: #12131a;
+  --bg-card-hover: #181a24;
+  --bg-surface: #1a1b26;
+  --border: #1e2030;
+  --border-glow: #2a3050;
+  --text-primary: #e8e6e1;
+  --text-secondary: #ffffff;
+  --text-muted: #9b9db8;
+  --accent-warm: #e8a44a; --accent-warm-soft: rgba(232,164,74,0.12);
+  --accent-green: #4ae88a; --accent-green-soft: rgba(74,232,138,0.1);
+  --accent-violet: #8a6ae8; --accent-violet-soft: rgba(138,106,232,0.1);
+  --accent-coral: #e86a5c; --accent-coral-soft: rgba(232,106,92,0.1);
+  --accent-cyan: #4ac8e8; --accent-cyan-soft: rgba(74,200,232,0.1);
+  --accent-rose: #e84a8a; --accent-rose-soft: rgba(232,74,138,0.1);
+  --font-display: 'Instrument Serif', serif;
+  --font-body: 'DM Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--bg-deep); color:var(--text-secondary); font-family:var(--font-body); font-weight:300; line-height:1.7; overflow-x:hidden; }
+body::before {
+  content:''; position:fixed; top:-50%; left:-50%; width:200%; height:200%;
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(138,106,232,0.04) 0%, transparent 50%),
+    radial-gradient(ellipse at 70% 80%, rgba(232,164,74,0.03) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(74,232,138,0.02) 0%, transparent 60%);
+  pointer-events:none; z-index:0;
+}
+.container { max-width:1080px; margin:0 auto; padding:0 32px 40px; position:relative; z-index:1; }
+
+.tab-nav { position:sticky; top:env(safe-area-inset-top,0px); z-index:100; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); background:rgba(10,11,15,0.92); border-bottom:1px solid var(--border); padding:0 32px; }
+.tab-scroll { display:flex; overflow-x:auto; scrollbar-width:none; max-width:1080px; margin:0 auto; }
+.tab-scroll::-webkit-scrollbar { display:none; }
+.tab { opacity:0.62; font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); padding:16px 20px; cursor:pointer; white-space:nowrap; border-bottom:2px solid transparent; transition:opacity .3s ease, border-color .3s ease; }
+.tab:hover { opacity:1; border-bottom-color:currentColor; }
+.tab.current { opacity:1; border-bottom-color:currentColor; }
+@media (max-width:700px){ .tab{ font-size:8px; padding:12px 14px; } .container{ padding:0 20px 32px; } }
+
+header { text-align:center; padding:44px 0 14px; opacity:0; animation:fadeUp .8s ease-out .2s forwards; }
+.header-eyebrow { font-family:var(--font-mono); font-size:11px; letter-spacing:3px; color:var(--accent-warm); margin-bottom:20px; }
+header h1 { font-family:var(--font-display); font-size:clamp(2.4rem,5vw,3.6rem); font-weight:400; line-height:1.2; color:var(--text-primary); margin-bottom:20px; }
+header h1 em { font-style:italic; color:var(--accent-warm); }
+.header-sub { font-size:16px; color:var(--text-secondary); max-width:680px; margin:0 auto 10px; line-height:1.8; }
+
+.guide-section { padding:48px 0 8px; opacity:0; transform:translateY(26px); transition:opacity .7s ease-out, transform .7s cubic-bezier(.22,1,.36,1); }
+.guide-section.revealed { opacity:1; transform:translateY(0); }
+#s-diamond { padding-top:4px; }
+.section-label { font-family:var(--font-mono); font-size:11px; letter-spacing:3px; text-transform:uppercase; margin-bottom:12px; }
+.section-title { font-family:var(--font-display); font-size:2rem; font-weight:400; color:var(--text-primary); margin-bottom:14px; }
+.section-title em { font-style:italic; }
+.section-desc { font-size:15px; line-height:1.85; color:var(--text-secondary); max-width:760px; margin-bottom:32px; }
+.divider { height:1px; background:linear-gradient(90deg,transparent,var(--border-glow),transparent); margin:40px 0 0; }
+.stat-badge { display:inline-block; font-family:var(--font-mono); font-size:13px; font-weight:500; padding:2px 8px; border-radius:4px; }
+.stat-badge.warm{background:var(--accent-warm-soft);color:var(--accent-warm);}
+.stat-badge.violet{background:var(--accent-violet-soft);color:var(--accent-violet);}
+.stat-badge.green{background:var(--accent-green-soft);color:var(--accent-green);}
+.stat-badge.coral{background:var(--accent-coral-soft);color:var(--accent-coral);}
+
+/* Diamond stage */
+.diamond-stage { display:grid; grid-template-columns:1.55fr 1fr; gap:24px; align-items:stretch; }
+.canvas-wrap { position:relative; background:var(--bg-card); border:1px solid var(--border); border-radius:16px; overflow:hidden; height:630px; cursor:grab; touch-action:none; }
+.canvas-wrap:active { cursor:grabbing; }
+.canvas-wrap canvas { display:block; }
+#tip { position:absolute; pointer-events:none; font-family:var(--font-mono); font-size:10px; letter-spacing:1px; color:var(--text-primary); background:rgba(10,11,15,0.9); border:1px solid var(--border-glow); border-radius:6px; padding:6px 10px; opacity:0; transition:opacity .15s ease; white-space:nowrap; z-index:5; }
+.canvas-controls { position:absolute; top:14px; left:0; right:0; display:flex; justify-content:center; flex-wrap:wrap; gap:6px; z-index:4; padding:0 12px; }
+.ctrl-btn { --ctrl:var(--text-primary); font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); background:rgba(18,19,26,0.85); border:1px solid var(--border); border-radius:6px; padding:7px 13px; cursor:pointer; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); transition:all .3s ease; user-select:none; }
+.ctrl-btn:hover { color:var(--ctrl); border-color:var(--ctrl); }
+.ctrl-btn.active { color:var(--ctrl); border-color:var(--ctrl); }
+.canvas-wrap::after { content:''; position:absolute; bottom:0; left:0; right:0; height:64px; background:linear-gradient(to top, rgba(18,19,26,0.92), rgba(18,19,26,0)); pointer-events:none; z-index:3; }
+.canvas-hint { position:absolute; bottom:16px; left:0; right:0; text-align:center; font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; color:#a8aac2; pointer-events:none; padding:0 14px; line-height:1.6; z-index:4; }
+
+/* Facet panel */
+.facet-panel { cursor:pointer; -webkit-tap-highlight-color:transparent; background:var(--bg-card); border:1px solid var(--border); border-radius:16px; padding:36px 32px; position:relative; display:flex; flex-direction:column; transition:all .3s ease; }
+.facet-panel::before { content:''; position:absolute; top:0; left:10%; right:10%; height:1px; z-index:2; background:linear-gradient(90deg,transparent,var(--fc,var(--accent-warm)),transparent); transition:background .6s ease; }
+.facet-panel::after { content:''; position:absolute; inset:0; z-index:0; pointer-events:none; border-radius:16px; opacity:.55; transition:opacity .4s ease, background .6s ease;
+  background:radial-gradient(120% 85% at 82% -14%, var(--t1,rgba(138,106,232,0.72)) 0%, var(--t2,rgba(138,106,232,0.32)) 32%, var(--t3,rgba(138,106,232,0.10)) 62%, transparent 90%); }
+.facet-panel > * { position:relative; z-index:1; }
+#fp-eyebrow { font-family:var(--font-mono); font-size:10px; letter-spacing:2.5px; margin-bottom:14px; color:var(--text-muted); }
+#fp-title { font-family:var(--font-display); font-size:1.7rem; font-weight:400; color:var(--text-primary); line-height:1.25; margin-bottom:10px; }
+#fp-sub { font-family:var(--font-mono); font-size:9.5px; letter-spacing:1.5px; color:var(--text-muted); margin-bottom:18px; }
+#fp-desc { font-size:14px; line-height:1.85; color:var(--text-secondary); flex:1; }
+#fp-context { font-family:var(--font-mono); font-size:11px; color:var(--text-muted); padding:12px 16px; background:var(--bg-surface); border:1px solid var(--border); border-radius:8px; margin-top:16px; line-height:1.7; display:none; }
+#fp-context em { color:var(--text-secondary); font-style:italic; }
+#fp-action { margin-top:24px; display:flex; flex-wrap:wrap; gap:8px; }
+.fp-btn { font-family:var(--font-mono); font-size:10px; letter-spacing:2px; text-transform:uppercase; padding:12px 18px; border-radius:8px; border:1px solid var(--border-glow); background:var(--bg-surface); color:var(--text-muted); cursor:default; display:inline-block; transition:all .3s ease; }
+.fp-btn.status { border-color:var(--fc,var(--accent-green)); background:var(--t3,rgba(74,232,138,0.14)); color:var(--fc-text,var(--accent-green)); }
+.fp-btn.ghost { border-color:var(--border); background:transparent; color:var(--text-muted); cursor:pointer; }
+.fp-btn.ghost:hover { color:var(--text-primary); border-color:var(--border-glow); }
+#fp-hint { font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; color:var(--text-muted); margin-top:12px; }
+
+/* Legend */
+.legend { display:flex; flex-wrap:wrap; gap:12px; margin-top:20px; font-family:var(--font-mono); font-size:9.5px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); align-items:center; }
+.legend .dot { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:7px; vertical-align:middle; transform:rotate(45deg); }
+
+/* Ledger grid */
+.facet-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.facet-item { opacity:0; transform:translateY(18px); transition:opacity .6s ease-out, transform .6s cubic-bezier(.22,1,.36,1), background .3s ease, border-color .3s ease, box-shadow .3s ease; display:flex; gap:16px; background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:22px; cursor:pointer; position:relative; overflow:hidden; border-left:3px solid var(--fc,var(--border)); scroll-margin-top:80px; }
+.facet-item.dealt { opacity:1; transform:translateY(0); }
+.facet-item.dealt:hover, .facet-item.dealt.active { transform:none; }
+.facet-item::after { content:''; position:absolute; inset:0; z-index:0; pointer-events:none; opacity:.42; transition:opacity .45s ease;
+  background:linear-gradient(100deg, var(--t1,rgba(138,106,232,0.55)) 0%, var(--t2,rgba(138,106,232,0.22)) 32%, var(--t3,rgba(138,106,232,0.07)) 60%, transparent 86%); }
+.facet-item.t-spend::after { opacity:.68; }
+.facet-item > * { position:relative; z-index:1; }
+@media (hover:hover) and (pointer:fine) {
+  .facet-item:hover { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--fc,var(--border-glow)), 0 0 34px var(--t2,rgba(138,106,232,0.46)), 0 14px 40px rgba(0,0,0,0.5); }
+  .facet-item:hover::after { opacity:1; }
+  .facet-item:hover .facet-name { color:#ffffff; }
+  .facet-item:hover .facet-num { background:var(--fc,var(--border-glow)) !important; color:#0a0b0f !important; }
+}
+.facet-item.flash { animation:cardFlash 1.6s ease-out forwards; }
+@keyframes cardFlash { 0%{background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 3px var(--t2,rgba(138,106,232,0.46));} 35%{background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--t3,rgba(138,106,232,0.18));} 100%{background:var(--bg-card); border-color:var(--border); box-shadow:none;} }
+.facet-item.active { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--fc,var(--border-glow)), 0 0 34px var(--t2,rgba(138,106,232,0.46)), 0 14px 40px rgba(0,0,0,0.5); }
+.facet-item.active::after { opacity:1; }
+.facet-item.active .facet-name { color:#ffffff; }
+.facet-item.active .facet-num { background:var(--fc,var(--border-glow)) !important; color:#0a0b0f !important; }
+.facet-num { transition:background .35s ease, color .35s ease; font-family:var(--font-mono); font-size:12px; font-weight:500; min-width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.facet-num.green{background:var(--accent-green-soft);color:var(--accent-green);}
+.facet-num.warm{background:var(--accent-warm-soft);color:var(--accent-warm);}
+.facet-num.violet{background:var(--accent-violet-soft);color:var(--accent-violet);}
+.facet-num.coral{background:var(--accent-coral-soft);color:var(--accent-coral);}
+.facet-body { flex:1; min-width:0; }
+.facet-top { display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:4px; }
+.facet-name { transition:color .35s ease; font-family:var(--font-display); font-size:1.15rem; color:var(--text-primary); line-height:1.3; }
+.facet-sub { font-family:var(--font-mono); font-size:8.5px; letter-spacing:1.2px; color:var(--text-muted); margin-bottom:8px; }
+.facet-desc { font-size:13px; line-height:1.7; color:var(--text-secondary); }
+.facet-context { font-family:var(--font-mono); font-size:11px; color:var(--text-muted); padding:10px 14px; background:var(--bg-surface); border:1px solid var(--border); border-radius:7px; margin-top:10px; line-height:1.65; }
+.facet-context em { color:var(--text-secondary); font-style:italic; }
+.chip { font-family:var(--font-mono); font-size:8.5px; letter-spacing:1px; padding:3px 8px; border-radius:4px; white-space:nowrap; flex-shrink:0; }
+.chip.canon { background:var(--accent-green-soft); color:var(--accent-green); }
+.chip.draft { background:transparent; color:var(--accent-cyan); border:1px solid rgba(74,200,232,0.35); }
+.fp-tag { font-family:var(--font-mono); font-size:9.5px; letter-spacing:2px; color:var(--accent-cyan); padding:6px 10px; border:1px solid rgba(74,200,232,0.35); border-radius:6px; align-self:center; }
+.chip.locked { background:var(--accent-green-soft); color:var(--accent-green); }
+.chip.tbd { background:var(--accent-cyan-soft); color:var(--accent-cyan); }
+.chip.placeholder { background:var(--accent-warm-soft); color:var(--accent-warm); }
+.chip.flagged { background:var(--accent-coral-soft); color:var(--accent-coral); border:1px solid var(--accent-coral); }
+
+footer { border-top:1px solid var(--border); margin-top:40px; padding:48px 0; text-align:center; }
+.footer-text { font-family:var(--font-mono); font-size:11px; letter-spacing:2px; color:var(--accent-warm); margin-bottom:12px; }
+.footer-tagline { font-family:var(--font-display); font-size:1.3rem; font-style:italic; color:var(--text-secondary); }
+.footer-note { font-family:var(--font-mono); font-size:10px; color:var(--text-muted); margin-top:18px; letter-spacing:.5px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
+  .guide-section { opacity:1; transform:none; }
+  .facet-item { opacity:1; transform:none; }
+  header { opacity:1; }
+}
+@keyframes fadeUp { from{opacity:0; transform:translateY(20px);} to{opacity:1; transform:translateY(0);} }
+
+@media (max-width:700px) {
+  .diamond-stage { grid-template-columns:1fr; }
+  .canvas-wrap { height:468px; }
+  .ctrl-btn { font-size:8px; padding:6px 9px; letter-spacing:1px; }
+  .canvas-controls { gap:4px; top:10px; }
+  .facet-grid { grid-template-columns:1fr; }
+  .facet-item { padding:18px; }
+  header { padding:64px 0 36px; }
+}
+
+/* Touch tone — every panel answers a press the way it answers a hover */
+.facet-item, .facet-panel, .md-card { -webkit-tap-highlight-color:transparent; }
+.md-card { transition:background .3s ease, border-color .3s ease, box-shadow .3s ease; }
+.facet-item:active, .facet-panel:active { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--fc,var(--border-glow)), 0 0 34px var(--t2,rgba(138,106,232,0.46)); }
+.facet-item:active::after, .facet-panel:active::after { opacity:1; }
+.facet-item:active .facet-name { color:#ffffff; }
+.facet-item:active .facet-num { background:var(--fc,var(--border-glow)) !important; color:#0a0b0f !important; }
+.md-card:active, .md-card.lit { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 1px var(--fc,var(--border-glow)), 0 0 26px var(--t2,rgba(138,106,232,0.3)); }
+
+/* FAQs */
+.faq-group-label { font-family:var(--font-mono); font-size:10px; letter-spacing:2.5px; text-transform:uppercase; color:var(--accent-cyan); margin:30px 0 12px; }
+.faq-list { display:flex; flex-direction:column; gap:10px; }
+.faq-item { --fc:#4ac8e8; background:var(--bg-card); border:1px solid var(--border); border-left:3px solid var(--fc); border-radius:12px; overflow:hidden; transition:background .3s ease, border-color .3s ease, box-shadow .3s ease; }
+.faq-item:hover, .faq-item.open { background:var(--bg-card-hover); border-color:var(--fc); }
+.faq-item.open { box-shadow:0 0 0 1px var(--fc), 0 0 26px rgba(74,200,232,0.22); }
+.faq-q { width:100%; display:flex; align-items:center; gap:14px; padding:16px 18px; background:none; border:0; color:var(--text-primary); font-family:var(--font-body); font-size:15px; font-weight:500; line-height:1.5; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.faq-q:active { background:rgba(74,200,232,0.08); }
+.faq-num { font-family:var(--font-mono); font-size:11px; font-weight:500; min-width:34px; height:30px; padding:0 6px; border-radius:8px; display:flex; align-items:center; justify-content:center; flex-shrink:0; background:rgba(74,200,232,0.12); color:var(--fc); transition:background .3s ease, color .3s ease; }
+.faq-item.open .faq-num { background:var(--fc); color:#0a0b0f; }
+.faq-qtext { flex:1; min-width:0; }
+.faq-chev { width:18px; height:18px; flex-shrink:0; color:var(--fc); transition:transform .35s ease; }
+.faq-item.open .faq-chev { transform:rotate(180deg); }
+.faq-a { display:grid; grid-template-rows:0fr; transition:grid-template-rows .4s ease; }
+.faq-item.open .faq-a { grid-template-rows:1fr; }
+.faq-a-inner { overflow:hidden; }
+.faq-a-body { padding:2px 20px 20px 66px; font-size:15px; line-height:1.85; color:var(--text-secondary); }
+.faq-a-body p { margin-bottom:12px; }
+.faq-a-body p:last-child { margin-bottom:0; }
+.faq-a-body ul { margin:0 0 4px 18px; }
+.faq-a-body li { margin-bottom:8px; }
+@media (max-width:700px) { .faq-a-body { padding:2px 18px 18px 18px; } .faq-q { padding:14px 14px; gap:12px; } }
+@media (prefers-reduced-motion: reduce) { .faq-a, .faq-chev { transition:none; } }
+
+/* Drawer — "more below" cue */
+.dr-more { position:absolute; left:50%; bottom:calc(20px + env(safe-area-inset-bottom,0px)); transform:translate(-50%,10px); z-index:5; display:flex; align-items:center; justify-content:center; gap:8px; padding:11px 16px; min-height:44px; border-radius:999px; border:1px solid var(--fc,var(--border-glow)); background:rgba(18,19,26,0.94); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); color:var(--fc-text,var(--text-primary)); font-family:var(--font-mono); font-size:10px; letter-spacing:2px; cursor:pointer; opacity:0; pointer-events:none; transition:opacity .3s ease, transform .3s ease, background .25s ease, color .25s ease; box-shadow:0 8px 28px rgba(0,0,0,.55), 0 0 22px var(--t2,rgba(138,106,232,.3)); -webkit-tap-highlight-color:transparent; }
+.dr-more:not(.has-label) { width:44px; padding:11px; }
+.dr-more.show { opacity:1; transform:translate(-50%,0); pointer-events:auto; }
+.dr-more:active { background:var(--fc,var(--border-glow)); color:#0a0b0f; }
+.dr-more svg { width:16px; height:16px; flex-shrink:0; animation:drBob 1.8s ease-in-out infinite; }
+@keyframes drBob { 0%,100% { transform:translateY(-2px); } 50% { transform:translateY(3px); } }
+@media (prefers-reduced-motion: reduce) { .dr-more svg { animation:none; } }
+
+.md-card a { color:var(--fc-text,var(--accent-warm)); text-decoration:underline; text-decoration-color:color-mix(in srgb, var(--fc,#e8a44a) 45%, transparent); text-underline-offset:3px; -webkit-tap-highlight-color:transparent; }
+.md-card a:hover { text-decoration-color:currentColor; }
+a.tab { text-decoration:none; }
+
+/* Drawer */
+#drawer-backdrop { position:fixed; inset:0; background:rgba(10,11,15,0.72); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); opacity:0; pointer-events:none; transition:opacity .35s ease; z-index:200; }
+#drawer-backdrop.open { opacity:1; pointer-events:auto; }
+#drawer { position:fixed; top:0; right:0; bottom:0; width:min(640px, 94vw); background:var(--bg-deep); border-left:1px solid var(--border-glow); transform:translateX(104%); transition:transform .42s cubic-bezier(.22,1,.36,1); z-index:201; display:flex; flex-direction:column; box-shadow:-30px 0 80px rgba(0,0,0,.6); }
+#drawer.open { transform:translateX(0); }
+#drawer::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,transparent,var(--fc,var(--accent-warm)),transparent); z-index:2; }
+.drawer-head { padding:calc(28px + env(safe-area-inset-top,0px)) 32px 20px; border-bottom:1px solid var(--border); position:relative; flex-shrink:0; }
+.drawer-head::after { content:''; position:absolute; inset:0; pointer-events:none; opacity:.5; background:radial-gradient(120% 90% at 90% -20%, var(--t2,rgba(138,106,232,0.3)) 0%, transparent 70%); }
+.drawer-head > * { position:relative; z-index:1; }
+.drawer-eyebrow { font-family:var(--font-mono); font-size:9.5px; letter-spacing:2.5px; color:var(--fc-text,var(--text-muted)); margin-bottom:10px; }
+.drawer-title { font-family:var(--font-display); font-size:1.7rem; font-weight:400; color:var(--text-primary); line-height:1.2; padding-right:56px; }
+.drawer-meta { font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; color:var(--text-muted); margin-top:10px; }
+.drawer-close { position:absolute; top:calc(20px + env(safe-area-inset-top,0px)); right:18px; z-index:3; width:44px; height:44px; border-radius:12px; border:1px solid var(--border-glow); background:var(--bg-surface); color:var(--text-primary); font-family:var(--font-mono); font-size:20px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all .25s ease; -webkit-tap-highlight-color:transparent; }
+.drawer-close:hover { color:var(--text-primary); border-color:var(--border-glow); }
+.drawer-body { overflow-y:auto; padding:24px 32px calc(56px + env(safe-area-inset-bottom,0px)); flex:1; scrollbar-width:thin; scrollbar-color:var(--border-glow) transparent; }
+.md-notice { font-family:var(--font-body); font-size:13.5px; line-height:1.75; color:var(--text-secondary); background:var(--accent-coral-soft); border:1px solid var(--accent-coral); border-left:3px solid var(--accent-coral); border-radius:10px; padding:16px 20px; margin-bottom:22px; }
+.md-notice strong { color:var(--accent-coral); }
+.md-card { background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:22px 24px; margin-bottom:14px; }
+.md-card h2 { font-family:var(--font-mono); font-size:10px; letter-spacing:2.5px; text-transform:uppercase; color:var(--fc-text,var(--accent-warm)); margin-bottom:12px; font-weight:500; }
+.md-card p { font-size:14px; line-height:1.8; color:var(--text-secondary); margin-bottom:12px; }
+.md-card p:last-child { margin-bottom:0; }
+.md-card ul, .md-card ol { padding-left:20px; margin:4px 0 12px; }
+.md-card li { font-size:13.5px; line-height:1.75; color:var(--text-secondary); margin-bottom:6px; }
+.md-card strong { color:var(--text-primary); font-weight:500; }
+.md-card em { color:var(--text-primary); }
+.md-card code { font-family:var(--font-mono); font-size:12px; background:var(--bg-surface); padding:1px 5px; border-radius:4px; }
+.md-card table { width:100%; border-collapse:collapse; margin:8px 0 14px; font-size:12.5px; }
+.md-card th { font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); text-align:left; padding:8px 10px; border-bottom:1px solid var(--border-glow); }
+.md-card td { padding:9px 10px; border-bottom:1px solid var(--border); color:var(--text-secondary); vertical-align:top; line-height:1.55; }
+.md-card tr:last-child td { border-bottom:none; }
+.read-more { font-family:var(--font-mono); font-size:8.5px; letter-spacing:1.5px; text-transform:uppercase; color:var(--fc-text,var(--text-muted)); margin-top:12px; display:inline-block; cursor:pointer; border-bottom:1px solid transparent; transition:border-color .25s ease; }
+.read-more:hover { border-bottom-color:currentColor; }
+.fp-btn.primary { border-color:var(--fc,var(--accent-green)); background:var(--fc,var(--accent-green)); color:#0a0b0f; cursor:pointer; font-weight:500; }
+.fp-btn.primary:hover { filter:brightness(1.1); }
+@media (max-width:700px){ .drawer-head{padding:calc(22px + env(safe-area-inset-top,0px)) 20px 16px;} .drawer-body{padding:18px 20px calc(48px + env(safe-area-inset-bottom,0px));} .drawer-title{font-size:1.4rem;} .drawer-close{right:12px;} }
+</style>
+</head>
+<body>
+
+<nav class="tab-nav">
+  <div class="tab-scroll">
+    <span class="tab" data-section="s-diamond" style="color:var(--accent-coral)" onclick="jumpToSection('s-diamond')">The Diamond</span>
+    <span class="tab" data-section="s-preamble" style="color:var(--accent-cyan)" onclick="jumpToSection('s-preamble')">Preamble</span>
+    <span class="tab" data-section="s-earn" style="color:var(--accent-green)" onclick="jumpToSection('s-earn')">TreeHowz 01–08</span>
+    <span class="tab" data-section="s-spend" style="color:var(--accent-warm)" onclick="jumpToSection('s-spend')">Love Shack 09–16</span>
+    <span class="tab" data-section="s-graduate" style="color:var(--accent-violet)" onclick="jumpToSection('s-graduate')">Ecosystem 17–24</span>
+    <span class="tab" data-section="s-appendices" style="color:var(--accent-cyan)" onclick="jumpToSection('s-appendices')">Appendices</span>
+  </div>
+</nav>
+
+<div class="container">
+
+  <header>
+    <div class="header-eyebrow">MALOKA LABS — PRODUCT MARKET FIT · THE WHOLE PLAN, SPACE BY SPACE</div>
+    <h1>The Product Market Fit <em>Diamond</em></h1>
+    <p class="header-sub">Twenty-four product spaces in three tiers of eight — TreeHowz, the Love Shack and the ecosystem — each held up against one question: have real people shown real fit?</p>
+  </header>
+
+  <!-- ════ THE DIAMOND ════ -->
+  <section class="guide-section" id="s-diamond">
+    <div class="diamond-stage">
+      <div class="canvas-wrap" id="canvas-wrap">
+        <div id="tip"></div>
+        <div class="canvas-controls">
+          <span class="ctrl-btn active" data-view="free" onclick="setView('free',this)">All</span>
+          <span class="ctrl-btn" data-view="earn" style="--ctrl:var(--accent-green)" onclick="setView('earn',this)">TreeHowz</span>
+          <span class="ctrl-btn" data-view="spend" style="--ctrl:var(--accent-warm)" onclick="setView('spend',this)">Love Shack</span>
+          <span class="ctrl-btn" data-view="graduate" style="--ctrl:var(--accent-violet)" onclick="setView('graduate',this)">Ecosystem</span>
+          <span class="ctrl-btn active" id="spin-btn" onclick="toggleSpin(this)">Spin</span>
+        </div>
+        <div class="canvas-hint">DRAG TO ROTATE · TAP A NUMBERED FACET · READ FACET’S CONTENT IN POP-UP PANEL</div>
+      </div>
+      <div class="facet-panel" id="facet-panel">
+        <div id="fp-eyebrow">THE PRODUCT MARKET FIT DIAMOND</div>
+        <div id="fp-title">Choose a facet</div>
+        <div id="fp-sub">24 FACETS · 3 BANDS</div>
+        <div id="fp-desc">Start at 01 and follow the numbers engraved on the stone — or tap any facet to see what it carries, then read it in full in the drawer.</div>
+        <div id="fp-context"></div>
+        <div id="fp-action"></div>
+        <div id="fp-hint"></div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <span><span class="dot" style="background:linear-gradient(135deg,#78f0b8,#2ab868)"></span>TREEHOWZ · CROWN</span>
+      <span><span class="dot" style="background:linear-gradient(135deg,#f0c078,#c8842a)"></span>THE LOVE SHACK · BELT</span>
+      <span><span class="dot" style="background:linear-gradient(135deg,#b0a0f0,#5b4abf)"></span>THE ECOSYSTEM · PAVILION</span>
+    </div>
+    <div class="section-desc" style="margin-top:20px;">Three bands of eight. The crown carries TreeHowz, where the user is a teen and the buyer a guardian, a school or a foundation. The belt carries the Love Shack, where the user is an adult who follows a practitioner. The pavilion carries the products both estates stand on, closing on the Wylde Riviera. No facet is locked: the diamond says, space by space, where fit is hypothesised, where a space is only named, and where a weak link is known.</div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ PREAMBLE ════ -->
+  <section class="guide-section" id="s-preamble">
+    <div class="section-label" style="color:var(--accent-cyan);">Preamble — What this diamond is</div>
+    <div class="section-title">Where have people shown <em style="color:var(--accent-cyan);">real fit?</em></div>
+    <div class="section-desc">The question, the fit ladder and the four states a facet can carry — read before the first facet.</div>
+    <div class="facet-item dealt" style="--fc:#4ac8e8;cursor:default;">
+      <div class="facet-num" style="background:var(--accent-cyan-soft);color:var(--accent-cyan)">P</div>
+      <div class="facet-body">
+        <div class="facet-top"><span class="facet-name">What this diamond is</span></div>
+        <div class="facet-sub">FROM THE COVER</div>
+        <div class="facet-desc">Three tiers of eight product spaces, each held up against one question: have real people shown real fit? The honest answer today is that none has yet, and the diamond says so, space by space.</div>
+        <div class="facet-context">Prepared for the Skunkworks · Mission: Wellness Intelligence · Stage: Pre-revenue, bootstrapped</div>
+        <span class="read-more" style="--fc-text:#4ac8e8" onclick="openDrawer('P')">Read the preamble ↗</span>
+      </div>
+    </div>
+    <div class="divider"></div>
+  </section>
+
+<!-- ════ S-EARN ════ -->
+  <section class="guide-section" id="s-earn">
+    <div class="section-label" style="color:var(--accent-green);">01 · Crown — Facets 01–08 · TreeHowz</div>
+    <div class="section-title"><em style="color:var(--accent-green);">TreeHowz</em></div>
+    <div class="section-desc">Teens of 13 to 17 are the users; guardians, schools and foundations are the buyers. Fit here is institutional, proved last and behind a guardian’s gate. No teen has yet used any of these spaces.</div>
+    <div class="facet-grid" id="grid-earn"></div>
+    <div class="divider"></div>
+  </section>
+
+<!-- ════ S-SPEND ════ -->
+  <section class="guide-section" id="s-spend">
+    <div class="section-label" style="color:var(--accent-warm);">02 · The Belt — Facets 09–16 · The Love Shack</div>
+    <div class="section-title">The Love <em style="color:var(--accent-warm);">Shack</em></div>
+    <div class="section-desc">Adults who follow a practitioner are the users; the practitioner is the customer on the supply side. Fit is practitioner fit, then follower fit. The ten canonical verticals, laid out in eight working spaces.</div>
+    <div class="facet-grid" id="grid-spend"></div>
+    <div class="divider"></div>
+  </section>
+
+<!-- ════ S-GRADUATE ════ -->
+  <section class="guide-section" id="s-graduate">
+    <div class="section-label" style="color:var(--accent-violet);">03 · Pavilion — Facets 17–24 · The Ecosystem</div>
+    <div class="section-title">The <em style="color:var(--accent-violet);">Ecosystem</em></div>
+    <div class="section-desc">The products both estates stand on, from the mini-app to the rewards, the Gurus and the rail beneath, closing on the beachfront where the plan’s making arrives.</div>
+    <div class="facet-grid" id="grid-graduate"></div>
+    <div class="divider"></div>
+  </section>
+
+<!-- ════ APPENDICES ════ -->
+  <section class="guide-section" id="s-appendices">
+    <div class="section-label" style="color:var(--accent-cyan);">Appendices — Held off the stone</div>
+    <div class="section-title">What sits <em style="color:var(--accent-cyan);">beside the stone</em></div>
+    <div class="section-desc">The fit ladder and the trust layer under it, the teen and adult wall, the crosswalk to the theses, the horizon, and the Watch List, which closes the diamond.</div>
+    <div class="facet-item dealt" style="--fc:#4ac8e8;cursor:default;">
+      <div class="facet-num" style="background:var(--accent-cyan-soft);color:var(--accent-cyan)">A</div>
+      <div class="facet-body">
+        <div class="facet-top"><span class="facet-name">The Fit Ladder, and the Trust Layer Under It</span></div>
+        <div class="facet-sub">APPENDIX A · HELD OFF THE STONE</div>
+        <div class="facet-desc">The three rungs of the ladder, the facets on each, and the constitution under institutional fit that answers who governs this, and how.</div>
+        <span class="read-more" style="--fc-text:#4ac8e8" onclick="openDrawer('A')">Read appendix A ↗</span>
+      </div>
+    </div>
+    <div class="facet-item dealt" style="--fc:#e86a5c;cursor:default;">
+      <div class="facet-num" style="background:var(--accent-coral-soft);color:var(--accent-coral)">B</div>
+      <div class="facet-body">
+        <div class="facet-top"><span class="facet-name">The Teen and Adult Wall</span></div>
+        <div class="facet-sub">APPENDIX B · HELD OFF THE STONE</div>
+        <div class="facet-desc">Where teens and adults meet, where they never do, and which teen versions of each space exist.</div>
+        <span class="read-more" style="--fc-text:#e86a5c" onclick="openDrawer('B')">Read appendix B ↗</span>
+      </div>
+    </div>
+    <div class="facet-item dealt" style="--fc:#8a6ae8;cursor:default;">
+      <div class="facet-num" style="background:var(--accent-violet-soft);color:var(--accent-violet)">C</div>
+      <div class="facet-body">
+        <div class="facet-top"><span class="facet-name">Crosswalk to the Fit and Moat Theses</span></div>
+        <div class="facet-sub">APPENDIX C · HELD OFF THE STONE</div>
+        <div class="facet-desc">Which pillars of the Moat Thesis stand under which facets, and where this diamond follows the Fit Thesis.</div>
+        <span class="read-more" style="--fc-text:#8a6ae8" onclick="openDrawer('C')">Read appendix C ↗</span>
+      </div>
+    </div>
+    <div class="facet-item dealt" style="--fc:#e8a44a;cursor:default;">
+      <div class="facet-num" style="background:var(--accent-warm-soft);color:var(--accent-warm)">D</div>
+      <div class="facet-body">
+        <div class="facet-top"><span class="facet-name">The Horizon</span></div>
+        <div class="facet-sub">APPENDIX D · HELD OFF THE STONE</div>
+        <div class="facet-desc">What the stone does not yet hold: the Mobility Edition, MalokaOS, and one idea still being worked out.</div>
+        <span class="read-more" style="--fc-text:#e8a44a" onclick="openDrawer('D')">Read appendix D ↗</span>
+      </div>
+    </div>
+    <div class="facet-item dealt" style="--fc:#5cc98a;cursor:default;">
+      <div class="facet-num" style="background:var(--accent-green-soft);color:var(--accent-green)">E</div>
+      <div class="facet-body">
+        <div class="facet-top"><span class="facet-name">The Watch List</span></div>
+        <div class="facet-sub">APPENDIX E · HELD OFF THE STONE</div>
+        <div class="facet-desc">Tripwires that would change the stone, each with a watcher, so this diamond never becomes a snapshot.</div>
+        <span class="read-more" style="--fc-text:#5cc98a" onclick="openDrawer('E')">Read appendix E ↗</span>
+      </div>
+    </div>
+    <div class="divider"></div>
+  </section>
+
+  <footer>
+    <div class="footer-text">The Product Market Fit Diamond v1.1 · Maloka Labs · London · 26 October 2026</div>
+    <div class="footer-tagline">The Wellness Intelligence Company</div>
+    <div class="footer-note" style="margin-top:14px;color:var(--text-secondary);">Rough cut by deBrus &amp; Zen Skunkworks Dept.</div>
+  </footer>
+
+</div>
+
+
+<div id="drawer-backdrop" onclick="closeDrawer()"></div>
+<aside id="drawer" aria-hidden="true">
+  <div class="drawer-head">
+    <button class="drawer-close" onclick="closeDrawer()" aria-label="Close">×</button>
+    <div class="drawer-eyebrow" id="dr-eyebrow"></div>
+    <div class="drawer-title" id="dr-title"></div>
+    <div class="drawer-meta" id="dr-meta"></div>
+  </div>
+  <div class="drawer-body" id="dr-body"></div>
+  <button class="dr-more" id="dr-more" type="button" onclick="drawerMore()" aria-label="Scroll down for more"><span class="dr-more-label"></span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
+</aside>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ══ Facet colours — tonal variation within each band ═══════════════
+const FACET_COLOURS = {
+  // Earn — green spectrum (crown)
+  1:"#5af0a0", 2:"#3ec880", 3:"#78f0b8", 4:"#2ab868",
+  5:"#60e8a8", 6:"#48d090", 7:"#88f0c0", 8:"#34c078",
+  // Spend — gold spectrum (belt)
+  9:"#f0c078", 10:"#e2ae52", 11:"#f7d68e", 12:"#caa136",
+  13:"#ecc470", 14:"#dab146", 15:"#f2ce66", 16:"#e8bc5e",
+  // Graduate — violet spectrum (foundation)
+  17:"#9f8fef", 18:"#7660ce", 19:"#b0a0f0", 20:"#6a5acd",
+  21:"#8a78e0", 22:"#9b8af0", 23:"#7050c0", 24:"#a892f0"
+};
+const hexInt = h => parseInt(h.slice(1), 16);
+function textTone(hex, bg) {
+  bg = bg || [0x12,0x13,0x1a];
+  const rgb = [1,3,5].map(i => parseInt(hex.slice(i,i+2),16));
+  const lum = c => { const s = c.map(v => { v/=255; return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4); }); return 0.2126*s[0]+0.7152*s[1]+0.0722*s[2]; };
+  const bgL = lum(bg);
+  const ratio = c => { const a=lum(c), hi=Math.max(a,bgL), lo=Math.min(a,bgL); return (hi+0.05)/(lo+0.05); };
+  let out = rgb;
+  for (let m=0; m<=1.001 && ratio(out)<4.5; m+=0.04) out = rgb.map(v => Math.round(v+(255-v)*m));
+  return "#"+out.map(v=>v.toString(16).padStart(2,"0")).join("");
+}
+
+const TIERS = {
+  earn:     { label:"TREEHOWZ",     css:"var(--accent-green)"  },
+  spend:    { label:"THE LOVE SHACK",    css:"var(--accent-warm)"   },
+  graduate: { label:"THE ECOSYSTEM",     css:"var(--accent-violet)" }
+};
+
+// ══ Facet data ══════════════════════════════════════════════════════
+const FACETS = [
+ {
+  "n": 1,
+  "tier": "earn",
+  "name": "Campfire Circles",
+  "sub": "A SEAT HELD BEFORE A STORY",
+  "status": "tbd",
+  "desc": "Up to eight people gather round a fire with Fangz Shui at its side, and nothing is asked at the door. The need is proven; the product has not yet met a teen.",
+  "context": "Fit signal: Circles still meeting at week eight, and a change on a short loneliness scale."
+ },
+ {
+  "n": 2,
+  "tier": "earn",
+  "name": "Dharma Den",
+  "sub": "THE INWARD ROOM",
+  "status": "placeholder",
+  "desc": "A personal sanctuary of eight octants, the inward room after the fire. Designed, not yet built, and it opens at Season 02.",
+  "context": "Fit signal not yet set. Guides: the Spirit Animals, a class, with the individuals undefined."
+ },
+ {
+  "n": 3,
+  "tier": "earn",
+  "name": "BRaiNERY",
+  "sub": "ALWAYS FREE",
+  "status": "tbd",
+  "desc": "The alternative-education hub, free for every teen and never a spend option. The framework is built; no teen has yet sat a course.",
+  "context": "Fit signal: resonance in Rachel's Circle, and an institution that asks for a second month."
+ },
+ {
+  "n": 4,
+  "tier": "earn",
+  "name": "Workshop",
+  "sub": "THE PRACTICAL MYSTIC",
+  "status": "placeholder",
+  "desc": "A space for making things with the hands and the head. Named and not yet examined; we hold no teen design.",
+  "context": "Guide: WhensItDue (Dewey) — undefined."
+ },
+ {
+  "n": 5,
+  "tier": "earn",
+  "name": "CobHouse",
+  "sub": "SUSTAINABLE MAGIC",
+  "status": "placeholder",
+  "desc": "A space the roster gives to sustainable magic. Named, not yet examined, and its relation to a codename needs checking.",
+  "context": "Guide: Magic Marco — undefined."
+ },
+ {
+  "n": 6,
+  "tier": "earn",
+  "name": "Trading Post",
+  "sub": "TWO DOORS, NO SHARED ROOM",
+  "status": "flagged",
+  "desc": "Teen work sold to adults through a rug-keeper who is a persona of GaiA. A two-sided cold start with no legal read yet on file.",
+  "context": "Fit signal: a teen's work finds an adult buyer who comes back. Guide: QuriousCat — defined."
+ },
+ {
+  "n": 7,
+  "tier": "earn",
+  "name": "Surfside Campervan",
+  "sub": "ROLE TO BE CONFIRMED",
+  "status": "placeholder",
+  "desc": "A camper van on the beach, whose role in TreeHowz is yet to be confirmed. Named and unexamined.",
+  "context": "Guide: Pristine Kristy — undefined."
+ },
+ {
+  "n": 8,
+  "tier": "earn",
+  "name": "Hacienda",
+  "sub": "COMMUNITY WISDOM",
+  "status": "placeholder",
+  "desc": "The elders' house at the band's close, a space of community wisdom. Proposed as the door towards graduation, and unconfirmed.",
+  "context": "Guide: ZenZen — undefined."
+ },
+ {
+  "n": 9,
+  "tier": "spend",
+  "name": "YoGazebo",
+  "sub": "THE WEDGE, FIRST TESTED",
+  "status": "tbd",
+  "desc": "Where a yoga practitioner brings their own followers to a Guru that speaks for them. The wedge of the whole plan, tested first where we have a live beta.",
+  "context": "Fit signal: a practitioner recruiting other practitioners unprompted by day ninety. Guide: Yogi Yoyo — undefined."
+ },
+ {
+  "n": 10,
+  "tier": "spend",
+  "name": "SweatDeck",
+  "sub": "ONE SPACE, TWO VERTICALS",
+  "status": "flagged",
+  "desc": "Strength and movement, hosting both Fitness and Pilates and Somatic Movement. The widest market in the plan, and the weakest mapping.",
+  "context": "Guides: Brazen Stathan and Chilled Dill — undefined."
+ },
+ {
+  "n": 11,
+  "tier": "spend",
+  "name": "Wylde Maloka",
+  "sub": "STILLNESS AND BREATH",
+  "status": "tbd",
+  "desc": "Meditation, mindfulness and breathwork in one space. Strong fit with what an AI can do well, and a scope still to be written down.",
+  "context": "Guide: Merry Sunbeam — undefined."
+ },
+ {
+  "n": 12,
+  "tier": "spend",
+  "name": "Galley",
+  "sub": "NUTRITION AND HEALTH COACHING",
+  "status": "tbd",
+  "desc": "Licensed dietitians and certified coaches, twinned. A strong market where the scope line must come before any claim.",
+  "context": "Guide: Wholesome Flo — undefined."
+ },
+ {
+  "n": 13,
+  "tier": "spend",
+  "name": "BeachBar",
+  "sub": "HANDS-ON, AT A DISTANCE",
+  "status": "flagged",
+  "desc": "Massage, bodywork and acupressure: the hands-on modality least suited to a digital twin. Its host is a working assumption.",
+  "context": "Guide: DeBrus (working assumption) — undefined."
+ },
+ {
+  "n": 14,
+  "tier": "spend",
+  "name": "Backyard",
+  "sub": "TRADITIONAL WISDOM",
+  "status": "placeholder",
+  "desc": "Herbal medicine: Western herbalism, Chinese medicine, Ayurveda and naturopathy. Named, not yet examined, and the scope line comes first.",
+  "context": "Guide: Herbal Gale — undefined."
+ },
+ {
+  "n": 15,
+  "tier": "spend",
+  "name": "FirePit",
+  "sub": "MAKING AS HEALING",
+  "status": "placeholder",
+  "desc": "Creative therapy and expressive arts, at the edge where art and the spiritual meet. Named, not yet examined.",
+  "context": "Guide: Magnifique Veronique — undefined."
+ },
+ {
+  "n": 16,
+  "tier": "spend",
+  "name": "BedShroom",
+  "sub": "SLEEP AND RECOVERY",
+  "status": "flagged",
+  "desc": "Sleep science, recovery and nervous-system regulation. It awaits a real practitioner, and its roster host belongs to a different field.",
+  "context": "Guide: host open."
+ },
+ {
+  "n": 17,
+  "tier": "graduate",
+  "name": "Thumb Rebellion Mini-App",
+  "sub": "THE FAR BANK OF THE BRIDGE",
+  "status": "tbd",
+  "desc": "The Telegram mini-app where followers cross from a practitioner's own channel, and where Season 01 opens. Targeted for the second week of January 2027.",
+  "context": "Fit signal: a follower back in week four with rewards switched off. Guide: Thumb Lama — defined."
+ },
+ {
+  "n": 18,
+  "tier": "graduate",
+  "name": "Good Vybe Gurus",
+  "sub": "SUPPLY CARRIES DEMAND",
+  "status": "tbd",
+  "desc": "The AI-Twins of our practitioners. A twin answers four pains a practitioner feels every month, and the plan stands or falls on whether they let it.",
+  "context": "Fit signal: the practitioner treats the twin as an extension of their practice, and tells a peer."
+ },
+ {
+  "n": 19,
+  "tier": "graduate",
+  "name": "Good Vybes Reward Points",
+  "sub": "WHERE TWO ECONOMIES MEET",
+  "status": "tbd",
+  "desc": "The rewards programme and the treasury under it. Rewards bootstrap the first visit; the fit is the fourth week. Stashi the Skwyrl keeps the keys.",
+  "context": "Fit signal: members still returning with the rewards switched off. Guide: Stashi — defined for key-keeping."
+ },
+ {
+  "n": 20,
+  "tier": "graduate",
+  "name": "The Good Vybes App",
+  "sub": "THE SCREEN TIMER AND THE MARKETPLACE",
+  "status": "placeholder",
+  "desc": "The native app that holds the Screen Timer and the GVG Directory's marketplace surface. Activation is targeted for around March 2027.",
+  "context": "Guide: Fangz Shui — defined. First mode of the Mobility Edition runs here."
+ },
+ {
+  "n": 21,
+  "tier": "graduate",
+  "name": "The ThumbPIN Network",
+  "sub": "ONE RAIL, THREE USES",
+  "status": "placeholder",
+  "desc": "The peer network that carries DeFer, ThumbMe and WalkyTalky. Free voice notes in return for lending a device. Nothing has yet met a user.",
+  "context": "Fit signal: enough devices toggle in to carry the free voice notes."
+ },
+ {
+  "n": 22,
+  "tier": "graduate",
+  "name": "The iNFT Collections",
+  "sub": "A FOUNDING MEMBERSHIP",
+  "status": "flagged",
+  "desc": "Intelligent NFTs: a fixed-supply founding membership with access, a voice in community norms and a bonded agent. Adults only, and no securities read yet.",
+  "context": "Fit signal: holders use what the key unlocks."
+ },
+ {
+  "n": 23,
+  "tier": "graduate",
+  "name": "The Fangz Shui Plushie",
+  "sub": "THE DEVELOPMENT TOY",
+  "status": "placeholder",
+  "desc": "A GaiA-powered plush fox for young children, thinking on the toy itself. The user is a young child and the buyer a parent, so it sits outside TreeHowz's age band.",
+  "context": "Guide: Fangz Shui — defined. A licence to toy makers is the commercial route."
+ },
+ {
+  "n": 24,
+  "tier": "graduate",
+  "name": "The Wylde Riviera and Beach Shacks",
+  "sub": "THE BEACHFRONT",
+  "status": "placeholder",
+  "desc": "The ecosystem's destination: a free, GenAI-powered Beach Shack for every member, from Season 03. The Den developed to its fullest. Nothing is built, and teens enter only as graduates.",
+  "context": "Guide: undefined. Fit signal: residents who draw returning visitors, rewards off."
+ }
+];
+
+const STATUS_LABEL = { canon:"CANON", draft:"DRAFT COVENANT", locked:"LOCKED", tbd:"TBD", placeholder:"PLACEHOLDER", flagged:"FLAGGED" };
+const STATUS_HINT = {
+  canon:"CANON — AS IN THE CONCEPT NOTE",
+  draft:"DRAFT COVENANT — FULL TEXT DRAFTED, AWAITING COUNSEL",
+  locked:"LOCKED — FULLY RESOLVED",
+  tbd:"MECHANISM TO BE DEFINED",
+  placeholder:"PLACEHOLDER — NEEDS FULL DEVELOPMENT",
+  flagged:"FLAGGED — SEE NOTE BELOW"
+};
+
+// ══ Active surface — one panel/card lit at a time ═══════════════════
+const SURFACES = ".facet-panel, .facet-item";
+function setActiveSurface(el) {
+  document.querySelectorAll(SURFACES).forEach(s => { if (s !== el) s.classList.remove("active"); });
+  if (el) el.classList.add("active");
+}
+
+function tintVars(hex, el) {
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  const set = (k,a) => el.style.setProperty(k, `rgba(${r},${g},${b},${a})`);
+  set("--t1",0.92); set("--t2",0.46); set("--t3",0.18); set("--t4",0.07);
+}
+function paintCardTints() {
+  document.querySelectorAll(".facet-item[data-n]").forEach(el => {
+    const n = parseInt(el.getAttribute("data-n"),10);
+    const c = FACET_COLOURS[n];
+    if (c) { el.style.setProperty("--fc", c); el.style.setProperty("--fc-text", textTone(c)); tintVars(c, el); }
+  });
+}
+
+// ══ Helpers ══════════════════════════════════════════════════════
+const pad = n => String(n).padStart(2,"0");
+const clampNum = (v,a,b) => Math.max(a, Math.min(b,v));
+
+// ══ Three.js — the 24-facet diamond ══════════════════════════════
+const wrap = document.getElementById("canvas-wrap");
+const tip = document.getElementById("tip");
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+let camZ = 7.9;
+camera.position.set(0, -0.04, camZ);
+
+const renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setClearColor(0x000000, 0);
+wrap.appendChild(renderer.domElement);
+
+scene.add(new THREE.AmbientLight(0x8890aa, 0.42));
+const dl = new THREE.DirectionalLight(0xffffff, 0.55); dl.position.set(5,8,6); scene.add(dl);
+const pv = new THREE.PointLight(0x4ae88a, 0.55, 40); pv.position.set(-7,2,5); scene.add(pv);
+const pw = new THREE.PointLight(0xe8a44a, 0.5, 40); pw.position.set(6,-5,4); scene.add(pw);
+const orbitLight = new THREE.PointLight(0xffffff, 0.22, 30); orbitLight.position.set(5,0,5); scene.add(orbitLight);
+
+const R = 1.72, BH = 0.52, P = 1.55;
+const upper = [], lower = [];
+for (let i=0; i<8; i++){
+  const a = (i/8)*Math.PI*2 + Math.PI/8;
+  upper.push(new THREE.Vector3(Math.cos(a)*R, BH, -Math.sin(a)*R));
+  lower.push(new THREE.Vector3(Math.cos(a)*R, -BH, -Math.sin(a)*R));
+}
+const apexTop = new THREE.Vector3(0, BH+P, 0);
+const apexBot = new THREE.Vector3(0, -BH-P, 0);
+
+const diamond = new THREE.Group();
+const meshByN = {};
+const facetMeshes = [];
+
+function triGeom(points) {
+  const tri = points.length === 3 ? points : [points[0],points[1],points[2],points[0],points[2],points[3]];
+  const pos = new Float32Array(tri.length*3);
+  tri.forEach((p,i) => { pos[i*3]=p.x; pos[i*3+1]=p.y; pos[i*3+2]=p.z; });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(pos,3));
+  g.computeVertexNormals();
+  return g;
+}
+function buildFacet(points, facet) {
+  const geom = triGeom(points);
+  const own = hexInt(FACET_COLOURS[facet.n]);
+  const mat = new THREE.MeshPhongMaterial({
+    color:own, emissive:own, emissiveIntensity:0.12, flatShading:true,
+    transparent:false, opacity:1, side:THREE.DoubleSide, shininess:80, specular:0x333344, depthWrite:true
+  });
+  const mesh = new THREE.Mesh(geom, mat);
+  mesh.userData.facet = facet;
+  diamond.add(mesh);
+  meshByN[facet.n] = mesh;
+  facetMeshes.push(mesh);
+}
+FACETS.forEach(f => {
+  if (f.n <= 8) { const i=f.n-1, j=(i+1)%8; buildFacet([apexTop, upper[i], upper[j]], f); }
+  else if (f.n <= 16) { const i=(f.n-2)%8, j=(i+1)%8; buildFacet([upper[i], upper[j], lower[j], lower[i]], f); }
+  else { const i=(f.n-11)%8, j=(i+1)%8; buildFacet([apexBot, lower[j], lower[i]], f); }
+});
+// ══ Engraved facet numbers — flush on each facet, read upright from the front ══
+function facetPoints(n) {
+  if (n <= 8) { const i=n-1, j=(i+1)%8; return [apexTop, upper[i], upper[j]]; }
+  if (n <= 16) { const i=(n-2)%8, j=(i+1)%8; return [upper[i], upper[j], lower[j], lower[i]]; }
+  const i=(n-11)%8, j=(i+1)%8; return [apexBot, lower[j], lower[i]];
+}
+function drawEngraving(ctx, text, hex) {
+  const S = 256;
+  ctx.clearRect(0,0,S,S);
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.font = '500 124px "JetBrains Mono", monospace';
+  const x = S/2, y = S/2 + 6;
+  const rgb = [1,3,5].map(i => parseInt(hex.slice(i,i+2),16));
+  const deep = rgb.map(v => Math.round(v*0.62));
+  ctx.fillStyle = "rgba(255,255,255,0.16)"; ctx.fillText(text, x+2, y+2);                       // faint lit lip
+  ctx.fillStyle = "rgba("+deep[0]+","+deep[1]+","+deep[2]+",0.55)"; ctx.fillText(text, x, y);   // the cut: a deeper tone of the facet
+}
+const engravings = [];
+facetMeshes.forEach(mesh => {
+  const f = mesh.userData.facet;
+  const pts = facetPoints(f.n);
+  const c = new THREE.Vector3(); pts.forEach(p => c.add(p)); c.divideScalar(pts.length);
+  const nrm = new THREE.Vector3().subVectors(pts[1], pts[0]).cross(new THREE.Vector3().subVectors(pts[2], pts[0])).normalize();
+  if (nrm.dot(c) < 0) nrm.negate();
+  const up = new THREE.Vector3(0,1,0).addScaledVector(nrm, -nrm.y).normalize();
+  const right = new THREE.Vector3().crossVectors(up, nrm).normalize();
+  const cv = document.createElement("canvas"); cv.width = cv.height = 256;
+  const ctx = cv.getContext("2d");
+  const tex = new THREE.CanvasTexture(cv);
+  drawEngraving(ctx, pad(f.n), FACET_COLOURS[f.n]); tex.needsUpdate = true;
+  const size = f.n >= 9 && f.n <= 16 ? 0.74 : 0.62;
+  const mat = new THREE.MeshBasicMaterial({ map:tex, transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2 });
+  const lab = new THREE.Mesh(new THREE.PlaneGeometry(size, size), mat);
+  lab.position.copy(c).addScaledVector(nrm, 0.012);
+  lab.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(right, up, nrm));
+  diamond.add(lab);
+  mesh.userData.label = lab;
+  engravings.push({ ctx, tex, text: pad(f.n), hex: FACET_COLOURS[f.n] });
+});
+if (document.fonts && document.fonts.load) {
+  document.fonts.load('500 124px "JetBrains Mono"').then(() => { engravings.forEach(e => { drawEngraving(e.ctx, e.text, e.hex); e.tex.needsUpdate = true; }); }).catch(() => {});
+}
+
+diamond.rotation.x = 0.28;
+diamond.rotation.y = -Math.PI*3/4;   // opens on facet 01, with 02, 03 running to its right
+scene.add(diamond);
+
+let targetRotX = 0.28, targetRotY = -Math.PI*3/4;
+let autoSpin = !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+const IDLE_BEFORE_SPIN = 2600;
+let tierView = null;
+
+const ray = new THREE.Raycaster();
+const mouse = new THREE.Vector2();
+let hovered = null, selected = null;
+let lastInteract = 0, dragMoved = 0, wasPinch = false, lastPinch = 0;
+const pointers = new Map();
+
+function baseEmissive() { return 0.12; }
+function applyState(mesh) {
+  if (!mesh) return;
+  const f = mesh.userData.facet;
+  let em = baseEmissive();
+  const focus = hovered || selected;
+  if (tierView && f.tier !== tierView) em = 0.02;
+  if (mesh === selected) em = 0.40;
+  else if (mesh === hovered) em = 0.28;
+  else if (focus) em = 0.05;
+  mesh.material.emissiveIntensity = em;
+  if (mesh.userData.label) mesh.userData.label.material.opacity = (tierView && f.tier !== tierView) ? 0.25 : 1;
+}
+function refreshAll() { facetMeshes.forEach(applyState); }
+
+function raycastAt(cx, cy) {
+  const r = renderer.domElement.getBoundingClientRect();
+  mouse.x = ((cx-r.left)/r.width)*2-1;
+  mouse.y = -((cy-r.top)/r.height)*2+1;
+  ray.setFromCamera(mouse, camera);
+  const hits = ray.intersectObjects(facetMeshes, false);
+  return hits.length ? hits[0].object : null;
+}
+function setHover(mesh, cx, cy) {
+  if (hovered !== mesh) { hovered = mesh; refreshAll(); }
+  if (mesh) {
+    const f = mesh.userData.facet;
+    const r = wrap.getBoundingClientRect();
+    tip.textContent = pad(f.n) + " · " + f.name;
+    tip.style.borderColor = FACET_COLOURS[f.n];
+    tip.style.color = textTone(FACET_COLOURS[f.n], [0x0a,0x0b,0x0f]);
+    tip.style.left = clampNum(cx - r.left + 14, 8, r.width - 160) + "px";
+    tip.style.top = clampNum(cy - r.top + 14, 8, r.height - 40) + "px";
+    tip.style.opacity = 1;
+    wrap.style.cursor = "pointer";
+  } else {
+    tip.style.opacity = 0;
+    wrap.style.cursor = "grab";
+  }
+}
+
+function renderPanel(f) {
+  const tier = TIERS[f.tier];
+  const fc = FACET_COLOURS[f.n];
+  const panel = document.getElementById("facet-panel");
+  panel.style.setProperty("--fc", fc);
+  panel.style.setProperty("--fc-text", textTone(fc));
+  tintVars(fc, panel);
+  document.getElementById("fp-eyebrow").innerHTML = '<span style="color:'+textTone(fc)+'">FACET '+pad(f.n)+' · '+tier.label+'</span>';
+  document.getElementById("fp-title").textContent = f.name;
+  document.getElementById("fp-sub").textContent = f.sub;
+  document.getElementById("fp-desc").textContent = f.desc;
+  const ctx = document.getElementById("fp-context");
+  if (f.context) { ctx.innerHTML = f.context; ctx.style.display = "block"; } else { ctx.style.display = "none"; }
+  document.getElementById("fp-action").innerHTML =
+    '<span class="fp-btn primary" id="fp-open">READ THE FACET ↗</span>'
+    
+    + '<span class="fp-btn ghost" id="fp-jump">FIND IN LIST ↓</span>';
+  document.getElementById("fp-hint").textContent = "";
+  document.getElementById("fp-open").onclick = (e) => { e.stopPropagation(); openDrawer(f.n); };
+  document.getElementById("fp-jump").onclick = (e) => { e.stopPropagation(); jumpToCard(f.n); };
+}
+function selectMesh(mesh) {
+  selected = mesh;
+  refreshAll();
+  if (mesh) renderPanel(mesh.userData.facet);
+}
+function handleTap(cx, cy) {
+  const mesh = raycastAt(cx, cy);
+  if (!mesh) return;
+  if (mesh === selected) jumpToCard(mesh.userData.facet.n);
+  else selectMesh(mesh);
+}
+function scrollWithNavOffset(el) {
+  const nav = document.querySelector(".tab-nav");
+  // The nav sticks at env(safe-area-inset-top), so what it covers is that inset plus its own height.
+  const navTop = nav ? (parseFloat(getComputedStyle(nav).top) || 0) : 0;
+  const navCover = nav ? navTop + nav.offsetHeight : 0;
+  // Sections and cards slide up into place as they reveal; measure where the target will END UP, not where it is mid-slide.
+  let slide = 0;
+  try {
+    for (let e = el; e && e !== document.body; e = e.parentElement) {
+      const tr = getComputedStyle(e).transform;
+      if (tr && tr !== "none") slide += new DOMMatrix(tr).m42;
+    }
+  } catch (err) {}
+  const top = el.getBoundingClientRect().top - slide + window.pageYOffset - navCover - 12;
+  window.scrollTo({ top: Math.max(0, top), behavior:"smooth" });
+}
+function focusFacet(n) {
+  const mesh = meshByN[n];
+  if (mesh) { selectMesh(mesh); faceFacet(n); }
+  const card = document.querySelector('.facet-item[data-n="'+n+'"]');
+  if (!card) { scrollWithNavOffset(document.getElementById("s-diamond")); return; }
+  scrollWithNavOffset(card);
+  setActiveSurface(card);
+  card.classList.remove("flash");
+  void card.offsetWidth;
+  card.classList.add("flash");
+}
+function jumpToCard(n) { focusFacet(n); }
+window.jumpToSection = function(id) {
+  const el = document.getElementById(id);
+  if (el) scrollWithNavOffset(el);
+};
+
+const el = renderer.domElement;
+el.addEventListener("pointerdown", e => {
+  el.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, { x:e.clientX, y:e.clientY });
+  dragMoved = 0;
+  lastInteract = performance.now();
+  if (pointers.size === 2) {
+    wasPinch = true;
+    const p = [...pointers.values()];
+    lastPinch = Math.hypot(p[0].x-p[1].x, p[0].y-p[1].y);
+  }
+});
+el.addEventListener("pointermove", e => {
+  if (pointers.has(e.pointerId)) {
+    const p = pointers.get(e.pointerId);
+    const dx = e.clientX - p.x, dy = e.clientY - p.y;
+    p.x = e.clientX; p.y = e.clientY;
+    lastInteract = performance.now();
+    if (pointers.size === 1) {
+      targetRotY += dx*0.0055;
+      targetRotX = clampNum(targetRotX + dy*0.0035, -1.45, 1.45);
+      dragMoved += Math.abs(dx)+Math.abs(dy);
+    } else if (pointers.size === 2) {
+      const pts = [...pointers.values()];
+      const d = Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y);
+      camZ = clampNum(camZ - (d-lastPinch)*0.012, 5.4, 11.5);
+      lastPinch = d;
+    }
+  } else {
+    setHover(raycastAt(e.clientX, e.clientY), e.clientX, e.clientY);
+  }
+});
+function endPointer(e) {
+  if (!pointers.has(e.pointerId)) return;
+  pointers.delete(e.pointerId);
+  if (pointers.size === 0) {
+    if (!wasPinch && dragMoved < 7) handleTap(e.clientX, e.clientY);
+    wasPinch = false;
+  }
+  lastInteract = performance.now();
+}
+el.addEventListener("pointerup", endPointer);
+el.addEventListener("pointercancel", endPointer);
+el.addEventListener("pointerleave", () => { if (pointers.size===0) setHover(null,0,0); });
+wrap.addEventListener("wheel", e => {
+  e.preventDefault();
+  camZ = clampNum(camZ + e.deltaY*0.004, 5.4, 11.5);
+  lastInteract = performance.now();
+}, { passive:false });
+
+window.setView = function(view, btn) {
+  document.querySelectorAll('.ctrl-btn[data-view]').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  lastInteract = performance.now();
+  switch (view) {
+    case 'earn':     tierView='earn';     targetRotX=0.62; camZ=7.1; break;
+    case 'spend':    tierView='spend';    targetRotX=0.02; camZ=8.1; break;
+    case 'graduate': tierView='graduate'; targetRotX=-0.62; camZ=7.1; break;
+    default:          tierView=null;       targetRotX=0.28; camZ=7.9;
+  }
+  refreshAll();
+};
+function faceFacet(n) {
+  const i = n<=8 ? n-1 : n<=16 ? (n-2)%8 : (n-11)%8;
+  const centre = (i/8)*Math.PI*2 + Math.PI/8 + Math.PI/8;
+  let want = -centre - Math.PI/2;
+  const turns = Math.round((targetRotY - want) / (Math.PI*2));
+  targetRotY = want + turns*Math.PI*2;
+  targetRotX = n<=8 ? 0.52 : n<=16 ? 0.06 : -0.52;
+  lastInteract = performance.now();
+}
+window.toggleSpin = function(btn) {
+  autoSpin = !autoSpin;
+  btn.classList.toggle('active', autoSpin);
+  if (autoSpin) lastInteract = performance.now() - IDLE_BEFORE_SPIN;
+};
+
+function fit() {
+  const w = wrap.clientWidth, h = wrap.clientHeight;
+  renderer.setSize(w, h);
+  camera.aspect = w/h;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener("resize", fit);
+fit();
+
+function animate(t) {
+  requestAnimationFrame(animate);
+  if (autoSpin && pointers.size===0 && performance.now()-lastInteract > IDLE_BEFORE_SPIN) targetRotY -= 0.0028;
+  diamond.rotation.x += (targetRotX - diamond.rotation.x)*0.09;
+  diamond.rotation.y += (targetRotY - diamond.rotation.y)*0.09;
+  diamond.position.y = Math.sin(t*0.0006)*0.05;
+  camera.position.z += (camZ - camera.position.z)*0.15;
+  const ot = t*0.0004;
+  orbitLight.position.set(Math.cos(ot)*5, Math.sin(ot*0.6)*3, Math.sin(ot)*5);
+  renderer.render(scene, camera);
+}
+requestAnimationFrame(animate);
+
+
+// ══ Drawer content (parsed from the drawer-content .md) ═══════════
+const DRAWER = {"P": {"title": "What this diamond is", "meta": "PREAMBLE · FROM THE COVER", "md": "## What this diamond is\nThe Product Market Fit diamond judges the whole Maloka plan against one question: **where have real people shown real fit, where do we only hypothesise it, and what test would settle each question?** It holds three tiers of eight product spaces, one per facet. The first tier is TreeHowz (formerly the Treehouse), where the user is a teen and the buyer is a guardian, a school or a foundation. The second is the Love Shack, where the user is an adult who follows a practitioner. The third is the ecosystem of products that both estates stand on, closing on the Wylde Riviera, the destination where the plan's making arrives.\n\nEvery facet names its **user**, its **buyer** and its **rung** on the fit ladder: practitioner fit, then follower fit, then institutional fit. The wedge is the wellness practitioner with an existing audience, because supply carries demand. For TreeHowz the buyer is not the user, so its fit is proved last, behind a guardian's gate.\n\nWe are bootstrapped and pre-revenue, so **no facet is locked on fit.** A facet would be locked only where real people had shown real fit. Each facet carries one of four states, shown in its header line: **TBD** (fit is hypothesised, with a named test), **PLACEHOLDER** (the space is named and not yet examined), **FLAGGED** (a known weak link in the fit) and, in future, **LOCKED**. Campfire Circles is the only space with a full diamond of its own behind it, and most other spaces are at an earlier stage. The diamond does not let the volume of material on one space inflate its standing against another.\n\n## What ships\nThis diamond documents things that ship or are shipping. The public mini-app v0.5 is targeted for the second week of January 2027, opening Season 01, a four-month proof of concept. The Campfire Circles demo programme is under way. The GVG Directory v1.0 follows around late February 2027, and native-app activation around March 2027. TreeHowz and the Dharma Dens open at Season 02. Spaces further out are marked as such.\n\n## House rules for reading it\nA good Vybe Guru is always an AI-Twin, and a WIP (wellness influencer practitioner) and their Guru are two distinct entities. A generic member is *they*; Emma, our fictional user, is *she*. A teen receives and exchanges, sees Vybes only, and meets no financial vocabulary before graduation at eighteen. Safety is written as the highest benchmark we are setting, with each fence named and what it catches. A guide is called **defined** when we can write from a settled character, and **undefined** when only a roster name exists; the roster is a reconstruction and has not been confirmed as canon.\n\n*Rough cut. Rates and numbers are proposals unless a facet says they are locked.*"}, "1": {"title": "Campfire Circles", "meta": "TREEHOWZ · CAMPFIRE CIRCLES · FACET 01 · TBD", "md": "> **Status — TBD.** Fit is hypothesised, with a named test. Nobody outside the team has yet used a Circle.\n\n## Mechanics\nA Campfire seats a Circle of up to eight: a Host and seven guests. A member is at eight fires in total, in whatever mix of hosting and guesting they choose. **Fangz Shui**, a fox and a persona of GaiA, is the guide at every fire, and takes *he*. Seats come by invitation or application, with a wait-list when a fire is full, and there are no drop-ins. A guest sees only the fire to which they were invited. A full fire is an open question: *why don't you light your own?*\n\n- **Guide.** Fangz Shui — defined.\n- **User.** A teen of 13 to 17.\n- **Buyer.** A guardian, a school or a foundation.\n- **Job to be done.** Belong somewhere small enough to be known, without performing for it.\n- **Rung.** Three, institutional fit, tested first at rung two with adults: the Friends' Circles, and a cohort of 18-year-olds standing in for the TreeHowz audience.\n- **Fit signal.** The share of Circles still meeting at week eight, and the change on a short loneliness scale, with a kill criterion agreed before the evidence arrives.\n- **Evidence so far.** The need is strong in the public record on loneliness. The product is untried: the demo programme (the Friends' Circles, Rachel's Circle, the Founding GVG Council sitting) is the first evidence layer, and nothing is shown externally until three clean practice runs at full size.\n- **Riskiest assumption.** That belonging carries retention. Nothing is received for minutes, messages, streaks or invitations, so if belonging does not hold a Circle together, Circles fade by week four.\n- **Dependencies.** The Campfire fork, now in the CTO's hands; the Campfires Doxa; age assurance; Fangz Shui.\n- **Who governs it.** The TreeHowz Doxa v2.1.1 sets the constitution, and its Subsidiarity Principle leaves a Circle's own norms to the Circle, with Council defaults beneath them. The Campfires Doxa, the constitution for the fires themselves, is being written; until it lands, this line says so.\n- **Money side.** The Moonmaker Fund, our project fund, backs Campfire collab projects. In the Season 01 pilot, adult and teen Campfires run side by side, and the fund gives catalytic grants only. Teens receive grants and never repay; teen grants route through the TreeHowz Foundation, and the two cohorts stay fully separate. A second fit signal follows: a funded Circle ships the thing it named. The fund's stages, its teen tithe and every rate remain proposals until counsel has read them.\n- **Season 01.** Teen Campfires run during Season 01 as a limited teen pilot on the Campfire fork, before TreeHowz opens at Season 02. Its limits are set before launch (see the open questions).\n\n## Worked Example\n*An illustration of how fit would be read, not evidence.* A practitioner with a following lights a Friends' Circle for seven people they already know. Fangz Shui opens the first evening, and nobody is asked for an introduction; one guest only listens. Each session ends with a closing round. Before week one, everyone completes a short loneliness scale, and the bar for success is written down: a share of Circles still meeting at week eight, and a shift on the scale. At week eight the Circle either still meets or it does not, the scale is taken again, and the result is set against the bar that was fixed in advance. Only then does the same test run with the 18-year-old cohort, and later with teens.\n\n## Edge Cases & Open Questions\n- **The Season 01 teen pilot.** Cohort size, the guardian-consent route and the age-assurance method are to be set *before Season 01*.\n- **Measuring loneliness in teens.** The instrument, the research partner and the ethics route are open. Teen measurement waits for the guardian-consent design.\n- **Cold start.** Each Circle is its own cold start. A Host with an audience arrives with seven people; a teen Host has no such audience, so teen Circles depend on invitation, including through institutions.\n- **The kill criterion.** The number is open, and it is agreed before the evidence arrives, never after.\n- **Help lighting a first fire.** Fangz offers to help a member light their first fire from the bio summary they give on joining, or from the opt-in Discovery Chat.\n\n## Rationale\nThe first fit question for a belonging product is whether people stay. We measure staying and belonging, not time spent. Safeguarding slows growth: age assurance, a mandatory guide and no drop-ins all add friction, and we accept the cost, because Circles are the platform's one collaborative space and the first thing a guardian asks about.\n\n## Safeguarding Notes\nWe are setting the highest safety benchmark for creative collaboration, and each fence is separate. **Age assurance** at the door catches adults posing as teens. **A mandatory guide**, with Fangz Shui at every fire, *accompanied, not monitored*, catches unattended rooms. **No drop-ins and invitation-only seats** catch strangers. **Village fencing** means a guest sees only the fire to which they were invited. **One-to-one messaging** exists only as a two-seat Campfire with Fangz auto-seated, so there is no private room. **The Emma Constraint** keeps a young person's data and sessions from leaking onto a public network, as a build-time property. Teen and adult Campfires stay fully separate. Every Guru at a fire is layered on GaiA, under the LOVEval protocol's Eight Laws of AI and the Proof-of-Love audit.\n\n## NB\nThe need is proven. Whether anyone stays is the thing we are about to find out."}, "2": {"title": "Dharma Den", "meta": "TREEHOWZ · DHARMA DEN · FACET 02 · PLACEHOLDER", "md": "> **Status — PLACEHOLDER.** Named and designed in outline. No teen has used it, and it opens at Season 02.\n\n## Mechanics\nThe Dharma Den is a teen's own sanctuary, built of eight octants: Reflection Corner, Creation Station, Sonic Haven, Wisdom Corner, Emotion Transmutation Zone, Bridge Space, Embodiment Zone and Higher Self Haven. It is distinct from the Thumb Rebellion's Dojo Den. **NorthStar** is the full vision, built on a games engine; **ShootingStar** is the launch-scoped version. Adult Love Shack members have their own Dens too. A teen's guide remembers what helps, including how they have been feeling, in the teen's own vault, under their key and control.\n\n- **Guide.** The Spirit Animals — class named; individual animals undefined. A decision in October brought the Spirit Animals forward, with Stashi the Skwyrl as custodian of the Good Vybes wallet.\n- **User.** A teen of 13 to 17.\n- **Buyer.** A guardian, a school or a foundation.\n- **Job to be done.** Reflect and make, privately, then take something out into the world.\n- **Rung.** Three, institutional fit.\n- **Fit signal.** A proposal: a teen returns to their Den by choice in week four with rewards switched off; and, for the money side, a Den project ships and finds a buyer. Both wait for Season 02.\n- **Evidence so far.** None. No teen has used a Den.\n- **Riskiest assumption.** That a teen will reflect at length without being paid for the time, and that the reflection is real and not performed.\n- **Dependencies.** Season 02; the ShootingStar build; the TreeHowz Doxa's Data Policy; the Spirit Animals; Stashi's key-keeping.\n- **Who governs it.** The TreeHowz Doxa v2.1.1 and its Data Policy govern what the guide remembers. Under the Doxa's four-layer data stack the vault sits on the personal layer, and data moves up the stack only with consent and never down. The Digital Sabbath protocol applies. No teen's data is shared until graduation; at eighteen, sharing is opt-in only, and rewarded.\n- **Money side.** Beyond its first mission of inspiring and rewarding self-actualisation, the Den is a kind of solopreneur incubator. The Moonmaker Fund cannot appear in the Season 01 pilot, because Dens open at Season 02. From Season 02 the fund backs a project, never a person, and teens receive grants and never repay.\n\n## Worked Example\nWithheld until the space is built. *Intent:* Emma, fifteen, enters her Den in the first weeks of Season 02. She completes a reflection cycle in one octant, and what is rewarded is the finishing of the cycle, never what she wrote. Her guide knows what helped last month because she said yes to its remembering. A bad week, she asks it to forget, and it does.\n\n## Edge Cases & Open Questions\n- Rewarding reflection risks performed reflection. The signal is completion of the cycle, never its content.\n- Which individual Spirit Animals exist, and how they relate to the Wylde Hippies, is undefined.\n- The compute a creative Den uses must be capped for teens unless adult revenue can carry it.\n- How a Den's creations cross to the Trading Post (facet 06) at the teen door.\n- The *before Season 02* gate: the ShootingStar scope, and the Data Policy as read by counsel.\n\n## Rationale\nThe fire is where a teen belongs; the Den is where they find out who they are. A fit diamond has to ask whether the second room is wanted at all, and we cannot ask it until the Den exists. We keep the facet to say plainly that it is designed, unbuilt and untested.\n\n## Safeguarding Notes\nA teen's vault sits under their own key, and **Stashi's five-place scheme** means a lost passphrase is recoverable without anyone, Maloka included, holding unilateral access. **The Data Policy** catches any route by which teen data could be shared before eighteen. **Bridge Mode** hands a crisis to human support. **The Emma Constraint** keeps Den sessions off any public network. Teens meet no adult human inside a Den.\n\n## NB\nThe room is designed and the door is not yet open. Season 02 is when we learn whether teens want to go inside."}, "3": {"title": "BRaiNERY", "meta": "TREEHOWZ · BRaiNERY · FACET 03 · TBD", "md": "> **Status — TBD.** Fit is hypothesised, with a named test. The curriculum exists; the evidence does not.\n\n## Mechanics\nBRaiNERY is the alternative-education hub, carrying the Honeycomb curriculum. Its 24 course frameworks, spread across a mixed track, a girls' track and a boys' track, comprise 11 that summarise courses already built and 13 that propose new ones. A parallel adult BRaiNERY lives in the Love Shack with more advanced courses; the Good Vybe Tutors, AI-Tutors each twinned from a different human educator, are common to both estates, so what differs is the curriculum and not the teaching corps. BRaiNERY is always free to a teen and is never a spend option.\n\n- **Guide.** Lola Showgrrl — undefined (the roster names the BRaiNERY's librarian and matchmaker).\n- **User.** A teen of 13 to 17.\n- **Buyer.** A school, a foundation or a guardian; the school or foundation is the strongest.\n- **Job to be done.** Learn something real, in a space that does not harvest attention.\n- **Rung.** Three, with the school or foundation as the strongest buyer.\n- **Fit signal.** Resonance with the 18-year-old cohort in Rachel's Circle, on tone and content; and an institution that asks for a second month after a pilot.\n- **Evidence so far.** None from teens. A one-month pilot through teachers, proposed to a national education ministry, would be the first institutional test.\n- **Riskiest assumption.** That institutions will adopt a free, constitutionally governed hub whose guide is an AI-Tutor.\n- **Dependencies.** The Tutors roster; Season 02 (the *Log in your Noggin* campaign launches BRaiNERY with the TreeHowz); the TreeHowz Doxa.\n- **Who governs it.** The TreeHowz Doxa's agency principle: every response must strengthen a teen's capability and never replace it, measured on a five-point Agency Spectrum. BRaiNERY's always-free promise is a constitutional line, not a pricing choice.\n\n## Worked Example\nWithheld until a teen has used it. *Intent:* a teen enrols on a course, takes a seat and receives a credit for doing so, and later a larger one for finishing. The curriculum was free throughout, and nothing about their access could be taken away.\n\n## Edge Cases & Open Questions\n- Which courses enter the first pilot, and whether a school sets the order or the teen does.\n- How an AI-Tutor and a human educator divide the work in a classroom pilot.\n- The Girls' and Boys' tracks need a resonance test with real teens; none has been run.\n- Whether a free hub can be a school's chosen tool without a paid support tier.\n\n## Rationale\nEducation is TreeHowz's strongest institutional story, because it is the thing a school and a ministry already know how to buy. If fit appears anywhere in TreeHowz first, it will be here, and a second month asked for by an institution would be the cleanest sign of it.\n\n## Safeguarding Notes\nEvery Tutor is a persona of GaiA under the LOVEval protocol's Eight Laws of AI and the Proof-of-Love audit. **The agency principle** catches dependency, since a Tutor may not do a teen's thinking for them. **The Digital Sabbath** catches over-use. Adult Tutors and teen courses never share a room.\n\n## NB\nThe hub is built to be asked for by schools. We find out in the first pilot whether they ask."}, "4": {"title": "Workshop", "meta": "TREEHOWZ · WORKSHOP · FACET 04 · PLACEHOLDER", "md": "> **Status — PLACEHOLDER.** Named, not yet examined. No teen design is held.\n\n## Mechanics\nThe Workshop is a TreeHowz space whose roster guide is the practical mystic. We hold the name, and nothing else about what a teen does there.\n\n- **Guide.** WhensItDue (Dewey) — undefined.\n- **User.** A teen of 13 to 17.\n- **Buyer.** A guardian, a school or a foundation.\n- **Job to be done.** Not yet defined.\n- **Rung.** Three, institutional fit.\n- **Fit signal.** Not yet set.\n- **Evidence so far.** None.\n- **Riskiest assumption.** That a teen version of the space exists and is wanted.\n- **Dependencies.** The space's design.\n- **Who governs it.** The TreeHowz Doxa v2.1.1 governs every TreeHowz space as the single constitution. No provision specific to this space is known.\n\n## Worked Example\nWithheld until the space is designed.\n\n## Edge Cases & Open Questions\n- What a teen does in the Workshop, and how it differs from the Creation Station in the Den.\n- Whether the space began as a Love Shack space, and what survives the age wall if so.\n- Who the guide is; the roster name is a pointer only.\n\n## Rationale\nIt stays on the stone so the breadth of the plan is visible with its true state: named, and nothing more.\n\n## Safeguarding Notes\nNo teen design exists, and none is assumed. Minors never touch Love Shack content.\n\n## NB\nA name on the plan, and a gap we have chosen to show."}, "5": {"title": "CobHouse", "meta": "TREEHOWZ · COBHOUSE · FACET 05 · PLACEHOLDER", "md": "> **Status — PLACEHOLDER.** Named, not yet examined. No teen design is held.\n\n## Mechanics\nCobHouse is a TreeHowz space whose roster guide is Magic Marco, associated with sustainable magic. Earlier pre-NDA partner materials used CobHouse as a codename, so whether the codename and the space are one thing must be checked before this facet is written.\n\n- **Guide.** Magic Marco — undefined.\n- **User.** A teen of 13 to 17.\n- **Buyer.** A guardian, a school or a foundation.\n- **Job to be done.** Not yet defined.\n- **Rung.** Three, institutional fit.\n- **Fit signal.** Not yet set.\n- **Evidence so far.** None.\n- **Riskiest assumption.** That a teen version of the space exists and is wanted.\n- **Dependencies.** The space's design; the codename check.\n- **Who governs it.** The TreeHowz Doxa v2.1.1 governs every TreeHowz space as the single constitution. No provision specific to this space is known.\n\n## Worked Example\nWithheld until the space is designed.\n\n## Edge Cases & Open Questions\n- Whether CobHouse the codename and CobHouse the space are one thing.\n- How it relates to the ecology thread in the Love Shack's Backyard (facet 14).\n- Who the guide is; the roster name is a pointer only.\n\n## Rationale\nKept on the stone for the same reason as every placeholder: the plan's breadth should be visible with its true state.\n\n## Safeguarding Notes\nNo teen design exists, and none is assumed. Minors never touch Love Shack content.\n\n## NB\nNamed and unexamined, with one question to settle first: which CobHouse is this?"}, "6": {"title": "Trading Post", "meta": "TREEHOWZ · TRADING POST · FACET 06 · FLAGGED", "md": "> **Status — FLAGGED.** A known weak link: the marketplace has two sides to start, and we hold no legal read on minors selling to adults.\n\n## Mechanics\nThe Trading Post is kept by **QuriousCat**, one of the Wylde Hippie family of GaiA-guided custodians, a persona of GaiA with no human behind him. The TreeHowz Corner has **two doors and no shared room**. Through the TreeHowz door, teens consign their work and buy from each other. Through the Love Shack door, adults browse the same rug and buy, and never see a maker, a Den, a name or a profile; only QuriousCat and his stories. TreeHowz is merchant of record on every adult sale, and the teen receives a royalty. Whatever an adult says at the rug reaches the teen only through QuriousCat, in his voice, with no adult identity attached. Curation is the Doxa's and not the market's: there is no bestseller list. A proposed Skills corner, where members offer their own skills free with optional Vybe donations, sits under a single Corner Covenant, in one wording for teens and adults.\n\n- **Guide.** QuriousCat — defined. A teen may deal with him directly, because the safeguarding wall stands between teens and adult humans, not between teens and a persona of GaiA.\n- **User.** A teen maker on one side, an adult buyer on the other.\n- **Buyer.** The adult at the Love Shack door; for the teen side, a guardian.\n- **Job to be done.** Be paid by a stranger for something you made, without becoming a face.\n- **Rung.** Two and three.\n- **Fit signal.** A teen's work finds an adult buyer who comes back.\n- **Evidence so far.** None. The mechanism is decided; no sale has occurred.\n- **Riskiest assumption.** That adult buyers exist before teen makers see sales, and that what a teen makes is good enough to buy.\n- **Dependencies.** Dens and the Creation Station (Season 02); moderation before any listing; the adult constitution, whose text we have not read; the Wider Guardian Consent.\n- **Who governs it.** The TreeHowz Doxa v2.1.1 on the teen's side of the door, and the adult constitution on the buyer's. The Corner Covenant is a proposed disclaimer and not a Doxa section; the Wider Guardian Consent is to carry a clause acknowledging it has been read.\n\n## Worked Example\n*An illustration, not evidence.* Emma builds a small mood-tracking game in her Den and consigns it to QuriousCat. Forty teens buy it through the TreeHowz door; eleven adults buy it through the Love Shack door without learning who made it. QuriousCat tells her that one adult bought it for a daughter who struggles to name her moods. Each sale credits Vybes to her savings. She has made something, strangers have paid for it, and every one of them was a story and not a face.\n\n## Edge Cases & Open Questions\n- **A legal read.** Whether minors may sell to adults through a platform that is merchant of record, in each launch market, is unread.\n- **The creator and platform split**, and whether the platform's share recycles into the Universal Basic Wellness Income pool.\n- **Who owns what a minor makes**, and what happens to listings at graduation.\n- **Whether the adult door's moderation bar is higher** than the teen door's.\n- **Selling beyond the ecosystem** waits for eighteen and the native token.\n\n## Rationale\nThis is the most Wylde thing in the TreeHowz: a teen paid by strangers for something they made, in an economy they helped build. It is flagged because both sides must exist at once, and the one unexamined legal question could end the facet.\n\n## Safeguarding Notes\nTeens receive Vybes only, never money or tokens, until eighteen. **Moderation before listing** catches unsafe content before any teen or adult sees it. **The two-door wall** catches contact: no adult sees a maker, a name or a profile, and no adult message, review, tip or commission reaches a teen except as QuriousCat's voice. **The constitution on each side of the door** keeps his adult-side register off the teen door.\n\n## NB\nA teen's work in a stranger's hands is the strongest fit signal we could ask for, and the hardest to start."}, "7": {"title": "Surfside Campervan", "meta": "TREEHOWZ · SURFSIDE CAMPERVAN · FACET 07 · PLACEHOLDER", "md": "> **Status — PLACEHOLDER.** Named, not yet examined. The space's role is unconfirmed.\n\n## Mechanics\nThe Surfside Campervan is a TreeHowz space whose roster guide is Pristine Kristy. The roster says only that the role is to be confirmed.\n\n- **Guide.** Pristine Kristy — undefined.\n- **User.** A teen of 13 to 17.\n- **Buyer.** A guardian, a school or a foundation.\n- **Job to be done.** Not yet defined.\n- **Rung.** Three, institutional fit.\n- **Fit signal.** Not yet set.\n- **Evidence so far.** None.\n- **Riskiest assumption.** That the space has a job a teen wants done.\n- **Dependencies.** A decision on the space's purpose.\n- **Who governs it.** The TreeHowz Doxa v2.1.1 governs every TreeHowz space as the single constitution. No provision specific to this space is known.\n\n## Worked Example\nWithheld until the space is designed.\n\n## Edge Cases & Open Questions\n- What the van is for, and whether it is a TreeHowz space at all.\n- How a beachside van sits with TreeHowz's place in the Love Shack's atrium.\n- Who the guide is; the roster name is a pointer only.\n\n## Rationale\nKept on the stone so that an unconfirmed role is visible as unconfirmed.\n\n## Safeguarding Notes\nNo teen design exists, and none is assumed. Minors never touch Love Shack content.\n\n## NB\nA van on a beach with no job yet. We would rather show that than invent one."}, "8": {"title": "Hacienda", "meta": "TREEHOWZ · HACIENDA · FACET 08 · PLACEHOLDER", "md": "> **Status — PLACEHOLDER.** Named, not yet examined. Its place as the closing door is a proposal.\n\n## Mechanics\nThe Hacienda is a TreeHowz space whose roster guide is ZenZen, associated with community wisdom. We propose it as the band's closing door, towards graduation at eighteen, and ask for confirmation.\n\n- **Guide.** ZenZen — undefined.\n- **User.** A teen of 13 to 17.\n- **Buyer.** A guardian, a school or a foundation.\n- **Job to be done.** Not yet defined.\n- **Rung.** Three, institutional fit.\n- **Fit signal.** Not yet set.\n- **Evidence so far.** None.\n- **Riskiest assumption.** That the space has a job a teen wants done.\n- **Dependencies.** A decision on what the space is for; the alumni question.\n- **Who governs it.** The TreeHowz Doxa v2.1.1 governs every TreeHowz space as the single constitution. No provision specific to this space is known.\n\n## Worked Example\nWithheld until the space is designed.\n\n## Edge Cases & Open Questions\n- Whether the Hacienda is where the graduation ceremony and the Crossing begin.\n- How a graduate's old Villages are severed at eighteen: a held safeguarding question.\n- Who the guide is; the roster name is a pointer only, and an earlier roster name may be the same character.\n\n## Rationale\nA band about a teen's years should end by pointing at what comes after. We show the Hacienda in that place while we confirm that it belongs there.\n\n## Safeguarding Notes\nNo teen design exists, and none is assumed. At eighteen, crossing is one-way: a graduate has no route back into any teen space, and no teen space has a route to them.\n\n## NB\nThe last room of the TreeHowz points at the Love Shack, and is still to be confirmed."}, "9": {"title": "YoGazebo", "meta": "THE LOVE SHACK · YOGAZEBO · FACET 09 · TBD", "md": "> **Status — TBD.** Fit is hypothesised, with a named test. Two beta practitioners are working with us; that is not yet fit.\n\n## Mechanics\nYoGazebo serves canonical vertical **#01 Yoga**. A practitioner (WIP) is twinned into a Good Vybe Guru: an AI-Twin that serves their followers in their voice and within a scope the practitioner has signed and may amend or revoke. Followers cross from the practitioner's own channel (a mailing list, a closed group, Telegram), because the feed throttles off-platform links and the practitioner's own channel is where trust already lives.\n\n- **Guide.** Yogi Yoyo — undefined (the roster's yoga persona; a later roster note raises a second yoga name that has never been resolved).\n- **User.** An adult who follows a yoga practitioner.\n- **Buyer.** The same adult, subscribing to premium offerings; the practitioner is the customer on the supply side.\n- **Job to be done.** For the practitioner: reach and hold more of their own audience without a content treadmill or a platform tax. For the follower: more of a teacher they already trust.\n- **Rung.** One, practitioner fit.\n- **Fit signal.** A practitioner onboards, brings their own followers, and by day ninety is recruiting other practitioners unprompted.\n- **Evidence so far.** Two beta practitioners are working with us. In the demo programme, a practitioner is cast in each of eight verticals, with the twins live for two. No practitioner outside the team has yet signed.\n- **Riskiest assumption.** That practitioners will let a twin speak for them at all. It is the first of three assumptions, in the order we would test them.\n- **Dependencies.** The ProtoTwin interview and its 30-day window; the twin scope agreement; the 80/20 split of subscription revenue; the mini-app and the Directory (facets 17, 18).\n\n## Worked Example\n*An illustration, not evidence.* Melini, a fictional yoga instructor in her thirties, sits a ProtoTwin interview. Her Guru goes live within the 30-day window. She invites the students she already teaches through her own mailing list. Twelve weeks later, she has told two other teachers, and one has begun the interview. The fit signal is the second sentence of that story, not the first.\n\n## Edge Cases & Open Questions\n- Whether the twin is an extension of a practice or an experiment in the practitioner's mind.\n- Whether followers are the practitioner's real community or only a follower count.\n- What the practitioner may do when a student asks something beyond the signed scope.\n- Where a yoga practitioner's venue-based business and the Guru's online service overlap.\n\n## Rationale\nThe wedge is the practitioner, not the doomscroller: supply is a pain a practitioner feels every month, and a twin answers four of them at once (reach, the rails tax, the content treadmill and the ceiling on one human). That is a fit we can demonstrate in a quarter. We start here because we have a live beta and a vertical whose practitioners have strong communities.\n\n## Safeguarding Notes\nThe practitioner owns their authorship: authorisation does not erase it, and the delegation is mirrored in a signed credential. **The twin scope agreement** catches out-of-scope answers. **LOVEval and the Proof-of-Love audit** check every exchange against the constitution. Adult Guru content never reaches a teen.\n\n## NB\nThe practitioner is the customer who matters first. If they will not lend a twin their voice, nothing downstream follows."}, "10": {"title": "SweatDeck", "meta": "THE LOVE SHACK · SWEATDECK · FACET 10 · FLAGGED", "md": "> **Status — FLAGGED.** A known weak link: two canonical verticals share one space, and the second does not sit easily there.\n\n## Mechanics\nSweatDeck serves **#02 Fitness / PT** and **#06 Pilates & Somatic Movement**. Fitness carries the largest market in the canon and the strongest data-native hook, in step tracking and session logging. Pilates and Somatic Movement is a combined category (Pilates, Feldenkrais, Alexander Technique, Dance/Movement Therapy) whose defining boundary with massage is that the client does the moving and not the practitioner.\n\n- **Guide.** Brazen Stathan and Chilled Dill — undefined (the roster names strength and its counterpart).\n- **User.** An adult who follows a fitness or somatic practitioner.\n- **Buyer.** The same adult; the practitioner is the supply-side customer.\n- **Job to be done.** Train with a practitioner's guidance between sessions.\n- **Rung.** One, practitioner fit.\n- **Fit signal.** As in YoGazebo: a practitioner onboards, brings followers, and recruits peers unprompted by day ninety.\n- **Evidence so far.** The demo casts one practitioner for each of the two verticals; neither is live.\n- **Riskiest assumption.** That one space can host two verticals without diluting either, and that a fitness practitioner's twin is trusted on physical advice.\n- **Dependencies.** The twin scope agreements; a scope line for physical advice; the data hook.\n\n## Worked Example\nWithheld until a practitioner in either vertical has a live twin.\n\n## Edge Cases & Open Questions\n- Whether #06 would sit better in YoGazebo or Wylde Maloka than in a strength space.\n- Where a Guru's guidance stops and a physiotherapist's begins; the tier sequence runs from Gurus to Tutors to Therapists.\n- Which data a Guru may read from a wearable, and with whose consent.\n\n## Rationale\nIt carries the plan's largest market, so we must test it honestly. We flag it because #06's boundary is set by who does the moving, and a strength space is an awkward home for it.\n\n## Safeguarding Notes\nPhysical advice needs a scope line and a hand-off to a human professional where a body is at risk. Wearable data stays with the member, under the Doxa's data rules.\n\n## NB\nThe biggest market in the plan, with the least comfortable mapping. We show both."}, "11": {"title": "Wylde Maloka", "meta": "THE LOVE SHACK · WYLDE MALOKA · FACET 11 · TBD", "md": "> **Status — TBD.** Fit is hypothesised, with a named test. A scope for the demo practitioner's meditation practice is still to be documented.\n\n## Mechanics\nWylde Maloka serves **#03 Meditation / Mindfulness** and **#05 Breathwork**. Meditation sits cleanly with the Reflection Dojo and Spirit Temple octants, and has strong AI compatibility. Breathwork is a fast-growing modality, often combined with yoga, meditation and somatic work.\n\n- **Guide.** Merry Sunbeam — undefined.\n- **User.** An adult who follows a meditation or breathwork practitioner.\n- **Buyer.** The same adult; the practitioner is the supply-side customer.\n- **Job to be done.** Keep a practice going between sessions with a guide in the practitioner's voice.\n- **Rung.** One, practitioner fit.\n- **Fit signal.** As in YoGazebo.\n- **Evidence so far.** The demo casts a practitioner in each vertical; the meditation twin is live, and its scope is still to be documented.\n- **Riskiest assumption.** That a twin can hold a contemplative practice without sliding into companionship.\n- **Dependencies.** The twin scope agreements; the scope for meditation.\n\n## Worked Example\nWithheld until a practitioner in either vertical has a live twin with a signed scope.\n\n## Edge Cases & Open Questions\n- Where a breathwork practice can cause harm, and what the scope must say.\n- How a Guru signals that a student needs a human, and not another guided session.\n- Whether Breathwork belongs here or with Yoga.\n\n## Rationale\nMeditation is the vertical where an AI-Twin is most plausibly good at the job, so a failure here would teach us the most.\n\n## Safeguarding Notes\nA Guru is a guide and never a therapist, and never a companion. A scope line and a hand-off protocol cover breathwork that can cause distress.\n\n## NB\nThe easiest place to show a twin that works, which makes it the most informative place to find out that one does not."}, "12": {"title": "Galley", "meta": "THE LOVE SHACK · GALLEY · FACET 12 · TBD", "md": "> **Status — TBD.** Fit is hypothesised, with a named test. A licensed field makes the scope line a prerequisite.\n\n## Mechanics\nThe Galley serves **#04 Nutrition / Health Coaching**, a mix of licensed dietitians and certified coaches. It is a mix of licensed and certified practitioners.\n\n- **Guide.** Wholesome Flo — undefined.\n- **User.** An adult who follows a nutrition practitioner.\n- **Buyer.** The same adult; the practitioner is the supply-side customer.\n- **Job to be done.** Keep eating well between appointments, with a guide in a trusted practitioner's voice.\n- **Rung.** One, practitioner fit.\n- **Fit signal.** As in YoGazebo.\n- **Evidence so far.** The demo casts a nutrition practitioner; the twin is not yet live.\n- **Riskiest assumption.** That a licensed practitioner will lend a twin their name inside their licence's bounds.\n- **Dependencies.** The scope line and hand-off protocol; the practitioner's licensing jurisdiction.\n\n## Worked Example\nWithheld until a nutrition practitioner has a live twin.\n\n## Edge Cases & Open Questions\n- What a twin may say about a condition, and what it must hand to a human.\n- How licensing differs by jurisdiction, and which launch markets come first.\n- Whether certified coaches and licensed dietitians need different scopes.\n\n## Rationale\nA licensed field is the strictest test of the signed-scope promise. If it holds here, it holds elsewhere.\n\n## Safeguarding Notes\nA Guru gives no diagnosis and no treatment advice. **The scope line** catches clinical claims; **the hand-off** sends a member to a human when a condition is mentioned. Nothing here is offered to a teen.\n\n## NB\nThe place where our scope promise is tested hardest."}, "13": {"title": "BeachBar", "meta": "THE LOVE SHACK · BEACHBAR · FACET 13 · FLAGGED", "md": "> **Status — FLAGGED.** Two known weak links: the modality is hands-on, and the host pairing is an assumption.\n\n## Mechanics\nThe BeachBar serves **#07 Massage, Bodywork & Acupressure**: Western massage, Eastern bodywork (shiatsu, Thai, Tui Na) and acupressure. Acupuncture is excluded for its regulatory complexity. The defining boundary with #06 is that here the practitioner does the touching.\n\n- **Guide.** DeBrus (working assumption) — undefined. The roster describes the BeachBar's host as a storyteller and mixologist, not a bodywork guide.\n- **User.** An adult who follows a bodywork practitioner.\n- **Buyer.** The same adult; the practitioner is the supply-side customer.\n- **Job to be done.** Prepare for, and recover from, hands-on sessions that a twin cannot deliver.\n- **Rung.** One, practitioner fit.\n- **Fit signal.** A bodywork practitioner onboards for what a twin can do around the touch, and tells a peer.\n- **Evidence so far.** None. The demo omits this vertical on purpose, as the modality least suited to twinning.\n- **Riskiest assumption.** That a bodywork practitioner finds a twin useful at all.\n- **Dependencies.** The twin scope agreement; the licensing of massage in each market.\n\n## Worked Example\nWithheld until a practitioner in the vertical has a twin.\n\n## Edge Cases & Open Questions\n- What a twin does for a practitioner whose work is touch: preparation, aftercare, booking, education.\n- Whether the host pairing should change.\n- Which practitioners are licensed, and where.\n\n## Rationale\nIt stays on the stone because a diamond that hid the awkward vertical would not be honest, and because what a twin does *around* the touch might turn out to be the real product.\n\n## Safeguarding Notes\nA Guru never gives hands-on instruction that could cause injury without a human practitioner's scope. Nothing here is offered to a teen.\n\n## NB\nThe hardest modality for a twin, and so a good test of whether a twin is useful at all."}, "14": {"title": "Backyard", "meta": "THE LOVE SHACK · BACKYARD · FACET 14 · PLACEHOLDER", "md": "> **Status — PLACEHOLDER.** Named, not yet examined.\n\n## Mechanics\nThe Backyard serves **#08 Herbal Medicine**: traditional wisdom holders in Western herbalism, TCM, Ayurveda and naturopathy. It needs bespoke onboarding per practitioner.\n\n- **Guide.** Herbal Gale — undefined. The roster describes the guide's focus as gardening and ecology, which is not the vertical.\n- **User.** An adult who follows an herbalist.\n- **Buyer.** The same adult; the practitioner is the supply-side customer.\n- **Job to be done.** Learn a tradition from a practitioner between sessions.\n- **Rung.** One, practitioner fit.\n- **Fit signal.** Not yet set.\n- **Evidence so far.** The demo casts one practitioner; the twin is not yet live.\n- **Riskiest assumption.** That traditional-knowledge practitioners will be comfortable with a twin.\n- **Dependencies.** A scope line; bespoke onboarding.\n\n## Worked Example\nWithheld until a practitioner has a live twin.\n\n## Edge Cases & Open Questions\n- What a Guru may say about a plant and what it must not say about a remedy.\n- Whether the guide's roster focus should change to match the vertical.\n- How traditions that are lineage-transmitted are credited.\n\n## Rationale\nIncluded so that the full ten verticals are on the stone with their real state.\n\n## Safeguarding Notes\nA Guru gives no medicinal guidance without a scope signed by a qualified practitioner. Nothing here is offered to a teen.\n\n## NB\nNamed and waiting for a scope."}, "15": {"title": "FirePit", "meta": "THE LOVE SHACK · FIREPIT · FACET 15 · PLACEHOLDER", "md": "> **Status — PLACEHOLDER.** Named, not yet examined.\n\n## Mechanics\nThe FirePit serves **#09 Creative Therapy & Expressive Arts**: writing, visual arts, music and sound, fibre arts, photography, dance therapy and dramatherapy. It spans both licensed and certified practitioners.\n\n- **Guide.** Magnifique Veronique — undefined (the roster names storytelling and the troubadour's craft).\n- **User.** An adult who follows an expressive-arts practitioner.\n- **Buyer.** The same adult; the practitioner is the supply-side customer.\n- **Job to be done.** Make something with a practitioner's guidance between sessions.\n- **Rung.** One, practitioner fit.\n- **Fit signal.** Not yet set.\n- **Evidence so far.** The demo casts one practitioner; the twin is not yet live.\n- **Riskiest assumption.** That creative practice survives being mediated by a twin.\n- **Dependencies.** The twin scope agreement; a scope line for therapy-adjacent practice.\n\n## Worked Example\nWithheld until a practitioner has a live twin.\n\n## Edge Cases & Open Questions\n- Where creative practice becomes therapy, and which practitioners are licensed to offer it.\n- How a Campfire's collab projects use this space's practitioners.\n- Who the guide is; the roster name is a pointer only.\n\n## Rationale\nIt is the space closest to the Campfires' making, so its fit may show first in what members create together.\n\n## Safeguarding Notes\nA Guru is never a therapist. A hand-off protocol covers distress that arises in expressive work. Nothing here is offered to a teen.\n\n## NB\nThe closest adult space to the fire."}, "16": {"title": "BedShroom", "meta": "THE LOVE SHACK · BEDSHROOM · FACET 16 · FLAGGED", "md": "> **Status — FLAGGED.** A known weak link: no practitioner is yet recruited, and the roster host does not match the vertical.\n\n## Mechanics\nThe BedShroom serves **#10 Sleep & Recovery**: sleep science, recovery protocols and nervous-system regulation, with strong AI compatibility. It spans licensed practitioners (sleep medicine) and certified ones. Canon says it awaits a real practitioner.\n\n- **Guide.** Host open. The roster names Hanah Hi5, a psychedelic-medicine persona, which is not one of the ten verticals.\n- **User.** An adult who follows a sleep or recovery practitioner.\n- **Buyer.** The same adult; the practitioner is the supply-side customer.\n- **Job to be done.** Sleep and recover better, with a guide between sessions.\n- **Rung.** One, practitioner fit.\n- **Fit signal.** Not yet set.\n- **Evidence so far.** None. No practitioner is recruited, and the demo omits this vertical.\n- **Riskiest assumption.** That a qualified practitioner will come, and that a twin can help with sleep without medical overreach.\n- **Dependencies.** A real practitioner; a scope line; a compliance read on any psychedelic-medicine persona before any partner-facing use.\n\n## Worked Example\nWithheld until a practitioner is recruited.\n\n## Edge Cases & Open Questions\n- Who hosts the space, and whether the roster persona should move elsewhere.\n- Where sleep guidance ends and sleep medicine begins.\n- How sleep data is read, and with whose consent.\n\n## Rationale\nIt carries a known mismatch and an unrecruited practitioner, and we say so.\n\n## Safeguarding Notes\nA Guru gives no medical advice. A psychedelic-medicine persona stays out of any partner-facing cut without a compliance read. Nothing here is offered to a teen.\n\n## NB\nA real space with no practitioner and no settled host. That is the honest state."}, "17": {"title": "Thumb Rebellion Mini-App", "meta": "THE ECOSYSTEM · THUMB REBELLION MINI-APP · FACET 17 · TBD", "md": "> **Status — TBD.** Fit is hypothesised, with a named test. Nothing has launched.\n\n## Mechanics\nThe Thumb Rebellion mini-app is the primary acquisition funnel: a Telegram mini-app, so no app-store download. Its keystone guide is **Thumb Lama**, a persona of GaiA. Its training framework is the **Dojo Den**, eight octants with belts from White to Black, and its mechanic is the one that rewards reducing screen time. It is the first home of the **GVG Directory**, which sits here with a cross-reference from facets 18 and 20. The *Dojo to the Mountain* campaign launches first, with Thumb Fu samplers, and effectively opens Season 01. Teens in the mini-app are held behind an age gate: proof of age is required at the point of conversion, and any balance that cannot be proved to belong to an adult is held until the teen turns eighteen. Teens see no token figure.\n\n- **Guide.** Thumb Lama — defined.\n- **User.** A follower who arrives through a practitioner's own channel.\n- **Buyer.** Nobody pays at entry.\n- **Job to be done.** Use a phone less, with something worth picking up in its place.\n- **Rung.** Two, follower fit.\n- **Fit signal.** The follower who arrived for their practitioner is back in week four with rewards switched off. A second number sits beside it: practitioners referred by practitioners.\n- **Evidence so far.** None. The public v0.5 launch is targeted for the second week of January 2027, and Season 01 is a four-month proof of concept.\n- **Riskiest assumption.** That followers cross the bridge. The feed throttles off-platform links, so the first invitation must be personal, from the teacher, in a channel they already use.\n- **Dependencies.** The practitioners' own channels; the Dojo to the Mountain campaign; the age gate; a Directory with enough entries to be a launch surface, since a Directory with a handful of entries is a list.\n\n## Worked Example\n*An illustration, not evidence.* A yoga teacher sends her mailing list a personal note and a link. A follower taps through to the mini-app, meets Thumb Lama and reduces her evening screen time for a week. Rewards bootstrap that first visit. The fit is the fourth week: whether she is back with the rewards off.\n\n## Edge Cases & Open Questions\n- The follower-return number must be measured with rewards off, which is the one build item on which the whole thesis depends.\n- How many Directory entries make it a launch surface rather than a list.\n- How the Thumbverse and the Wylde Hippie estates relate; an older note called them separate universes and the roadmap now links them.\n- The native token's name and chain are open.\n\n## Rationale\nFollowers are the second market on the ladder, tested with a warm audience and never a cold one, which is the only condition under which substitution for the feed has worked. This is where the claim that people reclaim the hours is first tested.\n\n## Safeguarding Notes\n**The age gate** catches minors reaching an adult conversion. Teen balances are held and never converted, and teens see no token figure. Nothing is clawed back: a minor's points roll forward and mature at eighteen.\n\n## NB\nThe front door is where the plan first meets people it did not already know."}, "18": {"title": "Good Vybe Gurus", "meta": "THE ECOSYSTEM · GOOD VYBE GURUS · FACET 18 · TBD", "md": "> **Status — TBD.** Fit is hypothesised, with a named test. Two beta practitioners are working with us.\n\n## Mechanics\nA Good Vybe Guru is the AI-Twin of a real practitioner, a **WIP**. The two are distinct entities. The practitioner sits a ProtoTwin interview, signs a twin scope agreement saying what the Guru may say and which topics are out, and keeps the right to amend or revoke it. The twin goes live within a 30-day window. A subscription paid by an adult for premium Guru offerings is split 80 to the practitioner and 20 to the platform. The Practitioner Guarantee serves practitioners across the ten verticals from day one; the other tiers (educators, then therapists) follow.\n\n- **Guide.** None: the AI-Twins are the guides.\n- **User.** A follower of the practitioner.\n- **Customer.** The practitioner, on the supply side.\n- **Job to be done.** For the practitioner: reach more of their own audience, without paying the algorithm, without the content treadmill, without a ceiling on how many people one human can hold.\n- **Rung.** One, practitioner fit; later one-b, for therapists, entered on the evidence of rung one.\n- **Fit signal.** The practitioner treats the twin as an extension of their practice and not an experiment, and tells a peer.\n- **Evidence so far.** An alpha practitioner is cast in each of eight verticals for the demo programme, with the twins live for two. The Founding GVG Council sitting, where practitioners ratify their twins' scope with the twins present, is planned as a governance artefact.\n- **Riskiest assumption.** The first of three, in test order: that practitioners will let a twin speak for them at all. The second is that the followers who come are the practitioner's real community. The third is that the constitutional split holds trust better than a subsidised zero.\n- **Dependencies.** The ProtoTwin pipeline; the voice stack; the scope agreements; the Directory.\n\n## Worked Example\n*An illustration, not evidence.* Melini reads her twin's scope with it beside her and strikes one topic out. She ratifies the rest. Over the next quarter, the number that matters is the one that is not in her control: whether a peer asks her how she did it.\n\n## Edge Cases & Open Questions\n- Practitioner consent to persona distribution is an open audit finding that must close before launch.\n- What a twin does when a practitioner is unavailable, and who is accountable.\n- How therapists are sequenced behind rung one, with a scope line and a hand-off protocol.\n- The tier names and the split's wording for partner decks.\n\n## Rationale\nSupply is the pain a practitioner feels monthly, and a twin answers four at once. A fit we can demonstrate in a quarter is worth more than a vision of millions of users.\n\n## Safeguarding Notes\n**The twin scope agreement** catches out-of-scope answers. **Authorship stays with the practitioner**: authorisation does not erase it. **Every Guru is layered on GaiA**, under the LOVEval protocol's Eight Laws of AI and the Proof-of-Love audit. In teen Campfires, no separate vetting is needed because Maloka created each Guru and Fangz Shui is at every fire.\n\n## NB\nIf practitioners do not lend a twin their voice, nothing downstream follows. That is the first test."}, "19": {"title": "Good Vybes Reward Points", "meta": "THE ECOSYSTEM · GOOD VYBES REWARD POINTS · FACET 19 · TBD", "md": "> **Status — TBD.** Fit is hypothesised, with a named test. The teen economy has its own diamond; the adult economy does not yet.\n\n## Mechanics\n**WellFi (Wellness Finance)** is Maloka's umbrella for its financial and operating architecture: the rules by which wellness participation earns value, and how that value is accounted for, paid out and governed. Its first workstreams are Accounting, Payment and GVRP. This facet is where those workstreams meet a product. GVRP is programme credit; the native token is the blockchain token. WellFi names the layer, and the product keeps its name.\n\nA teen receives a monthly allowance of Vybes, which we call Universal Basic Wellness Income, and exchanges them at the Trading Post. Vybes cannot be purchased and are never burned. For a teen they are points only until the eighteenth birthday. Guardians have no view of a teen's wallet; the teen may choose to share it, and every guardian is given a plain explanation of how the economy works. Teen rates are locked at the Emma-model proposals; caps, windows and thresholds are ordinary rules. A graduation pot holds the native currency, and a Graduate Reserve funds each cohort's match.\n\n- **Guide.** Stashi the Skwyrl — defined for key-keeping; his treasury duties are undefined.\n- **User.** Every member.\n- **Buyer.** Not sold. Adults pay cash subscriptions for premium Guru offerings.\n- **Job to be done.** Be rewarded for what you make and do offline, never for time spent.\n- **Rung.** Two, follower fit.\n- **Fit signal.** Members still returning in the fourth week with rewards switched off.\n- **Evidence so far.** A complete teen diamond and a points-engine specification. No adult economy diamond. No member has used it.\n- **Riskiest assumption.** That rewarding contribution never slides into rewarding attention.\n- **Dependencies.** The native token's name and chain; counsel; the age gate; the cohort model.\n\n**Where the two economies meet.** TreeHowz economy runs on Vybes and the adult economy on cash. They meet in four places: native tokens are minted to TreeHowz one for one with every adult transaction; when a teen exchanges Vybes for a Guru-supplied item, the practitioner receives the 80 and the platform's 20 is split half to TreeHowz and half to Maloka; the Trading Post's two doors carry adult money to teen makers; and the Graduate Reserve funds the match at eighteen. **The Moonmaker Fund is a fifth**, still a proposal: adult programme proceeds would allocate grant funding for selected teen projects, through the TreeHowz Foundation, as a fixed tithe written in from the start. Vybes are never collateral, and no user data is securitised.\n\n**Stashi the Skwyrl, treasury and stash recovery.** Stashi is a red squirrel, a persona of GaiA, and he keeps the keys. A passphrase is split into five places, and any three rebuild it: the member's own device, a trusted adult they choose, Stashi's own stash, a second device or a printed treasure-map card, and a guardian or school where relevant. It applies to teens and adults alike. Stashi never forgets where each piece lies and can never open the stash alone; recovery restores a member's own access and nothing more. The same scheme guards a teen's vault and their saved and locked Vybes. His wider treasury duties are first sketched as keeper of the TreeHowz Foundation's stash; whether he speaks, and whether he is a mask of GaiA or a resident of her tree, is open.\n\n## Worked Example\n*An illustration, not evidence.* A graduate's first adult month: the Reserve has matched what she saved, and the native token arrives only on her eighteenth birthday by a formula published in advance. Until then she saw only a wallet in Vybes, with guidance on what it means for her future.\n\n## Edge Cases & Open Questions\n- The native token's name (open) and the exchange formula at eighteen.\n- The adult economy diamond, which does not yet exist.\n- Counsel on the S01 countdown and any financial promotion that minors could see, before Season 01.\n- Which Moonmaker structure survives a securities read.\n- Stashi's treasury role beyond recovery.\n\n## Rationale\nThe economy is the plan's nervous system, and the place where a fit claim is easiest to fake. Our test is simple: do members stay when the points stop?\n\n## Safeguarding Notes\nNo cash-out mechanism exists before eighteen: a minor's balance cannot reach a market, by architecture and not by policy. **Stashi's five places** catch the single point of failure in key recovery. **The age gate** catches minors in the S01 conversion. A teen is never offered a token figure.\n\n## NB\nRewards open the door, and only staying shows fit."}, "20": {"title": "The Good Vybes App", "meta": "THE ECOSYSTEM · THE GOOD VYBES APP · FACET 20 · PLACEHOLDER", "md": "> **Status — PLACEHOLDER.** Named and specified in outline. Not yet built.\n\n## Mechanics\nThe Good Vybes app is a native utility app. Its core is the **Screen Timer**: the Thumb Rebellion's screen-time mechanic carried into a native app, where a member chooses the apps they want to cut down on and toggles them in, and the utility reads per-app time for those apps only. It also carries the marketplace surface of the GVG Directory (whose launch home is the mini-app, facet 17) and the toggle-in that joins the ThumbPIN Network (facet 21). Native-app activation is targeted for around March 2027, mid-season, and not the launch.\n\n**Mobility Edition.** The first mode of the SENSai Mobility Edition, SENSai Dryve, runs inside this app: it switches to a voice-first cabin register when a phone connects by Bluetooth, CarPlay or Android Auto. It is at blueprint stage, and Appendix D carries it.\n\n- **Guide.** Fangz Shui — defined.\n- **User.** An adult, and a teen in the TreeHowz.\n- **Buyer.** The adult subscriber.\n- **Job to be done.** See where your time goes and take some of it back.\n- **Rung.** Two, follower fit.\n- **Fit signal.** Adults who install the native app after the mini-app keep it.\n- **Evidence so far.** None.\n- **Riskiest assumption.** That members will move from the mini-app to a native app, when the mini-app asks nothing of them.\n- **Dependencies.** The mini-app (facet 17); the native build; the voice stack.\n\n## Worked Example\nWithheld until the app exists.\n\n## Edge Cases & Open Questions\n- What the app adds that the mini-app does not.\n- Whether a teen's Screen Timer and a teen's TreeHowz use the same install.\n- Whether the Dryve line moves to a facet of its own (the Watch List holds the tripwire).\n\n## Rationale\nThe app is the home of the plan's one mechanic every member understands at once: use the phone less.\n\n## Safeguarding Notes\n**Only time, only reduction.** Through the device's own screen-time permission, the utility reads per-app time for the apps a member chose and nothing else: no content, no messages, no browsing.\n\n## NB\nThe same mechanic as the mini-app, in a more permanent home."}, "21": {"title": "The ThumbPIN Network", "meta": "THE ECOSYSTEM · THE THUMBPIN NETWORK · FACET 21 · PLACEHOLDER", "md": "> **Status — PLACEHOLDER.** Named and specified. Not yet built, and out of scope for the Phase One demo programme.\n\n## Mechanics\nThumbPIN is a decentralised physical infrastructure network: members toggle their devices in as nodes. Three uses ride on it. **DeFer** is decentralised inference (\"Together, AI is Better\"). **ThumbMe** is the peer-to-peer payment network, in the **Dough family**, the WellFi money concept built on ThumbPIN; it settles everyday payments in a stablecoin, while the native token carries the commitment products. **WalkyTalky** (TinCan, TinKan) is asymmetric voice-note messaging, free in return for a device joining the network. WellFi names the layer, and every use keeps its own name.\n\nThe Season 01 launch offer gives every free user who toggles in, through the Good Vybes app, a daily hour of asymmetric voice notes plus the equivalent of an hour of text with their favourite Guru, all rewarded in Good Vybes: no toggle-in, no voice notes, no rewards. Inference runs on the device where the phone can run it, and otherwise is served by a nearby node carrying the user's Guru persona, with Cudo as a backstop for launch load and regional peaks. Teens' devices may be nodes from Season 01; teen messaging remains an unconditional gift, and the Emma Test applies to teens' own traffic. On a node device the GaiA safety harness sits in front of the semantic router and sees the raw prompt first.\n\n- **Guide.** None defined.\n- **User.** A member who toggles in a device.\n- **Buyer.** Infrastructure partners and, later, enterprises that want a private mesh.\n- **Job to be done.** Message and think freely without a central platform's cost or gaze.\n- **Rung.** Beside the ladder: the ladder does not ask whether a network works.\n- **Fit signal.** Enough devices toggle in, many members with more than one, to carry the free voice notes, so that TinKan's asynchronous voice notes make no demand on central compute.\n- **Evidence so far.** None; the network has not run.\n- **Riskiest assumption.** That the multi-device capacity premise holds: many users will toggle in a phone, a tablet and a laptop.\n- **Dependencies.** The Emma Constraint gate; the harness on node devices; the Good Vybes app; Cudo for backstop.\n\n## Worked Example\nWithheld until a node has run.\n\n## Edge Cases & Open Questions\n- Whether voice notes for free users on weaker phones are affordable at scale.\n- How the Emma Test shows up for teens' own traffic on a public mesh.\n- Whether ThumbMe's stablecoin lane can reach a yen partner.\n- The native token's name.\n\n## Rationale\nThe rail is where cost, privacy and reach meet, and where the claim that infrastructure can be owned by the people it serves is first tested.\n\n## Safeguarding Notes\n**The Emma Constraint** (public-mesh isolation as a build-time property) keeps a young person's data and sessions off any public network. **Harness upstream of the router** catches unsafe prompts before they are classified. **Sender-side attestation** means the network is the allowlist. Guardian visibility on TinKan is opt-in and visible to the teen.\n\n## NB\nOne rail, three uses, and a premise about spare devices we are yet to test."}, "22": {"title": "The iNFT Collections", "meta": "THE ECOSYSTEM · THE INFT COLLECTIONS · FACET 22 · FLAGGED", "md": "> **Status — FLAGGED.** A known weak link: no securities read exists, and the number of collections is open.\n\n## Mechanics\nThe 2026 positioning is one collection of **10,000 Rebel Thumb iNFTs**, a limited, non-dilutable founding membership in a growing utility network. Its value is framed as scarcity meeting expanding utility, and never as a share of revenue, which would risk securities treatment. The layers are tiered access, governance weight that steers community norms and not corporate strategy, and a bond with a personalised agent (a ThumBot) that attunes through use. No claim of appreciation or return is made in this diamond.\n\n- **Guide.** None defined.\n- **User and buyer.** An adult holder.\n- **Job to be done.** Hold a place at the table, and a voice in norms.\n- **Rung.** Beside the ladder.\n- **Fit signal.** Holders use the access, the voice and the agent the key unlocks.\n- **Evidence so far.** None.\n- **Riskiest assumption.** That the utility is real enough to hold a holder without a promise of return.\n- **Dependencies.** A securities read; GVRP; the ThumBot's design.\n\n## Worked Example\nWithheld until the first drop is scoped.\n\n## Edge Cases & Open Questions\n- The number of collections: one in the 2026 positioning, and an earlier note names four. A spirit-animal collection for early adopters was also floated.\n- How a holder's governance weight relates to the Doxa.\n- A securities read and a financial-promotion read, in each launch market.\n\n## Rationale\nIt is the plan's founding stake. We flag it so that no reader mistakes a membership for an investment.\n\n## Safeguarding Notes\nAdults only. No iNFT is offered to, or visible on, any teen surface.\n\n## NB\nA key, not a share. The law will have a say in how we describe it."}, "23": {"title": "The Fangz Shui Plushie", "meta": "THE ECOSYSTEM · THE FANGZ SHUI PLUSHIE · FACET 23 · PLACEHOLDER", "md": "> **Status — PLACEHOLDER.** A concept with a first technical plan. No prototype exists.\n\n## Mechanics\nThe Fangz Shui plushie is a GaiA-powered development toy with on-device constitutional inference. The route is an FPGA prototype first, then a custom chip on a mature foundry node. The commercial model licenses a combined package to toy makers: the chip design, the Doxa governance stack and a persona SDK. Fangz Shui is the hero and proof of concept; a Spirit Animal Guide range, each a new persona layer on the same silicon, is the franchise extension. SENSai remains the name of the toy line's operating system, and Fangz Shui the character on it.\n\n- **Guide.** Fangz Shui — defined.\n- **User.** A young child.\n- **Buyer.** A parent; the licensee is a toy maker.\n- **Job to be done.** Give a child a guide that helps them grow, without a screen.\n- **Rung.** Beside the ladder.\n- **Fit signal.** A toy maker will license the package, or parents will buy the toy.\n- **Evidence so far.** None. No prototype exists.\n- **Riskiest assumption.** That a toy maker will license an unproven safety stack.\n- **Dependencies.** The chip design; the licensing model; a children's privacy read.\n\n## Worked Example\nWithheld until a prototype exists.\n\n## Edge Cases & Open Questions\n- Children's-privacy law in each market, since the user is a young child.\n- Who funds the silicon, and whether a manufacturing partner would see it as wellness or as edge-AI volume.\n- How the Spirit Animal range relates to the Dharma Den's Spirit Animals.\n\n## Rationale\nIt carries the guide into a screen-free room and shows that the constitutional stack can sit on a toy.\n\n## Safeguarding Notes\nInference stays on the toy. **The Doxa stack ships with the chip**, so a licensee cannot take the silicon without the governance. A child's data must not leave the device.\n\n## NB\nThe same fox, in a young child's arms. The proof is a toy maker's yes."}, "24": {"title": "The Wylde Riviera and Beach Shacks", "meta": "THE ECOSYSTEM · THE WYLDE RIVIERA · FACET 24 · PLACEHOLDER", "md": "> **Status — PLACEHOLDER.** Defined in outline. Nothing is built.\n\n## Mechanics\nThe Wylde Riviera is Maloka's metaverse layer, built on the Wylde Superchain. Its homes are **Beach Shacks**: virtual social housing, in which every member is offered a free, unique, GenAI-powered 3D property, with no premium tier and no gatekeeping. A Beach Shack is the Dharma Den developed to its fullest, where the resident builds a community of followers, customers, suppliers and collaborators around their own creative vision. Each Shack becomes its own micro-economy, and the content flows into WellTube, Maloka's planned platform for video, music, games and other experiences. Beach Shacks are planned for Season 03 and fold into the Moonmaker Fund then. TreeHowz sits in the atrium of the Love Shack, which stands on this beach.\n\n- **Guide.** Undefined.\n- **User.** A member who creates.\n- **Buyer.** Nobody at entry. The fund and the Charter Partners stand behind it.\n- **Job to be done.** Build a home, and make a living, around something you love.\n- **Rung.** Beside the ladder; follower fit once residents draw followers.\n- **Fit signal.** A proposal for after Season 02: of residents offered a Shack, the share who build something that draws returning visitors with rewards switched off.\n- **Evidence so far.** None. The Den it develops opens at Season 02.\n- **Riskiest assumption.** That creators will bring an audience to a virtual place.\n- **Dependencies.** The Dens (Season 02); the Wylde Superchain; WellTube; GenAI tooling; the Moonmaker Fund; the age wall.\n- **Teen access.** Graduates only, for now. A teen does not enter the Riviera. The Crossing at eighteen is the door in, and we can reopen the question after Season 02.\n- **Who governs it.** The GVRP Doxa governs the economy; the Doxa for this space is not yet written. The TreeHowz Doxa applies to no teen here, because no teen enters.\n- **Money side.** From Season 03 the Moonmaker Fund backs Shack projects and never residents; the Shack itself is always free and never used as security. Earnings from Shack projects would join the adult pool, so the share flowing to teen grants grows as the Riviera grows. That is a proposal.\n\n## Worked Example\nWithheld until a Shack is built. *Intent:* a member, free to claim a Shack, makes a place around a practice they love, and visitors return to it by choice.\n\n## Edge Cases & Open Questions\n- Which token and chain carry the Riviera: the Wylde Superchain's own token, or the native token the rest of the plan uses.\n- Whether a Shack can be owned, or only occupied; earlier notes imagined NFT-based ownership, and the current line is free for every member.\n- Who the guide of the Riviera is.\n- Whether the free tier's cost can be carried without a premium tier.\n- Whether and how teens ever enter, after Season 02.\n\n## Rationale\nThe beachfront is where the plan arrives: a Den's work, a Campfire's output and a graduate's journey all come to it. A diamond about fit must show the destination and say plainly that no one has been there.\n\n## Safeguarding Notes\n**The age wall** catches minors: the Riviera is for graduates and adults, and no teen space has a route to it. **The Crossing is one-way**: a graduate cannot return to a teen space. **Moderation** applies to every Shack's public content. We hold no design for adult-to-adult contact here.\n\n## NB\nThe destination is clear, and the road to it is not built. That is exactly what the stone should say."}, "A": {"title": "The Fit Ladder, and the Trust Layer Under It", "meta": "APPENDIX A · HELD OFF THE STONE", "md": "## The ladder\nThe ladder has three rungs, proved in sequence, each carrying the next.\n\n| Rung | What fit looks like | Facets |\n|---|---|---|\n| One · Practitioner fit | A practitioner onboards, brings their own followers, and by day ninety is recruiting other practitioners unprompted. The test is whether they treat the twin as an extension of their practice and tell a peer. | 09, 10, 11, 12, 13, 14, 15, 16, 18 |\n| One-b · Therapist fit | Therapists enter on the evidence of rung one, with a scope line and a hand-off protocol, and the first place a Proof-of-Love trail meets a regulator. | later; no facet |\n| Two · Follower fit | The follower who came for their practitioner keeps returning without being paid for it. Rewards bootstrap the first visit; the fit is the fourth week. | 17, 19, 20; 06 and 24 in part |\n| Three · Institutional fit | The TreeHowz, where the buyer is a guardian, school or foundation, and not the teen. Rungs one and two do not prove it: the population changes, the consent model changes and the regulator changes. | 01 to 08 |\n\n**Beside the ladder.** Facets 21 to 24 ask a question the ladder does not. Facet 21 asks about *infrastructure fit*: do enough devices join the network? Facet 22 asks about *collector fit*: does a holder use what the key opens? Facet 23 asks about *parent and licensee fit*: will a toy maker license it? Facet 24 asks about *destination fit*: will creators bring an audience to a virtual place?\n\n**The two numbers.** Practitioner-referred practitioners, and follower week-four return with rewards switched off.\n\n## The trust layer: Doxa\nThe first question a guardian, a school or a foundation asks is *who governs this, and how?* This section answers it in layers, and says what is still to be built.\n\n**The family.** The **TreeHowz Doxa** (formerly the Treehouse Doxa; v2.1.1) governs what the teen platform and its AI may do, and teen data. The **GVRP Doxa** (v1.2) governs the economy and anchors the ten verticals as its Appendix I. The **Campfires Doxa**, to be written, will govern the fires. The **TreeHowz Doxa v3, the Apple Edition**, is a brief for what the TreeHowz Doxa could become with a founding charter partner. A **Moonmaker Way Doxa** is proposed. Some exist as text, some as briefs, and some only as intent.\n\n**How the governing works.** The TreeHowz Doxa sets a **Constitutional Floor** that no vote, tradition or preference can override. Its principal hierarchy puts a **Teen Council** above the individual and the operator. Its **Subsidiarity Principle** defaults every decision to the most local level able to make it: the individual, the Circle of eight, a regional council and a global council. A **Glass Box** rule bars opaque optimisation for engagement. A **quarterly adversarial testing mandate** pays independent researchers to break it, and publishes the results. **Bridge Mode** hands a crisis to human support. Data moves up a four-layer stack, personal to circle to platform to anchor, and never down. Beside it stand the **LOVEval protocol's Eight Laws of AI**, which define what a wellness AI must protect, and the **Proof-of-Love audit**, which tests behaviour against the constitution.\n\n**What is still to be built.** The TreeHowz Foundation, the non-profit that produces TreeHowz, is not yet registered: it is intended as a 501(c)(3) in New York once its founding Charter Partners have funded it, while GaiA is developed by Maloka Labs Limited in the United Kingdom. The Doxa text we have read carries its ratification date blank, and we do not know whether a Teen Council has been seated. We have not read the Data Policy or the Campfires Doxa. Each will be filled before any partner sees this appendix."}, "B": {"title": "The Teen and Adult Wall", "meta": "APPENDIX B · HELD OFF THE STONE", "md": "## The rule\nMinors never touch Love Shack content, and no adult human reaches a teen except through a defined, screened channel. A teen sees Vybes only and meets no financial vocabulary before graduation. NFTs never reach a teen surface. Teen and adult Campfires stay fully separate.\n\n## The doors\n- **The Trading Post** has two doors and no shared room. Adults never see a maker; messages reach a teen only as QuriousCat's voice.\n- **BRaiNERY** has two estates and one teaching corps. The Tutors are common; the curriculum differs.\n- **ThumbPIN.** Teens' devices may be nodes from Season 01, and teen messaging is an unconditional gift. The Emma Constraint keeps a young person's data and sessions off any public network.\n- **TreeHowz sits in the atrium of the Love Shack,** on the beach. Nothing in the geography is a route.\n- **The Crossing.** At eighteen, a graduate crosses one way. They have no route back into any teen space, and no teen space has a route to them, except one-to-one messaging with a friend on the attested network, teen-initiated and guardian-visible.\n- **The Riviera.** Graduates only, for now. A teen does not enter.\n\n## Which teen versions exist\n| Space | State of the teen version |\n|---|---|\n| Campfire Circles | Designed. A limited teen pilot runs on the Campfire fork in Season 01. |\n| Dharma Den | Designed in outline. Opens at Season 02. |\n| BRaiNERY | The framework exists; no teen has used a course. |\n| Trading Post | The mechanism is decided; nothing has sold. |\n| Workshop, CobHouse, Surfside Campervan, Hacienda | None. We hold no teen design and assume none. |"}, "C": {"title": "Crosswalk to the Fit and Moat Theses", "meta": "APPENDIX C · HELD OFF THE STONE", "md": "## How to read it\nThe Fit Thesis says where fit appears; the Moat Thesis says why it stays. This diamond follows the Fit Thesis's ladder, its two numbers and its three assumptions, in the order we would test them. The Moat Thesis's seven pillars, in their agreed order, are age verification, the Doxa, portability, the practitioner floor, TreeHowz Foundation matching, the clone question and Proof-of-Love; GaiA has since been given a pillar of her own. The mapping below is a proposal made from the pillar names, and has not been checked against the theses' full text.\n\n| Pillar | Stands under |\n|---|---|\n| Age verification | 01 to 08, and 17 (the age gate) and 24 (the wall) |\n| The Doxa | 01 to 08, and Appendix A |\n| Portability | 02 (the vault) and 18 (a twin's memory), proposed |\n| The practitioner floor | 09 to 16 and 18, and 19 (the 80 and the 20) |\n| TreeHowz Foundation matching | 19, and 06 |\n| The clone question | 18 |\n| Proof-of-Love | 01, 06 and 18 |\n| GaiA | every guide: 01, 17, 19, 20, 23 |\n\n**Where the theses disagree.** The Fit Thesis sequences therapists as rung one-b, after practitioners, while the Moat Thesis once named therapists at launch. A later ruling settled it: the Practitioner Guarantee serves practitioners across the ten verticals from day one, and the other tiers follow. This diamond follows that ruling."}, "D": {"title": "The Horizon", "meta": "APPENDIX D · HELD OFF THE STONE", "md": "## SENSai Mobility Edition, with Fangz Shui at the wheel\nGaiA Cabin Intelligence in motion. **SENSai Dryve** is the first mode and runs inside the Good Vybes app: when a phone connects by Bluetooth, CarPlay or Android Auto, it switches to a voice-first, cabin-optimised register. No automotive partnership and no new hardware are needed for the proof of concept. Its siblings are **Stryde** (walking and running), **Ryde** (cycling), **Glyde** (public transport), **Flyte** (air) and **Rynse** (water). It is at blueprint stage. A feasibility read on the detection layer, a cabin simulation in the RoBox sandbox, and a view on whether a wellness layer in a car changes a partner conversation, are all still to come. It is a mode of facet 20 more than a product of its own, and the Watch List holds the tripwire for promoting it to a facet.\n\n## MalokaOS (Operating Soul)\nConcept stage, and nothing more. It began as an evaluation of the open-source Omarchy Linux distribution as a base, with voice-first control, a guided internet feed called Hosepipe, and editions for teens, parents and practitioners. In October the teen edition, TreeHouseOS, was decided as an upstream contribution and partnership with the Omarchy Kids base, with MalokaOS as the soul layer, and not a fork. Whether GaiA or MaloKlaw is the safety harness is unsettled. No facet cites it.\n\n## Rebel Tokens\nA brainstorm: Good Vybes matched one for one with a token used on the ThumbPIN Network for extra turns on DeFer, TinKan, ThumbMe and WellTube hosting. Nothing is decided, and no facet cites it."}, "E": {"title": "The Watch List", "meta": "APPENDIX E · HELD OFF THE STONE", "md": "## Tripwires\n| # | Tripwire | What it would change | Watcher |\n|---|---|---|---|\n| W1 | The first real fit evidence arrives: the Friends' Circles' week-eight result, or the first practitioner-referred practitioner | A TBD facet earns a locked status, with the evidence stated | The Skunkworks Dept., with Dinda for the demo programme |\n| W2 | The Season 01 teen Campfire pilot reports | Facet 01's teen evidence, and the guardian-consent route | The Skunkworks Dept. and Maksim |\n| W3 | Dharma Dens open at Season 02 and the first Den projects ship | Facet 02's fit signal; the opening of facet 24's earliest test | The Skunkworks Dept. |\n| W4 | Dryve is scoped into the native-app build (around March 2027) | The Mobility Edition earns a facet at the next polish | Yasmin and Aldo |\n| W5 | The TreeHowz Foundation registers, or the first Charter Partner signs | The *who governs this* answer in Appendix A | Julio |\n| W6 | The Campfires Doxa, the TreeHowz Doxa v2.1.1 or the GVRP Doxa v1.2 text reaches this diamond | Appendix A and the *who governs it* line of every TreeHowz facet | The Skunkworks Dept. |\n| W7 | Counsel reads the Moonmaker Fund's structure | The money-side lines in facets 01, 02, 19 and 24 | Rob (Chief WellFi Architect) and Charlie |\n| W8 | The first teen devices toggle in as ThumbPIN nodes, which is permitted from Season 01 | Facet 21's evidence, and the wall in Appendix B | Maksim and Talha |\n| W9 | The native token's name and chain are chosen, or the Superchain's token is settled | Facets 19, 21 and 24 | Talha |\n| W10 | The Wylde Hippie roster is confirmed as canon, or a character bible appears | Every guide cell: undefined becomes defined, or stays | Wisnu |\n| W11 | A large platform ships a personal agent or a wellness metaverse | We read it as validation that the direction is wanted, record what it shows about demand, and treat its lead as the bar we aim to clear; it changes no facet's status | The Skunkworks Dept. |\n| W12 | The TreeHouseOS spec reaches a build, or the Omarchy Kids contribution is accepted | MalokaOS moves from the horizon towards the stone | Maksim |\n| W13 | A compliance read on the BedShroom's host | Facet 16's flag is lifted, narrowed or kept | Charlie |\n| W14 | A Teen Council is seated | Appendix A's governing answer gains its first named body | Julio |\n| W15 | Season 02 results are in | Whether teens enter the Riviera, and facet 24's fit test | The Skunkworks Dept. |"}};
+
+function mdInline(t){
+  t = t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  t = t.replace(/`([^`]+)`/g,"<code>$1</code>");
+  t = t.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  t = t.replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>");
+  t = t.replace(/\*([^*]+)\*/g,"<em>$1</em>");
+  return t;
+}
+function mdToHtml(md){
+  const lines = md.split("\n");
+  let out = [], card = null, list = null, listType = null, para = [], notice = [], table = [];
+  const flushPara = () => { if (para.length){ (card||out).push("<p>"+mdInline(para.join(" "))+"</p>"); para=[]; } };
+  const flushList = () => { if (list){ (card||out).push("<"+listType+">"+list.map(l=>"<li>"+mdInline(l)+"</li>").join("")+"</"+listType+">"); list=null; listType=null; } };
+  const flushNotice = () => { if (notice.length){ out.push('<div class="md-notice">'+mdInline(notice.join(" "))+'</div>'); notice=[]; } };
+  const flushTable = () => {
+    if (!table.length) return;
+    const rows = table.filter(r => !/^\|\s*-/.test(r)).map(r => r.replace(/^\||\|$/g,"").split("|").map(c=>c.trim()));
+    let html = "<table><thead><tr>"+rows[0].map(c=>"<th>"+mdInline(c)+"</th>").join("")+"</tr></thead><tbody>";
+    rows.slice(1).forEach(r => { html += "<tr>"+r.map(c=>"<td>"+mdInline(c)+"</td>").join("")+"</tr>"; });
+    html += "</tbody></table>";
+    (card||out).push(html); table=[];
+  };
+  const closeCard = () => { flushPara(); flushList(); flushTable(); if (card){ out.push('<div class="md-card">'+card.join("")+'</div>'); card=null; } };
+  for (let raw of lines){
+    const ln = raw.replace(/\s+$/,"");
+    if (/^## /.test(ln)) { closeCard(); flushNotice(); card=["<h2>"+mdInline(ln.slice(3))+"</h2>"]; continue; }
+    if (/^> ?/.test(ln)) { flushPara(); flushList(); notice.push(ln.replace(/^> ?/,"")); continue; }
+    if (/^---+$/.test(ln)) { flushPara(); flushList(); continue; }
+    if (/^\|/.test(ln)) { flushPara(); flushList(); table.push(ln); continue; }
+    if (/^- /.test(ln)) { flushPara(); flushTable(); if (listType!=="ul"){ flushList(); list=[]; listType="ul"; } list.push(ln.slice(2)); continue; }
+    if (/^\d+\. /.test(ln)) { flushPara(); flushTable(); if (listType!=="ol"){ flushList(); list=[]; listType="ol"; } list.push(ln.replace(/^\d+\. /,"")); continue; }
+    if (ln.trim()==="") { flushPara(); flushList(); flushTable(); flushNotice(); continue; }
+    if (/^  /.test(ln) && list) { list[list.length-1] += " "+ln.trim(); continue; }
+    para.push(ln);
+  }
+  closeCard(); flushNotice();
+  return out.join("");
+}
+
+window.openDrawer = function(key){
+  const d = DRAWER[String(key)];
+  if (!d) return;
+  const isFacet = /^\d+$/.test(String(key));
+  const fc = isFacet ? FACET_COLOURS[parseInt(key,10)] : (key==="P" ? "#4ac8e8" : key==="A" ? "#4ac8e8" : key==="B" ? "#e86a5c" : key==="D" ? "#e8a44a" : key==="E" ? "#5cc98a" : "#8a6ae8");
+  const dr = document.getElementById("drawer");
+  dr.style.setProperty("--fc", fc);
+  dr.style.setProperty("--fc-text", textTone(fc, [0x0a,0x0b,0x0f]));
+  tintVars(fc, dr);
+  const eyebrow = isFacet ? ("FACET "+pad(parseInt(key,10))+" · "+TIERS[FACETS[parseInt(key,10)-1].tier].label) : (key==="P" ? "PREAMBLE · FROM THE COVER" : "APPENDIX "+key+" · HELD OFF THE STONE");
+  document.getElementById("dr-eyebrow").textContent = eyebrow;
+  document.getElementById("dr-title").textContent = d.title;
+  document.getElementById("dr-meta").textContent = d.meta;
+  document.getElementById("dr-body").innerHTML = mdToHtml(d.md);
+  document.getElementById("dr-body").scrollTop = 0;
+  dr.classList.add("open"); dr.setAttribute("aria-hidden","false");
+  document.getElementById("drawer-backdrop").classList.add("open");
+  document.body.style.overflow = "hidden";
+};
+window.closeDrawer = function(){
+  const dr = document.getElementById("drawer");
+  dr.classList.remove("open"); dr.setAttribute("aria-hidden","true");
+  document.getElementById("drawer-backdrop").classList.remove("open");
+  document.body.style.overflow = "";
+};
+document.addEventListener("keydown", e => { if (e.key==="Escape") closeDrawer(); });
+
+// ══ Ledger render ════════════════════════════════════════════════
+function chipFor(f) { return ''; }
+function renderTier(tierKey, gridId) {
+  const grid = document.getElementById(gridId);
+  grid.innerHTML = FACETS.filter(f => f.tier===tierKey).map(f =>
+    '<div class="facet-item t-'+tierKey+(f.status==='flagged'?' is-flagged':'')+'" data-n="'+f.n+'" style="--fc:'+FACET_COLOURS[f.n]+'">'+
+      '<div class="facet-num '+(f.status==='flagged'?'coral':(tierKey==='earn'?'green':tierKey==='spend'?'warm':'violet'))+'">'+pad(f.n)+'</div>'+
+      '<div class="facet-body">'+
+        '<div class="facet-top"><span class="facet-name">'+f.name+'</span>'+chipFor(f)+'</div>'+
+        '<div class="facet-sub">'+f.sub+'</div>'+
+        '<div class="facet-desc">'+f.desc+'</div>'+
+        (f.context ? '<div class="facet-context">'+f.context+'</div>' : '')+
+        '<span class="read-more" data-open="'+f.n+'">Read the facet ↗</span>'+
+      '</div>'+
+    '</div>'
+  ).join("");
+  grid.querySelectorAll(".read-more").forEach(rm => {
+    rm.addEventListener("click", e => { e.stopPropagation(); openDrawer(rm.getAttribute("data-open")); });
+  });
+  grid.querySelectorAll(".facet-item").forEach(item => {
+    item.addEventListener("click", () => {
+      const n = parseInt(item.getAttribute("data-n"),10);
+      const mesh = meshByN[n];
+      if (mesh) selectMesh(mesh);
+      faceFacet(n);
+      setActiveSurface(item);
+      scrollWithNavOffset(document.getElementById("s-diamond"));
+    });
+  });
+}
+renderTier("earn", "grid-earn");
+renderTier("spend", "grid-spend");
+renderTier("graduate", "grid-graduate");
+paintCardTints();
+
+// ══ Scroll reveal + nav spy ══════════════════════════════════════
+(function () {
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const sections = Array.from(document.querySelectorAll(".guide-section"));
+  const cards = Array.from(document.querySelectorAll(".facet-item"));
+  if (reduced) { sections.forEach(s=>s.classList.add("revealed")); cards.forEach(c=>c.classList.add("dealt")); return; }
+  const TRIGGER = 0.86;
+  let ticking = false;
+  function inView(elm) { const r=elm.getBoundingClientRect(); const vh=window.innerHeight||document.documentElement.clientHeight; return r.top<vh*TRIGGER && r.bottom>0; }
+  function sweep() {
+    ticking = false;
+    sections.forEach(sec => {
+      if (sec.classList.contains("revealed") || !inView(sec)) return;
+      sec.classList.add("revealed");
+      const own = Array.from(sec.querySelectorAll(".facet-item"));
+      own.forEach((c,i) => setTimeout(()=>c.classList.add("dealt"), 120+i*60));
+    });
+    cards.forEach(c => { if (!c.classList.contains("dealt") && inView(c)) c.classList.add("dealt"); });
+  }
+  function onScroll() { if (ticking) return; ticking=true; requestAnimationFrame(sweep); }
+  let seenScroll = false;
+  const onScrollSeen = () => { seenScroll=true; onScroll(); };
+  window.addEventListener("scroll", onScrollSeen, { passive:true });
+  window.addEventListener("resize", onScroll, { passive:true });
+  if (typeof IntersectionObserver === "function") {
+    const io = new IntersectionObserver(entries => { entries.forEach(en => { if (en.isIntersecting) { seenScroll=true; sweep(); } }); }, { threshold:0.05 });
+    sections.forEach(s => io.observe(s));
+  }
+  setTimeout(() => { if (seenScroll) return; sections.forEach(s=>s.classList.add("revealed")); cards.forEach(c=>c.classList.add("dealt")); }, 3500);
+  requestAnimationFrame(() => requestAnimationFrame(sweep));
+
+  const tabs = Array.from(document.querySelectorAll(".tab[data-section]"));
+  function spy() {
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    let best=null, bestD=Infinity;
+    sections.forEach(sec => { const d=Math.abs(sec.getBoundingClientRect().top - vh*0.25); if (d<bestD) { bestD=d; best=sec; } });
+    if (best) tabs.forEach(t => t.classList.toggle("current", t.getAttribute("data-section")===best.id));
+  }
+  let spyTick = false;
+  function onSpy() { if (spyTick) return; spyTick=true; requestAnimationFrame(()=>{ spyTick=false; spy(); }); }
+  window.addEventListener("scroll", onSpy, { passive:true });
+  spy();
+})();
+
+// ══ Drawer: a down-arrow cue so the NB card is never missed ══════
+(function () {
+  const dr = document.getElementById("drawer"), body = document.getElementById("dr-body");
+  const more = document.getElementById("dr-more"), lab = more.querySelector(".dr-more-label");
+  function nbCard() {
+    return Array.from(body.querySelectorAll(".md-card")).find(c => { const h = c.querySelector("h2"); return h && h.textContent.trim() === "NB"; }) || null;
+  }
+  function update() {
+    const left = body.scrollHeight - body.clientHeight - body.scrollTop;
+    const nb = nbCard();
+    let show = left > 28, text = "";
+    if (nb) {
+      if (nb.getBoundingClientRect().top < body.getBoundingClientRect().bottom - 56) show = false;
+      else text = "NB";
+    }
+    lab.textContent = text;
+    more.classList.toggle("has-label", !!text);
+    more.classList.toggle("show", show && dr.classList.contains("open"));
+  }
+  window.drawerMore = function () {
+    const nb = nbCard();
+    if (nb) body.scrollBy({ top: nb.getBoundingClientRect().top - body.getBoundingClientRect().top - 16, behavior: "smooth" });
+    else body.scrollBy({ top: Math.round(body.clientHeight * 0.8), behavior: "smooth" });
+  };
+  body.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", update);
+  const origOpen = window.openDrawer, origClose = window.closeDrawer;
+  window.openDrawer = function (k) { origOpen(k); setTimeout(update, 60); setTimeout(update, 500); };
+  window.closeDrawer = function () { origClose(); more.classList.remove("show"); };
+})();
+
+// ══ FAQs: one answer open at a time ═══════════════════════════════
+(function () {
+  const items = Array.from(document.querySelectorAll(".faq-item"));
+  items.forEach(item => {
+    const btn = item.querySelector(".faq-q");
+    btn.addEventListener("click", () => {
+      const willOpen = !item.classList.contains("open");
+      items.forEach(o => { o.classList.remove("open"); o.querySelector(".faq-q").setAttribute("aria-expanded", "false"); });
+      if (willOpen) {
+        item.classList.add("open"); btn.setAttribute("aria-expanded", "true");
+        setTimeout(() => { if (item.getBoundingClientRect().top < 90) scrollWithNavOffset(item); }, 420);
+      }
+    });
+  });
+})();
+
+// ══ Touch tone ═══════════════════════════════════════════════════
+// iOS only reports :active when a touch listener exists on the page
+document.addEventListener("touchstart", function(){}, { passive:true });
+// Static cards (preamble, appendix) light up on tap like the ledger cards do
+document.querySelectorAll(".facet-item:not([data-n])").forEach(el => {
+  const c = el.style.getPropertyValue("--fc").trim();
+  if (!c) return;
+  el.style.setProperty("--fc-text", textTone(c)); tintVars(c, el);
+  el.addEventListener("click", e => { if (e.target.closest(".read-more")) return; setActiveSurface(el); });
+});
+// Drawer cards hold a lit tone once touched; touch again to release
+document.getElementById("dr-body").addEventListener("click", e => {
+  const c = e.target.closest(".md-card"); if (!c) return;
+  document.querySelectorAll("#dr-body .md-card.lit").forEach(x => { if (x !== c) x.classList.remove("lit"); });
+  c.classList.toggle("lit");
+});
+
+// Give the panel a starting tint
+(function () {
+  const p = document.getElementById("facet-panel");
+  if (p) { p.style.setProperty("--fc", "#4ae88a"); p.style.setProperty("--fc-text", "#4ae88a"); tintVars("#4ae88a", p); }
+})();
+</script>
+
+</body>
+</html>

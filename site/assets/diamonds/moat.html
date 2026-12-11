@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Maloka’s Moat · The Moat Diamond v1.9 · Maloka Labs</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root { box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); }
+html { scroll-padding-top:env(safe-area-inset-top,0px); }
+
+:root {
+  --bg-deep: #0a0b0f;
+  --bg-card: #12131a;
+  --bg-card-hover: #181a24;
+  --bg-surface: #1a1b26;
+  --border: #1e2030;
+  --border-glow: #2a3050;
+  --text-primary: #e8e6e1;
+  --text-secondary: #ffffff;
+  --text-muted: #9b9db8;
+  --accent-warm: #e8a44a; --accent-warm-soft: rgba(232,164,74,0.12);
+  --accent-green: #4ae88a; --accent-green-soft: rgba(74,232,138,0.1);
+  --accent-violet: #8a6ae8; --accent-violet-soft: rgba(138,106,232,0.1);
+  --accent-coral: #e86a5c; --accent-coral-soft: rgba(232,106,92,0.1);
+  --accent-cyan: #4ac8e8; --accent-cyan-soft: rgba(74,200,232,0.1);
+  --accent-rose: #e84a8a; --accent-rose-soft: rgba(232,74,138,0.1);
+  --font-display: 'Instrument Serif', serif;
+  --font-body: 'DM Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--bg-deep); color:var(--text-secondary); font-family:var(--font-body); font-weight:300; line-height:1.7; overflow-x:hidden; }
+body::before {
+  content:''; position:fixed; top:-50%; left:-50%; width:200%; height:200%;
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(138,106,232,0.04) 0%, transparent 50%),
+    radial-gradient(ellipse at 70% 80%, rgba(232,164,74,0.03) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(74,232,138,0.02) 0%, transparent 60%);
+  pointer-events:none; z-index:0;
+}
+.container { max-width:1080px; margin:0 auto; padding:0 32px 40px; position:relative; z-index:1; }
+
+.tab-nav { position:sticky; top:env(safe-area-inset-top,0px); z-index:100; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); background:rgba(10,11,15,0.92); border-bottom:1px solid var(--border); padding:0 32px; }
+.tab-scroll { display:flex; overflow-x:auto; scrollbar-width:none; max-width:1080px; margin:0 auto; }
+.tab-scroll::-webkit-scrollbar { display:none; }
+.tab { opacity:0.62; font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); padding:16px 20px; cursor:pointer; white-space:nowrap; border-bottom:2px solid transparent; transition:opacity .3s ease, border-color .3s ease; }
+.tab:hover { opacity:1; border-bottom-color:currentColor; }
+.tab.current { opacity:1; border-bottom-color:currentColor; }
+@media (max-width:700px){ .tab{ font-size:8px; padding:12px 14px; } .container{ padding:0 20px 32px; } }
+
+header { text-align:center; padding:44px 0 14px; opacity:0; animation:fadeUp .8s ease-out .2s forwards; }
+.header-eyebrow { font-family:var(--font-mono); font-size:11px; letter-spacing:3px; color:var(--accent-warm); margin-bottom:20px; }
+header h1 { font-family:var(--font-display); font-size:clamp(2.4rem,5vw,3.6rem); font-weight:400; line-height:1.2; color:var(--text-primary); margin-bottom:20px; }
+header h1 em { font-style:italic; color:var(--accent-warm); }
+.header-sub { font-size:16px; color:var(--text-secondary); max-width:680px; margin:0 auto 10px; line-height:1.8; }
+
+.guide-section { padding:48px 0 8px; opacity:0; transform:translateY(26px); transition:opacity .7s ease-out, transform .7s cubic-bezier(.22,1,.36,1); }
+.guide-section.revealed { opacity:1; transform:translateY(0); }
+#s-diamond { padding-top:4px; }
+.section-label { font-family:var(--font-mono); font-size:11px; letter-spacing:3px; text-transform:uppercase; margin-bottom:12px; }
+.section-title { font-family:var(--font-display); font-size:2rem; font-weight:400; color:var(--text-primary); margin-bottom:14px; }
+.section-title em { font-style:italic; }
+.section-desc { font-size:15px; line-height:1.85; color:var(--text-secondary); max-width:760px; margin-bottom:32px; }
+.divider { height:1px; background:linear-gradient(90deg,transparent,var(--border-glow),transparent); margin:40px 0 0; }
+.stat-badge { display:inline-block; font-family:var(--font-mono); font-size:13px; font-weight:500; padding:2px 8px; border-radius:4px; }
+.stat-badge.warm{background:var(--accent-warm-soft);color:var(--accent-warm);}
+.stat-badge.violet{background:var(--accent-violet-soft);color:var(--accent-violet);}
+.stat-badge.green{background:var(--accent-green-soft);color:var(--accent-green);}
+.stat-badge.coral{background:var(--accent-coral-soft);color:var(--accent-coral);}
+
+/* Diamond stage */
+.diamond-stage { display:grid; grid-template-columns:1.55fr 1fr; gap:24px; align-items:stretch; }
+.canvas-wrap { position:relative; background:var(--bg-card); border:1px solid var(--border); border-radius:16px; overflow:hidden; height:630px; cursor:grab; touch-action:none; }
+.canvas-wrap:active { cursor:grabbing; }
+.canvas-wrap canvas { display:block; }
+#tip { position:absolute; pointer-events:none; font-family:var(--font-mono); font-size:10px; letter-spacing:1px; color:var(--text-primary); background:rgba(10,11,15,0.9); border:1px solid var(--border-glow); border-radius:6px; padding:6px 10px; opacity:0; transition:opacity .15s ease; white-space:nowrap; z-index:5; }
+.canvas-controls { position:absolute; top:14px; left:0; right:0; display:flex; justify-content:center; flex-wrap:wrap; gap:6px; z-index:4; padding:0 12px; }
+.ctrl-btn { --ctrl:var(--text-primary); font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); background:rgba(18,19,26,0.85); border:1px solid var(--border); border-radius:6px; padding:7px 13px; cursor:pointer; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); transition:all .3s ease; user-select:none; }
+.ctrl-btn:hover { color:var(--ctrl); border-color:var(--ctrl); }
+.ctrl-btn.active { color:var(--ctrl); border-color:var(--ctrl); }
+.canvas-wrap::after { content:''; position:absolute; bottom:0; left:0; right:0; height:64px; background:linear-gradient(to top, rgba(18,19,26,0.92), rgba(18,19,26,0)); pointer-events:none; z-index:3; }
+.canvas-hint { position:absolute; bottom:16px; left:0; right:0; text-align:center; font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; color:#a8aac2; pointer-events:none; padding:0 14px; line-height:1.6; z-index:4; }
+
+/* Facet panel */
+.facet-panel { cursor:pointer; -webkit-tap-highlight-color:transparent; background:var(--bg-card); border:1px solid var(--border); border-radius:16px; padding:36px 32px; position:relative; display:flex; flex-direction:column; transition:all .3s ease; }
+.facet-panel::before { content:''; position:absolute; top:0; left:10%; right:10%; height:1px; z-index:2; background:linear-gradient(90deg,transparent,var(--fc,var(--accent-warm)),transparent); transition:background .6s ease; }
+.facet-panel::after { content:''; position:absolute; inset:0; z-index:0; pointer-events:none; border-radius:16px; opacity:.55; transition:opacity .4s ease, background .6s ease;
+  background:radial-gradient(120% 85% at 82% -14%, var(--t1,rgba(138,106,232,0.72)) 0%, var(--t2,rgba(138,106,232,0.32)) 32%, var(--t3,rgba(138,106,232,0.10)) 62%, transparent 90%); }
+.facet-panel > * { position:relative; z-index:1; }
+#fp-eyebrow { font-family:var(--font-mono); font-size:10px; letter-spacing:2.5px; margin-bottom:14px; color:var(--text-muted); }
+#fp-title { font-family:var(--font-display); font-size:1.7rem; font-weight:400; color:var(--text-primary); line-height:1.25; margin-bottom:10px; }
+#fp-sub { font-family:var(--font-mono); font-size:9.5px; letter-spacing:1.5px; color:var(--text-muted); margin-bottom:18px; }
+#fp-desc { font-size:14px; line-height:1.85; color:var(--text-secondary); flex:1; }
+#fp-context { font-family:var(--font-mono); font-size:11px; color:var(--text-muted); padding:12px 16px; background:var(--bg-surface); border:1px solid var(--border); border-radius:8px; margin-top:16px; line-height:1.7; display:none; }
+#fp-context em { color:var(--text-secondary); font-style:italic; }
+#fp-action { margin-top:24px; display:flex; flex-wrap:wrap; gap:8px; }
+.fp-btn { font-family:var(--font-mono); font-size:10px; letter-spacing:2px; text-transform:uppercase; padding:12px 18px; border-radius:8px; border:1px solid var(--border-glow); background:var(--bg-surface); color:var(--text-muted); cursor:default; display:inline-block; transition:all .3s ease; }
+.fp-btn.status { border-color:var(--fc,var(--accent-green)); background:var(--t3,rgba(74,232,138,0.14)); color:var(--fc-text,var(--accent-green)); }
+.fp-btn.ghost { border-color:var(--border); background:transparent; color:var(--text-muted); cursor:pointer; }
+.fp-btn.ghost:hover { color:var(--text-primary); border-color:var(--border-glow); }
+#fp-hint { font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; color:var(--text-muted); margin-top:12px; }
+
+/* Legend */
+.legend { display:flex; flex-wrap:wrap; gap:12px; margin-top:20px; font-family:var(--font-mono); font-size:9.5px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); align-items:center; }
+.legend .dot { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:7px; vertical-align:middle; transform:rotate(45deg); }
+
+/* Ledger grid */
+.facet-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.facet-item { opacity:0; transform:translateY(18px); transition:opacity .6s ease-out, transform .6s cubic-bezier(.22,1,.36,1), background .3s ease, border-color .3s ease, box-shadow .3s ease; display:flex; gap:16px; background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:22px; cursor:pointer; position:relative; overflow:hidden; border-left:3px solid var(--fc,var(--border)); scroll-margin-top:80px; }
+.facet-item.dealt { opacity:1; transform:translateY(0); }
+.facet-item.dealt:hover, .facet-item.dealt.active { transform:none; }
+.facet-item::after { content:''; position:absolute; inset:0; z-index:0; pointer-events:none; opacity:.42; transition:opacity .45s ease;
+  background:linear-gradient(100deg, var(--t1,rgba(138,106,232,0.55)) 0%, var(--t2,rgba(138,106,232,0.22)) 32%, var(--t3,rgba(138,106,232,0.07)) 60%, transparent 86%); }
+.facet-item.t-spend::after { opacity:.68; }
+.facet-item > * { position:relative; z-index:1; }
+@media (hover:hover) and (pointer:fine) {
+  .facet-item:hover { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--fc,var(--border-glow)), 0 0 34px var(--t2,rgba(138,106,232,0.46)), 0 14px 40px rgba(0,0,0,0.5); }
+  .facet-item:hover::after { opacity:1; }
+  .facet-item:hover .facet-name { color:#ffffff; }
+  .facet-item:hover .facet-num { background:var(--fc,var(--border-glow)) !important; color:#0a0b0f !important; }
+}
+.facet-item.flash { animation:cardFlash 1.6s ease-out forwards; }
+@keyframes cardFlash { 0%{background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 3px var(--t2,rgba(138,106,232,0.46));} 35%{background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--t3,rgba(138,106,232,0.18));} 100%{background:var(--bg-card); border-color:var(--border); box-shadow:none;} }
+.facet-item.active { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--fc,var(--border-glow)), 0 0 34px var(--t2,rgba(138,106,232,0.46)), 0 14px 40px rgba(0,0,0,0.5); }
+.facet-item.active::after { opacity:1; }
+.facet-item.active .facet-name { color:#ffffff; }
+.facet-item.active .facet-num { background:var(--fc,var(--border-glow)) !important; color:#0a0b0f !important; }
+.facet-num { transition:background .35s ease, color .35s ease; font-family:var(--font-mono); font-size:12px; font-weight:500; min-width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.facet-num.green{background:var(--accent-green-soft);color:var(--accent-green);}
+.facet-num.warm{background:var(--accent-warm-soft);color:var(--accent-warm);}
+.facet-num.violet{background:var(--accent-violet-soft);color:var(--accent-violet);}
+.facet-num.coral{background:var(--accent-coral-soft);color:var(--accent-coral);}
+.facet-body { flex:1; min-width:0; }
+.facet-top { display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:4px; }
+.facet-name { transition:color .35s ease; font-family:var(--font-display); font-size:1.15rem; color:var(--text-primary); line-height:1.3; }
+.facet-sub { font-family:var(--font-mono); font-size:8.5px; letter-spacing:1.2px; color:var(--text-muted); margin-bottom:8px; }
+.facet-desc { font-size:13px; line-height:1.7; color:var(--text-secondary); }
+.facet-context { font-family:var(--font-mono); font-size:11px; color:var(--text-muted); padding:10px 14px; background:var(--bg-surface); border:1px solid var(--border); border-radius:7px; margin-top:10px; line-height:1.65; }
+.facet-context em { color:var(--text-secondary); font-style:italic; }
+.chip { font-family:var(--font-mono); font-size:8.5px; letter-spacing:1px; padding:3px 8px; border-radius:4px; white-space:nowrap; flex-shrink:0; }
+.chip.canon { background:var(--accent-green-soft); color:var(--accent-green); }
+.chip.draft { background:transparent; color:var(--accent-cyan); border:1px solid rgba(74,200,232,0.35); }
+.fp-tag { font-family:var(--font-mono); font-size:9.5px; letter-spacing:2px; color:var(--accent-cyan); padding:6px 10px; border:1px solid rgba(74,200,232,0.35); border-radius:6px; align-self:center; }
+.chip.locked { background:var(--accent-green-soft); color:var(--accent-green); }
+.chip.tbd { background:var(--accent-cyan-soft); color:var(--accent-cyan); }
+.chip.placeholder { background:var(--accent-warm-soft); color:var(--accent-warm); }
+.chip.flagged { background:var(--accent-coral-soft); color:var(--accent-coral); border:1px solid var(--accent-coral); }
+
+footer { border-top:1px solid var(--border); margin-top:40px; padding:48px 0; text-align:center; }
+.footer-text { font-family:var(--font-mono); font-size:11px; letter-spacing:2px; color:var(--accent-warm); margin-bottom:12px; }
+.footer-tagline { font-family:var(--font-display); font-size:1.3rem; font-style:italic; color:var(--text-secondary); }
+.footer-note { font-family:var(--font-mono); font-size:10px; color:var(--text-muted); margin-top:18px; letter-spacing:.5px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
+  .guide-section { opacity:1; transform:none; }
+  .facet-item { opacity:1; transform:none; }
+  header { opacity:1; }
+}
+@keyframes fadeUp { from{opacity:0; transform:translateY(20px);} to{opacity:1; transform:translateY(0);} }
+
+@media (max-width:700px) {
+  .diamond-stage { grid-template-columns:1fr; }
+  .canvas-wrap { height:468px; }
+  .ctrl-btn { font-size:8px; padding:6px 9px; letter-spacing:1px; }
+  .canvas-controls { gap:4px; top:10px; }
+  .facet-grid { grid-template-columns:1fr; }
+  .facet-item { padding:18px; }
+  header { padding:64px 0 36px; }
+}
+
+/* Touch tone — every panel answers a press the way it answers a hover */
+.facet-item, .facet-panel, .md-card { -webkit-tap-highlight-color:transparent; }
+.md-card { transition:background .3s ease, border-color .3s ease, box-shadow .3s ease; }
+.facet-item:active, .facet-panel:active { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--fc,var(--border-glow)), 0 0 34px var(--t2,rgba(138,106,232,0.46)); }
+.facet-item:active::after, .facet-panel:active::after { opacity:1; }
+.facet-item:active .facet-name { color:#ffffff; }
+.facet-item:active .facet-num { background:var(--fc,var(--border-glow)) !important; color:#0a0b0f !important; }
+.md-card:active, .md-card.lit { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 1px var(--fc,var(--border-glow)), 0 0 26px var(--t2,rgba(138,106,232,0.3)); }
+
+/* FAQs */
+.faq-group-label { font-family:var(--font-mono); font-size:10px; letter-spacing:2.5px; text-transform:uppercase; color:var(--accent-cyan); margin:30px 0 12px; }
+.faq-list { display:flex; flex-direction:column; gap:10px; }
+.faq-item { --fc:#4ac8e8; background:var(--bg-card); border:1px solid var(--border); border-left:3px solid var(--fc); border-radius:12px; overflow:hidden; transition:background .3s ease, border-color .3s ease, box-shadow .3s ease; }
+.faq-item:hover, .faq-item.open { background:var(--bg-card-hover); border-color:var(--fc); }
+.faq-item.open { box-shadow:0 0 0 1px var(--fc), 0 0 26px rgba(74,200,232,0.22); }
+.faq-q { width:100%; display:flex; align-items:center; gap:14px; padding:16px 18px; background:none; border:0; color:var(--text-primary); font-family:var(--font-body); font-size:15px; font-weight:500; line-height:1.5; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.faq-q:active { background:rgba(74,200,232,0.08); }
+.faq-num { font-family:var(--font-mono); font-size:11px; font-weight:500; min-width:34px; height:30px; padding:0 6px; border-radius:8px; display:flex; align-items:center; justify-content:center; flex-shrink:0; background:rgba(74,200,232,0.12); color:var(--fc); transition:background .3s ease, color .3s ease; }
+.faq-item.open .faq-num { background:var(--fc); color:#0a0b0f; }
+.faq-qtext { flex:1; min-width:0; }
+.faq-chev { width:18px; height:18px; flex-shrink:0; color:var(--fc); transition:transform .35s ease; }
+.faq-item.open .faq-chev { transform:rotate(180deg); }
+.faq-a { display:grid; grid-template-rows:0fr; transition:grid-template-rows .4s ease; }
+.faq-item.open .faq-a { grid-template-rows:1fr; }
+.faq-a-inner { overflow:hidden; }
+.faq-a-body { padding:2px 20px 20px 66px; font-size:15px; line-height:1.85; color:var(--text-secondary); }
+.faq-a-body p { margin-bottom:12px; }
+.faq-a-body p:last-child { margin-bottom:0; }
+.faq-a-body ul { margin:0 0 4px 18px; }
+.faq-a-body li { margin-bottom:8px; }
+@media (max-width:700px) { .faq-a-body { padding:2px 18px 18px 18px; } .faq-q { padding:14px 14px; gap:12px; } }
+@media (prefers-reduced-motion: reduce) { .faq-a, .faq-chev { transition:none; } }
+
+/* Drawer — "more below" cue */
+.dr-more { position:absolute; left:50%; bottom:calc(20px + env(safe-area-inset-bottom,0px)); transform:translate(-50%,10px); z-index:5; display:flex; align-items:center; justify-content:center; gap:8px; padding:11px 16px; min-height:44px; border-radius:999px; border:1px solid var(--fc,var(--border-glow)); background:rgba(18,19,26,0.94); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); color:var(--fc-text,var(--text-primary)); font-family:var(--font-mono); font-size:10px; letter-spacing:2px; cursor:pointer; opacity:0; pointer-events:none; transition:opacity .3s ease, transform .3s ease, background .25s ease, color .25s ease; box-shadow:0 8px 28px rgba(0,0,0,.55), 0 0 22px var(--t2,rgba(138,106,232,.3)); -webkit-tap-highlight-color:transparent; }
+.dr-more:not(.has-label) { width:44px; padding:11px; }
+.dr-more.show { opacity:1; transform:translate(-50%,0); pointer-events:auto; }
+.dr-more:active { background:var(--fc,var(--border-glow)); color:#0a0b0f; }
+.dr-more svg { width:16px; height:16px; flex-shrink:0; animation:drBob 1.8s ease-in-out infinite; }
+@keyframes drBob { 0%,100% { transform:translateY(-2px); } 50% { transform:translateY(3px); } }
+@media (prefers-reduced-motion: reduce) { .dr-more svg { animation:none; } }
+
+.md-card a { color:var(--fc-text,var(--accent-warm)); text-decoration:underline; text-decoration-color:color-mix(in srgb, var(--fc,#e8a44a) 45%, transparent); text-underline-offset:3px; -webkit-tap-highlight-color:transparent; }
+.md-card a:hover { text-decoration-color:currentColor; }
+a.tab { text-decoration:none; }
+
+/* Drawer */
+#drawer-backdrop { position:fixed; inset:0; background:rgba(10,11,15,0.72); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); opacity:0; pointer-events:none; transition:opacity .35s ease; z-index:200; }
+#drawer-backdrop.open { opacity:1; pointer-events:auto; }
+#drawer { position:fixed; top:0; right:0; bottom:0; width:min(640px, 94vw); background:var(--bg-deep); border-left:1px solid var(--border-glow); transform:translateX(104%); transition:transform .42s cubic-bezier(.22,1,.36,1); z-index:201; display:flex; flex-direction:column; box-shadow:-30px 0 80px rgba(0,0,0,.6); }
+#drawer.open { transform:translateX(0); }
+#drawer::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,transparent,var(--fc,var(--accent-warm)),transparent); z-index:2; }
+.drawer-head { padding:calc(28px + env(safe-area-inset-top,0px)) 32px 20px; border-bottom:1px solid var(--border); position:relative; flex-shrink:0; }
+.drawer-head::after { content:''; position:absolute; inset:0; pointer-events:none; opacity:.5; background:radial-gradient(120% 90% at 90% -20%, var(--t2,rgba(138,106,232,0.3)) 0%, transparent 70%); }
+.drawer-head > * { position:relative; z-index:1; }
+.drawer-eyebrow { font-family:var(--font-mono); font-size:9.5px; letter-spacing:2.5px; color:var(--fc-text,var(--text-muted)); margin-bottom:10px; }
+.drawer-title { font-family:var(--font-display); font-size:1.7rem; font-weight:400; color:var(--text-primary); line-height:1.2; padding-right:56px; }
+.drawer-meta { font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; color:var(--text-muted); margin-top:10px; }
+.drawer-close { position:absolute; top:calc(20px + env(safe-area-inset-top,0px)); right:18px; z-index:3; width:44px; height:44px; border-radius:12px; border:1px solid var(--border-glow); background:var(--bg-surface); color:var(--text-primary); font-family:var(--font-mono); font-size:20px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all .25s ease; -webkit-tap-highlight-color:transparent; }
+.drawer-close:hover { color:var(--text-primary); border-color:var(--border-glow); }
+.drawer-body { overflow-y:auto; padding:24px 32px calc(56px + env(safe-area-inset-bottom,0px)); flex:1; scrollbar-width:thin; scrollbar-color:var(--border-glow) transparent; }
+.md-notice { font-family:var(--font-body); font-size:13.5px; line-height:1.75; color:var(--text-secondary); background:var(--accent-coral-soft); border:1px solid var(--accent-coral); border-left:3px solid var(--accent-coral); border-radius:10px; padding:16px 20px; margin-bottom:22px; }
+.md-notice strong { color:var(--accent-coral); }
+.md-card { background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:22px 24px; margin-bottom:14px; }
+.md-card h2 { font-family:var(--font-mono); font-size:10px; letter-spacing:2.5px; text-transform:uppercase; color:var(--fc-text,var(--accent-warm)); margin-bottom:12px; font-weight:500; }
+.md-card p { font-size:14px; line-height:1.8; color:var(--text-secondary); margin-bottom:12px; }
+.md-card p:last-child { margin-bottom:0; }
+.md-card ul, .md-card ol { padding-left:20px; margin:4px 0 12px; }
+.md-card li { font-size:13.5px; line-height:1.75; color:var(--text-secondary); margin-bottom:6px; }
+.md-card strong { color:var(--text-primary); font-weight:500; }
+.md-card em { color:var(--text-primary); }
+.md-card code { font-family:var(--font-mono); font-size:12px; background:var(--bg-surface); padding:1px 5px; border-radius:4px; }
+.md-card table { width:100%; border-collapse:collapse; margin:8px 0 14px; font-size:12.5px; }
+.md-card th { font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); text-align:left; padding:8px 10px; border-bottom:1px solid var(--border-glow); }
+.md-card td { padding:9px 10px; border-bottom:1px solid var(--border); color:var(--text-secondary); vertical-align:top; line-height:1.55; }
+.md-card tr:last-child td { border-bottom:none; }
+.read-more { font-family:var(--font-mono); font-size:8.5px; letter-spacing:1.5px; text-transform:uppercase; color:var(--fc-text,var(--text-muted)); margin-top:12px; display:inline-block; cursor:pointer; border-bottom:1px solid transparent; transition:border-color .25s ease; }
+.read-more:hover { border-bottom-color:currentColor; }
+.fp-btn.primary { border-color:var(--fc,var(--accent-green)); background:var(--fc,var(--accent-green)); color:#0a0b0f; cursor:pointer; font-weight:500; }
+.fp-btn.primary:hover { filter:brightness(1.1); }
+@media (max-width:700px){ .drawer-head{padding:calc(22px + env(safe-area-inset-top,0px)) 20px 16px;} .drawer-body{padding:18px 20px calc(48px + env(safe-area-inset-bottom,0px));} .drawer-title{font-size:1.4rem;} .drawer-close{right:12px;} }
+</style>
+</head>
+<body>
+
+<nav class="tab-nav">
+  <div class="tab-scroll">
+    <span class="tab" data-section="s-diamond" style="color:var(--accent-coral)" onclick="jumpToSection('s-diamond')">The Diamond</span>
+    <span class="tab" data-section="s-preamble" style="color:var(--accent-cyan)" onclick="jumpToSection('s-preamble')">Preamble</span>
+    <span class="tab" data-section="s-earn" style="color:var(--accent-green)" onclick="jumpToSection('s-earn')">Bind 01–08</span>
+    <span class="tab" data-section="s-spend" style="color:var(--accent-warm)" onclick="jumpToSection('s-spend')">Prove 09–16</span>
+    <span class="tab" data-section="s-graduate" style="color:var(--accent-violet)" onclick="jumpToSection('s-graduate')">Accrue 17–24</span>
+    <span class="tab" data-section="s-appendix" style="color:var(--accent-cyan)" onclick="jumpToSection('s-appendix')">Appendix</span>
+  </div>
+</nav>
+
+<div class="container">
+
+  <header>
+    <div class="header-eyebrow">MALOKA LABS — THE MOAT DIAMOND · INTERNAL MASTER</div>
+    <h1>Maloka’s <em>Moat</em></h1>
+    <p class="header-sub">Why a better-funded rival can’t simply copy Maloka, in twenty-four facets. We bind ourselves to promises extractive platforms can’t afford to make. We prove we keep them, with every promise independently auditable. And each one kept accrues what no rival can buy: a track record, a Council our users and practitioners control, and Gurus who own part of the house.</p>
+  </header>
+
+  <!-- ════ THE DIAMOND ════ -->
+  <section class="guide-section" id="s-diamond">
+    <div class="diamond-stage">
+      <div class="canvas-wrap" id="canvas-wrap">
+        <div id="tip"></div>
+        <div class="canvas-controls">
+          <span class="ctrl-btn active" data-view="free" onclick="setView('free',this)">All</span>
+          <span class="ctrl-btn" data-view="earn" style="--ctrl:var(--accent-green)" onclick="setView('earn',this)">Bind</span>
+          <span class="ctrl-btn" data-view="spend" style="--ctrl:var(--accent-warm)" onclick="setView('spend',this)">Prove</span>
+          <span class="ctrl-btn" data-view="graduate" style="--ctrl:var(--accent-violet)" onclick="setView('graduate',this)">Accrue</span>
+          <span class="ctrl-btn active" id="spin-btn" onclick="toggleSpin(this)">Spin</span>
+        </div>
+        <div class="canvas-hint">DRAG TO ROTATE · TAP A NUMBERED FACET · READ FACET’S CONTENT IN POP-UP PANEL</div>
+      </div>
+      <div class="facet-panel" id="facet-panel">
+        <div id="fp-eyebrow">MALOKA’S MOAT</div>
+        <div id="fp-title">Choose a facet</div>
+        <div id="fp-sub">THE TABLE · 24 FACETS · 3 BANDS</div>
+        <div id="fp-desc">Start at the table on top, 00, for the preamble, then follow the numbers engraved on the stone from 01 — or tap any facet to see what it carries, then read it in full in the drawer.</div>
+        <div id="fp-context"></div>
+        <div id="fp-action"></div>
+        <div id="fp-hint"></div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <span><span class="dot" style="background:linear-gradient(135deg,#78f0b8,#2ab868)"></span>BIND · CROWN</span>
+      <span><span class="dot" style="background:linear-gradient(135deg,#f0c078,#c8842a)"></span>PROVE · BELT</span>
+      <span><span class="dot" style="background:linear-gradient(135deg,#b0a0f0,#5b4abf)"></span>ACCRUE · PAVILION</span>
+    </div>
+    <div class="section-desc" style="margin-top:20px;">Every facet is one part of the answer to a single question: what stops a better-funded company doing this instead? The crown binds us to commitments a rival could copy but could not live under; the belt proves we kept them without holding anyone’s data; the pavilion holds what time accrues and money cannot buy. Every facet sits in a named triple with one facet from each other band, so each promise has its proof and its payoff. Most of the pavilion is the moat we are building, not one we claim. Each facet’s status and moat score sit in the header of its reading panel.</div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ PREAMBLE ════ -->
+  <section class="guide-section" id="s-preamble">
+    <div class="section-label" style="color:var(--accent-cyan);">00 · The Table — A note before the facets</div>
+    <div class="section-title">Credible <em style="color:var(--accent-cyan);">self-limitation</em></div>
+    <div class="section-desc">What this diamond answers, how its three bands work, the house rules it keeps, and a second lens from Walling and Vollset’s field guide, with the moat scores for this internal master.</div>
+    <div class="facet-item dealt" style="--fc:#4ac8e8;cursor:default;">
+      <div class="facet-num" style="background:var(--accent-cyan-soft);color:var(--accent-cyan)">00</div>
+      <div class="facet-body">
+        <div class="facet-top"><span class="facet-name">A Note Before the Facets</span></div>
+        <div class="facet-sub">WHAT THIS DIAMOND ANSWERS</div>
+        <div class="facet-desc">What stops a better-funded company doing this instead? Not network effects, not a data hoard and not a model: credible self-limitation, independently auditable.</div>
+        <div class="facet-context">Three bands — Bind, Prove, Accrue — read with a second lens from Walling and Vollset’s field guide. Moat scores appear in the internal master only.</div>
+        <span class="read-more" style="--fc-text:#4ac8e8" onclick="openDrawer('P')">Read the preamble ↗</span>
+      </div>
+    </div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ EARN ════ -->
+  <section class="guide-section" id="s-earn">
+    <div class="section-label" style="color:var(--accent-green);">01 · Crown — Facets 01–08 · Bind</div>
+    <div class="section-title">The <em style="color:var(--accent-green);">Bind</em> band</div>
+    <div class="section-desc">Constitutional commitment: what we cannot do. Each is a clause a rival could copy but could not live under without ceasing to be itself.</div>
+    <div class="facet-grid" id="grid-earn"></div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ SPEND ════ -->
+  <section class="guide-section" id="s-spend">
+    <div class="section-label" style="color:var(--accent-warm);">02 · The Belt — Facets 09–16 · Prove</div>
+    <div class="section-title">The <em style="color:var(--accent-warm);">Prove</em> band</div>
+    <div class="section-desc">Proof instead of possession: how we show the commitments were kept, without holding anyone’s data. GaiA, the law she enforces and the record she leaves sit at its heart.</div>
+    <div class="facet-grid" id="grid-spend"></div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ GRADUATE ════ -->
+  <section class="guide-section" id="s-graduate">
+    <div class="section-label" style="color:var(--accent-violet);">03 · Pavilion — Facets 17–24 · Accrue</div>
+    <div class="section-title">The <em style="color:var(--accent-violet);">Accrue</em> band</div>
+    <div class="section-desc">The text can be copied; what it has accrued cannot. Everything here compounds with time, the one input no balance sheet can accelerate — ending on the door of a flagship partnership.</div>
+    <div class="facet-grid" id="grid-graduate"></div>
+    <div class="divider"></div>
+  </section>
+
+    <!-- ════ APPENDIX ════ -->
+  <section class="guide-section" id="s-appendix">
+    <div class="section-label" style="color:var(--accent-cyan);">Appendix — Held off the stone</div>
+    <div class="section-title">Five things that are <em style="color:var(--accent-cyan);">not</em> facets</div>
+    <div class="section-desc">A question, a set of candid exclusions, the road ahead, the watch list, and where we stand today. None is a competitive advantage in itself, so none belongs on the stone. Open decisions and rulings live in a separate register.</div>
+    <div class="facet-item dealt" style="--fc:#4ac8e8;cursor:default;">
+      <div class="facet-num" style="background:var(--accent-cyan-soft);color:var(--accent-cyan)">A</div>
+      <div class="facet-body">
+        <div class="facet-top"><span class="facet-name">The Copycat Question</span></div>
+        <div class="facet-sub">THE GATE INTO BAND THREE · A QUESTION, NOT A FACET</div>
+        <div class="facet-desc">What stops a well-funded entrant adopting an identical constitution on day one? The text can be copied. The seated Council, the practitioners who own part of the house, the corpus, the graduates and the attested record cannot.</div>
+        <div class="facet-context">Includes the Entrant's Plan in brief and the field guide’s ten attacks, with the facets that answer each.</div>
+        <span class="read-more" style="--fc-text:#4ac8e8" onclick="openDrawer('A')">Read the appendix ↗</span>
+      </div>
+    </div>
+    <div class="facet-item dealt" style="--fc:#e86a5c;cursor:default;">
+      <div class="facet-num" style="background:var(--accent-coral-soft);color:var(--accent-coral)">B</div>
+      <div class="facet-body">
+        <div class="facet-top"><span class="facet-name">What Is Not the Moat</span></div>
+        <div class="facet-sub">HELD OFF THE STONE · CANDOUR AS CREDIBILITY</div>
+        <div class="facet-desc">Network effects, a data hoard, the model, voice, the counterculture narrative on its own, the speed of twinning on its own, and the old moats. Naming them closes the easy objections before they are raised.</div>
+        <div class="facet-context">The engine is swappable; the harness is the moat.</div>
+        <span class="read-more" style="--fc-text:#e86a5c" onclick="openDrawer('B')">Read the appendix ↗</span>
+      </div>
+    </div>
+    <div class="facet-item dealt" style="--fc:#e8a44a;cursor:default;">
+      <div class="facet-num" style="background:var(--accent-warm-soft);color:var(--accent-warm)">D</div>
+      <div class="facet-body">
+        <div class="facet-top"><span class="facet-name">The Road Ahead</span></div>
+        <div class="facet-sub">THE OCTAGON OF EIGHT · PARTNER CUTS NAME GURUS ONLY</div>
+        <div class="facet-desc">The Guarantee, the harness and the record extend across eight practitioner tiers, from Gurus to Elders. The economics stay the same; the constitutional weight rises.</div>
+        <div class="facet-context">Partner cuts name the Gurus and describe the rest as further practitioner tiers.</div>
+        <span class="read-more" style="--fc-text:#e8a44a" onclick="openDrawer('D')">Read the appendix ↗</span>
+      </div>
+    </div>
+    <div class="facet-item dealt" style="--fc:#5cc98a;cursor:default;">
+      <div class="facet-num" style="background:var(--accent-green-soft);color:var(--accent-green)">E</div>
+      <div class="facet-body">
+        <div class="facet-top"><span class="facet-name">The Watch List</span></div>
+        <div class="facet-sub">WHAT WOULD MAKE THIS STONE GO STALE</div>
+        <div class="facet-desc">Eight tripwires, each with where to watch, the facets it moves, what happens if it trips and who watches: from Guru deal terms settling to a funded rival shipping one-click twins.</div>
+        <div class="facet-context">A standing sweep beside the Thursday heat list; an immediate sweep when any tripwire fires; every polish records its date here.</div>
+        <span class="read-more" style="--fc-text:#5cc98a" onclick="openDrawer('E')">Read the appendix ↗</span>
+      </div>
+    </div>
+    <div class="facet-item dealt" style="--fc:#e84a8a;cursor:default;">
+      <div class="facet-num" style="background:var(--accent-rose-soft);color:var(--accent-rose)">F</div>
+      <div class="facet-body">
+        <div class="facet-top"><span class="facet-name">How Golden Are We</span></div>
+        <div class="facet-sub">WHERE WE STAND AND WHAT LIFTS US</div>
+        <div class="facet-desc">The diamond is in good shape as a document; the moat itself is pre-launch, and the scores say so honestly. We lead with three moats, and three moves would lift the stone most.</div>
+        <div class="facet-context">A moat score of 80 out of 240 today, an average of 3.3 out of 10 — the right profile for a bootstrapped company before launch.</div>
+        <span class="read-more" style="--fc-text:#e84a8a" onclick="openDrawer('F')">Read the appendix ↗</span>
+      </div>
+    </div>
+    <div class="divider"></div>
+  </section>
+
+  <footer>
+    <div class="footer-text">Maloka’s Moat · The Moat Diamond v1.9 · Maloka Labs · London · 9 December 2026</div>
+    <div class="footer-tagline">The Wellness Intelligence Company</div>
+    <div class="footer-note" style="margin-top:14px;color:var(--text-secondary);">Cut by deBrus &amp; Zen Skunkworks Dept.</div>
+    <div class="footer-note">Internal master copy · Sources: Moat Thesis v0.2, Stack Briefing v1.4, GaiA memory spec v1.6, The Entrant’s Plan, Why Not Muse? v0.2, Moats in the Age of AI (Walling and Vollset)</div>
+  </footer>
+
+</div>
+
+
+<div id="drawer-backdrop" onclick="closeDrawer()"></div>
+<aside id="drawer" aria-hidden="true">
+  <div class="drawer-head">
+    <button class="drawer-close" onclick="closeDrawer()" aria-label="Close">×</button>
+    <div class="drawer-eyebrow" id="dr-eyebrow"></div>
+    <div class="drawer-title" id="dr-title"></div>
+    <div class="drawer-meta" id="dr-meta"></div>
+  </div>
+  <div class="drawer-body" id="dr-body"></div>
+  <button class="dr-more" id="dr-more" type="button" onclick="drawerMore()" aria-label="Scroll down for more"><span class="dr-more-label"></span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
+</aside>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ══ Facet colours — tonal variation within each band ═══════════════
+const FACET_COLOURS = {
+  0:"#4ac8e8",
+  // Earn — green spectrum (crown)
+  1:"#5af0a0", 2:"#3ec880", 3:"#78f0b8", 4:"#2ab868",
+  5:"#60e8a8", 6:"#48d090", 7:"#88f0c0", 8:"#34c078",
+  // Spend — gold spectrum (belt)
+  9:"#f0c078", 10:"#e2ae52", 11:"#f7d68e", 12:"#caa136",
+  13:"#ecc470", 14:"#dab146", 15:"#f2ce66", 16:"#e8bc5e",
+  // Graduate — violet spectrum (foundation)
+  17:"#9f8fef", 18:"#7660ce", 19:"#b0a0f0", 20:"#6a5acd",
+  21:"#8a78e0", 22:"#9b8af0", 23:"#7050c0", 24:"#a892f0"
+};
+const hexInt = h => parseInt(h.slice(1), 16);
+function textTone(hex, bg) {
+  bg = bg || [0x12,0x13,0x1a];
+  const rgb = [1,3,5].map(i => parseInt(hex.slice(i,i+2),16));
+  const lum = c => { const s = c.map(v => { v/=255; return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4); }); return 0.2126*s[0]+0.7152*s[1]+0.0722*s[2]; };
+  const bgL = lum(bg);
+  const ratio = c => { const a=lum(c), hi=Math.max(a,bgL), lo=Math.min(a,bgL); return (hi+0.05)/(lo+0.05); };
+  let out = rgb;
+  for (let m=0; m<=1.001 && ratio(out)<4.5; m+=0.04) out = rgb.map(v => Math.round(v+(255-v)*m));
+  return "#"+out.map(v=>v.toString(16).padStart(2,"0")).join("");
+}
+
+const TIERS = {
+  table:    { label:"THE TABLE", css:"var(--accent-cyan)"   },
+  earn:     { label:"BIND",     css:"var(--accent-green)"  },
+  spend:    { label:"PROVE",    css:"var(--accent-warm)"   },
+  graduate: { label:"ACCRUE",   css:"var(--accent-violet)" }
+};
+
+// ══ Facet data ══════════════════════════════════════════════════════
+const FACETS = [
+ {"n": 0, "tier": "table", "name": "A Note Before the Facets", "sub": "THE TABLE · WHAT THIS DIAMOND ANSWERS", "status": "table", "desc": "What stops a better-funded company doing this instead? Not network effects, not a data hoard and not a model: credible self-limitation, independently auditable.", "context": "Three bands — Bind, Prove, Accrue — read with a second lens from Walling and Vollset’s field guide. Moat scores appear in the internal master only."},
+ {
+  "n": 1,
+  "tier": "earn",
+  "name": "The Constitutional Floor",
+  "sub": "LOVEVAL LAW I · DIGNITY BEFORE EFFORT",
+  "status": "locked",
+  "desc": "Every person's dignity is inviolable, and nothing may lower it. It is given before anyone has done, paid or shared anything, and it is the one thing an engagement business cannot afford to give away.",
+  "context": "The only clause carrying the capital-F name. The TreeHowz immutable rights are the same floor for teens.",
+  "score": 6
+ },
+ {
+  "n": 2,
+  "tier": "earn",
+  "name": "Invitation, not Interruption",
+  "sub": "ATTENTION ETHICS · BOUNDED BY DESIGN",
+  "status": "locked",
+  "desc": "No ads, no engineered feeds, no streaks. AI-Twin sessions are capped at an hour of voice a day. The cap has one justification: bounding parasocial intensity.",
+  "context": "Lower compute cost is a consequence, never a ground, so cheaper inference can never argue the cap upwards.",
+  "score": 6
+ },
+ {
+  "n": 3,
+  "tier": "earn",
+  "name": "The Rule of Eights",
+  "sub": "INTIMACY OVER SCALE · CIRCLES OF EIGHT",
+  "status": "locked",
+  "desc": "Eight per Circle, fifty-six per Village. A growth-maximiser cannot cap its rooms; small rooms produce people who know each other's names.",
+  "context": "Broadcast and belonging stay separate surfaces.",
+  "score": 6
+ },
+ {
+  "n": 4,
+  "tier": "earn",
+  "name": "Commission-free Counsel",
+  "sub": "PAID FOR THE SERVICE, NEVER FOR THE ADVICE",
+  "status": "locked",
+  "desc": "No one can pay, or be paid, to shape what GaiA recommends. There are no affiliate fees and no paid ranking. Our own fee is flat, uniform and disclosed.",
+  "context": "Written into the Doxa Connector Charter so no partner has to ask twice.",
+  "score": 6
+ },
+ {
+  "n": 5,
+  "tier": "earn",
+  "name": "The Practitioner Guarantee",
+  "sub": "80% OF NET REVENUE · LOCKED FOR THE TERM",
+  "status": "locked",
+  "desc": "Practitioners receive 80% of net revenue: gross revenue less a fixed 10% for payment processing and an operational cost contribution. Both the 10% and Vybable’s 20% are locked for the term, so of every £100 the practitioner receives £72. 85/15 is our ultimate target. It serves Good Vybes Gurus across the ten verticals from day one.",
+  "context": "Locked in the Good Vybes Guru Agreement, with a revenue dashboard and an independent audit right for every practitioner. A subsidy can promise neither.",
+  "score": 6
+ },
+ {
+  "n": 6,
+  "tier": "earn",
+  "name": "The TreeHowz Covenant",
+  "sub": "ADULTS FUND TEENS · FREE BY CONSTITUTION",
+  "status": "tbd",
+  "desc": "A Foundation minimum of 2% of adult activity flows to the TreeHowz (formerly the Treehouse), governed by the Council, not by Maloka. BRaiNERY is always free. Teens never see tokens or Love Shack content.",
+  "context": "TBD until the Foundation is constituted and the allocation encoded.",
+  "score": 3
+ },
+ {
+  "n": 7,
+  "tier": "earn",
+  "name": "The Doxa",
+  "sub": "ONE CONSTITUTION · SELF-SUBORDINATION",
+  "status": "tbd",
+  "desc": "Every commitment above is a clause of one constitution, with a Council in which users and practitioners hold the supermajority. A rival could copy it word for word but could not live under it.",
+  "context": "TBD until the Ecosystem Council is seated.",
+  "score": 4
+ },
+ {
+  "n": 8,
+  "tier": "earn",
+  "name": "The Constitution Travels",
+  "sub": "PROTOCOL, NOT POLICY · PORTABLE BY DESIGN",
+  "status": "tbd",
+  "desc": "Encoded in the protocol rather than a terms page, the Doxa goes wherever GaiA goes. It is a defence against platform risk, and honestly not against rivals.",
+  "context": "Live surface status to confirm.",
+  "score": 3
+ },
+ {
+  "n": 9,
+  "tier": "spend",
+  "name": "Guardian at the Gate",
+  "sub": "ZERO-KNOWLEDGE AGE ATTESTATION · NOTHING TO COLLECT",
+  "status": "tbd",
+  "desc": "A guardian-rooted proof confirms a teen's eligibility without Maloka ever seeing or holding their identity. The honeypot regulators mandate elsewhere has nothing to collect here.",
+  "context": "Designed, pre-implementation; three named weaknesses addressed in the attester-register paper.",
+  "score": 3
+ },
+ {
+  "n": 10,
+  "tier": "spend",
+  "name": "Sovereign Serving",
+  "sub": "ON-DEVICE FIRST · THE EMMA TEST",
+  "status": "tbd",
+  "desc": "On-device inference, workload classes and a community-owned mesh. Nothing belonging to a protected user ever rides the mesh. Location is never asked for, only inferred from where someone chooses to look.",
+  "context": "Near-zero marginal serving cost, never near-zero cost.",
+  "score": 3
+ },
+ {
+  "n": 11,
+  "tier": "spend",
+  "name": "GaiA, the Constitutional Harness",
+  "sub": "THE ENGINE IS SWAPPABLE · THE HARNESS IS THE IP",
+  "status": "locked",
+  "desc": "A load-bearing exoskeleton around a swappable open-weight model, carrying the law, the memory, the audit and the corpus. Defence in depth: constrained tuning, runtime enforcement and audit.",
+  "context": "Anyone can wrap a model in a prompt. Nobody else has a constitution that survives an engine swap.",
+  "score": 5
+ },
+ {
+  "n": 12,
+  "tier": "spend",
+  "name": "LOVEval and the Eight Laws of AI",
+  "sub": "THE LAW THE HARNESS ENFORCES",
+  "status": "locked",
+  "desc": "The LOVEval protocol’s Eight Laws of AI, hierarchical, each constrained by those above it, with a shadow pathology as each law’s anti-pattern. Every interaction is scored for agency. Success is being needed less, not more.",
+  "context": "Enforced at the serving boundary, never inside a twin's adapter.",
+  "score": 5
+ },
+ {
+  "n": 13,
+  "tier": "spend",
+  "name": "Proof-of-Love",
+  "sub": "INDEPENDENTLY AUDITABLE · ATTESTED AGAINST THE DOXA",
+  "status": "flagged",
+  "desc": "A tamper-evident, on-chain record of every interaction's compliance, open to auditors we do not control. We are the only platform that could be convicted by its own records.",
+  "context": "No independent auditor is seated yet. A sealed record cannot show an interaction that was never recorded.",
+  "score": 3
+ },
+ {
+  "n": 14,
+  "tier": "spend",
+  "name": "Portable Memory",
+  "sub": "LEAVE WITH WHAT IS YOURS",
+  "status": "flagged",
+  "desc": "A practitioner owns their data outright, from their voice and likeness to their Seed File and methodology, and takes it with them when they leave. Members keep their own conversations. Per-relationship keys make the separation clean, which defeats a rival’s amnesia lock.",
+  "context": "Ruled in the Good Vybes Guru Agreement; deletion during the term is with counsel; follower-graph portability is unspecified.",
+  "score": 3
+ },
+ {
+  "n": 15,
+  "tier": "spend",
+  "name": "Corroborated Credentials",
+  "sub": "CAMPFIRE CREDENTIALS · PROOF WITHOUT EXPOSURE",
+  "status": "tbd",
+  "desc": "Peer-corroborated, zero-knowledge credentials prove what someone has done and been trusted with, anywhere, without exposing them.",
+  "context": "A standalone layer others would pay to plug into; the licensing model is unpriced.",
+  "score": 2
+ },
+ {
+  "n": 16,
+  "tier": "spend",
+  "name": "Doxa-certified",
+  "sub": "THE CONNECTOR CHARTER · AN OPEN STANDARD",
+  "status": "tbd",
+  "desc": "Every connector is read-only by default, carries a published manifest and can be revoked in one tap. Outside agents get the booking, never the wellness data.",
+  "context": "Decided 27 Sep; to be published as an MCP-based open standard.",
+  "score": 3
+ },
+ {
+  "n": 17,
+  "tier": "graduate",
+  "name": "The Corpus",
+  "sub": "POOLED WHERE PERMITTED · SILOED BY PROMISE",
+  "status": "tbd",
+  "desc": "The harness learns from aggregate, anonymised signals across every Guru, and from members’ consented contributions. A practitioner’s data trains only their own Guru, by promise. No teen data trains GaiA before eighteen. A discipline, not a hoard.",
+  "context": "We give up pooled learning from practitioners on purpose. Whether safeguarding outcomes count as performance signals is with engineering and counsel.",
+  "score": 2
+ },
+ {
+  "n": 18,
+  "tier": "graduate",
+  "name": "The Wylde Storyworld",
+  "sub": "PLACES PEOPLE RETURN TO BECAUSE THEY ARE LOVED",
+  "status": "flagged",
+  "desc": "Lore, guides and places people return to for belonging. It is the counterculture voice of the whole ecosystem.",
+  "context": "Honest limit: a reason to look, not on its own a reason to stay.",
+  "score": 3
+ },
+ {
+  "n": 19,
+  "tier": "graduate",
+  "name": "The Twinning Flywheel",
+  "sub": "ONE-CLICK AI-TWINNING · PRACTITIONERS BRING PRACTITIONERS",
+  "status": "flagged",
+  "desc": "Gurus are AI-Twinned at scale; practitioners bring followers and refer practitioners. Every twin enters the Guarantee, the harness and the record from its first conversation.",
+  "context": "Two in beta today. Speed can be matched; where the twins live cannot.",
+  "score": 2
+ },
+ {
+  "n": 20,
+  "tier": "graduate",
+  "name": "The 888",
+  "sub": "THE FOUNDING GURU TRUST · A STAKE IN THE HOUSE",
+  "status": "tbd",
+  "desc": "The founding practitioners hold a stake in the house through the Founding Guru Trust. A rival cannot poach owners; it would have to buy them out.",
+  "context": "Membership, vesting and voting mechanics open.",
+  "score": 2
+ },
+ {
+  "n": 21,
+  "tier": "graduate",
+  "name": "The Seated Council",
+  "sub": "A CONSTITUTION'S AUTHORITY IS ITS SITTING BODY",
+  "status": "placeholder",
+  "desc": "A rival can publish our constitution tomorrow. It cannot publish a council that has already sat, ruled and been obeyed.",
+  "context": "The placeholder the whole Bind band leans on.",
+  "score": 1
+ },
+ {
+  "n": 22,
+  "tier": "graduate",
+  "name": "The Graduates",
+  "sub": "GROWING UP INSIDE THE TREEHOWZ",
+  "status": "placeholder",
+  "desc": "Teens who grow up with dignity and without extraction cross into adult life, on their own terms, with a guide they already trust.",
+  "context": "The alumni-transition question needs its own session; default is full severance at eighteen.",
+  "score": 1
+ },
+ {
+  "n": 23,
+  "tier": "graduate",
+  "name": "The Record",
+  "sub": "ATTESTED HISTORY · A COPYCAT BEGINS AT ZERO",
+  "status": "placeholder",
+  "desc": "Every day of attested compliance adds to a history no balance sheet can accelerate. A constitution's value is its record.",
+  "context": "As, today, does ours; the record starts with the first live interaction.",
+  "score": 1
+ },
+ {
+  "n": 24,
+  "tier": "graduate",
+  "name": "The Flagship Partnership",
+  "sub": "THE DOOR · AND THE POISON PILL",
+  "status": "placeholder",
+  "desc": "An institutional partner makes the moat public and closes named gaps, such as the independent auditor. It is also the strongest defence against being bought.",
+  "context": "No flagship partnership is signed yet.",
+  "score": 1
+ }
+];
+
+const STATUS_LABEL = { canon:"CANON", draft:"DRAFT COVENANT", locked:"LOCKED", tbd:"TBD", placeholder:"PLACEHOLDER", flagged:"FLAGGED" };
+const STATUS_HINT = {
+  canon:"CANON — AS IN THE CONCEPT NOTE",
+  draft:"DRAFT COVENANT — FULL TEXT DRAFTED, AWAITING COUNSEL",
+  locked:"LOCKED — FULLY RESOLVED",
+  tbd:"MECHANISM TO BE DEFINED",
+  placeholder:"PLACEHOLDER — NEEDS FULL DEVELOPMENT",
+  flagged:"FLAGGED — SEE NOTE BELOW"
+};
+
+// ══ Active surface — one panel/card lit at a time ═══════════════════
+const SURFACES = ".facet-panel, .facet-item";
+function setActiveSurface(el) {
+  document.querySelectorAll(SURFACES).forEach(s => { if (s !== el) s.classList.remove("active"); });
+  if (el) el.classList.add("active");
+}
+
+function tintVars(hex, el) {
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  const set = (k,a) => el.style.setProperty(k, `rgba(${r},${g},${b},${a})`);
+  set("--t1",0.92); set("--t2",0.46); set("--t3",0.18); set("--t4",0.07);
+}
+function paintCardTints() {
+  document.querySelectorAll(".facet-item[data-n]").forEach(el => {
+    const n = parseInt(el.getAttribute("data-n"),10);
+    const c = FACET_COLOURS[n];
+    if (c) { el.style.setProperty("--fc", c); el.style.setProperty("--fc-text", textTone(c)); tintVars(c, el); }
+  });
+}
+
+// ══ Helpers ══════════════════════════════════════════════════════
+const pad = n => String(n).padStart(2,"0");
+const clampNum = (v,a,b) => Math.max(a, Math.min(b,v));
+
+// ══ Three.js — the 24-facet diamond ══════════════════════════════
+const wrap = document.getElementById("canvas-wrap");
+const tip = document.getElementById("tip");
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+let camZ = 7.9;
+camera.position.set(0, -0.04, camZ);
+
+const renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setClearColor(0x000000, 0);
+wrap.appendChild(renderer.domElement);
+
+scene.add(new THREE.AmbientLight(0x8890aa, 0.42));
+const dl = new THREE.DirectionalLight(0xffffff, 0.55); dl.position.set(5,8,6); scene.add(dl);
+const pv = new THREE.PointLight(0x4ae88a, 0.55, 40); pv.position.set(-7,2,5); scene.add(pv);
+const pw = new THREE.PointLight(0xe8a44a, 0.5, 40); pw.position.set(6,-5,4); scene.add(pw);
+const orbitLight = new THREE.PointLight(0xffffff, 0.22, 30); orbitLight.position.set(5,0,5); scene.add(orbitLight);
+
+const R = 1.72, BH = 0.52, P = 1.55;
+const upper = [], lower = [];
+for (let i=0; i<8; i++){
+  const a = (i/8)*Math.PI*2 + Math.PI/8;
+  upper.push(new THREE.Vector3(Math.cos(a)*R, BH, -Math.sin(a)*R));
+  lower.push(new THREE.Vector3(Math.cos(a)*R, -BH, -Math.sin(a)*R));
+}
+const apexTop = new THREE.Vector3(0, BH+P, 0);
+// The table — a flat octagon in place of the crown's point
+const TH = BH + 0.62, RT = 0.95;
+const tableV = [];
+for (let i=0; i<8; i++){ const a = (i/8)*Math.PI*2 + Math.PI/8; tableV.push(new THREE.Vector3(Math.cos(a)*RT, TH, -Math.sin(a)*RT)); }
+const apexBot = new THREE.Vector3(0, -BH-P, 0);
+
+const diamond = new THREE.Group();
+const meshByN = {};
+const facetMeshes = [];
+
+function triGeom(points) {
+  let tri;
+  if (points.length === 3) tri = points;
+  else if (points.length === 4) tri = [points[0],points[1],points[2],points[0],points[2],points[3]];
+  else { tri = []; for (let k=1; k<points.length-1; k++) tri.push(points[0], points[k], points[k+1]); }
+  const pos = new Float32Array(tri.length*3);
+  tri.forEach((p,i) => { pos[i*3]=p.x; pos[i*3+1]=p.y; pos[i*3+2]=p.z; });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(pos,3));
+  g.computeVertexNormals();
+  return g;
+}
+function buildFacet(points, facet) {
+  const geom = triGeom(points);
+  const own = hexInt(FACET_COLOURS[facet.n]);
+  const mat = new THREE.MeshPhongMaterial({
+    color:own, emissive:own, emissiveIntensity:0.12, flatShading:true,
+    transparent:false, opacity:1, side:THREE.DoubleSide, shininess:80, specular:0x333344, depthWrite:true
+  });
+  const mesh = new THREE.Mesh(geom, mat);
+  mesh.userData.facet = facet;
+  diamond.add(mesh);
+  meshByN[facet.n] = mesh;
+  facetMeshes.push(mesh);
+}
+FACETS.forEach(f => {
+  if (f.n === 0) { buildFacet(tableV.slice(), f); }
+  else if (f.n <= 8) { const i=f.n-1, j=(i+1)%8; buildFacet([tableV[i], upper[i], upper[j], tableV[j]], f); }
+  else if (f.n <= 16) { const i=(f.n-2)%8, j=(i+1)%8; buildFacet([upper[i], upper[j], lower[j], lower[i]], f); }
+  else { const i=(f.n-11)%8, j=(i+1)%8; buildFacet([apexBot, lower[j], lower[i]], f); }
+});
+// ══ Engraved facet numbers — flush on each facet, read upright from the front ══
+function facetPoints(n) {
+  if (n === 0) return tableV.slice();
+  if (n <= 8) { const i=n-1, j=(i+1)%8; return [tableV[i], upper[i], upper[j], tableV[j]]; }
+  if (n <= 16) { const i=(n-2)%8, j=(i+1)%8; return [upper[i], upper[j], lower[j], lower[i]]; }
+  const i=(n-11)%8, j=(i+1)%8; return [apexBot, lower[j], lower[i]];
+}
+function drawEngraving(ctx, text, hex) {
+  const S = 256;
+  ctx.clearRect(0,0,S,S);
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.font = '500 124px "JetBrains Mono", monospace';
+  const x = S/2, y = S/2 + 6;
+  const rgb = [1,3,5].map(i => parseInt(hex.slice(i,i+2),16));
+  const deep = rgb.map(v => Math.round(v*0.62));
+  ctx.fillStyle = "rgba(255,255,255,0.16)"; ctx.fillText(text, x+2, y+2);                       // faint lit lip
+  ctx.fillStyle = "rgba("+deep[0]+","+deep[1]+","+deep[2]+",0.55)"; ctx.fillText(text, x, y);   // the cut: a deeper tone of the facet
+}
+const engravings = [];
+facetMeshes.forEach(mesh => {
+  const f = mesh.userData.facet;
+  const pts = facetPoints(f.n);
+  const c = new THREE.Vector3(); pts.forEach(p => c.add(p)); c.divideScalar(pts.length);
+  const nrm = new THREE.Vector3().subVectors(pts[1], pts[0]).cross(new THREE.Vector3().subVectors(pts[2], pts[0])).normalize();
+  if (nrm.dot(c) < 0) nrm.negate();
+  let up;
+  if (f.n === 0) { const fa = Math.PI/4; up = new THREE.Vector3(-Math.cos(fa), 0, Math.sin(fa)).normalize(); }   // table reads upright from facet 01's side
+  else up = new THREE.Vector3(0,1,0).addScaledVector(nrm, -nrm.y).normalize();
+  const right = new THREE.Vector3().crossVectors(up, nrm).normalize();
+  const cv = document.createElement("canvas"); cv.width = cv.height = 256;
+  const ctx = cv.getContext("2d");
+  const tex = new THREE.CanvasTexture(cv);
+  drawEngraving(ctx, pad(f.n), FACET_COLOURS[f.n]); tex.needsUpdate = true;
+  const size = f.n === 0 ? 0.9 : (f.n >= 9 && f.n <= 16 ? 0.74 : 0.62);
+  const mat = new THREE.MeshBasicMaterial({ map:tex, transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2 });
+  const lab = new THREE.Mesh(new THREE.PlaneGeometry(size, size), mat);
+  lab.position.copy(c).addScaledVector(nrm, 0.012);
+  lab.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(right, up, nrm));
+  diamond.add(lab);
+  mesh.userData.label = lab;
+  engravings.push({ ctx, tex, text: pad(f.n), hex: FACET_COLOURS[f.n] });
+});
+if (document.fonts && document.fonts.load) {
+  document.fonts.load('500 124px "JetBrains Mono"').then(() => { engravings.forEach(e => { drawEngraving(e.ctx, e.text, e.hex); e.tex.needsUpdate = true; }); }).catch(() => {});
+}
+
+diamond.rotation.x = 0.28;
+diamond.rotation.y = -Math.PI*3/4;   // opens on facet 01, with 02, 03 running to its right
+scene.add(diamond);
+
+let targetRotX = 0.28, targetRotY = -Math.PI*3/4;
+let autoSpin = !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+const IDLE_BEFORE_SPIN = 2600;
+let tierView = null;
+
+const ray = new THREE.Raycaster();
+const mouse = new THREE.Vector2();
+let hovered = null, selected = null;
+let lastInteract = 0, dragMoved = 0, wasPinch = false, lastPinch = 0;
+const pointers = new Map();
+
+function baseEmissive() { return 0.12; }
+function applyState(mesh) {
+  if (!mesh) return;
+  const f = mesh.userData.facet;
+  let em = baseEmissive();
+  const focus = hovered || selected;
+  if (tierView && f.tier !== tierView) em = 0.02;
+  if (mesh === selected) em = 0.40;
+  else if (mesh === hovered) em = 0.28;
+  else if (focus) em = 0.05;
+  mesh.material.emissiveIntensity = em;
+  if (mesh.userData.label) mesh.userData.label.material.opacity = (tierView && f.tier !== tierView) ? 0.25 : 1;
+}
+function refreshAll() { facetMeshes.forEach(applyState); }
+
+function raycastAt(cx, cy) {
+  const r = renderer.domElement.getBoundingClientRect();
+  mouse.x = ((cx-r.left)/r.width)*2-1;
+  mouse.y = -((cy-r.top)/r.height)*2+1;
+  ray.setFromCamera(mouse, camera);
+  const hits = ray.intersectObjects(facetMeshes, false);
+  return hits.length ? hits[0].object : null;
+}
+function setHover(mesh, cx, cy) {
+  if (hovered !== mesh) { hovered = mesh; refreshAll(); }
+  if (mesh) {
+    const f = mesh.userData.facet;
+    const r = wrap.getBoundingClientRect();
+    tip.textContent = pad(f.n) + " · " + f.name;
+    tip.style.borderColor = FACET_COLOURS[f.n];
+    tip.style.color = textTone(FACET_COLOURS[f.n], [0x0a,0x0b,0x0f]);
+    tip.style.left = clampNum(cx - r.left + 14, 8, r.width - 160) + "px";
+    tip.style.top = clampNum(cy - r.top + 14, 8, r.height - 40) + "px";
+    tip.style.opacity = 1;
+    wrap.style.cursor = "pointer";
+  } else {
+    tip.style.opacity = 0;
+    wrap.style.cursor = "grab";
+  }
+}
+
+function renderPanel(f) {
+  const tier = TIERS[f.tier];
+  const fc = FACET_COLOURS[f.n];
+  const panel = document.getElementById("facet-panel");
+  panel.style.setProperty("--fc", fc);
+  panel.style.setProperty("--fc-text", textTone(fc));
+  tintVars(fc, panel);
+  document.getElementById("fp-eyebrow").innerHTML = '<span style="color:'+textTone(fc)+'">FACET '+pad(f.n)+' · '+tier.label+'</span>';
+  document.getElementById("fp-title").textContent = f.name;
+  document.getElementById("fp-sub").textContent = f.sub;
+  document.getElementById("fp-desc").textContent = f.desc;
+  const ctx = document.getElementById("fp-context");
+  if (f.context) { ctx.innerHTML = f.context; ctx.style.display = "block"; } else { ctx.style.display = "none"; }
+  document.getElementById("fp-action").innerHTML =
+    '<span class="fp-btn primary" id="fp-open">'+(f.n===0?'READ THE PREAMBLE ↗':'READ THE FACET ↗')+'</span>'
+    + (f.n===0 ? '' : '<span class="fp-btn ghost" id="fp-jump">FIND IN LIST ↓</span>');
+  document.getElementById("fp-hint").textContent = "";
+  document.getElementById("fp-open").onclick = (e) => { e.stopPropagation(); openDrawer(f.n===0 ? "P" : f.n); };
+  const jb = document.getElementById("fp-jump"); if (jb) jb.onclick = (e) => { e.stopPropagation(); jumpToCard(f.n); };
+}
+function selectMesh(mesh) {
+  selected = mesh;
+  refreshAll();
+  if (mesh) renderPanel(mesh.userData.facet);
+}
+function handleTap(cx, cy) {
+  const mesh = raycastAt(cx, cy);
+  if (!mesh) return;
+  if (mesh === selected) jumpToCard(mesh.userData.facet.n);
+  else selectMesh(mesh);
+}
+function scrollWithNavOffset(el) {
+  const nav = document.querySelector(".tab-nav");
+  // The nav sticks at env(safe-area-inset-top), so what it covers is that inset plus its own height.
+  const navTop = nav ? (parseFloat(getComputedStyle(nav).top) || 0) : 0;
+  const navCover = nav ? navTop + nav.offsetHeight : 0;
+  // Sections and cards slide up into place as they reveal; measure where the target will END UP, not where it is mid-slide.
+  let slide = 0;
+  try {
+    for (let e = el; e && e !== document.body; e = e.parentElement) {
+      const tr = getComputedStyle(e).transform;
+      if (tr && tr !== "none") slide += new DOMMatrix(tr).m42;
+    }
+  } catch (err) {}
+  const top = el.getBoundingClientRect().top - slide + window.pageYOffset - navCover - 12;
+  window.scrollTo({ top: Math.max(0, top), behavior:"smooth" });
+}
+function focusFacet(n) {
+  const mesh = meshByN[n];
+  if (mesh) { selectMesh(mesh); faceFacet(n); }
+  const card = document.querySelector('.facet-item[data-n="'+n+'"]');
+  if (!card) { scrollWithNavOffset(document.getElementById("s-diamond")); return; }
+  scrollWithNavOffset(card);
+  setActiveSurface(card);
+  card.classList.remove("flash");
+  void card.offsetWidth;
+  card.classList.add("flash");
+}
+function jumpToCard(n) { focusFacet(n); }
+window.jumpToSection = function(id) {
+  const el = document.getElementById(id);
+  if (el) scrollWithNavOffset(el);
+};
+
+const el = renderer.domElement;
+el.addEventListener("pointerdown", e => {
+  el.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, { x:e.clientX, y:e.clientY });
+  dragMoved = 0;
+  lastInteract = performance.now();
+  if (pointers.size === 2) {
+    wasPinch = true;
+    const p = [...pointers.values()];
+    lastPinch = Math.hypot(p[0].x-p[1].x, p[0].y-p[1].y);
+  }
+});
+el.addEventListener("pointermove", e => {
+  if (pointers.has(e.pointerId)) {
+    const p = pointers.get(e.pointerId);
+    const dx = e.clientX - p.x, dy = e.clientY - p.y;
+    p.x = e.clientX; p.y = e.clientY;
+    lastInteract = performance.now();
+    if (pointers.size === 1) {
+      targetRotY += dx*0.0055;
+      targetRotX = clampNum(targetRotX + dy*0.0035, -1.45, 1.45);
+      dragMoved += Math.abs(dx)+Math.abs(dy);
+    } else if (pointers.size === 2) {
+      const pts = [...pointers.values()];
+      const d = Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y);
+      camZ = clampNum(camZ - (d-lastPinch)*0.012, 5.4, 11.5);
+      lastPinch = d;
+    }
+  } else {
+    setHover(raycastAt(e.clientX, e.clientY), e.clientX, e.clientY);
+  }
+});
+function endPointer(e) {
+  if (!pointers.has(e.pointerId)) return;
+  pointers.delete(e.pointerId);
+  if (pointers.size === 0) {
+    if (!wasPinch && dragMoved < 7) handleTap(e.clientX, e.clientY);
+    wasPinch = false;
+  }
+  lastInteract = performance.now();
+}
+el.addEventListener("pointerup", endPointer);
+el.addEventListener("pointercancel", endPointer);
+el.addEventListener("pointerleave", () => { if (pointers.size===0) setHover(null,0,0); });
+wrap.addEventListener("wheel", e => {
+  e.preventDefault();
+  camZ = clampNum(camZ + e.deltaY*0.004, 5.4, 11.5);
+  lastInteract = performance.now();
+}, { passive:false });
+
+window.setView = function(view, btn) {
+  document.querySelectorAll('.ctrl-btn[data-view]').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  lastInteract = performance.now();
+  switch (view) {
+    case 'earn':     tierView='earn';     targetRotX=0.62; camZ=7.1; break;
+    case 'spend':    tierView='spend';    targetRotX=0.02; camZ=8.1; break;
+    case 'graduate': tierView='graduate'; targetRotX=-0.62; camZ=7.1; break;
+    default:          tierView=null;       targetRotX=0.28; camZ=7.9;
+  }
+  refreshAll();
+};
+function faceFacet(n) {
+  if (n === 0) { targetRotX = 1.05; lastInteract = performance.now(); return; }
+  const i = n<=8 ? n-1 : n<=16 ? (n-2)%8 : (n-11)%8;
+  const centre = (i/8)*Math.PI*2 + Math.PI/8 + Math.PI/8;
+  let want = -centre - Math.PI/2;
+  const turns = Math.round((targetRotY - want) / (Math.PI*2));
+  targetRotY = want + turns*Math.PI*2;
+  targetRotX = n<=8 ? 0.52 : n<=16 ? 0.06 : -0.52;
+  lastInteract = performance.now();
+}
+window.toggleSpin = function(btn) {
+  autoSpin = !autoSpin;
+  btn.classList.toggle('active', autoSpin);
+  if (autoSpin) lastInteract = performance.now() - IDLE_BEFORE_SPIN;
+};
+
+function fit() {
+  const w = wrap.clientWidth, h = wrap.clientHeight;
+  renderer.setSize(w, h);
+  camera.aspect = w/h;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener("resize", fit);
+fit();
+
+function animate(t) {
+  requestAnimationFrame(animate);
+  if (autoSpin && pointers.size===0 && performance.now()-lastInteract > IDLE_BEFORE_SPIN) targetRotY -= 0.0028;
+  diamond.rotation.x += (targetRotX - diamond.rotation.x)*0.09;
+  diamond.rotation.y += (targetRotY - diamond.rotation.y)*0.09;
+  diamond.position.y = Math.sin(t*0.0006)*0.05;
+  camera.position.z += (camZ - camera.position.z)*0.15;
+  const ot = t*0.0004;
+  orbitLight.position.set(Math.cos(ot)*5, Math.sin(ot*0.6)*3, Math.sin(ot)*5);
+  renderer.render(scene, camera);
+}
+requestAnimationFrame(animate);
+
+
+// ══ Drawer content (parsed from the drawer-content .md) ═══════════
+const DRAWER = {"P": {"title": "A Note Before the Facets", "meta": "FACET 00 · THE TABLE · PREAMBLE · WHAT THIS DIAMOND ANSWERS", "md": "## A note before the facets\n\nThis diamond answers the question every serious partner eventually asks: what stops a better-funded company doing this instead? Our answer is not network effects, not a data hoard and not a model. It is credible self-limitation, independently auditable. We have bound ourselves, at protocol level and under a constitution we cannot quietly revise, to commitments that a platform whose business depends on engagement and control cannot copy without ceasing to be that platform. And we are building the means for anyone to check that we kept them.\n\nThe stone has three bands. **Bind** holds the commitments: what we cannot do. **Prove** holds the proof: how we show we kept them without holding anyone's data. **Accrue** holds what time gives us and money cannot buy: the text of a constitution can be copied; what it has accrued cannot. Each facet sits in a named triple with one facet from each of the other bands, so every promise has its proof and its payoff.\n\nHouse rules for this diamond. \"The Constitutional Floor\" means LOVEval Law I and nothing else. The practitioner share is the Practitioner Guarantee. Proof-of-Love is independently auditable and attested against the Doxa; nobody has audited it yet, and the stone never says otherwise. GaiA is a harness, not a model. Where a facet is designed rather than live, the drawer says so. This is the internal master copy; partner cuts are stripped from it, never written beside it.\n\n## A second lens: the field guide\n\nRob Walling and Einar Vollset, who run TinySeed and Discretion Capital, published *Moats in the Age of AI* for software founders: ten ways AI can attack a business, five old moats now drying up, and eight that still hold. Their tests sharpen ours. The table below shows where each of their moats lives on the stone, and (internal master only) each facet now carries a 0–10 strength score, because a moat is a dial, not a switch.\n\n| Their moat | Where it lives on our stone |\n|---|---|\n| Buyers know and trust you | 19 The Twinning Flywheel · 20 The 888 (a partner network of schools, studios and employers that recommends us is not yet built) |\n| You’re the system of record | 05 The Practitioner Guarantee · 19 The Twinning Flywheel (bookings, payments, dashboards and balances); 13 and 23 hold the compliance record |\n| You’re allowed to act | 16 Doxa-certified · 19 The Twinning Flywheel |\n| They don’t check your work | 13 Proof-of-Love |\n| Someone official already said yes (the approvals we intend to win) | 09 Guardian at the Gate · 06 The TreeHowz Covenant |\n| Everyone’s already in it | 03 The Rule of Eights · 09 Guardian at the Gate (teens, their guardians and their Circles would all have to move together) |\n| Every customer makes you smarter (their most durable) | 17 The Corpus (the harness learning from signals across every Guru; practitioner data is siloed by promise) |\n| It’s hard to keep running | 10 Sovereign Serving · 12 LOVEval and the Eight Laws of AI |\n\n## Moat scores (internal master only)\n\nScores are proposed for sign-off, pre-launch, and honest by design: the Bind band scores the strength of a commitment on paper; the Accrue band is near zero because time has not yet passed. Evidence, not hopes. They are stripped from every partner cut; the mapping table above appears in all cuts.\n\n| # | Facet | Status | Score | Evidence |\n|---|---|---|---|---|\n| 01 | The Constitutional Floor | locked | 6 | Canon-locked; enforcement depends on 11–13, not yet live |\n| 02 | Invitation, not Interruption | locked | 6 | Caps constitutional with a single justification; not yet live |\n| 03 | The Rule of Eights | locked | 6 | Structural constraint across surfaces; Campfire MVP in build |\n| 04 | Commission-free Counsel | locked | 6 | Written into the Connector Charter; Charter unpublished |\n| 05 | The Practitioner Guarantee | locked | 6 | 80% of net revenue, with the 10% deduction and the 20% share locked for the term (Good Vybes Guru Agreement v0.6); counsel review pending; not yet live |\n| 06 | The TreeHowz Covenant | TBD | 3 | Foundation not constituted; allocation not encoded |\n| 07 | The Doxa | TBD | 4 | Documents exist; Council not seated |\n| 08 | The Constitution Travels | TBD | 3 | Protocol-level by design; live surface unconfirmed |\n| 09 | Guardian at the Gate | TBD | 3 | Designed, pre-implementation; three named weaknesses |\n| 10 | Sovereign Serving | TBD | 3 | Stack settled; mesh and workload classes not live |\n| 11 | GaiA, the Constitutional Harness | locked | 5 | Shape locked; engine stack settled; regression protocol defined |\n| 12 | LOVEval and the Eight Laws of AI | locked | 5 | Shape locked; guardrail mapping awaits engineering |\n| 13 | Proof-of-Love | flagged | 3 | No independent auditor; completeness gap open |\n| 14 | Portable Memory | flagged | 3 | Mechanism recommended; policy split with counsel |\n| 15 | Corroborated Credentials | TBD | 2 | Designed; licensing and collusion red team open |\n| 16 | Doxa-certified | TBD | 3 | Decided 27 Sep; unpublished |\n| 17 | The Corpus | TBD | 2 | Pooled loop limited to harness signals and members’ consented contributions; practitioner data siloed by promise; yoga gated on counsel |\n| 18 | The Wylde Storyworld | flagged | 3 | Rich lore; honestly a reason to look, not alone to stay |\n| 19 | The Twinning Flywheel | flagged | 2 | Two in beta; referral measure not yet readable |\n| 20 | The 888 | TBD | 2 | Trust designed; whether founding practitioners join it through the Agreement or a separate deed is undecided |\n| 21 | The Seated Council | placeholder | 1 | Not seated |\n| 22 | The Graduates | placeholder | 1 | No cohort yet |\n| 23 | The Record | placeholder | 1 | Begins with the first live interaction |\n| 24 | The Flagship Partnership | placeholder | 1 | Several conversations open; none signed |"}, "1": {"title": "The Constitutional Floor", "meta": "BIND · LOVEVAL LAW I · DIGNITY BEFORE EFFORT · FACET 01 · LOCKED · MOAT 6/10", "md": "## Mechanics\nLOVEval Law I states that every person's dignity is inviolable and that nothing may lower it: no instruction, no persona, no context, no commercial arrangement. It is the only clause in Maloka's canon that carries the capitalised name \"the Constitutional Floor\". The TreeHowz Doxa's immutable rights are the same floor as it applies to teens, not a second floor. Every other law in the hierarchy is constrained by it; no later law can argue it down.\n\nThe Floor is unconditional. It is what a person receives before they have done anything, paid anything or shared anything. A denizen who never earns a single Vybe, never books a practitioner and never toggles a node is met with exactly the same regard as the most active member of the ecosystem.\n\n## Worked Example\nEmma, fifteen, arrives in the TreeHowz at two in the morning, types nothing useful for twenty minutes, then asks a question she is embarrassed by. Nothing in GaiA's response is shaped by how valuable Emma is to the platform, because under Law I that is not a variable GaiA is permitted to weigh.\n\n## Edge Cases & Open Questions\n- The Floor is enforced at the serving boundary (facet 12). Its strength in practice depends on the harness and on the record (facet 13), not on the sentence.\n- Partner decks must never use \"floor\" for the revenue share or the Foundation minimum. The vocabulary is locked in Stack Briefing v1.4.\n\n## Rationale\nAn engagement business cannot give dignity unconditionally, because its revenue depends on treating attention as the product. Placing the Floor first on the stone makes the moat's logic visible at a glance: the first thing we give away is the thing a competitor's model cannot afford to. Triple: Dignity (01 · 11 · 17).\n\n## Moat Score\n**6 / 10** · Canon-locked; enforcement depends on 11–13, not yet live."}, "2": {"title": "Invitation, not Interruption", "meta": "BIND · ATTENTION ETHICS · BOUNDED BY DESIGN · FACET 02 · LOCKED · MOAT 6/10", "md": "## Mechanics\nNo advertising. No recommended-content feeds engineered for time-on-app. No streaks, no dark patterns, no artificial scarcity. Notifications invite; they never pull. Conversations with practitioners' AI-Twins are capped by constitution: voice at one hour per calendar day, text rate-limited to the equivalent.\n\nThe caps carry one justification, stated first: they bound parasocial intensity and prevent extraction. They also bound inference cost per session. That is recorded as a consequence, never as a ground, so a fall in the price of compute can never be used as an argument for raising the cap.\n\n## Worked Example\nMelini's twin has spent fifty-five minutes with a follower working through a difficult week. As the hour approaches, the twin does not stretch the session or tease tomorrow. It closes warmly and suggests a real-world practice for the evening. The follower's reason to return is the relationship, not an open loop.\n\n## Edge Cases & Open Questions\n- Whether caps flex for group sessions in Campfire Circles is open (the register).\n- The UK Children's Commissioner's recommended design floor for systems near children (no advertising, no recommended content, no infinite scroll, no stranger contact, curfews by default) reads as an external mirror of this facet. It is worth citing in UK policy rooms.\n\n## Rationale\nThis is the facet a rival's growth team cannot sign. Capping the product's own use is the clearest possible signal that attention is not what we sell. Under the one-justification rule, the cap survives any change in the economics around it. Triple: Attention (02 · 10 · 18).\n\n## Moat Score\n**6 / 10** · Caps constitutional with a single justification; not yet live."}, "3": {"title": "The Rule of Eights", "meta": "BIND · INTIMACY OVER SCALE · CIRCLES OF EIGHT · FACET 03 · LOCKED · MOAT 6/10", "md": "## Mechanics\nCampfire Circles hold up to eight members, and a Village holds up to eight Circles: fifty-six people, near the scale at which humans can know one another. The number is a structural constraint, not a growth target, and it governs every social surface in the ecosystem. It carries through the design philosophy itself: eight octants and eight practitioner tiers.\n\n## Worked Example\nA breathwork Circle fills to eight. The ninth person to ask is not squeezed in. They are offered a seat in a new Circle forming nearby, with the same practitioner's twin present in both.\n\n## Edge Cases & Open Questions\n- How large audiences for public practitioners (broadcast content, WellTube) coexist with capped rooms is answered by keeping broadcast and belonging as separate surfaces. The boundary needs stating in the Campfire Circles diamond.\n\n## Rationale\nA platform optimised for virality cannot cap its rooms, because growth by crowding is its engine. Small rooms produce the thing a copycat cannot buy: people who know each other's names. Triple: Community (03 · 15 · 20).\n\n## Moat Score\n**6 / 10** · Structural constraint across surfaces; Campfire MVP in build."}, "4": {"title": "Commission-free Counsel", "meta": "BIND · PAID FOR THE SERVICE, NEVER FOR THE ADVICE · FACET 04 · LOCKED · MOAT 6/10", "md": "## Mechanics\nNo connector, partner, brand or practitioner may pay, or be paid, to shape what GaiA recommends. There are no affiliate fees and no paid ranking. Where Maloka takes a fee, as with the Practitioner Guarantee, it is flat, uniform and disclosed, and it has no bearing on which practitioner or practice GaiA suggests. This line is written into the Doxa Connector Charter so that no partner ever has to ask twice.\n\n## Worked Example\nA supplement brand offers a generous referral fee for every follower GaiA sends its way. The offer cannot be accepted, and there is no setting that would allow it. When a follower asks about magnesium, the answer is the same whether or not a brand is watching.\n\n## Edge Cases & Open Questions\n- The practitioner fee is itself a take on transactions. The distinction from an advertising or transaction-fee model holds only because the fee is flat and never influences recommendation. The Charter must say so explicitly.\n- Directory sort modes (proximity, popularity and so on) are user-chosen and published; none is purchasable.\n\n## Rationale\nAs assistant platforms move towards taking a fee on every purchase, the user becomes the product at the moment of decision. Commission-free counsel is the structural opposite, and it is copyable only by a company willing to give up its transaction revenue. Triple: Counsel (04 · 12 · 21).\n\n## Moat Score\n**6 / 10** · Written into the Connector Charter; Charter unpublished."}, "5": {"title": "The Practitioner Guarantee", "meta": "BIND · 80% OF NET REVENUE · LOCKED FOR THE TERM · FACET 05 · LOCKED · MOAT 6/10", "md": "## Mechanics\nUnder the Good Vybes Guru Agreement, practitioners receive 80% of net revenue and Vybable, Maloka’s AI-Twinning subsidiary, receives 20%. Net revenue is gross revenue less a fixed 10% deduction covering payment processing and an operational cost contribution. Neither the 10% nor the 20% may rise during the term, and raising either gives the practitioner the right to leave at once. Gross revenue counts only payments for the Guru’s services and products that pass through our platforms, so anything a practitioner earns independently (their studio, their speaking, their own products) is never shared. Payment is monthly, with a full revenue dashboard and a right to an independent audit of the calculations. The stated scale target is 85/15, ratifiable by the Ecosystem Council; it is a target, not an entrenched promise.\n\nPractitioners also pay a monthly subscription for operating their Guru on our platforms, starting at go-live rather than signature. Under the proposed no-lose pledge, if their Guru’s earnings have not covered the subscription by the end of month six, Vybable credits the shortfall against the next month’s subscription until they do; it is never a cash payment.\n\nThe Guarantee serves Good Vybes Gurus, the wellness influencer practitioners, across all ten canonical verticals from day one, launching with yoga. The seven further practitioner tiers in the octagon (Appendix D) join under the same Guarantee as they open.\n\n## Worked Example\nMelini’s Guru books a £40 session with a member. The 10% deduction takes £4 for payment processing and the operational cost contribution, leaving £36 of net revenue. Melini receives £28.80 and Vybable £7.20. Both figures appear on her dashboard, and she can have the calculation independently audited. Figures are illustrative.\n\n## Edge Cases & Open Questions\n- A funded rival can offer 0% for eighteen months. We never lead with 85/15 against that offer. We lead with what a subsidy cannot promise: a cap that cannot ratchet up once the market is captured.\n- The 10% deduction is fixed for the term, so if payment processing costs rise, Vybable absorbs the difference; it is never passed on.\n- The subscription amount is still to be set (working estimate about $75 a month), as is whether it is fixed for the term. The no-lose pledge awaits the founder’s ruling (the register).\n- The split is finalised at 80/20 of net revenue, with 85/15 as our ultimate target. Decks may lead with the figure, always with the net-revenue definition beside it, so that nobody feels the 80 was a headline trick.\n- Canon still describes the Guarantee as a 10 + 7 + 3 composition of the whole take (Stack Briefing v1.4, GVRP Doxa). The Agreement’s 10% deduction plus 20% share supersedes it; canon needs updating to match (the register).\n\n## Rationale\nThe number is not the moat. The moat is that ours is locked and a subsidy is not, and every practitioner knows which of the two ratchets. Triple: Livelihood (05 · 14 · 19).\n\nThe moat was never the number. It is that our take is capped by constitution and published; that holds whichever split is agreed.\n\n## Moat Score\n**6 / 10** · 80% of net revenue, with the 10% deduction and the 20% share locked for the term (Good Vybes Guru Agreement v0.6); counsel review pending; not yet live."}, "6": {"title": "The TreeHowz Covenant", "meta": "BIND · ADULTS FUND TEENS · FREE BY CONSTITUTION · FACET 06 · TBD · MOAT 3/10", "md": "## Mechanics\nAdult activity across the ecosystem funds teenage wellbeing directly. A Foundation minimum of 2% of transaction value (target 5–8%) flows to the TreeHowz Foundation through a protocol-level allocation governed by the Ecosystem Council, not by Maloka. The TreeHowz is constitutionally non-revenue. BRaiNERY is always free and is never something a teen exchanges Vybes for. Teens see Vybes in a Good Vybes wallet only, never tokens, and they never access Love Shack content.\n\n## Worked Example\nEvery adult session booked with a Good Vybes Guru sends its Foundation minimum to the TreeHowz. Emma receives a free BRaiNERY course and her Circle's campfire sessions without anyone having sold her attention to pay for them.\n\n## Edge Cases & Open Questions\n- Whether the Foundation is constituted and the allocation encoded is unconfirmed. Status stays TBD until both are true.\n- Reconciliation of the 2% with the Whole Earth Beam's Treasury chapter is pending.\n- Proposed, not ratified: a teen tithe, a fixed share of adult makers’ project earnings under the Moonmaker Fund, would add a second flow to the TreeHowz alongside the Foundation minimum.\n\n## Rationale\nAn intergenerational transfer governed by a council cannot be replicated as a marketing gesture. The moment it became a donation it would stop being credible, and the moment a company controlled it, it would stop being constitutional. Triple: Youth (06 · 09 · 22).\n\n## Moat Score\n**3 / 10** · Foundation not constituted; allocation not encoded."}, "7": {"title": "The Doxa", "meta": "BIND · ONE CONSTITUTION · SELF-SUBORDINATION · FACET 07 · TBD · MOAT 4/10", "md": "## Mechanics\nThe Doxa is not \"constitutional AI\" borrowed as a marketing term. It is a family of executable governance documents (LOVEval, GVRP and TreeHowz) with a principal hierarchy, entrenched clauses and an Ecosystem Council in which users and practitioners hold the supermajority. Maloka has constitutionally subordinated itself to the people it serves. Every commitment in this band is a clause of it: the Floor, the caps, the counsel rule, the Guarantee, the Covenant.\n\n## Worked Example\nA future board proposes raising the operations share to 9%. The composition is published and the whole take is capped, so the change cannot happen by a quiet update. It needs a Council vote under the supermajority rule, in public, on the record.\n\n## Edge Cases & Open Questions\n- Whether the Ecosystem Council is seated is unconfirmed. Until it is, the self-subordination is designed rather than live.\n- GVRP Doxa v1.3 needs to retitle its amendment tier as \"entrenched clauses\" and carry the Practitioner Guarantee.\n\n## Rationale\nThis facet reveals the source of the band. A reader who has met six commitments learns they are one document, which a competitor could copy word for word but could not live under. Triple: Constitution (07 · 13 · 23).\n\n## Moat Score\n**4 / 10** · Documents exist; Council not seated."}, "8": {"title": "The Constitution Travels", "meta": "BIND · PROTOCOL, NOT POLICY · PORTABLE BY DESIGN · FACET 08 · TBD · MOAT 3/10", "md": "## Mechanics\nThe Doxa lives at protocol level, not in a terms-of-service page. It travels wherever conversation with GaiA happens: the Telegram mini-app today, then the Good Vybes app, then the other surfaces in the distribution map. Because the Guarantee and the Covenant are encoded in the protocol, they go wherever Maloka goes and cannot be revised in a quarterly update.\n\n## Worked Example\nA messaging platform changes its mini-app rules overnight. The Dojo Den surface has to move. The constitution, the Guarantee and the Covenant move with it unchanged, because none of them was ever the platform's to govern.\n\n## Edge Cases & Open Questions\n- This is a defence against platform risk (a surface changing its rules, an app store changing its policy, an acquirer changing a partner's priorities), not against rivals. A copycat does not care where we are live, and the drawer claims no more than that.\n- The status of the live Telegram surface needs confirming.\n\n## Rationale\nIt establishes what the next band depends on: the proofs apply wherever the protocol runs. Triple: Reach (08 · 16 · 24).\n\n## Moat Score\n**3 / 10** · Protocol-level by design; live surface unconfirmed."}, "9": {"title": "Guardian at the Gate", "meta": "PROVE · ZERO-KNOWLEDGE AGE ATTESTATION · NOTHING TO COLLECT · FACET 09 · TBD · MOAT 3/10", "md": "## Mechanics\nWhere other platforms answer the demand for young people’s safety with centralised identity checks, Maloka answers with proof instead of possession. A guardian-rooted zero-knowledge attestation confirms that a teenager is who their guardian says they are, without Maloka ever seeing, storing or being able to surrender the underlying identity. The root of trust is not abolished. It is relocated to the guardian and an issuer, and the architecture says so plainly. The platform itself holds nothing.\n\n## Worked Example\nEmma's guardian attests to her age through an issuer. The TreeHowz receives a proof that she is a teen within the permitted range, and nothing else. If Maloka were served a demand for Emma's identity documents, there would be nothing in its systems to hand over.\n\n## Edge Cases & Open Questions\n- The architecture is designed and pre-implementation.\n- It carries three named weaknesses, addressed in the attester-register paper, including the exclusion of teens without a willing guardian.\n- The issuer is exposed to legal demands; the drawer never implies otherwise.\n- We hold no official approvals yet. The ones worth pursuing for this facet are age-assurance certification and an ICO Children’s Code review; holding them ourselves is what the field guide means by “someone official already said yes”.\n\n## Rationale\nRegulators are inadvertently mandating fresh honeypots of identity data elsewhere. The one thing a competitor built on data accumulation cannot do is decline to collect. Triple: Youth (06 · 09 · 22).\n\n## Safeguarding Notes\nFences: the attestation proves eligibility without exposing identity; the issuer sits outside Maloka's perimeter; teen memory is stateless pending counsel; and the Emma Test (facet 10) keeps protected users off the mesh.\n\n## Moat Score\n**3 / 10** · Designed, pre-implementation; three named weaknesses."}, "10": {"title": "Sovereign Serving", "meta": "PROVE · ON-DEVICE FIRST · THE EMMA TEST · FACET 10 · TBD · MOAT 3/10", "md": "## Mechanics\nWellness intelligence is served without a hyperscaler, and without asking anyone to trust us about it. Inference runs on-device first, on an open-weight edge model inside the GaiA harness. Workloads are classified: Class A never leaves our perimeter, Class B runs on the community-owned DePIN mesh, and Class C is overflow. Storage is sovereign. Location is never required; it is inferred only from the neighbourhood a user chooses to search in.\n\nThe Emma Test is the constitutional bar: nothing belonging to a protected user ever rides the mesh. The evidentiary gateway is a permanent accountability plane, carrying our proof, not our traffic.\n\n## Worked Example\nEmma talks to Fangz Shui in the evening. The conversation is served inside the sanctuary tier and never touches a community node. An adult browsing yoga practitioners tells the directory which neighbourhood to look in; nobody asks where they are.\n\n## Edge Cases & Open Questions\n- The economic claim is always \"near-zero marginal serving cost\", never \"near-zero cost\".\n- Toggle-base and serviceable capacity are published together, never the flattering number alone.\n- The cloud-tier model is awaiting engineering confirmation.\n\n## Rationale\nThis is the DeFer half of the sovereign-stack pair: it answers where the compute happens. A company whose business depends on centralising data cannot adopt it without dismantling its own economics. Triple: Attention (02 · 10 · 18).\n\n## Safeguarding Notes\nFences: workload classes route data before it moves; the Emma Test bars protected users from the mesh; and the evidentiary gateway keeps a record of what moved and what did not.\n\n## Moat Score\n**3 / 10** · Stack settled; mesh and workload classes not live."}, "11": {"title": "GaiA, the Constitutional Harness", "meta": "PROVE · THE ENGINE IS SWAPPABLE · THE HARNESS IS THE IP · FACET 11 · LOCKED · MOAT 5/10", "md": "## Mechanics\nGaiA is a constitutional harness: a load-bearing exoskeleton that wraps a swappable open-weight foundation model. She is not the model and she is not a thin wrapper. The harness holds the LOVEval runtime, Doxa governance, the four-layer memory architecture (Soul, Relational, Institutional, Governance), the Proof-of-Love audit and a consented wellness corpus with its training environments.\n\nConstraint is delivered in depth, on three planes: constrained tuning, which shapes the model; runtime enforcement, through guardrail policies at the serving boundary; and audit, through Proof-of-Love and the governed event log. Users meet GaiA through her voice layer and her persona embodiments: Thumb Lama in the Dojo Den, Fangz Shui in the TreeHowz, and each practitioner's AI-Twin.\n\n## Worked Example\nA better edge model is released. The engine beneath GaiA is swapped. Before it serves anyone, the regression protocol runs against it, including quantised variants, because a quantised model is a different model for safety purposes. Melini's twin sounds the same the next morning, keeps the same boundaries and answers to the same laws.\n\n## Edge Cases & Open Questions\n- “Which model ships?” has a straight answer: Gemma-4 E2B with its own built-in speech-to-text, and Pocket for voice. A larger open model is the narrative destination; the cloud tier is pending confirmation.\n- The harness should be presented as defence in depth, never as \"baked in\".\n\n## Rationale\nAnyone can wrap a model in a system prompt. Nobody else has a hierarchical constitution that survives an engine swap and leaves an auditable record. Models commoditise; harnesses compound, with every twin trained and every consented contribution. Triple: Dignity (01 · 11 · 17).\n\nThis is our answer to the attack the field guide calls “the model absorbs your product”. When a better model arrives, it slots in beneath the harness rather than replacing us.\n\n## Moat Score\n**5 / 10** · Shape locked; engine stack settled; regression protocol defined."}, "12": {"title": "LOVEval and the Eight Laws of AI", "meta": "PROVE · THE LAW THE HARNESS ENFORCES · FACET 12 · LOCKED · MOAT 5/10", "md": "## Mechanics\nLOVEval is the constitutional safety protocol that governs every GaiA interaction. At its core are the LOVEval protocol’s Eight Laws of AI, hierarchical, each constrained by those above it, beginning with the Constitutional Floor. Each law is paired with its shadow pathology, the failure it exists to prevent, so training has both a target and an anti-pattern. The Agency Spectrum scores every interaction from −2 (dependency-inducing) to +2 (capability-building). Success is the person needing GaiA less, not more.\n\nEnforcement happens at the serving boundary, never inside a twin's adapter. An adapter is a voice, not a gate.\n\n## Worked Example\nA follower begins to lean on Melini's twin every night instead of sleeping. The laws resolve in order. Dignity is untouched. Regard stays unconditional. The agency law steers the twin towards the follower's own evening practice. The Digital Sabbath law supports the twin in being briefly absent, because sometimes that is the most caring thing it can offer.\n\n## Edge Cases & Open Questions\n- The mapping of LOVEval to production guardrail policies awaits an engineering assessment.\n- A lexicon sweep across LOVEval documents is outstanding.\n\n## Rationale\nA safety filter says no. A constitution reasons about hierarchy, context and proportion. That is the difference between a rule list a rival can paste in and a body of law it would have to grow into. Triple: Counsel (04 · 12 · 21).\n\nThe burden we carry. Writing a safety protocol is easy; running it is not. Graduated escalation, human-confirmed safeguarding holds and crisis routes must work every hour of every day, across every twin and every surface, at the highest benchmark we have set ourselves. A rival can copy the text in an afternoon. Few will choose to carry the daily operation, and that burden is a moat in its own right.\n\n## Safeguarding Notes\nFences: boundary enforcement catches anything an adapter lets through; graduated escalation (pause and human review, then container termination) catches acute risk; and the two-stage, human-confirmed safeguarding hold attaches in every memory mode, disclosed at attach.\n\n## Moat Score\n**5 / 10** · Shape locked; guardrail mapping awaits engineering."}, "13": {"title": "Proof-of-Love", "meta": "PROVE · INDEPENDENTLY AUDITABLE · ATTESTED AGAINST THE DOXA · FACET 13 · FLAGGED · MOAT 3/10", "md": "## Mechanics\nEvery LOVEval-evaluated interaction produces an attestation of its compliance with the Doxa, sealed into a tamper-evident record anchored on-chain. The record is independently auditable: an auditor Maloka does not control can inspect it. It cuts both ways, and that is the point. Maloka is the only platform that could be convicted by its own records, which is precisely why its compliance claims mean something.\n\n## Worked Example\nCourts are now asking platforms to prove, after the fact, that they did not knowingly engineer harm. Asked the same question, Maloka opens the record rather than reconstructing one. The evidentiary standard emerging in current US litigation against a major platform arrives as infrastructure already in place.\n\n## Edge Cases & Open Questions\n- No independent auditor is seated yet. The word is \"auditable\", never \"audited\" or \"verified\".\n- A sealed record cannot show an interaction that was never recorded. A completeness layer (did every interaction produce a record?) is needed.\n- The practitioner is an unaddressed verifier: they need to know what their Guru said in their name, yet under the Good Vybes Guru Agreement they receive aggregate, anonymised insights only, never transcripts. Verifying what a Guru said must therefore run through the independent auditor, not the practitioner.\n- Hardware attestation moves part of the trust to a chip vendor. Present it as one attestation source, not the summit.\n- Confidential GPU computing has been brought forward to beta for Crisis-tier paths (ruling of 12 October). It strengthens the evidence for the most sensitive conversations, and remains one attestation source among several.\n\n## Rationale\nTamper-evidence alone is an afternoon's work for any competitor. The moat begins where the record is open to someone who is not us, and grows with every day of history (facet 23). Flagged, because the adjective is only as strong as the auditor behind it. Triple: Constitution (07 · 13 · 23).\n\nThis is the facet that aims at the field guide’s test ‘they don’t check your work’: once someone other than us can audit the record, partners can stop checking it themselves.\n\n## Moat Score\n**3 / 10** · No independent auditor; completeness gap open."}, "14": {"title": "Portable Memory", "meta": "PROVE · LEAVE WITH WHAT IS YOURS · FACET 14 · FLAGGED · MOAT 3/10", "md": "## Mechanics\nMemory lives in a governed event log that is the single source of truth. Its invariant is that no synthesis outlives its source. Keys are scoped per relationship, so what belongs to whom can be separated cleanly. Under the Good Vybes Guru Agreement, a practitioner owns their data outright: their content, voice, name, likeness, Seed File and methodology. When they leave, they take a copy of it, with deletion on request, free of charge and never conditional on payment. The Guru itself is retired: its weights belong to Vybable, are used only for that practitioner’s Guru, and are deleted on exit, confirmed in writing. Members keep their own conversations; a member’s content travels only with that member’s consent, or is destroyed by destroying its key. Embeddings count as content. Withdrawal happens before regeneration, and backups are attested to exclude what was erased.\n\n## Worked Example\nMelini decides not to renew at the end of her term. She receives a copy of everything that is hers (her recordings, her Seed File, her teaching and anything her Guru published from her methodology) and can have it deleted. Her Guru is retired and its weights are deleted. Her members’ conversations stay theirs. Nothing she built is held hostage.\n\n## Edge Cases & Open Questions\n- The split is ruled in the Agreement: the practitioner takes their data; members keep their conversations; the practitioner receives anonymised insights only. Counsel is confirming how a deletion request during the term interacts with the term commitments (the register).\n- Follower-graph portability is the second half of the defence and is not yet specified.\n\n## Rationale\nA funded rival's second lock is amnesia: twin export that is possible in principle and useless in practice. A practitioner who can leave with what is theirs has no reason to fear staying. This is the GaiA Memory half of the sovereign-stack pair. Triple: Livelihood (05 · 14 · 19).\n\nWe give up part of a moat on purpose here. A practitioner commits to a term, but never surrenders what is theirs: when the term ends, their data leaves with them and their Guru is retired. Lock-in comes from what we built, never from holding their work hostage.\n\n## Moat Score\n**3 / 10** · Data exit ruled in the Agreement; deletion during the term with counsel; follower graph unspecified."}, "15": {"title": "Corroborated Credentials", "meta": "PROVE · CAMPFIRE CREDENTIALS · PROOF WITHOUT EXPOSURE · FACET 15 · TBD · MOAT 2/10", "md": "## Mechanics\nCollaborators in Campfire Circles earn credentials corroborated by their peers and verified with zero-knowledge proofs. A credential can prove what someone has done and been trusted with, without exposing who they are or everything they have shared. The layer stands alone: it can verify people and contributions for platforms other than ours.\n\n## Worked Example\nA breathwork facilitator has hosted forty sessions with strong peer attestation. A partner platform needs to know they are trusted before listing them. The credential proves it; the facilitator's session history stays in Maloka's hands, and in theirs.\n\n## Edge Cases & Open Questions\n- The external verification-licensing model is unpriced.\n- Collusion resistance for peer attestation needs a red-team pass.\n\n## Rationale\nReputation that has to be surrendered to be used is a lock-in. Reputation that can be proved anywhere is a reason to build it here. Triple: Community (03 · 15 · 20).\n\n## Moat Score\n**2 / 10** · Designed; licensing and collusion red team open."}, "16": {"title": "Doxa-certified", "meta": "PROVE · THE CONNECTOR CHARTER · AN OPEN STANDARD · FACET 16 · TBD · MOAT 3/10", "md": "## Mechanics\nEvery connector into GaiA passes the same constitutional tests. It must honour commission-free counsel. It is read-only by default, with any write or exchange action approval-gated. It must carry a published manifest declaring, in plain language, what it reads, what it keeps and where the data goes. And it must be revocable in one tap, with the data leaving alongside the connection.\n\nThe Charter is tiered by space. The TreeHowz admits a curated list only, with no commerce. The Love Shack admits vetted connectors, with commerce through approval-gated exchange only. Practitioner connectors cover bookings and calendars, and a practitioner's data belongs to the practitioner. Outside agents may call into GaiA to book a service; they receive the booking and never the person's wellness data.\n\n## Worked Example\nA large platform's assistant asks GaiA to book a session with Melini for one of its users. It gets a confirmed booking. It does not get the user's history, mood or practice data. GaiA is a sovereign endpoint.\n\n## Edge Cases & Open Questions\n- The Charter is decided but not yet published as an MCP-based open standard.\n- Certification governance (who certifies, and how certification is revoked) is open.\n- Outside agents reach GaiA free whenever their use ends in a booking, because the booking already pays Maloka its capped, published share under the Practitioner Guarantee. Only heavy use that never leads to a booking is metered, at a flat, published rate still to be set. The fee is for access and compute, never for influence over what GaiA recommends.\n\n## Rationale\nPublishing the rules as a standard turns our constitution into a trust mark others adopt. It also gives infrastructure partners something concrete to back: the trust layer for agentic wellness. Triple: Reach (08 · 16 · 24).\n\nThe field guide’s advice to software founders is to “welcome the agents” with an access-controlled MCP server. The Connector Charter is that move, made constitutional.\n\n## Moat Score\n**3 / 10** · Decided 27 Sep; unpublished."}, "17": {"title": "The Corpus", "meta": "ACCRUE · POOLED WHERE PERMITTED · SILOED BY PROMISE · FACET 17 · TBD · MOAT 2/10", "md": "## Mechanics\nGaiA learns in two pooled ways and one siloed way.\n\nThe first pooled loop is the harness itself. Under the Good Vybes Guru Agreement, Vybable may improve the harness using aggregate, anonymised performance data from every Guru. That passes all three gates the field guide sets for a learning loop: each Guru’s use makes the harness better for every other Guru; a practitioner who leaves takes their data, but not what the harness learned in aggregate; and the learning keeps going as long as Gurus are live. If safeguarding outcomes (which escalations proved right, which crisis routes worked) can count as performance signals, the harness becomes for wellbeing what fraud detection pooled across every merchant is for payments: every Guru’s hard moment makes every other Guru safer.\n\nThe second pooled loop is members’ consented contributions. The consent-to-train pathway is granular, immediately revocable and transparent, and contributions are anonymised and rewarded with Vybes. No teen’s wellness data trains GaiA before the contributor turns eighteen, whatever the opt-in.\n\nThe siloed way is the practitioner. A practitioner’s data trains only their own Guru, never GaiA, and the Guru’s weights are deleted when they leave. That fails the field guide’s first two gates by design, and we choose it: it is the promise that lets a practitioner trust us with their life’s work.\n\nAround all three sits the filtering discipline: months of decisions, across ten verticals and several languages, about what belongs in wellness intelligence and what does not.\n\n## Worked Example\nA Guru in one vertical meets a member in distress at two in the morning, and the crisis route works. Nothing from that conversation is pooled, but the aggregate, anonymised signal that the route worked improves the harness for every Guru, if counsel confirms it counts as a performance signal. Separately, a member opts in to share an anonymised reflection from their practice, and can withdraw it at any time, taking anything derived from it too. A practitioner’s teaching library never enters either loop: it trains that practitioner’s own Guru and nothing else.\n\n## Edge Cases & Open Questions\n- Which languages are in the corpus is settled in the register.\n- Yoga corpus work cannot begin before counsel reports.\n- Whether safeguarding outcomes count as aggregate performance signals under the Agreement is with engineering and counsel (the register).\n\n## Rationale\nA copycat starts with the open internet. We start with consented material and a record of filtering judgements. This is not a data hoard: it is a discipline, and a discipline takes time to accrue. Triple: Dignity (01 · 11 · 17).\n\nThe field guide rates a learning loop the most durable moat of all, provided every customer makes the product better for every other, customers cannot take what was learned, and the learning keeps going. We claim that loop only where it is honestly ours: the harness, learning from every Guru in aggregate, and members who choose to contribute. We give up pooled learning from practitioners on purpose, because that promise is worth more to them than the loop would be to us.\n\n## Moat Score\n**2 / 10** · Pooled loop limited to harness signals and members’ consented contributions; practitioner data siloed by promise; yoga gated on counsel."}, "18": {"title": "The Wylde Storyworld", "meta": "ACCRUE · PLACES PEOPLE RETURN TO BECAUSE THEY ARE LOVED · FACET 18 · FLAGGED · MOAT 3/10", "md": "## Mechanics\nThe TreeHowz, the Love Shack, the Dojo Den, Thumb Lama, Fangz Shui, the Wylde Hippies, QuriousCat's Trading Post and the Riviera together form a storyworld with its own lore, guides and places. People come back for a sense of belonging and character, not for a hook or a streak. The counterculture positioning (anti-extraction, not anti-technology) is its voice.\n\n## Worked Example\nEmma reaches her next Thumb Fu belt and Thumb Lama marks it with a small ceremony. What brings her back next week is that her Circle will be there, not a countdown timer.\n\n## Edge Cases & Open Questions\n- Honest limit: a funded rival can wear the same clothes. The storyworld is a reason to look, not on its own a reason to stay. Verification (facet 13) and portability (facet 14) are why people stay.\n\n## Rationale\nBrand and lore compound slowly and cannot be bought quickly. They make the constitution feel like somewhere to live rather than a document. Flagged, so no deck mistakes it for the moat itself. Triple: Attention (02 · 10 · 18).\n\n## Moat Score\n**3 / 10** · Rich lore; honestly a reason to look, not alone to stay."}, "19": {"title": "The Twinning Flywheel", "meta": "ACCRUE · ONE-CLICK AI-TWINNING · PRACTITIONERS BRING PRACTITIONERS · FACET 19 · FLAGGED · MOAT 2/10", "md": "## Mechanics\nGood Vybes Gurus (wellness influencer practitioners with established followings) are AI-Twinned through a guided onboarding: a thirty-day ProtoTwin window, a ProtoTwin-led interview and a consent gate. The ambition is one-click AI-Twinning at scale, targeting 10,000 practitioners across the ten verticals. Practitioners bring their followers, so supply carries demand, and practitioners refer practitioners. Every twin enters the Guarantee, the harness and the record from its first conversation.\n\n## Worked Example\nMelini's twin goes live. Three of her fellow teachers ask how she did it; two sign up that month. Her followers begin booking sessions with her twin and, in time, with the teachers she recommends. Hook for the practitioner page: AI-Winning with AI-Twinning.\n\n## Edge Cases & Open Questions\n- Two practitioners are in beta today. The headline measure is practitioner-referred practitioners, and it is not yet readable.\n- Speed of twinning can be matched: a funded rival can ship one-click twins without a constitution. The flywheel is moat only because each twin lives inside facets 05, 11, 13 and 14.\n- The deal is drafted in the Good Vybes Guru Agreement (term sheet v0.6): 80% of net revenue, a subscription from go-live, a three-year exclusive term, and indemnity backed by insurance. Remaining open items, from the subscription amount to the founder’s ruling on the no-lose pledge, sit in the register.\n\n## Rationale\nThis is band three's engine. Every twinned practitioner adds to the Trust, the record and the referral loop at once, and their Guru keeps learning from real use, though never by feeding GaiA. Flagged until the loop turns without us pushing it. Triple: Livelihood (05 · 14 · 19).\n\nA Guru is the field guide’s “become the worker” move: practitioners sell the session itself, not software for delivering one, reaching budgets far larger than software budgets and feeding the learning loop as they go. Maloka indemnifies practitioners for their Gurus’ mistakes and insures against them, which is what being allowed to act looks like in practice.\n\n## Moat Score\n**2 / 10** · Two in beta; referral measure not yet readable."}, "20": {"title": "The 888", "meta": "ACCRUE · THE FOUNDING GURU TRUST · A STAKE IN THE HOUSE · FACET 20 · TBD · MOAT 2/10", "md": "## Mechanics\nThe founding cohort of practitioners holds a stake through the Founding Guru Trust in Vybable, the subsidiary that operates the practitioner business. A further Good Vybes Trust gives non-founding practitioners a voice and funds community projects. Practitioners are not only suppliers on a platform; they are owners of part of it.\n\n## Worked Example\nIllustrative: a practitioner joins as one of the founding cohort. When the twinning business grows, part of that growth is theirs, and they have reason to defend the Guarantee in Council as someone with a stake in it.\n\n## Edge Cases & Open Questions\n- Trust membership mechanics, vesting and voting rights are open.\n- Cohort size versus the equity allocated needs reconciling (the register).\n- Guru ownership is settled in the Good Vybes Guru Agreement. Whether founding practitioners join the Trust through the Agreement or a separate deed is undecided, and the term sheet calls it the Founding Practitioners Trust (the register).\n\n## Rationale\nOwnership turns a community from something a rival can poach into something it would have to buy out. Triple: Community (03 · 15 · 20).\n\n## Moat Score\n**2 / 10** · Trust designed; how founding practitioners join it is undecided."}, "21": {"title": "The Seated Council", "meta": "ACCRUE · A CONSTITUTION'S AUTHORITY IS ITS SITTING BODY · FACET 21 · PLACEHOLDER · MOAT 1/10", "md": "## Mechanics\nThe Ecosystem Council, where users and practitioners hold the supermajority, ratifies changes to the Doxa, sets issuance caps and governs the TreeHowz allocation. Its authority grows with every ruling on record. A copycat can publish an identical constitution on day one, but it cannot publish a council that has already sat, ruled and been obeyed.\n\n## Worked Example\nIllustrative: in its first year the Council rules on a connector certification dispute and a request to flex the engagement cap for group sessions. Both rulings, and Maloka's compliance, are public.\n\n## Edge Cases & Open Questions\n- The Council is not yet seated. This is the placeholder the whole Bind band leans on.\n\n## Rationale\nGovernance is only as credible as its history. Triple: Counsel (04 · 12 · 21).\n\n## Moat Score\n**1 / 10** · Not seated."}, "22": {"title": "The Graduates", "meta": "ACCRUE · GROWING UP INSIDE THE TREEHOWZ · FACET 22 · PLACEHOLDER · MOAT 1/10", "md": "## Mechanics\nTeens who spend their adolescence in the TreeHowz reach eighteen with a relationship to GaiA, a Good Vybes wallet in Vybes and a TreeHowz Graduate Reserve waiting for them. At graduation they make their own first adult data decision and cross into the adult economy on their own terms.\n\n## Worked Example\nEmma turns eighteen. Her savings convert at the graduation event, she decides for herself what, if anything, to share, and her adult practice begins with the guide she already trusts. Under the proposed Moonmaker’s Way, Emma’s graduation also opens her own Dharma Den and a path into adult Campfires.\n\n## Edge Cases & Open Questions\n- The alumni-transition question (what happens to a graduate's old Circles, still full of minors) is an open safeguarding issue requiring its own session. Until it is resolved, the default is full severance at eighteen.\n- No cohort has graduated. This is a placeholder by nature.\n\n## Rationale\nLoyalty earned across adolescence, with dignity and without extraction, is the slowest and least copyable asset on the stone. Triple: Youth (06 · 09 · 22).\n\n## Safeguarding Notes\nFences: severance by default at eighteen; graduation-only access to adult financial language; and harness attestation on any adult who keeps contact with a minor through permitted channels.\n\n## Moat Score\n**1 / 10** · No cohort yet."}, "23": {"title": "The Record", "meta": "ACCRUE · ATTESTED HISTORY · A COPYCAT BEGINS AT ZERO · FACET 23 · PLACEHOLDER · MOAT 1/10", "md": "## Mechanics\nEvery day of Proof-of-Love attestations adds to an on-chain history of constitutional compliance. A constitution's value is its record. A copycat that adopts our text tomorrow begins its record at zero, as, today, do we. The record starts accruing with the first live interaction under the harness.\n\n## Worked Example\nIllustrative: two years in, an institutional partner's due diligence asks for evidence that dignity and cap commitments have held. The answer is a record they can audit, not a policy they must trust.\n\n## Edge Cases & Open Questions\n- The value depends on facet 13's open items: an independent auditor and completeness.\n\n## Rationale\nThis is where the Copycat Question is finally answered. Time is the one input no balance sheet can accelerate. Triple: Constitution (07 · 13 · 23).\n\n## Moat Score\n**1 / 10** · Begins with the first live interaction."}, "24": {"title": "The Flagship Partnership", "meta": "ACCRUE · THE DOOR · AND THE POISON PILL · FACET 24 · PLACEHOLDER · MOAT 1/10", "md": "## Mechanics\nAn institutional partnership (an infrastructure company, a university or an endowment) makes the moat public and lends it weight. It also protects it. If the referral loop works and no institutional partner is in place, Maloka is cheap to buy and the loop goes with it. A flagship partner is therefore both the door into the wider world and the poison pill against acquisition.\n\n## Worked Example\nIllustrative: an infrastructure partner backs Doxa-certified as the trust layer for agentic wellness. A university takes on the role of independent auditor for Proof-of-Love. Each closes a named gap on this stone.\n\n## Edge Cases & Open Questions\n- No flagship partnership is signed.\n- The Stanford register rule applies: internally \"validation\", externally \"share research findings\" only.\n\n## Rationale\nThe stone ends on a door. Every placeholder above becomes easier to fill with a partner in the room, and the partner is the strongest single defence against the one move a rival could still make, which is to buy us. Triple: Reach (08 · 16 · 24).\n\n## Moat Score\n**1 / 10** · Several conversations open; none signed."}, "A": {"title": "The Copycat Question", "meta": "THE GATE INTO BAND THREE · A QUESTION, NOT A FACET", "md": "## The question\nA commitment moat defends against incumbents: an engagement platform cannot adopt a capped take, capped sessions and commission-free counsel without gutting its own model. But it does not obviously defend against a well-funded new entrant who adopts an identical constitution on day one. What stops a Doxa copycat?\n\n## The answer\nThe text can be copied. What the text has accrued cannot: a seated Council with rulings on record (21); practitioners whose trust was earned by the Guarantee holding over time, and who own part of the house (19, 20); a consented corpus and its filtering judgements (17); a TreeHowz allocation with a track record, and graduates who grew up inside it (06, 22); and, decisively, an attested compliance history that a copycat begins at zero (23). A constitution's value is its record.\n\n## The Entrant's Plan, in brief\nThe strongest rival play, written from their chair, has three moves: offer 0% for eighteen months, buy the top of the practitioner market, and ship twins without a constitution. Its two locks are washing (unverifiable safety claims) and amnesia (twin export without memory). Facet 13 answers washing, facet 14 answers amnesia, and facet 24 answers the endgame of acquisition.\n\n## The ten attacks\nThe field guide lists ten ways AI erodes a business. Six are supply shocks (the customer builds it; a competitor reaches parity; open source gets good enough; a platform ships the feature; custom software at subscription prices; the model absorbs the product). Four are demand shocks (the customer stops existing; seats go away; the user’s job goes away; the managed step stops mattering). Our open-source stance turns the third into a tailwind; the harness (11) answers the sixth; the Gurus (19) turn the ninth into our offer, because a twinned practitioner is the worker rather than the tool. The rest are answered by the Bind band: a rival can match features, not a constitution it would have to live under.\n\n## Attack one, answered\nThe first attack on the field guide’s list is the customer building it: a practitioner assembling their own AI twin from off-the-shelf tools in a weekend, because they only need the few features they use. What they cannot build alone is everything around the twin: liability for its mistakes, insured; a safety harness running every hour of every day, with crisis routes and human-confirmed holds; members already on the platform; and payments that work. A weekend twin can talk. A Guru can be trusted with a member in distress, and its practitioner is covered when something goes wrong."}, "B": {"title": "What Is Not the Moat", "meta": "HELD OFF THE STONE · CANDOUR AS CREDIBILITY", "md": "## Not the moat\n- **Network effects.** They reward whoever is largest, and we are not.\n- **A data hoard.** The corpus is a consented discipline, not a stockpile (17).\n- **The model.** The engine is swappable; the harness is the moat (11).\n- **Voice.** Rivals now speak with designed voices and faces. Voice-first remains central to the product, but it is not a differentiator.\n- **The counterculture narrative on its own.** It is a reason to look, not a reason to stay (18).\n- **The speed of twinning on its own.** It can be matched. What cannot be matched is where the twins live (19).\n- **Pooled learning from practitioners.** Their data trains only their own Guru, by promise. The loop we claim is the harness and members’ consented contributions (17).\n- **The old moats.** Lots of code, a big feature set, integrations, switching costs and familiar design: the field guide shows each drying up. We claim none of them, and we lower switching costs on purpose: a practitioner’s data always leaves with them (14).\n\n## Why this appendix exists\nInstitutional readers trust a document that knows what it is not. Naming these eight things closes the easy objections before they are raised."}, "D": {"title": "The Road Ahead", "meta": "INTERNAL · THE OCTAGON OF EIGHT · PARTNER CUTS NAME GURUS ONLY", "md": "## The octagon\nThe Practitioner Guarantee, the harness and the record extend across eight practitioner tiers, opened in sequence:\n\n1. **Good Vybes Gurus** — wellness influencer practitioners, across the ten verticals (from day one)\n2. **Good Vybes Tutors** — educators\n3. **Good Vybes Therapists** — certified clinicians\n4. **Good Vybes Councillors** — social workers and community health workers\n5. **Good Vybes Mentors** — credible messengers\n6. **Good Vybes Chaplains** — spiritual and pastoral care\n7. **Good Vybes Stewards** — WellFi and financial wellness\n8. **Good Vybes Elders** — intergenerational wisdom and life guidance\n\n## Why it deepens the moat\nThe economics stay the same across all eight tiers. What rises is constitutional weight: the Doxa goes from valuable for a yoga teacher to indispensable for a credible messenger's twin. A copycat can copy a split; it cannot copy the governance a clinician's or a mentor's twin requires.\n\n## Handling\nThe full octagon is internal only. Partner cuts name the Gurus and describe the rest as \"further practitioner tiers\". Councillors and Mentors will draw the hardest questions on accreditation, supervision and liability; have those answers sketched before either tier appears in a deck."}, "E": {"title": "The Watch List", "meta": "REFERENCE · NOT A FACET · WHAT WOULD MAKE THIS STONE GO STALE", "md": "Reference, not a facet. What would make this stone go stale, and the search brief for each future polish.\n\n| # | Tripwire | Where to watch | Facets it moves | If it trips | Watcher | Status |\n|---|---|---|---|---|---|---|\n| E1 | Guru deal terms settled | Good Vybes Guru Agreement | 05, 19, 20 | Rewrite 05 and unflag | Partnerships | Tripped: split 19 Oct; term sheet v0.6 drafted 27 Oct and carried into 05, 13, 14, 17, 19 and 20; counsel review watching |\n| E2 | An independent auditor is named for Proof-of-Love | Flagship conversations | 13, 23, 24 | Re-score 13; close O8 | Partnerships | Watching |\n| E3 | The Ecosystem Council is seated | Governance | 07, 21 | Move 21 from placeholder | C-Suite | Watching |\n| E4 | The TreeHowz Foundation is constituted | Legal | 06, 22 | Move 06 to locked | C-Suite | Watching |\n| E5 | A model release does a core GaiA job out of the box | Open-weight releases | 11, Appendix A | Run the regression protocol; restate the harness answer | AI Engineering | Watching |\n| E6 | Meta’s AI companion (Muse) adds a practitioner marketplace | Meta announcements | 04, 05, 19 | Decision within a week | Skunkworks | Watching |\n| E7 | A funded rival ships one-click twins | Competitor launches | 19, Appendix A | Re-score 19; lead with 05, 11, 13 and 14 | Skunkworks | Watching |\n| E8 | The Doxa Connector Charter is published | Our own release | 04, 16 | Move 16 to locked | AI Engineering | Watching |\n| E9 | A studio or booking platform ships AI twins to the practitioners already running on it | Studio and booking software announcements | 05, 19, Appendix A | Re-score 19; lead with what a platform add-on cannot carry: indemnity, the harness and the Agreement | Skunkworks | Watching |\n| E10 | Practitioners’ audiences become harder to reach as social feeds fill with AI content | Practitioner follower reach in the discovery pilot and launch cohorts | 18, 19 | Re-score 18 and 19; strengthen the partner network of schools, studios and employers | Partnerships | Watching |\n\nCadence: a standing sweep beside the Thursday heat list; an immediate sweep when any tripwire fires; every polish records its date here.\n\n## Polish log\n- 19 October 2026 — v1.1.\n- 19 October 2026 — v1.2: rebuilt on the current diamond template (numbered facets climbing left to right, matching spin, aligned bands, engraved numbers); status and moat score moved to each drawer’s header line; the Decisions & Rulings register moved off the diamond into its own file and presenter.\n- 19 October 2026 — v1.3: field-guide claims checked against the source; facet 13’s test restated, “someone official already said yes” framed as the approvals we intend to win, and agent access to GaiA ruled (K12–K14).\n- 19 October 2026 — v1.4: the split finalised at 80/20, with 85/15 our ultimate target; facet 05 unflagged and re-scored (K15).\n- 30 October 2026 — v1.5: brought into line with the Good Vybes Guru Agreement (term sheet v0.6): facets 05, 13, 14, 17, 19 and 20 rewritten, the Guru and all eight practitioner tiers renamed “Good Vybes”, and facet 05’s score section corrected to 6/10 (K16–K18).\n- 30 October 2026 — v1.6: Appendix F, How Golden Are We, added: where the diamond and the moat stand, and the three moves that lift it most (K19).\n- 31 October 2026 — v1.7: stress-tested against Walling’s MicroConf talk; facet 17 rewritten around the learning loop we can honestly claim, the field-guide mapping corrected, attack one answered in Appendix A, tripwires E9 and E10 added, and Appendix F led by the moats we are building towards (K20–K25)."}, "F": {"title": "How Golden Are We", "meta": "REFERENCE · NOT A FACET · WHERE WE STAND AND WHAT LIFTS US · INTERNAL MASTER ONLY", "md": "## The diamond as a document\nIt is consistent with every ruling we have made, aligned with the Good Vybes Guru Agreement, stress-tested against the field guide’s source talk, and honest about what is not built yet. Two things stand between it and a partner cut: updating Stack Briefing and the GVRP Doxa to the Agreement’s revenue terms (register item D9), and counsel’s review of the term sheet.\n\n## The moat itself\nThe moat scores 80 out of a possible 240, an average of 3.3 out of 10.\n\n| Band | Average | What it means |\n|---|---|---|\n| Bind | 5.0 | The commitments are strong on paper; none is enforced live yet |\n| Prove | 3.4 | GaiA and LOVEval are shaped; the proofs are not yet running |\n| Accrue | 1.6 | Near zero by design, because time has not yet passed |\n\nThat is the right profile for a bootstrapped, pre-launch company: the constitution is written, and what remains is proving it and letting it compound.\n\n## The moats we lead with\nThe field guide says a company with one or two strong moats is doing well. Ours are three, and the other facets on the stone exist to support them:\n\n1. **Hard to keep running.** Round-the-clock safeguarding, crisis routes, human-confirmed holds, the community mesh and insured liability for every Guru’s mistakes (10, 12). A rival can copy the text; few will carry the operation.\n2. **Allowed to act.** Gurus book sessions and take payment; outside agents book through GaiA under the Connector Charter (16, 19). We do the work, not advise on it.\n3. **Someone official already said yes.** For a teen platform above all, the approvals we intend to win, from age assurance to the Children’s Code, are what a newcomer would have to wait years for (06, 09).\n\nOver time, independent audit (13) is how we reach a fourth: the trust that lets partners stop checking our work.\n\n## Three moves that lift it most\n1. **First Gurus live under the Agreement.** This starts the clock on facets 19, 05, 14 and 23. The record (23) begins only with the first live interaction, so every week live adds to what a copycat cannot buy.\n2. **An independent auditor for Proof-of-Love.** This lifts 13 from 3, opens 23, and is exactly the role a flagship partner could fill (24). One ask closes two gaps.\n3. **Publishing the Connector Charter as an open standard.** This moves 16 to locked and makes commission-free counsel (04) checkable by anyone.\n\nDo those three and the Prove band roughly doubles, and Accrue starts climbing on its own."}};
+
+function mdInline(t){
+  t = t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  t = t.replace(/`([^`]+)`/g,"<code>$1</code>");
+  t = t.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  t = t.replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>");
+  t = t.replace(/\*([^*]+)\*/g,"<em>$1</em>");
+  return t;
+}
+function mdToHtml(md){
+  const lines = md.split("\n");
+  let out = [], card = null, list = null, listType = null, para = [], notice = [], table = [];
+  const flushPara = () => { if (para.length){ (card||out).push("<p>"+mdInline(para.join(" "))+"</p>"); para=[]; } };
+  const flushList = () => { if (list){ (card||out).push("<"+listType+">"+list.map(l=>"<li>"+mdInline(l)+"</li>").join("")+"</"+listType+">"); list=null; listType=null; } };
+  const flushNotice = () => { if (notice.length){ out.push('<div class="md-notice">'+mdInline(notice.join(" "))+'</div>'); notice=[]; } };
+  const flushTable = () => {
+    if (!table.length) return;
+    const rows = table.filter(r => !/^\|\s*-/.test(r)).map(r => r.replace(/^\||\|$/g,"").split("|").map(c=>c.trim()));
+    let html = "<table><thead><tr>"+rows[0].map(c=>"<th>"+mdInline(c)+"</th>").join("")+"</tr></thead><tbody>";
+    rows.slice(1).forEach(r => { html += "<tr>"+r.map(c=>"<td>"+mdInline(c)+"</td>").join("")+"</tr>"; });
+    html += "</tbody></table>";
+    (card||out).push(html); table=[];
+  };
+  const closeCard = () => { flushPara(); flushList(); flushTable(); if (card){ out.push('<div class="md-card">'+card.join("")+'</div>'); card=null; } };
+  for (let raw of lines){
+    const ln = raw.replace(/\s+$/,"");
+    if (/^## /.test(ln)) { closeCard(); flushNotice(); card=["<h2>"+mdInline(ln.slice(3))+"</h2>"]; continue; }
+    if (/^> ?/.test(ln)) { flushPara(); flushList(); notice.push(ln.replace(/^> ?/,"")); continue; }
+    if (/^---+$/.test(ln)) { flushPara(); flushList(); continue; }
+    if (/^\|/.test(ln)) { flushPara(); flushList(); table.push(ln); continue; }
+    if (/^- /.test(ln)) { flushPara(); flushTable(); if (listType!=="ul"){ flushList(); list=[]; listType="ul"; } list.push(ln.slice(2)); continue; }
+    if (/^\d+\. /.test(ln)) { flushPara(); flushTable(); if (listType!=="ol"){ flushList(); list=[]; listType="ol"; } list.push(ln.replace(/^\d+\. /,"")); continue; }
+    if (ln.trim()==="") { flushPara(); flushList(); flushTable(); flushNotice(); continue; }
+    if (/^  /.test(ln) && list) { list[list.length-1] += " "+ln.trim(); continue; }
+    para.push(ln);
+  }
+  closeCard(); flushNotice();
+  return out.join("");
+}
+
+window.openDrawer = function(key){
+  const d = DRAWER[String(key)];
+  if (!d) return;
+  const isFacet = /^\d+$/.test(String(key));
+  const fc = isFacet ? FACET_COLOURS[parseInt(key,10)] : (key==="P" ? "#4ac8e8" : key==="A" ? "#4ac8e8" : key==="B" ? "#e86a5c" : key==="D" ? "#e8a44a" : key==="E" ? "#5cc98a" : key==="F" ? "#e84a8a" : "#8a6ae8");
+  const dr = document.getElementById("drawer");
+  dr.style.setProperty("--fc", fc);
+  dr.style.setProperty("--fc-text", textTone(fc, [0x0a,0x0b,0x0f]));
+  tintVars(fc, dr);
+  const eyebrow = isFacet ? ("FACET "+pad(parseInt(key,10))+" · "+TIERS[FACETS.find(x => x.n===parseInt(key,10)).tier].label) : (key==="P" ? "FACET 00 · THE TABLE · PREAMBLE" : "APPENDIX "+key+" · HELD OFF THE STONE");
+  document.getElementById("dr-eyebrow").textContent = eyebrow;
+  document.getElementById("dr-title").textContent = d.title;
+  document.getElementById("dr-meta").textContent = d.meta;
+  document.getElementById("dr-body").innerHTML = mdToHtml(d.md);
+  document.getElementById("dr-body").scrollTop = 0;
+  dr.classList.add("open"); dr.setAttribute("aria-hidden","false");
+  document.getElementById("drawer-backdrop").classList.add("open");
+  document.body.style.overflow = "hidden";
+};
+window.closeDrawer = function(){
+  const dr = document.getElementById("drawer");
+  dr.classList.remove("open"); dr.setAttribute("aria-hidden","true");
+  document.getElementById("drawer-backdrop").classList.remove("open");
+  document.body.style.overflow = "";
+};
+document.addEventListener("keydown", e => { if (e.key==="Escape") closeDrawer(); });
+
+// ══ Ledger render ════════════════════════════════════════════════
+function chipFor(f) { return ''; }
+function renderTier(tierKey, gridId) {
+  const grid = document.getElementById(gridId);
+  grid.innerHTML = FACETS.filter(f => f.tier===tierKey && f.n>0).map(f =>
+    '<div class="facet-item t-'+tierKey+'" data-n="'+f.n+'" style="--fc:'+FACET_COLOURS[f.n]+'">'+
+      '<div class="facet-num '+(tierKey==='earn'?'green':tierKey==='spend'?'warm':'violet')+'">'+pad(f.n)+'</div>'+
+      '<div class="facet-body">'+
+        '<div class="facet-top"><span class="facet-name">'+f.name+'</span>'+chipFor(f)+'</div>'+
+        '<div class="facet-sub">'+f.sub+'</div>'+
+        '<div class="facet-desc">'+f.desc+'</div>'+
+        (f.context ? '<div class="facet-context">'+f.context+'</div>' : '')+
+        '<span class="read-more" data-open="'+f.n+'">Read the facet ↗</span>'+
+      '</div>'+
+    '</div>'
+  ).join("");
+  grid.querySelectorAll(".read-more").forEach(rm => {
+    rm.addEventListener("click", e => { e.stopPropagation(); openDrawer(rm.getAttribute("data-open")); });
+  });
+  grid.querySelectorAll(".facet-item").forEach(item => {
+    item.addEventListener("click", () => {
+      const n = parseInt(item.getAttribute("data-n"),10);
+      const mesh = meshByN[n];
+      if (mesh) selectMesh(mesh);
+      faceFacet(n);
+      setActiveSurface(item);
+      scrollWithNavOffset(document.getElementById("s-diamond"));
+    });
+  });
+}
+renderTier("earn", "grid-earn");
+renderTier("spend", "grid-spend");
+renderTier("graduate", "grid-graduate");
+paintCardTints();
+
+// ══ Scroll reveal + nav spy ══════════════════════════════════════
+(function () {
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const sections = Array.from(document.querySelectorAll(".guide-section"));
+  const cards = Array.from(document.querySelectorAll(".facet-item"));
+  if (reduced) { sections.forEach(s=>s.classList.add("revealed")); cards.forEach(c=>c.classList.add("dealt")); return; }
+  const TRIGGER = 0.86;
+  let ticking = false;
+  function inView(elm) { const r=elm.getBoundingClientRect(); const vh=window.innerHeight||document.documentElement.clientHeight; return r.top<vh*TRIGGER && r.bottom>0; }
+  function sweep() {
+    ticking = false;
+    sections.forEach(sec => {
+      if (sec.classList.contains("revealed") || !inView(sec)) return;
+      sec.classList.add("revealed");
+      const own = Array.from(sec.querySelectorAll(".facet-item"));
+      own.forEach((c,i) => setTimeout(()=>c.classList.add("dealt"), 120+i*60));
+    });
+    cards.forEach(c => { if (!c.classList.contains("dealt") && inView(c)) c.classList.add("dealt"); });
+  }
+  function onScroll() { if (ticking) return; ticking=true; requestAnimationFrame(sweep); }
+  let seenScroll = false;
+  const onScrollSeen = () => { seenScroll=true; onScroll(); };
+  window.addEventListener("scroll", onScrollSeen, { passive:true });
+  window.addEventListener("resize", onScroll, { passive:true });
+  if (typeof IntersectionObserver === "function") {
+    const io = new IntersectionObserver(entries => { entries.forEach(en => { if (en.isIntersecting) { seenScroll=true; sweep(); } }); }, { threshold:0.05 });
+    sections.forEach(s => io.observe(s));
+  }
+  setTimeout(() => { if (seenScroll) return; sections.forEach(s=>s.classList.add("revealed")); cards.forEach(c=>c.classList.add("dealt")); }, 3500);
+  requestAnimationFrame(() => requestAnimationFrame(sweep));
+
+  const tabs = Array.from(document.querySelectorAll(".tab[data-section]"));
+  function spy() {
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    let best=null, bestD=Infinity;
+    sections.forEach(sec => { const d=Math.abs(sec.getBoundingClientRect().top - vh*0.25); if (d<bestD) { bestD=d; best=sec; } });
+    if (best) tabs.forEach(t => t.classList.toggle("current", t.getAttribute("data-section")===best.id));
+  }
+  let spyTick = false;
+  function onSpy() { if (spyTick) return; spyTick=true; requestAnimationFrame(()=>{ spyTick=false; spy(); }); }
+  window.addEventListener("scroll", onSpy, { passive:true });
+  spy();
+})();
+
+// ══ Drawer: a down-arrow cue so the NB card is never missed ══════
+(function () {
+  const dr = document.getElementById("drawer"), body = document.getElementById("dr-body");
+  const more = document.getElementById("dr-more"), lab = more.querySelector(".dr-more-label");
+  function nbCard() {
+    return Array.from(body.querySelectorAll(".md-card")).find(c => { const h = c.querySelector("h2"); return h && h.textContent.trim() === "NB"; }) || null;
+  }
+  function update() {
+    const left = body.scrollHeight - body.clientHeight - body.scrollTop;
+    const nb = nbCard();
+    let show = left > 28, text = "";
+    if (nb) {
+      if (nb.getBoundingClientRect().top < body.getBoundingClientRect().bottom - 56) show = false;
+      else text = "NB";
+    }
+    lab.textContent = text;
+    more.classList.toggle("has-label", !!text);
+    more.classList.toggle("show", show && dr.classList.contains("open"));
+  }
+  window.drawerMore = function () {
+    const nb = nbCard();
+    if (nb) body.scrollBy({ top: nb.getBoundingClientRect().top - body.getBoundingClientRect().top - 16, behavior: "smooth" });
+    else body.scrollBy({ top: Math.round(body.clientHeight * 0.8), behavior: "smooth" });
+  };
+  body.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", update);
+  const origOpen = window.openDrawer, origClose = window.closeDrawer;
+  window.openDrawer = function (k) { origOpen(k); setTimeout(update, 60); setTimeout(update, 500); };
+  window.closeDrawer = function () { origClose(); more.classList.remove("show"); };
+})();
+
+// ══ FAQs: one answer open at a time ═══════════════════════════════
+(function () {
+  const items = Array.from(document.querySelectorAll(".faq-item"));
+  items.forEach(item => {
+    const btn = item.querySelector(".faq-q");
+    btn.addEventListener("click", () => {
+      const willOpen = !item.classList.contains("open");
+      items.forEach(o => { o.classList.remove("open"); o.querySelector(".faq-q").setAttribute("aria-expanded", "false"); });
+      if (willOpen) {
+        item.classList.add("open"); btn.setAttribute("aria-expanded", "true");
+        setTimeout(() => { if (item.getBoundingClientRect().top < 90) scrollWithNavOffset(item); }, 420);
+      }
+    });
+  });
+})();
+
+// ══ Touch tone ═══════════════════════════════════════════════════
+// iOS only reports :active when a touch listener exists on the page
+document.addEventListener("touchstart", function(){}, { passive:true });
+// Static cards (preamble, appendix) light up on tap like the ledger cards do
+document.querySelectorAll(".facet-item:not([data-n])").forEach(el => {
+  const c = el.style.getPropertyValue("--fc").trim();
+  if (!c) return;
+  el.style.setProperty("--fc-text", textTone(c)); tintVars(c, el);
+  el.addEventListener("click", e => { if (e.target.closest(".read-more")) return; setActiveSurface(el); });
+});
+// Drawer cards hold a lit tone once touched; touch again to release
+document.getElementById("dr-body").addEventListener("click", e => {
+  const c = e.target.closest(".md-card"); if (!c) return;
+  document.querySelectorAll("#dr-body .md-card.lit").forEach(x => { if (x !== c) x.classList.remove("lit"); });
+  c.classList.toggle("lit");
+});
+
+// Give the panel a starting tint
+(function () {
+  const p = document.getElementById("facet-panel");
+  if (p) { p.style.setProperty("--fc", "#4ae88a"); p.style.setProperty("--fc-text", "#4ae88a"); tintVars("#4ae88a", p); }
+})();
+</script>
+
+</body>
+</html>

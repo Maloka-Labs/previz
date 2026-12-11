@@ -48,13 +48,15 @@ export function buildDiamondDome() {
   /* ---------- diamonds: crown cut, eight bezel facets round a raised table ---------- */
   const a = D.a, rv = a / Math.cos(Math.PI / 8), crownH = 0.24 * a;
   const T = srgb("#f6e2b0"), FA = srgb("#e2be7c"), FB = srgb("#c08f45");   // the sketch's amber, a shade deeper for full sun
-  const cut = { P: [], C: [] }, open = { P: [], C: [] };
+  const cut = { P: [], C: [], ids: [] }, open = { P: [], C: [], ids: [] };
+  const centres = [];
   D.octs.forEach((o, idx) => {
     const C = V(o, 0), e1 = V(o, 3), e2 = V(o, 6), nrm = C.clone().normalize();
     const outer = [];
     for (let k = 0; k < 8; k++) { const th = Math.PI / 8 + k * Math.PI / 4; outer.push(C.clone().addScaledVector(e1, Math.cos(th) * rv).addScaledVector(e2, Math.sin(th) * rv)); }
     const table = outer.map((p) => C.clone().add(p.clone().sub(C).multiplyScalar(0.5)).addScaledVector(nrm, crownH));
     const dst = isCut(idx) ? cut : open;
+    dst.ids.push(idx); centres[idx] = C.clone().addScaledVector(nrm, crownH).multiplyScalar(S);
     for (let m = 0; m < 8; m++) {
       const n2 = (m + 1) % 8, col = m % 2 ? FA : FB;
       tri(dst.P, dst.C, outer[m], outer[n2], table[n2], col, nrm);
@@ -127,16 +129,61 @@ export function buildDiamondDome() {
   lamp.position.set(0, R * 0.32, 0);
   group.add(lamp);
 
+  /* ---------- picking & highlighting (for the explore mode) ---------- */
+  const VPD = 22 * 3;                                         // vertices per diamond: 16 bezel + 6 table triangles
+  const idOf = (idx) => code[idx].ring + code[idx].n;
+  const where = {};                                           // id → { mesh, k, idx }
+  cut.ids.forEach((idx, k) => { where[idOf(idx)] = { mesh: cutMesh, k, idx }; });
+  open.ids.forEach((idx, k) => { where[idOf(idx)] = { mesh: openMesh, k, idx }; });
+  const baseCol = new Map([[cutMesh, cutMesh.geometry.getAttribute("color").array.slice()], [openMesh, openMesh.geometry.getAttribute("color").array.slice()]]);
+  const occluders = [cutMesh, openMesh, sqMesh, winMesh, frame];
+  let lit = [];
+  function paint(id, on) {
+    const w = where[id]; if (!w) return;
+    const attr = w.mesh.geometry.getAttribute("color"), base = baseCol.get(w.mesh);
+    for (let v = w.k * VPD; v < (w.k + 1) * VPD; v++) {
+      const r = base[v * 3], g = base[v * 3 + 1], b = base[v * 3 + 2];
+      if (on) attr.setXYZ(v, Math.min(1.4, r * 1.25 + 0.1), Math.min(1.4, g * 1.2 + 0.07), b * 0.95);
+      else attr.setXYZ(v, r, g, b);
+    }
+    attr.needsUpdate = true;
+  }
+  /** first thing the ray meets; a diamond → { id, ring, n, of, cut } */
+  function pick(raycaster) {
+    const hit = raycaster.intersectObjects(occluders, false)[0];
+    if (!hit || (hit.object !== cutMesh && hit.object !== openMesh)) return null;
+    const list = hit.object === cutMesh ? cut.ids : open.ids;
+    const idx = list[Math.floor(hit.faceIndex / 22)];
+    const c = code[idx], of = byRing["ABCDEF".indexOf(c.ring)].length;
+    return { id: idOf(idx), ring: c.ring, n: c.n, of, cut: hit.object === cutMesh };
+  }
+  /** light these ids (hover + selection); everything else back to its own colour */
+  function highlight(ids) {
+    const next = ids.filter(Boolean);
+    for (const id of lit) if (!next.includes(id)) paint(id, false);
+    for (const id of next) if (!lit.includes(id)) paint(id, true);
+    lit = next;
+  }
+  /** centre of a diamond in world space */
+  function centreOf(id, out = new THREE.Vector3()) {
+    const w = where[id]; if (!w) return null;
+    return out.copy(centres[w.idx]).applyMatrix4(group.matrixWorld);
+  }
+  let exploring = 0;
+
   const envMats = [cutMat, openMat, sqMat, winMat, ringMat];
   const baseEnv = envMats.map((m) => m.envMapIntensity ?? 1);
   function update(cosmic, dusk) {
-    cutMat.emissiveIntensity = 0.03 + dusk * 1.0;      // the stones we've cut kindle at dusk…
+    cutMat.emissiveIntensity = 0.03 + dusk * 1.0 + exploring * 0.28;   // the stones we've cut kindle at dusk…
     openMat.emissiveIntensity = dusk * 0.05;           // …the empty places stay quiet
     winMat.emissiveIntensity = 0.55 + dusk * 1.8;
     lamp.intensity = 700 * dusk;
     envMats.forEach((m, i) => { m.envMapIntensity = baseEnv[i] * (1 - 0.75 * cosmic); });
   }
 
-  group.userData = { shell: cutMesh, winMat, frameMat: ringMat, lamp, gems: [], radius: R, envMats, update, cutCount: cut.P.length / 3 / 22 };
+  group.userData = {
+    shell: cutMesh, winMat, frameMat: ringMat, lamp, gems: [], radius: R, envMats, update,
+    pick, highlight, centreOf, setExplore(on) { exploring = on ? 1 : 0; },
+  };
   return group;
 }

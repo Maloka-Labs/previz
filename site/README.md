@@ -49,6 +49,15 @@ can't hold ~40fps after the first few seconds.
   (and `-vf scale=1280:720 -crf 24 -maxrate 1500k` for the 720p). Update the `0:38` label in `camper.html`.
 - To see it again as a first-timer: clear the `mmt-film-seen` key in localStorage.
 
+## Diamond Dome cut (`camper-diamond.html`)
+- Same tour with the Wylde Ecosystem Diamond Dome (`src/diamond-dome.js`, layout in `src/diamond-dome-data.js`).
+- **Explore the Diamond Dome** (hero pill / ◆ in the nav): the text steps aside and the camera circles the dome —
+  drag to turn, scroll or pinch to zoom, hover to name a diamond, tap to open it; *All 28* lists them. Esc backs out.
+- Tapped diamonds open their page from `assets/diamonds/` inside a glass sheet. Where those files aren't served
+  (e.g. a hosted preview), the sheet links to each diamond's published page instead (`url` in `DIAMOND_STONES`).
+- To add a diamond: drop its page in `assets/diamonds/`, then add its code, title, file and link to `DIAMOND_STONES`
+  (codes run A1–A4, B1–B12, C1–C20 … from the crown down; `isCut()` in `diamond-dome.js` decides which ones glow).
+
 ## Sharing & hosting
 - Link previews use `assets/img/social.jpg` (1200×630). Most scrapers (Telegram, WhatsApp,
   iMessage, X) need an **absolute** URL — once the page has a domain, change `og:image` and

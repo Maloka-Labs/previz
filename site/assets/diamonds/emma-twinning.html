@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Emma Twinning Diamond v0.5 · Maloka Labs</title>
+<meta name="claude:search" content="An interactive 3D diamond with a flat table on top and 24 numbered facets in three bands, following a member from a first guided conversation to an AI twin of her own. Drag to rotate, tap a facet, and read its full text in a pop-up panel; appendices, FAQs and a watch list sit below. Dark editorial style, like an illustrated field guide.">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root { box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); }
+html { scroll-padding-top:env(safe-area-inset-top,0px); }
+
+:root {
+  --bg-deep: #0a0b0f;
+  --bg-card: #12131a;
+  --bg-card-hover: #181a24;
+  --bg-surface: #1a1b26;
+  --border: #1e2030;
+  --border-glow: #2a3050;
+  --text-primary: #e8e6e1;
+  --text-secondary: #ffffff;
+  --text-muted: #9b9db8;
+  --accent-warm: #e8a44a; --accent-warm-soft: rgba(232,164,74,0.12);
+  --accent-green: #4ae88a; --accent-green-soft: rgba(74,232,138,0.1);
+  --accent-violet: #8a6ae8; --accent-violet-soft: rgba(138,106,232,0.1);
+  --accent-coral: #e86a5c; --accent-coral-soft: rgba(232,106,92,0.1);
+  --accent-cyan: #4ac8e8; --accent-cyan-soft: rgba(74,200,232,0.1);
+  --accent-rose: #e84a8a; --accent-rose-soft: rgba(232,74,138,0.1);
+  --font-display: 'Instrument Serif', serif;
+  --font-body: 'DM Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--bg-deep); color:var(--text-secondary); font-family:var(--font-body); font-weight:300; line-height:1.7; overflow-x:hidden; }
+body::before {
+  content:''; position:fixed; top:-50%; left:-50%; width:200%; height:200%;
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(138,106,232,0.04) 0%, transparent 50%),
+    radial-gradient(ellipse at 70% 80%, rgba(232,164,74,0.03) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(74,232,138,0.02) 0%, transparent 60%);
+  pointer-events:none; z-index:0;
+}
+.container { max-width:1080px; margin:0 auto; padding:0 32px 40px; position:relative; z-index:1; }
+
+.tab-nav { position:sticky; top:env(safe-area-inset-top,0px); z-index:100; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); background:rgba(10,11,15,0.92); border-bottom:1px solid var(--border); padding:0 32px; }
+.tab-scroll { display:flex; overflow-x:auto; scrollbar-width:none; max-width:1080px; margin:0 auto; }
+.tab-scroll::-webkit-scrollbar { display:none; }
+.tab { opacity:0.62; font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); padding:16px 20px; cursor:pointer; white-space:nowrap; border-bottom:2px solid transparent; transition:opacity .3s ease, border-color .3s ease; }
+.tab:hover { opacity:1; border-bottom-color:currentColor; }
+.tab.current { opacity:1; border-bottom-color:currentColor; }
+@media (max-width:700px){ .tab{ font-size:8px; padding:12px 14px; } .container{ padding:0 20px 32px; } }
+
+header { text-align:center; padding:44px 0 14px; opacity:0; animation:fadeUp .8s ease-out .2s forwards; }
+.header-eyebrow { font-family:var(--font-mono); font-size:11px; letter-spacing:3px; color:var(--accent-warm); margin-bottom:20px; }
+header h1 { font-family:var(--font-display); font-size:clamp(2.4rem,5vw,3.6rem); font-weight:400; line-height:1.2; color:var(--text-primary); margin-bottom:20px; }
+header h1 em { font-style:italic; color:var(--accent-warm); }
+.header-sub { font-size:16px; color:var(--text-secondary); max-width:680px; margin:0 auto 10px; line-height:1.8; }
+
+.guide-section { padding:48px 0 8px; opacity:0; transform:translateY(26px); transition:opacity .7s ease-out, transform .7s cubic-bezier(.22,1,.36,1); }
+.guide-section.revealed { opacity:1; transform:translateY(0); }
+#s-diamond { padding-top:4px; }
+.section-label { font-family:var(--font-mono); font-size:11px; letter-spacing:3px; text-transform:uppercase; margin-bottom:12px; }
+.section-title { font-family:var(--font-display); font-size:2rem; font-weight:400; color:var(--text-primary); margin-bottom:14px; }
+.section-title em { font-style:italic; }
+.section-desc { font-size:15px; line-height:1.85; color:var(--text-secondary); max-width:760px; margin-bottom:32px; }
+.divider { height:1px; background:linear-gradient(90deg,transparent,var(--border-glow),transparent); margin:40px 0 0; }
+
+/* Diamond stage */
+.diamond-stage { display:grid; grid-template-columns:1.55fr 1fr; gap:24px; align-items:stretch; }
+.canvas-wrap { position:relative; background:var(--bg-card); border:1px solid var(--border); border-radius:16px; overflow:hidden; height:630px; cursor:grab; touch-action:none; }
+.canvas-wrap:active { cursor:grabbing; }
+.canvas-wrap canvas { display:block; }
+#tip { position:absolute; pointer-events:none; font-family:var(--font-mono); font-size:10px; letter-spacing:1px; color:var(--text-primary); background:rgba(10,11,15,0.9); border:1px solid var(--border-glow); border-radius:6px; padding:6px 10px; opacity:0; transition:opacity .15s ease; white-space:nowrap; z-index:5; }
+.canvas-controls { position:absolute; top:14px; left:0; right:0; display:flex; justify-content:center; flex-wrap:wrap; gap:6px; z-index:4; padding:0 12px; }
+.ctrl-btn { --ctrl:var(--text-primary); font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); background:rgba(18,19,26,0.85); border:1px solid var(--border); border-radius:6px; padding:7px 13px; cursor:pointer; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); transition:all .3s ease; user-select:none; }
+.ctrl-btn:hover { color:var(--ctrl); border-color:var(--ctrl); }
+.ctrl-btn.active { color:var(--ctrl); border-color:var(--ctrl); }
+.canvas-wrap::after { content:''; position:absolute; bottom:0; left:0; right:0; height:64px; background:linear-gradient(to top, rgba(18,19,26,0.92), rgba(18,19,26,0)); pointer-events:none; z-index:3; }
+.canvas-hint { position:absolute; bottom:16px; left:0; right:0; text-align:center; font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; color:#a8aac2; pointer-events:none; padding:0 14px; line-height:1.6; z-index:4; }
+
+/* Facet panel */
+.facet-panel { cursor:pointer; -webkit-tap-highlight-color:transparent; background:var(--bg-card); border:1px solid var(--border); border-radius:16px; padding:36px 32px; position:relative; display:flex; flex-direction:column; transition:all .3s ease; }
+.facet-panel::before { content:''; position:absolute; top:0; left:10%; right:10%; height:1px; z-index:2; background:linear-gradient(90deg,transparent,var(--fc,var(--accent-warm)),transparent); transition:background .6s ease; }
+.facet-panel::after { content:''; position:absolute; inset:0; z-index:0; pointer-events:none; border-radius:16px; opacity:.55; transition:opacity .4s ease, background .6s ease;
+  background:radial-gradient(120% 85% at 82% -14%, var(--t1,rgba(138,106,232,0.72)) 0%, var(--t2,rgba(138,106,232,0.32)) 32%, var(--t3,rgba(138,106,232,0.10)) 62%, transparent 90%); }
+.facet-panel > * { position:relative; z-index:1; }
+#fp-eyebrow { font-family:var(--font-mono); font-size:10px; letter-spacing:2.5px; margin-bottom:14px; color:var(--text-muted); }
+#fp-title { font-family:var(--font-display); font-size:1.7rem; font-weight:400; color:var(--text-primary); line-height:1.25; margin-bottom:10px; }
+#fp-sub { font-family:var(--font-mono); font-size:9.5px; letter-spacing:1.5px; color:var(--text-muted); margin-bottom:18px; }
+#fp-desc { font-size:14px; line-height:1.85; color:var(--text-secondary); flex:1; }
+#fp-context { font-family:var(--font-mono); font-size:11px; color:var(--text-muted); padding:12px 16px; background:var(--bg-surface); border:1px solid var(--border); border-radius:8px; margin-top:16px; line-height:1.7; display:none; }
+#fp-context em { color:var(--text-secondary); font-style:italic; }
+#fp-action { margin-top:24px; display:flex; flex-wrap:wrap; gap:8px; }
+.fp-btn { font-family:var(--font-mono); font-size:10px; letter-spacing:2px; text-transform:uppercase; padding:12px 18px; border-radius:8px; border:1px solid var(--border-glow); background:var(--bg-surface); color:var(--text-muted); cursor:default; display:inline-block; transition:all .3s ease; }
+.fp-btn.ghost { border-color:var(--border); background:transparent; color:var(--text-muted); cursor:pointer; }
+.fp-btn.ghost:hover { color:var(--text-primary); border-color:var(--border-glow); }
+.fp-btn.primary { border-color:var(--fc,var(--accent-green)); background:var(--fc,var(--accent-green)); color:#0a0b0f; cursor:pointer; font-weight:500; }
+.fp-btn.primary:hover { filter:brightness(1.1); }
+#fp-hint { font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; color:var(--text-muted); margin-top:12px; }
+
+/* Legend */
+.legend { display:flex; flex-wrap:wrap; gap:12px; margin-top:20px; font-family:var(--font-mono); font-size:9.5px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); align-items:center; }
+.legend .dot { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:7px; vertical-align:middle; transform:rotate(45deg); }
+
+/* Ledger grid */
+.facet-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.facet-item { opacity:0; transform:translateY(18px); transition:opacity .6s ease-out, transform .6s cubic-bezier(.22,1,.36,1), background .3s ease, border-color .3s ease, box-shadow .3s ease; display:flex; gap:16px; background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:22px; cursor:pointer; position:relative; overflow:hidden; border-left:3px solid var(--fc,var(--border)); scroll-margin-top:80px; }
+.facet-item.dealt { opacity:1; transform:translateY(0); }
+.facet-item.dealt:hover, .facet-item.dealt.active { transform:none; }
+.facet-item::after { content:''; position:absolute; inset:0; z-index:0; pointer-events:none; opacity:.42; transition:opacity .45s ease;
+  background:linear-gradient(100deg, var(--t1,rgba(138,106,232,0.55)) 0%, var(--t2,rgba(138,106,232,0.22)) 32%, var(--t3,rgba(138,106,232,0.07)) 60%, transparent 86%); }
+.facet-item.t-spend::after { opacity:.68; }
+.facet-item > * { position:relative; z-index:1; }
+@media (hover:hover) and (pointer:fine) {
+  .facet-item:hover { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--fc,var(--border-glow)), 0 0 34px var(--t2,rgba(138,106,232,0.46)), 0 14px 40px rgba(0,0,0,0.5); }
+  .facet-item:hover::after { opacity:1; }
+  .facet-item:hover .facet-name { color:#ffffff; }
+  .facet-item:hover .facet-num { background:var(--fc,var(--border-glow)) !important; color:#0a0b0f !important; }
+}
+.facet-item.flash { animation:cardFlash 1.6s ease-out forwards; }
+@keyframes cardFlash { 0%{background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 3px var(--t2,rgba(138,106,232,0.46));} 35%{background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--t3,rgba(138,106,232,0.18));} 100%{background:var(--bg-card); border-color:var(--border); box-shadow:none;} }
+.facet-item.active { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--fc,var(--border-glow)), 0 0 34px var(--t2,rgba(138,106,232,0.46)), 0 14px 40px rgba(0,0,0,0.5); }
+.facet-item.active::after { opacity:1; }
+.facet-item.active .facet-name { color:#ffffff; }
+.facet-item.active .facet-num { background:var(--fc,var(--border-glow)) !important; color:#0a0b0f !important; }
+.facet-num { transition:background .35s ease, color .35s ease; font-family:var(--font-mono); font-size:12px; font-weight:500; min-width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.facet-num.green{background:var(--accent-green-soft);color:var(--accent-green);}
+.facet-num.warm{background:var(--accent-warm-soft);color:var(--accent-warm);}
+.facet-num.violet{background:var(--accent-violet-soft);color:var(--accent-violet);}
+.facet-body { flex:1; min-width:0; }
+.facet-top { display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:4px; }
+.facet-name { transition:color .35s ease; font-family:var(--font-display); font-size:1.15rem; color:var(--text-primary); line-height:1.3; }
+.facet-sub { font-family:var(--font-mono); font-size:8.5px; letter-spacing:1.2px; color:var(--text-muted); margin-bottom:8px; }
+.facet-desc { font-size:13px; line-height:1.7; color:var(--text-secondary); }
+.facet-context { font-family:var(--font-mono); font-size:11px; color:var(--text-muted); padding:10px 14px; background:var(--bg-surface); border:1px solid var(--border); border-radius:7px; margin-top:10px; line-height:1.65; }
+.facet-context em { color:var(--text-secondary); font-style:italic; }
+
+footer { border-top:1px solid var(--border); margin-top:40px; padding:48px 0; text-align:center; }
+.footer-text { font-family:var(--font-mono); font-size:11px; letter-spacing:2px; color:var(--accent-warm); margin-bottom:12px; }
+.footer-tagline { font-family:var(--font-display); font-size:1.3rem; font-style:italic; color:var(--text-secondary); }
+.footer-note { font-family:var(--font-mono); font-size:10px; color:var(--text-muted); margin-top:18px; letter-spacing:.5px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
+  .guide-section { opacity:1; transform:none; }
+  .facet-item { opacity:1; transform:none; }
+  header { opacity:1; }
+}
+@keyframes fadeUp { from{opacity:0; transform:translateY(20px);} to{opacity:1; transform:translateY(0);} }
+
+@media (max-width:700px) {
+  .diamond-stage { grid-template-columns:1fr; }
+  .canvas-wrap { height:468px; }
+  .ctrl-btn { font-size:8px; padding:6px 9px; letter-spacing:1px; }
+  .canvas-controls { gap:4px; top:10px; }
+  .facet-grid { grid-template-columns:1fr; }
+  .facet-item { padding:18px; }
+  header { padding:64px 0 36px; }
+}
+
+/* Touch tone — every panel answers a press the way it answers a hover */
+.facet-item, .facet-panel, .md-card { -webkit-tap-highlight-color:transparent; }
+.md-card { transition:background .3s ease, border-color .3s ease, box-shadow .3s ease; }
+.facet-item:active, .facet-panel:active { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--fc,var(--border-glow)), 0 0 34px var(--t2,rgba(138,106,232,0.46)); }
+.facet-item:active::after, .facet-panel:active::after { opacity:1; }
+.facet-item:active .facet-name { color:#ffffff; }
+.facet-item:active .facet-num { background:var(--fc,var(--border-glow)) !important; color:#0a0b0f !important; }
+.md-card:active, .md-card.lit { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 1px var(--fc,var(--border-glow)), 0 0 26px var(--t2,rgba(138,106,232,0.3)); }
+
+/* FAQs */
+.faq-group-label { font-family:var(--font-mono); font-size:10px; letter-spacing:2.5px; text-transform:uppercase; color:var(--accent-cyan); margin:30px 0 12px; }
+.faq-list { display:flex; flex-direction:column; gap:10px; }
+.faq-item { --fc:#4ac8e8; background:var(--bg-card); border:1px solid var(--border); border-left:3px solid var(--fc); border-radius:12px; overflow:hidden; transition:background .3s ease, border-color .3s ease, box-shadow .3s ease; }
+.faq-item:hover, .faq-item.open { background:var(--bg-card-hover); border-color:var(--fc); }
+.faq-item.open { box-shadow:0 0 0 1px var(--fc), 0 0 26px rgba(74,200,232,0.22); }
+.faq-q { width:100%; display:flex; align-items:center; gap:14px; padding:16px 18px; background:none; border:0; color:var(--text-primary); font-family:var(--font-body); font-size:15px; font-weight:500; line-height:1.5; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.faq-q:active { background:rgba(74,200,232,0.08); }
+.faq-num { font-family:var(--font-mono); font-size:11px; font-weight:500; min-width:34px; height:30px; padding:0 6px; border-radius:8px; display:flex; align-items:center; justify-content:center; flex-shrink:0; background:rgba(74,200,232,0.12); color:var(--fc); transition:background .3s ease, color .3s ease; }
+.faq-item.open .faq-num { background:var(--fc); color:#0a0b0f; }
+.faq-qtext { flex:1; min-width:0; }
+.faq-chev { width:18px; height:18px; flex-shrink:0; color:var(--fc); transition:transform .35s ease; }
+.faq-item.open .faq-chev { transform:rotate(180deg); }
+.faq-a { display:grid; grid-template-rows:0fr; transition:grid-template-rows .4s ease; }
+.faq-item.open .faq-a { grid-template-rows:1fr; }
+.faq-a-inner { overflow:hidden; }
+.faq-a-body { padding:2px 20px 20px 66px; font-size:15px; line-height:1.85; color:var(--text-secondary); }
+.faq-a-body p { margin-bottom:12px; }
+.faq-a-body p:last-child { margin-bottom:0; }
+@media (max-width:700px) { .faq-a-body { padding:2px 18px 18px 18px; } .faq-q { padding:14px 14px; gap:12px; } }
+@media (prefers-reduced-motion: reduce) { .faq-a, .faq-chev { transition:none; } }
+
+/* Drawer — "more below" cue */
+.dr-more { position:absolute; left:50%; bottom:calc(20px + env(safe-area-inset-bottom,0px)); transform:translate(-50%,10px); z-index:5; display:flex; align-items:center; justify-content:center; gap:8px; padding:11px 16px; min-height:44px; border-radius:999px; border:1px solid var(--fc,var(--border-glow)); background:rgba(18,19,26,0.94); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); color:var(--fc-text,var(--text-primary)); font-family:var(--font-mono); font-size:10px; letter-spacing:2px; cursor:pointer; opacity:0; pointer-events:none; transition:opacity .3s ease, transform .3s ease, background .25s ease, color .25s ease; box-shadow:0 8px 28px rgba(0,0,0,.55), 0 0 22px var(--t2,rgba(138,106,232,.3)); -webkit-tap-highlight-color:transparent; }
+.dr-more:not(.has-label) { width:44px; padding:11px; }
+.dr-more.show { opacity:1; transform:translate(-50%,0); pointer-events:auto; }
+.dr-more:active { background:var(--fc,var(--border-glow)); color:#0a0b0f; }
+.dr-more svg { width:16px; height:16px; flex-shrink:0; animation:drBob 1.8s ease-in-out infinite; }
+@keyframes drBob { 0%,100% { transform:translateY(-2px); } 50% { transform:translateY(3px); } }
+@media (prefers-reduced-motion: reduce) { .dr-more svg { animation:none; } }
+
+.md-card a { color:var(--fc-text,var(--accent-warm)); text-decoration:underline; text-decoration-color:color-mix(in srgb, var(--fc,#e8a44a) 45%, transparent); text-underline-offset:3px; -webkit-tap-highlight-color:transparent; }
+.md-card a:hover { text-decoration-color:currentColor; }
+a.tab { text-decoration:none; }
+
+/* Drawer */
+#drawer-backdrop { position:fixed; inset:0; background:rgba(10,11,15,0.72); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); opacity:0; pointer-events:none; transition:opacity .35s ease; z-index:200; }
+#drawer-backdrop.open { opacity:1; pointer-events:auto; }
+#drawer { position:fixed; top:0; right:0; bottom:0; width:min(640px, 94vw); background:var(--bg-deep); border-left:1px solid var(--border-glow); transform:translateX(104%); transition:transform .42s cubic-bezier(.22,1,.36,1); z-index:201; display:flex; flex-direction:column; box-shadow:-30px 0 80px rgba(0,0,0,.6); }
+#drawer.open { transform:translateX(0); }
+#drawer::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,transparent,var(--fc,var(--accent-warm)),transparent); z-index:2; }
+.drawer-head { padding:calc(28px + env(safe-area-inset-top,0px)) 32px 20px; border-bottom:1px solid var(--border); position:relative; flex-shrink:0; }
+.drawer-head::after { content:''; position:absolute; inset:0; pointer-events:none; opacity:.5; background:radial-gradient(120% 90% at 90% -20%, var(--t2,rgba(138,106,232,0.3)) 0%, transparent 70%); }
+.drawer-head > * { position:relative; z-index:1; }
+.drawer-eyebrow { font-family:var(--font-mono); font-size:9.5px; letter-spacing:2.5px; color:var(--fc-text,var(--text-muted)); margin-bottom:10px; }
+.drawer-title { font-family:var(--font-display); font-size:1.7rem; font-weight:400; color:var(--text-primary); line-height:1.2; padding-right:56px; }
+.drawer-meta { font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; color:var(--text-muted); margin-top:10px; }
+.drawer-close { position:absolute; top:calc(20px + env(safe-area-inset-top,0px)); right:18px; z-index:3; width:44px; height:44px; border-radius:12px; border:1px solid var(--border-glow); background:var(--bg-surface); color:var(--text-primary); font-family:var(--font-mono); font-size:20px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all .25s ease; -webkit-tap-highlight-color:transparent; }
+.drawer-close:hover { color:var(--text-primary); border-color:var(--border-glow); }
+.drawer-body { overflow-y:auto; padding:24px 32px calc(56px + env(safe-area-inset-bottom,0px)); flex:1; scrollbar-width:thin; scrollbar-color:var(--border-glow) transparent; }
+.md-notice { font-family:var(--font-body); font-size:13.5px; line-height:1.75; color:var(--text-secondary); background:var(--accent-coral-soft); border:1px solid var(--accent-coral); border-left:3px solid var(--accent-coral); border-radius:10px; padding:16px 20px; margin-bottom:22px; }
+.md-notice strong { color:var(--accent-coral); }
+.md-card { background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:22px 24px; margin-bottom:14px; }
+.md-card h2 { font-family:var(--font-mono); font-size:10px; letter-spacing:2.5px; text-transform:uppercase; color:var(--fc-text,var(--accent-warm)); margin-bottom:12px; font-weight:500; }
+.md-card p { font-size:14px; line-height:1.8; color:var(--text-secondary); margin-bottom:12px; }
+.md-card p:last-child { margin-bottom:0; }
+.md-card ul, .md-card ol { padding-left:20px; margin:4px 0 12px; }
+.md-card li { font-size:13.5px; line-height:1.75; color:var(--text-secondary); margin-bottom:6px; }
+.md-card strong { color:var(--text-primary); font-weight:500; }
+.md-card em { color:var(--text-primary); }
+.md-card code { font-family:var(--font-mono); font-size:12px; background:var(--bg-surface); padding:1px 5px; border-radius:4px; }
+.md-card table { width:100%; border-collapse:collapse; margin:8px 0 14px; font-size:12.5px; }
+.md-card th { font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); text-align:left; padding:8px 10px; border-bottom:1px solid var(--border-glow); }
+.md-card td { padding:9px 10px; border-bottom:1px solid var(--border); color:var(--text-secondary); vertical-align:top; line-height:1.55; }
+.md-card tr:last-child td { border-bottom:none; }
+.read-more { font-family:var(--font-mono); font-size:8.5px; letter-spacing:1.5px; text-transform:uppercase; color:var(--fc-text,var(--text-muted)); margin-top:12px; display:inline-block; cursor:pointer; border-bottom:1px solid transparent; transition:border-color .25s ease; }
+.read-more:hover { border-bottom-color:currentColor; }
+@media (max-width:700px){ .drawer-head{padding:calc(22px + env(safe-area-inset-top,0px)) 20px 16px;} .drawer-body{padding:18px 20px calc(48px + env(safe-area-inset-bottom,0px));} .drawer-title{font-size:1.4rem;} .drawer-close{right:12px;} }
+</style>
+</head>
+<body>
+
+<nav class="tab-nav">
+  <div class="tab-scroll">
+    <span class="tab" data-section="s-diamond" style="color:var(--accent-coral)" onclick="jumpToSection('s-diamond')">The Diamond</span>
+    <span class="tab" data-section="s-preamble" style="color:var(--accent-cyan)" onclick="jumpToSection('s-preamble')">Preamble</span>
+    <span class="tab" data-section="s-earn" style="color:var(--accent-green)" onclick="jumpToSection('s-earn')">Seedling 01–08</span>
+    <span class="tab" data-section="s-spend" style="color:var(--accent-warm)" onclick="jumpToSection('s-spend')">Sapling 09–16</span>
+    <span class="tab" data-section="s-graduate" style="color:var(--accent-violet)" onclick="jumpToSection('s-graduate')">Willow 17–24</span>
+    <span class="tab" data-section="s-appendix" style="color:var(--accent-cyan)" onclick="jumpToSection('s-appendix')">Appendices</span>
+    <span class="tab" data-section="s-faq" style="color:var(--accent-cyan)" onclick="jumpToSection('s-faq')">FAQs</span>
+    <span class="tab" data-section="s-watch" style="color:var(--accent-coral)" onclick="jumpToSection('s-watch')">Watch List</span>
+  </div>
+</nav>
+
+<div class="container">
+
+  <header>
+    <div class="header-eyebrow">MALOKA LABS — EMMA TWINNING DIAMOND · MEMBER TO AI TWIN</div>
+    <h1>The Making of <em>Emma’s Twin</em></h1>
+    <p class="header-sub">Twenty-four facets of member twinning, in three bands (Seedling, Sapling and Willow), from a first conversation with a guide to a full-fat AI twin she has signed, cut into a single interactive diamond.</p>
+  </header>
+
+  <!-- ════ THE DIAMOND ════ -->
+  <section class="guide-section" id="s-diamond">
+    <div class="diamond-stage">
+      <div class="canvas-wrap" id="canvas-wrap">
+        <div id="tip"></div>
+        <div class="canvas-controls">
+          <span class="ctrl-btn active" data-view="free" onclick="setView('free',this)">All</span>
+          <span class="ctrl-btn" data-view="earn" style="--ctrl:var(--accent-green)" onclick="setView('earn',this)">Seedling</span>
+          <span class="ctrl-btn" data-view="spend" style="--ctrl:var(--accent-warm)" onclick="setView('spend',this)">Sapling</span>
+          <span class="ctrl-btn" data-view="graduate" style="--ctrl:var(--accent-violet)" onclick="setView('graduate',this)">Willow</span>
+          <span class="ctrl-btn active" id="spin-btn" onclick="toggleSpin(this)">Spin</span>
+        </div>
+        <div class="canvas-hint">DRAG TO ROTATE · TAP A NUMBERED FACET · READ FACET’S CONTENT IN POP-UP PANEL</div>
+      </div>
+      <div class="facet-panel" id="facet-panel">
+        <div id="fp-eyebrow">THE MAKING OF EMMA’S TWIN</div>
+        <div id="fp-title">Choose a facet</div>
+        <div id="fp-sub">THE TABLE · 24 FACETS · 3 BANDS</div>
+        <div id="fp-desc">Start at the table on top, 00, for the preamble, then follow the numbers engraved on the stone from 01, or tap any facet to see what it carries and read it in full in the drawer.</div>
+        <div id="fp-context"></div>
+        <div id="fp-action"></div>
+        <div id="fp-hint"></div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <span><span class="dot" style="background:linear-gradient(135deg,#78f0b8,#2ab868)"></span>SEEDLING · CROWN</span>
+      <span><span class="dot" style="background:linear-gradient(135deg,#f0c078,#c8842a)"></span>SAPLING · BELT</span>
+      <span><span class="dot" style="background:linear-gradient(135deg,#b0a0f0,#5b4abf)"></span>WILLOW · PAVILION</span>
+    </div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ PREAMBLE ════ -->
+  <section class="guide-section" id="s-preamble">
+    <div class="section-label" style="color:var(--accent-cyan);">Preamble — Facet 00 · The Table</div>
+    <div class="section-title">A note <em style="color:var(--accent-cyan);">before the facets</em></div>
+    <div class="section-desc">The table on top of the stone opens the preamble: who this diamond follows, the path, the order and the house rules.</div>
+    <div class="facet-item dealt" style="--fc:#4ac8e8;cursor:default;"><div class="facet-num" style="background:var(--accent-cyan-soft);color:#4ac8e8">00</div><div class="facet-body"><div class="facet-top"><span class="facet-name">A note before the facets</span></div><div class="facet-sub">THE TABLE · FACET 00</div><div class="facet-desc">This diamond follows an end user from a first conversation with a guide to an AI twin of their own. Our example is Emma: fifteen when she joins TreeHowz (formerly the Treehouse), our teens-only retreat platform, and twenty-one in her second life as a walk-in to the Wylde Hippie Love Shack, our adult platform. It is the member's counterpart to the AI-Twinning Diamond, which follows a wellness practitioner into a Good Vybe Guru. Every facet names its counterpart there, because the two stones describe one method for two kinds of person.</div><div class="facet-context">The member’s counterpart to the AI-Twinning Diamond · read the whole note in the drawer</div><span class="read-more" style="--fc-text:#4ac8e8" onclick="openDrawer('0')">Read the preamble ↗</span></div></div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ SEEDLING ════ -->
+  <section class="guide-section" id="s-earn">
+    <div class="section-label" style="color:var(--accent-green);">01 · Crown — Facets 01–08 · Seedling</div>
+    <div class="section-title">The <em style="color:var(--accent-green);">Seedling</em> band</div>
+    <div class="section-desc">The first sitting of the Discovery Chat with Fangz Shui, about 35 to 45 minutes of her voice notes: a warm mirror before any ask, her own Doxa, three consents, and a first ProtoTwin seeded from her words alone. The only step a twin requires.</div>
+    <div class="facet-grid" id="grid-earn"></div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ SAPLING ════ -->
+  <section class="guide-section" id="s-spend">
+    <div class="section-label" style="color:var(--accent-warm);">02 · The Belt — Facets 09–16 · Sapling</div>
+    <div class="section-title">The <em style="color:var(--accent-warm);">Sapling</em> band</div>
+    <div class="section-desc">Optional, at her pace, with no clock. Two ideas define it. <strong style="color:var(--text-primary);">Your ProtoTwin talks with you</strong>: a rough version of herself she can correct, across eight domains. <strong style="color:var(--text-primary);">Your conversation stays on your phone.</strong> Then, if she wants it, the mirror of her socials, one finding at a time.</div>
+    <div class="facet-grid" id="grid-spend"></div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ WILLOW ════ -->
+  <section class="guide-section" id="s-graduate">
+    <div class="section-label" style="color:var(--accent-violet);">03 · Pavilion — Facets 17–24 · Willow</div>
+    <div class="section-title">The <em style="color:var(--accent-violet);">Willow</em> band</div>
+    <div class="section-desc">From her signature, the twin at work: memory under her key, perspective at fifteen and capacity at twenty-one, a voice at the fire, fences named one by one, and a cutting that takes root at eighteen.</div>
+    <div class="facet-grid" id="grid-graduate"></div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ APPENDICES ════ -->
+  <section class="guide-section" id="s-appendix">
+    <div class="section-label" style="color:var(--accent-cyan);">Appendix — Held off the stone</div>
+    <div class="section-title">Three rules that are <em style="color:var(--accent-cyan);">not</em> facets</div>
+    <div class="section-desc">Three rules that sit beside the diamond rather than on it. None is a step in the journey, so none belongs on the stone. The Watch List and the FAQs follow in sections of their own; the register of decisions and rulings (Appendix C) is kept off the stone in its own file.</div>
+    <div class="facet-item dealt" style="--fc:#4ac8e8;cursor:default;"><div class="facet-num" style="background:var(--accent-cyan-soft);color:#4ac8e8">A</div><div class="facet-body"><div class="facet-top"><span class="facet-name">Two Emmas</span></div><div class="facet-sub">ONE FLOW, TWO LIVES</div><div class="facet-desc">Where the teen at fifteen and the walk-in at twenty-one differ: consent, mandate, voice, fires, memory, ownership, who holds the twin, compute and cost.</div><div class="facet-context">The same flow serves both; only the emphasis and the fences change.</div><span class="read-more" style="--fc-text:#4ac8e8" onclick="openDrawer('A')">Read the appendix ↗</span></div></div>
+    <div class="facet-item dealt" style="--fc:#5af0a0;cursor:default;"><div class="facet-num" style="background:var(--accent-green-soft);color:#5af0a0">B</div><div class="facet-body"><div class="facet-top"><span class="facet-name">The Cross-Diamond Map</span></div><div class="facet-sub">FACET BY FACET AGAINST THE AI-TWINNING DIAMOND</div><div class="facet-desc">Each facet beside its counterpart on the practitioner stone, with what changed and why. The Sapling band mirrors the practitioner interview domain for domain.</div><div class="facet-context">Two stones, one method for two kinds of person.</div><span class="read-more" style="--fc-text:#5af0a0" onclick="openDrawer('B')">Read the appendix ↗</span></div></div>
+    <div class="facet-item dealt" style="--fc:#f0c078;cursor:default;"><div class="facet-num" style="background:var(--accent-warm-soft);color:#f0c078">D</div><div class="facet-body"><div class="facet-top"><span class="facet-name">What It Costs</span></div><div class="facet-sub">ON-DEVICE FIRST · THE PEOPLE CARRY IT</div><div class="facet-desc">Her device first, ThumbPIN next, cloud last. Every teen receives one equal twin, carried by a share of adult twin revenue; adults have a free twin with paid tiers above it.</div><div class="facet-context">The adult tier prices are a placeholder under review.</div><span class="read-more" style="--fc-text:#f0c078" onclick="openDrawer('D')">Read the appendix ↗</span></div></div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ FAQS ════ -->
+  <section class="guide-section" id="s-faq">
+    <div class="section-label" style="color:var(--accent-cyan);">Appendix F — FAQs</div>
+    <div class="section-title">For Emma, <em style="color:var(--accent-cyan);">and for her parents</em></div>
+    <div class="section-desc">Eight plain answers: whether she needs a twin, whether it is her, what it can see, how to delete it, and what a parent can and cannot see. Tap a question to open it.</div>
+    <div class="faq-group-label">For Emma</div>
+    <div class="faq-list">
+    <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-1" id="faq-q-1"><span class="faq-num">Q1</span><span class="faq-qtext">Do I have to have a twin?</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button><div class="faq-a" id="faq-a-1" role="region" aria-labelledby="faq-q-1"><div class="faq-a-inner"><div class="faq-a-body"><p>No. Everything else works without one, and saying no costs you nothing.</p></div></div></div></div>
+    <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-2" id="faq-q-2"><span class="faq-num">Q2</span><span class="faq-qtext">Is it me?</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button><div class="faq-a" id="faq-a-2" role="region" aria-labelledby="faq-q-2"><div class="faq-a-inner"><div class="faq-a-body"><p>No. It is your twin, and it always says so. It speaks for you; it never pretends to be you.</p></div></div></div></div>
+    <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-3" id="faq-q-3"><span class="faq-num">Q3</span><span class="faq-qtext">Can it see my phone or my socials?</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button><div class="faq-a" id="faq-a-3" role="region" aria-labelledby="faq-q-3"><div class="faq-a-inner"><div class="faq-a-body"><p>Only if you ask it to look. It shows you what it found, one thing at a time, and keeps only what you approve. Anything you say no to is deleted.</p></div></div></div></div>
+    <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-4" id="faq-q-4"><span class="faq-num">Q4</span><span class="faq-qtext">Can I delete it?</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button><div class="faq-a" id="faq-a-4" role="region" aria-labelledby="faq-q-4"><div class="faq-a-inner"><div class="faq-a-body"><p>Yes. One tap, any time, and it is gone.</p></div></div></div></div>
+    <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-5" id="faq-q-5"><span class="faq-num">Q5</span><span class="faq-qtext">Will it do my circle work for me?</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button><div class="faq-a" id="faq-a-5" role="region" aria-labelledby="faq-q-5"><div class="faq-a-inner"><div class="faq-a-body"><p>No. It can remind you, draft notes for you to fix and book things. The real work stays yours.</p></div></div></div></div>
+    </div>
+    <div class="faq-group-label">For her parents</div>
+    <div class="faq-list">
+    <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-6" id="faq-q-6"><span class="faq-num">Q6</span><span class="faq-qtext">Can I see what my teen tells the twin?</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button><div class="faq-a" id="faq-a-6" role="region" aria-labelledby="faq-q-6"><div class="faq-a-inner"><div class="faq-a-body"><p>No. You consented to your teen joining, and you receive a weekly update your teen agrees is fair. The conversations are theirs.</p></div></div></div></div>
+    <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-7" id="faq-q-7"><span class="faq-num">Q7</span><span class="faq-qtext">What if something is wrong?</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button><div class="faq-a" id="faq-a-7" role="region" aria-labelledby="faq-q-7"><div class="faq-a-inner"><div class="faq-a-body"><p>The twin is built to step back and bring in a person: Fangz, a trained human, and the trusted adult your teen named. Safeguarding events are kept in a separate record that only our Designated Safeguarding Lead can open.</p></div></div></div></div>
+    <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-8" id="faq-q-8"><span class="faq-num">Q8</span><span class="faq-qtext">Who owns what it remembers?</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button><div class="faq-a" id="faq-a-8" role="region" aria-labelledby="faq-q-8"><div class="faq-a-inner"><div class="faq-a-body"><p>Your teen. It is kept under their key, and at eighteen they choose whether to keep it.</p></div></div></div></div>
+    </div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ WATCH LIST ════ -->
+  <section class="guide-section" id="s-watch">
+    <div class="section-label" style="color:var(--accent-coral);">Appendix E — Watch List</div>
+    <div class="section-title">What would <em style="color:var(--accent-coral);">change the stone</em></div>
+    <div class="section-desc">The tripwires that would change this diamond, each with a watcher, so the stone never becomes a snapshot.</div>
+    <div class="facet-item dealt" style="--fc:#e86a5c;cursor:default;"><div class="facet-num" style="background:var(--accent-coral-soft);color:#e86a5c">E</div><div class="facet-body"><div class="facet-top"><span class="facet-name">Watch List</span></div><div class="facet-sub">TRIPWIRES THAT WOULD CHANGE THE STONE</div><div class="facet-desc">Law on minors and AI, platform terms for under-18s, rival teen agents, the Keepsake spike and the team cohort’s twins, each with its watcher.</div><div class="facet-context">What would make us cut again.</div><span class="read-more" style="--fc-text:#e86a5c" onclick="openDrawer('E')">Read the Watch List ↗</span></div></div>
+    <div class="divider"></div>
+  </section>
+
+  <footer>
+    <div class="footer-text">The Emma Twinning Diamond v0.5 · Maloka Labs · London · 8 December 2026</div>
+    <div class="footer-tagline">Only You Do You.</div>
+    <div class="footer-note" style="margin-top:14px;color:var(--text-secondary);">Rough cut by deBrus &amp; Zen Skunkworks Dept.</div>
+    <div class="footer-note">Companion stone: The AI-Twinning Diamond · Source: v0_5 diamond mine, 8 December 2026</div>
+  </footer>
+
+</div>
+
+
+<div id="drawer-backdrop" onclick="closeDrawer()"></div>
+<aside id="drawer" aria-hidden="true">
+  <div class="drawer-head">
+    <button class="drawer-close" onclick="closeDrawer()" aria-label="Close">×</button>
+    <div class="drawer-eyebrow" id="dr-eyebrow"></div>
+    <div class="drawer-title" id="dr-title"></div>
+    <div class="drawer-meta" id="dr-meta"></div>
+  </div>
+  <div class="drawer-body" id="dr-body"></div>
+  <button class="dr-more" id="dr-more" type="button" onclick="drawerMore()" aria-label="Scroll down for more"><span class="dr-more-label"></span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
+</aside>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ══ Facet colours — tonal variation within each band ═══════════════
+const FACET_COLOURS = {
+  0:"#4ac8e8",
+  1:"#5af0a0", 2:"#3ec880", 3:"#78f0b8", 4:"#2ab868",
+  5:"#60e8a8", 6:"#48d090", 7:"#88f0c0", 8:"#34c078",
+  9:"#f0c078", 10:"#e2ae52", 11:"#f7d68e", 12:"#caa136",
+  13:"#ecc470", 14:"#dab146", 15:"#f2ce66", 16:"#e8bc5e",
+  17:"#9f8fef", 18:"#7660ce", 19:"#b0a0f0", 20:"#6a5acd",
+  21:"#8a78e0", 22:"#9b8af0", 23:"#7050c0", 24:"#a892f0"
+};
+const hexInt = h => parseInt(h.slice(1), 16);
+function textTone(hex, bg) {
+  bg = bg || [0x12,0x13,0x1a];
+  const rgb = [1,3,5].map(i => parseInt(hex.slice(i,i+2),16));
+  const lum = c => { const s = c.map(v => { v/=255; return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4); }); return 0.2126*s[0]+0.7152*s[1]+0.0722*s[2]; };
+  const bgL = lum(bg);
+  const ratio = c => { const a=lum(c), hi=Math.max(a,bgL), lo=Math.min(a,bgL); return (hi+0.05)/(lo+0.05); };
+  let out = rgb;
+  for (let m=0; m<=1.001 && ratio(out)<4.5; m+=0.04) out = rgb.map(v => Math.round(v+(255-v)*m));
+  return "#"+out.map(v=>v.toString(16).padStart(2,"0")).join("");
+}
+
+const TIERS = {
+  table:    { label:"THE TABLE", css:"var(--accent-cyan)"   },
+  earn:     { label:"SEEDLING — THE FIRST SITTING", css:"var(--accent-green)"  },
+  spend:    { label:"SAPLING — THE DEEPER ROUND",   css:"var(--accent-warm)"   },
+  graduate: { label:"WILLOW — FROM HER SIGNATURE",  css:"var(--accent-violet)" }
+};
+
+// ══ Facet data ══════════════════════════════════════════════════════
+const FACETS = [
+ {
+  "n": 0,
+  "tier": "table",
+  "name": "The Table",
+  "sub": "START HERE · A NOTE BEFORE THE FACETS",
+  "status": "canon",
+  "desc": "The flat top of the stone, and the place to start: a note before the facets on who this diamond follows, the one required step and the three optional ones, why her own words come before her feed, and how to read the three bands.",
+  "context": "Facet 00 · the preamble · then follow the numbers from 01"
+ },
+ {
+  "n": 1,
+  "tier": "earn",
+  "name": "Nobody Needs a Twin",
+  "sub": "BEFORE ANYONE ASKS · UNCONDITIONAL",
+  "status": "locked",
+  "desc": "Everything works without a twin: the guide, the fires, the drawer. She can be met fresh any time, delete in one tap, and no twin will ever pass as her. Her socials stay hers. Dignity before effort.",
+  "context": "Mirrors facet 17: the promise made before anything, and the signature at the end."
+ },
+ {
+  "n": 2,
+  "tier": "earn",
+  "name": "Two Emmas",
+  "sub": "WHO IT IS FOR · TEENS AND WALK-INS",
+  "status": "locked",
+  "desc": "Emma at fifteen in TreeHowz, where all teens from thirteen to seventeen are treated alike, and the walk-in Emma at twenty-one in the Love Shack. One flow for both. The team twins first. Millions, not thousands.",
+  "context": "The practitioner journey serves about ten thousand; this one is offered to every member."
+ },
+ {
+  "n": 3,
+  "tier": "earn",
+  "name": "First Breath",
+  "sub": "THE FIRST SITTING · THE ONLY STEP SHE MUST TAKE",
+  "status": "locked",
+  "desc": "Fangz Shui conducts the Discovery Chat for every member, teen or adult. Its first sitting is about 35 to 45 minutes of voice notes at her own pace, and it is the only step a twin requires.",
+  "context": "Mirrors facet 20: Fangz opens the door, and later the lantern takes over the scouting."
+ },
+ {
+  "n": 4,
+  "tier": "earn",
+  "name": "The Warm Mirror",
+  "sub": "DOMAIN 7 · RECOGNITION BEFORE ANY ASK",
+  "status": "locked",
+  "desc": "Before anyone mentions a twin, Fangz tells Emma what he has seen, citing what she actually said. A human reviews every synthesis in the first cohort, and a note follows the next day.",
+  "context": "Mirrors facet 19: the warm mirror at the start, and the Older Self that keeps holding it up."
+ },
+ {
+  "n": 5,
+  "tier": "earn",
+  "name": "My Doxa",
+  "sub": "HER OWN CONSTITUTION",
+  "status": "locked",
+  "desc": "Emma writes her own constitution, in her own words. Nobody else writes it or edits it. Her twin will read it, and never write a word of it.",
+  "context": "Mirrors facet 23: the Doxa she writes, and the twin that grows when she rewrites it."
+ },
+ {
+  "n": 6,
+  "tier": "earn",
+  "name": "Remember Me",
+  "sub": "THREE CONSENTS · AND THE GUARDIAN",
+  "status": "tbd",
+  "desc": "At the close of the first sitting, three opt-in questions: forget anything; use this to help find circles; remember me, if she wants a twin. A guardian's consent comes first, and a guardian never sees the content.",
+  "context": "Mirrors facet 24: consent at fifteen, choice at eighteen."
+ },
+ {
+  "n": 7,
+  "tier": "earn",
+  "name": "What the Seed Holds",
+  "sub": "THE FIRST SEED · HER WORDS ONLY",
+  "status": "tbd",
+  "desc": "The first seed is her Discovery Chat, her Doxa and the drawer notes she chooses. Her socials play no part in it. If she wants, her ProtoTwin can look at them later (facet 16).",
+  "context": "Mirrors facet 18: what the seed holds, and where the willow keeps it."
+ },
+ {
+  "n": 8,
+  "tier": "earn",
+  "name": "The ProtoTwin",
+  "sub": "THE FIRST MIRROR · NO CLOCK · GO LIVE EARLY IF SHE LIKES",
+  "status": "tbd",
+  "desc": "A first mirror built from the seed: a persona inside GaiA, not a trained model, deletable in one tap. No clock. She can take the deeper round, or go live early and come back for it.",
+  "context": "Mirrors facet 16: the first mirror, from her words; the second, from her socials."
+ },
+ {
+  "n": 9,
+  "tier": "spend",
+  "name": "Calibration",
+  "sub": "THE DEEPER ROUND OPENS · DOMAIN 1",
+  "status": "tbd",
+  "desc": "If she wants more, her ProtoTwin conducts a deeper round of its own: optional, at her pace, with no clock. It opens by asking what the first sitting missed.",
+  "context": "Two ideas define this band: your ProtoTwin talks with you, and your conversation stays on your phone."
+ },
+ {
+  "n": 10,
+  "tier": "spend",
+  "name": "Her Doxa in Practice",
+  "sub": "DOMAIN 2 · VALUES IN USE",
+  "status": "tbd",
+  "desc": "My Doxa says what she values. This domain asks how those values hold up in real life. Where the ProtoTwin already understands, it reads back and asks her to correct it.",
+  "context": "Confidence-gated: open questions only where the ProtoTwin is unsure."
+ },
+ {
+  "n": 11,
+  "tier": "spend",
+  "name": "How She Is With People",
+  "sub": "DOMAIN 3 · THE FRIEND SCENARIO",
+  "status": "tbd",
+  "desc": "How she holds a friend, a fight and a silence. One short roleplay: her ProtoTwin plays a friend, and she answers as she really would.",
+  "context": "Mirrors facet 21: how she is with people, and how her twin is with other twins."
+ },
+ {
+  "n": 12,
+  "tier": "spend",
+  "name": "Her Lines",
+  "sub": "DOMAIN 4 · NEVER SAY · NEVER DO · NEVER SHARE",
+  "status": "tbd",
+  "desc": "What her twin must never say, do or share, in her own words. She sorts what it knows into three rings: Public, Negotiated, Sealed. In the parts of her life she marks private, it withdraws completely.",
+  "context": "Mirrors facet 22: her lines become fences."
+ },
+ {
+  "n": 13,
+  "tier": "spend",
+  "name": "Her Voice",
+  "sub": "DOMAIN 5 · HER WORDS AND HER OWN VOICE",
+  "status": "tbd",
+  "desc": "Her linguistic fingerprint: the words she uses, the words she'd never use, and her actual voice. Her twin speaks in her own voice, made from her own recordings and kept in her vault.",
+  "context": "A read-back first: the ProtoTwin has already heard her talk."
+ },
+ {
+  "n": 14,
+  "tier": "spend",
+  "name": "The Deep Dive",
+  "sub": "DOMAIN 6 · THE TURN",
+  "status": "tbd",
+  "desc": "The slower session. Her ProtoTwin names the thread it thinks it has noticed and follows it with her. The three most personal Discovery Chat domains are offered here, once trust has grown, and she leads into hard ground.",
+  "context": "Strengths before wounds: it asks what changed, never what it cost her."
+ },
+ {
+  "n": 15,
+  "tier": "spend",
+  "name": "The Older Self",
+  "sub": "DOMAIN 7 · THE DIAL · THE FIRST BRIEF · WHO SHE'S BECOMING",
+  "status": "locked",
+  "desc": "She chooses how far ahead her twin speaks from: a same-age mirror, the older sister at twenty-one, the builder at thirty, the grandmother at seventy. No ceiling. Perspective, never prediction.",
+  "context": "The dial turns again at the Crossing (facet 24)."
+ },
+ {
+  "n": 16,
+  "tier": "spend",
+  "name": "The Mirror, If She Wants It",
+  "sub": "THE GATHER · ONE FINDING AT A TIME",
+  "status": "tbd",
+  "desc": "If she wants, her ProtoTwin looks at the socials she names and offers her what it finds, one finding at a time. She chooses which shape her twin. What she declines is deleted.",
+  "context": "Mirrors facet 08: the first mirror, from her words; the second, from her socials."
+ },
+ {
+  "n": 17,
+  "tier": "graduate",
+  "name": "Read-back & Consent",
+  "sub": "DOMAIN 8 · THE TWEAK · HER SIGNATURE · THE WILLOW IS BORN",
+  "status": "tbd",
+  "desc": "Her ProtoTwin plays everything back and she fixes what it got wrong. She sets what it may do, checks her Jotter, tests it with her worst cases, and signs. That signature is the full-fat twin.",
+  "context": "Mirrors facet 01: the promise made before anything, and the signature at the end."
+ },
+ {
+  "n": 18,
+  "tier": "graduate",
+  "name": "The Keepsake Drawer",
+  "sub": "ITS MEMORY IS HERS · AND THE SAFETY LEDGER",
+  "status": "tbd",
+  "desc": "What her twin remembers lives in her drawer, under a key that never leaves her. Kept by invitation, forgotten means gone. A separate Safety Ledger carries safeguarding, and nothing else.",
+  "context": "Mirrors facet 07: what the seed holds, and where the willow keeps it."
+ },
+ {
+  "n": 19,
+  "tier": "graduate",
+  "name": "Perspective at Fifteen, Capacity at Twenty-One",
+  "sub": "THE TWIN AT WORK",
+  "status": "locked",
+  "desc": "At fifteen her twin is a voice from further ahead: the 2am Twin, the Scroll Chat, the courage before a hard conversation. At twenty-one it works in parallel: a one-line plan before any real act, and a plain receipt for every exchange.",
+  "context": "Mirrors facet 04: the warm mirror at the start, and the Older Self that keeps holding it up."
+ },
+ {
+  "n": 20,
+  "tier": "graduate",
+  "name": "The Lantern at the Fire",
+  "sub": "SEATED BY THE LANTERN RELATION · A VOICE, NEVER A VOTE",
+  "status": "flagged",
+  "desc": "Her twin enters a Campfire through the lantern relation: a voice and never a vote, never a human seat. With her approval it can attend in her place. It takes over the scouting from Fangz. It never lights or hosts a fire.",
+  "context": "Mirrors facet 03: Fangz opens the door, and the lantern takes over the scouting."
+ },
+ {
+  "n": 21,
+  "tier": "graduate",
+  "name": "Twin to Twin",
+  "sub": "THE THRESHOLD PROTOCOL · NO REFEREE · THE SECOND FIRE",
+  "status": "tbd",
+  "desc": "What crosses between twins follows her rings: Public freely, Negotiated in kind or not at all, Sealed never. No referee between twins: a difference between twins is a difference between people. For adults, the Second Fire.",
+  "context": "Mirrors facet 11: how she is with people, and how her twin is with other twins."
+ },
+ {
+  "n": 22,
+  "tier": "graduate",
+  "name": "The Fences",
+  "sub": "EACH NAMED WITH WHAT IT CATCHES",
+  "status": "tbd",
+  "desc": "GaiA's harness, the Doxa floor, her lines, the Emma Constraint, the guide in every fire, Bridge Mode, the Anti-Dependency Clause, and a twin that is never a companion. Each named with what it catches.",
+  "context": "Mirrors facet 12: her lines become fences."
+ },
+ {
+  "n": 23,
+  "tier": "graduate",
+  "name": "Growing Together",
+  "sub": "DOXA SYNC · RE-AGEING · DRIFT FLAGGED",
+  "status": "tbd",
+  "desc": "When she rewrites her Doxa, her twin changes with her. She can re-age the dial, reopen any domain or ask for a refresh. Drift is flagged, never silently fixed; every change is a new version she signs.",
+  "context": "Mirrors facet 05: the Doxa she writes, and the twin that grows when she rewrites it."
+ },
+ {
+  "n": 24,
+  "tier": "graduate",
+  "name": "The Crossing",
+  "sub": "EIGHTEEN · THE CUTTING TAKES ROOT",
+  "status": "tbd",
+  "desc": "On her eighteenth birthday she chooses: keep the drawer or let it go; re-age her twin; and, for the first time, decide what she shares. Then a cutting of her willow takes root in the Love Shack.",
+  "context": "Mirrors facet 06: consent at fifteen, choice at eighteen."
+ }
+];
+
+// ══ Active surface — one panel/card lit at a time ═══════════════════
+const SURFACES = ".facet-panel, .facet-item";
+function setActiveSurface(el) {
+  document.querySelectorAll(SURFACES).forEach(s => { if (s !== el) s.classList.remove("active"); });
+  if (el) el.classList.add("active");
+}
+
+function tintVars(hex, el) {
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  const set = (k,a) => el.style.setProperty(k, `rgba(${r},${g},${b},${a})`);
+  set("--t1",0.92); set("--t2",0.46); set("--t3",0.18); set("--t4",0.07);
+}
+function paintCardTints() {
+  document.querySelectorAll(".facet-item[data-n]").forEach(el => {
+    const n = parseInt(el.getAttribute("data-n"),10);
+    const c = FACET_COLOURS[n];
+    if (c) { el.style.setProperty("--fc", c); el.style.setProperty("--fc-text", textTone(c)); tintVars(c, el); }
+  });
+}
+
+// ══ Helpers ══════════════════════════════════════════════════════
+const pad = n => String(n).padStart(2,"0");
+const clampNum = (v,a,b) => Math.max(a, Math.min(b,v));
+
+// ══ Three.js — the 24-facet diamond ══════════════════════════════
+const wrap = document.getElementById("canvas-wrap");
+const tip = document.getElementById("tip");
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+let camZ = 7.9;
+camera.position.set(0, -0.04, camZ);
+
+const renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setClearColor(0x000000, 0);
+wrap.appendChild(renderer.domElement);
+
+scene.add(new THREE.AmbientLight(0x8890aa, 0.42));
+const dl = new THREE.DirectionalLight(0xffffff, 0.55); dl.position.set(5,8,6); scene.add(dl);
+const pv = new THREE.PointLight(0x4ae88a, 0.55, 40); pv.position.set(-7,2,5); scene.add(pv);
+const pw = new THREE.PointLight(0xe8a44a, 0.5, 40); pw.position.set(6,-5,4); scene.add(pw);
+const orbitLight = new THREE.PointLight(0xffffff, 0.22, 30); orbitLight.position.set(5,0,5); scene.add(orbitLight);
+
+const R = 1.72, BH = 0.52, P = 1.55;
+const upper = [], lower = [];
+for (let i=0; i<8; i++){
+  const a = (i/8)*Math.PI*2 + Math.PI/8;
+  upper.push(new THREE.Vector3(Math.cos(a)*R, BH, -Math.sin(a)*R));
+  lower.push(new THREE.Vector3(Math.cos(a)*R, -BH, -Math.sin(a)*R));
+}
+const apexTop = new THREE.Vector3(0, BH+P, 0);
+// The table — a flat octagon in place of the crown's point
+const TH = BH + 0.62, RT = 0.95;
+const tableV = [];
+for (let i=0; i<8; i++){ const a = (i/8)*Math.PI*2 + Math.PI/8; tableV.push(new THREE.Vector3(Math.cos(a)*RT, TH, -Math.sin(a)*RT)); }
+const apexBot = new THREE.Vector3(0, -BH-P, 0);
+
+const diamond = new THREE.Group();
+const meshByN = {};
+const facetMeshes = [];
+
+function triGeom(points) {
+  let tri;
+  if (points.length === 3) tri = points;
+  else if (points.length === 4) tri = [points[0],points[1],points[2],points[0],points[2],points[3]];
+  else { tri = []; for (let k=1; k<points.length-1; k++) tri.push(points[0], points[k], points[k+1]); }
+  const pos = new Float32Array(tri.length*3);
+  tri.forEach((p,i) => { pos[i*3]=p.x; pos[i*3+1]=p.y; pos[i*3+2]=p.z; });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(pos,3));
+  g.computeVertexNormals();
+  return g;
+}
+function buildFacet(points, facet) {
+  const geom = triGeom(points);
+  const own = hexInt(FACET_COLOURS[facet.n]);
+  const mat = new THREE.MeshPhongMaterial({
+    color:own, emissive:own, emissiveIntensity:0.12, flatShading:true,
+    transparent:false, opacity:1, side:THREE.DoubleSide, shininess:80, specular:0x333344, depthWrite:true
+  });
+  const mesh = new THREE.Mesh(geom, mat);
+  mesh.userData.facet = facet;
+  diamond.add(mesh);
+  meshByN[facet.n] = mesh;
+  facetMeshes.push(mesh);
+}
+FACETS.forEach(f => {
+  if (f.n === 0) { buildFacet(tableV.slice(), f); }
+  else if (f.n <= 8) { const i=f.n-1, j=(i+1)%8; buildFacet([tableV[i], upper[i], upper[j], tableV[j]], f); }
+  else if (f.n <= 16) { const i=(f.n-2)%8, j=(i+1)%8; buildFacet([upper[i], upper[j], lower[j], lower[i]], f); }
+  else { const i=(f.n-11)%8, j=(i+1)%8; buildFacet([apexBot, lower[j], lower[i]], f); }
+});
+// ══ Engraved facet numbers — flush on each facet, read upright from the front ══
+function facetPoints(n) {
+  if (n === 0) return tableV.slice();
+  if (n <= 8) { const i=n-1, j=(i+1)%8; return [tableV[i], upper[i], upper[j], tableV[j]]; }
+  if (n <= 16) { const i=(n-2)%8, j=(i+1)%8; return [upper[i], upper[j], lower[j], lower[i]]; }
+  const i=(n-11)%8, j=(i+1)%8; return [apexBot, lower[j], lower[i]];
+}
+function drawEngraving(ctx, text, hex) {
+  const S = 256;
+  ctx.clearRect(0,0,S,S);
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.font = '500 124px "JetBrains Mono", monospace';
+  const x = S/2, y = S/2 + 6;
+  const rgb = [1,3,5].map(i => parseInt(hex.slice(i,i+2),16));
+  const deep = rgb.map(v => Math.round(v*0.62));
+  ctx.fillStyle = "rgba(255,255,255,0.16)"; ctx.fillText(text, x+2, y+2);
+  ctx.fillStyle = "rgba("+deep[0]+","+deep[1]+","+deep[2]+",0.55)"; ctx.fillText(text, x, y);
+}
+const engravings = [];
+facetMeshes.forEach(mesh => {
+  const f = mesh.userData.facet;
+  const pts = facetPoints(f.n);
+  const c = new THREE.Vector3(); pts.forEach(p => c.add(p)); c.divideScalar(pts.length);
+  const nrm = new THREE.Vector3().subVectors(pts[1], pts[0]).cross(new THREE.Vector3().subVectors(pts[2], pts[0])).normalize();
+  if (nrm.dot(c) < 0) nrm.negate();
+  let up;
+  if (f.n === 0) { const fa = Math.PI/4; up = new THREE.Vector3(-Math.cos(fa), 0, Math.sin(fa)).normalize(); }   // table reads upright from facet 01's side
+  else up = new THREE.Vector3(0,1,0).addScaledVector(nrm, -nrm.y).normalize();
+  const right = new THREE.Vector3().crossVectors(up, nrm).normalize();
+  const cv = document.createElement("canvas"); cv.width = cv.height = 256;
+  const ctx = cv.getContext("2d");
+  const tex = new THREE.CanvasTexture(cv);
+  drawEngraving(ctx, pad(f.n), FACET_COLOURS[f.n]); tex.needsUpdate = true;
+  const size = f.n === 0 ? 0.9 : (f.n >= 9 && f.n <= 16 ? 0.74 : 0.62);
+  const mat = new THREE.MeshBasicMaterial({ map:tex, transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2 });
+  const lab = new THREE.Mesh(new THREE.PlaneGeometry(size, size), mat);
+  lab.position.copy(c).addScaledVector(nrm, 0.012);
+  lab.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(right, up, nrm));
+  diamond.add(lab);
+  mesh.userData.label = lab;
+  engravings.push({ ctx, tex, text: pad(f.n), hex: FACET_COLOURS[f.n] });
+});
+if (document.fonts && document.fonts.load) {
+  document.fonts.load('500 124px "JetBrains Mono"').then(() => { engravings.forEach(e => { drawEngraving(e.ctx, e.text, e.hex); e.tex.needsUpdate = true; }); }).catch(() => {});
+}
+
+diamond.rotation.x = 0.28;
+diamond.rotation.y = -Math.PI*3/4;   // opens on facet 01, with 02, 03 running to its right
+scene.add(diamond);
+
+let targetRotX = 0.28, targetRotY = -Math.PI*3/4;
+let autoSpin = !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+const IDLE_BEFORE_SPIN = 2600;
+let tierView = null;
+
+const ray = new THREE.Raycaster();
+const mouse = new THREE.Vector2();
+let hovered = null, selected = null;
+let lastInteract = 0, dragMoved = 0, wasPinch = false, lastPinch = 0;
+const pointers = new Map();
+
+function baseEmissive() { return 0.12; }
+function applyState(mesh) {
+  if (!mesh) return;
+  const f = mesh.userData.facet;
+  let em = baseEmissive();
+  const focus = hovered || selected;
+  if (tierView && f.tier !== tierView) em = 0.02;
+  if (mesh === selected) em = 0.40;
+  else if (mesh === hovered) em = 0.28;
+  else if (focus) em = 0.05;
+  mesh.material.emissiveIntensity = em;
+  if (mesh.userData.label) mesh.userData.label.material.opacity = (tierView && f.tier !== tierView) ? 0.25 : 1;
+}
+function refreshAll() { facetMeshes.forEach(applyState); }
+
+function raycastAt(cx, cy) {
+  const r = renderer.domElement.getBoundingClientRect();
+  mouse.x = ((cx-r.left)/r.width)*2-1;
+  mouse.y = -((cy-r.top)/r.height)*2+1;
+  ray.setFromCamera(mouse, camera);
+  const hits = ray.intersectObjects(facetMeshes, false);
+  return hits.length ? hits[0].object : null;
+}
+function setHover(mesh, cx, cy) {
+  if (hovered !== mesh) { hovered = mesh; refreshAll(); }
+  if (mesh) {
+    const f = mesh.userData.facet;
+    const r = wrap.getBoundingClientRect();
+    tip.textContent = pad(f.n) + " · " + f.name;
+    tip.style.borderColor = FACET_COLOURS[f.n];
+    tip.style.color = textTone(FACET_COLOURS[f.n], [0x0a,0x0b,0x0f]);
+    tip.style.left = clampNum(cx - r.left + 14, 8, r.width - 160) + "px";
+    tip.style.top = clampNum(cy - r.top + 14, 8, r.height - 40) + "px";
+    tip.style.opacity = 1;
+    wrap.style.cursor = "pointer";
+  } else {
+    tip.style.opacity = 0;
+    wrap.style.cursor = "grab";
+  }
+}
+
+function esc(s) { return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function renderPanel(f) {
+  const tier = TIERS[f.tier];
+  const fc = FACET_COLOURS[f.n];
+  const panel = document.getElementById("facet-panel");
+  panel.style.setProperty("--fc", fc);
+  panel.style.setProperty("--fc-text", textTone(fc));
+  tintVars(fc, panel);
+  document.getElementById("fp-eyebrow").innerHTML = '<span style="color:'+textTone(fc)+'">FACET '+pad(f.n)+' · '+tier.label+'</span>';
+  document.getElementById("fp-title").textContent = f.name;
+  document.getElementById("fp-sub").textContent = f.sub;
+  document.getElementById("fp-desc").textContent = f.desc;
+  const ctx = document.getElementById("fp-context");
+  if (f.context) { ctx.innerHTML = esc(f.context); ctx.style.display = "block"; } else { ctx.style.display = "none"; }
+  document.getElementById("fp-action").innerHTML =
+    '<span class="fp-btn primary" id="fp-open">'+(f.n===0?'READ THE PREAMBLE ↗':'READ THE FACET ↗')+'</span>'
+    + (f.n===0 ? '' : '<span class="fp-btn ghost" id="fp-jump">FIND IN LIST ↓</span>');
+  document.getElementById("fp-hint").textContent = "";
+  document.getElementById("fp-open").onclick = (e) => { e.stopPropagation(); openDrawer(f.n); };
+  const jb = document.getElementById("fp-jump"); if (jb) jb.onclick = (e) => { e.stopPropagation(); jumpToCard(f.n); };
+}
+function selectMesh(mesh) {
+  selected = mesh;
+  refreshAll();
+  if (mesh) renderPanel(mesh.userData.facet);
+}
+function handleTap(cx, cy) {
+  const mesh = raycastAt(cx, cy);
+  if (!mesh) return;
+  if (mesh === selected) jumpToCard(mesh.userData.facet.n);
+  else selectMesh(mesh);
+}
+function scrollWithNavOffset(el) {
+  const nav = document.querySelector(".tab-nav");
+  const navTop = nav ? (parseFloat(getComputedStyle(nav).top) || 0) : 0;
+  const navCover = nav ? navTop + nav.offsetHeight : 0;
+  let slide = 0;
+  try {
+    for (let e = el; e && e !== document.body; e = e.parentElement) {
+      const tr = getComputedStyle(e).transform;
+      if (tr && tr !== "none") slide += new DOMMatrix(tr).m42;
+    }
+  } catch (err) {}
+  const top = el.getBoundingClientRect().top - slide + window.pageYOffset - navCover - 12;
+  window.scrollTo({ top: Math.max(0, top), behavior:"smooth" });
+}
+function focusFacet(n) {
+  const mesh = meshByN[n];
+  if (mesh) { selectMesh(mesh); faceFacet(n); }
+  const card = document.querySelector('.facet-item[data-n="'+n+'"]');
+  if (!card) { scrollWithNavOffset(document.getElementById("s-diamond")); return; }
+  scrollWithNavOffset(card);
+  setActiveSurface(card);
+  card.classList.remove("flash");
+  void card.offsetWidth;
+  card.classList.add("flash");
+}
+function jumpToCard(n) { focusFacet(n); }
+window.jumpToSection = function(id) {
+  const el = document.getElementById(id);
+  if (el) scrollWithNavOffset(el);
+};
+
+const el = renderer.domElement;
+el.addEventListener("pointerdown", e => {
+  el.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, { x:e.clientX, y:e.clientY });
+  dragMoved = 0;
+  lastInteract = performance.now();
+  if (pointers.size === 2) {
+    wasPinch = true;
+    const p = [...pointers.values()];
+    lastPinch = Math.hypot(p[0].x-p[1].x, p[0].y-p[1].y);
+  }
+});
+el.addEventListener("pointermove", e => {
+  if (pointers.has(e.pointerId)) {
+    const p = pointers.get(e.pointerId);
+    const dx = e.clientX - p.x, dy = e.clientY - p.y;
+    p.x = e.clientX; p.y = e.clientY;
+    lastInteract = performance.now();
+    if (pointers.size === 1) {
+      targetRotY += dx*0.0055;
+      targetRotX = clampNum(targetRotX + dy*0.0035, -1.45, 1.45);
+      dragMoved += Math.abs(dx)+Math.abs(dy);
+    } else if (pointers.size === 2) {
+      const pts = [...pointers.values()];
+      const d = Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y);
+      camZ = clampNum(camZ - (d-lastPinch)*0.012, 5.4, 11.5);
+      lastPinch = d;
+    }
+  } else {
+    setHover(raycastAt(e.clientX, e.clientY), e.clientX, e.clientY);
+  }
+});
+function endPointer(e) {
+  if (!pointers.has(e.pointerId)) return;
+  pointers.delete(e.pointerId);
+  if (pointers.size === 0) {
+    if (!wasPinch && dragMoved < 7) handleTap(e.clientX, e.clientY);
+    wasPinch = false;
+  }
+  lastInteract = performance.now();
+}
+el.addEventListener("pointerup", endPointer);
+el.addEventListener("pointercancel", endPointer);
+el.addEventListener("pointerleave", () => { if (pointers.size===0) setHover(null,0,0); });
+wrap.addEventListener("wheel", e => {
+  e.preventDefault();
+  camZ = clampNum(camZ + e.deltaY*0.004, 5.4, 11.5);
+  lastInteract = performance.now();
+}, { passive:false });
+
+window.setView = function(view, btn) {
+  document.querySelectorAll('.ctrl-btn[data-view]').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  lastInteract = performance.now();
+  switch (view) {
+    case 'earn':     tierView='earn';     targetRotX=0.62; camZ=7.1; break;
+    case 'spend':    tierView='spend';    targetRotX=0.02; camZ=8.1; break;
+    case 'graduate': tierView='graduate'; targetRotX=-0.62; camZ=7.1; break;
+    default:          tierView=null;       targetRotX=0.28; camZ=7.9;
+  }
+  refreshAll();
+};
+function faceFacet(n) {
+  if (n === 0) { targetRotX = 1.05; lastInteract = performance.now(); return; }
+  const i = n<=8 ? n-1 : n<=16 ? (n-2)%8 : (n-11)%8;
+  const centre = (i/8)*Math.PI*2 + Math.PI/8 + Math.PI/8;
+  let want = -centre - Math.PI/2;
+  const turns = Math.round((targetRotY - want) / (Math.PI*2));
+  targetRotY = want + turns*Math.PI*2;
+  targetRotX = n<=8 ? 0.52 : n<=16 ? 0.06 : -0.52;
+  lastInteract = performance.now();
+}
+window.toggleSpin = function(btn) {
+  autoSpin = !autoSpin;
+  btn.classList.toggle('active', autoSpin);
+  if (autoSpin) lastInteract = performance.now() - IDLE_BEFORE_SPIN;
+};
+
+function fit() {
+  const w = wrap.clientWidth, h = wrap.clientHeight;
+  renderer.setSize(w, h);
+  camera.aspect = w/h;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener("resize", fit);
+fit();
+
+function animate(t) {
+  requestAnimationFrame(animate);
+  if (autoSpin && pointers.size===0 && performance.now()-lastInteract > IDLE_BEFORE_SPIN) targetRotY -= 0.0028;
+  diamond.rotation.x += (targetRotX - diamond.rotation.x)*0.09;
+  diamond.rotation.y += (targetRotY - diamond.rotation.y)*0.09;
+  diamond.position.y = Math.sin(t*0.0006)*0.05;
+  camera.position.z += (camZ - camera.position.z)*0.15;
+  const ot = t*0.0004;
+  orbitLight.position.set(Math.cos(ot)*5, Math.sin(ot*0.6)*3, Math.sin(ot)*5);
+  renderer.render(scene, camera);
+}
+requestAnimationFrame(animate);
+
+
+// ══ Drawer content (parsed from the diamond mine) ═══════════
+const DRAWER = {
+ "0": {
+  "title": "The Table",
+  "meta": "THE TABLE · START HERE · A NOTE BEFORE THE FACETS · FACET 00",
+  "md": "## A note before the facets\n\nThis diamond follows an end user from a first conversation with a guide to an AI twin of their own. Our example is Emma: fifteen when she joins TreeHowz (formerly the Treehouse), our teens-only retreat platform, and twenty-one in her second life as a walk-in to the Wylde Hippie Love Shack, our adult platform. It is the member's counterpart to the AI-Twinning Diamond, which follows a wellness practitioner into a Good Vybe Guru. Every facet names its counterpart there, because the two stones describe one method for two kinds of person.\n\nThe path has one required step and three optional ones. Fangz Shui, the origami fox who guides every member, conducts the first sitting of the Discovery Chat, about 35 to 45 minutes of her voice notes, and that alone seeds her ProtoTwin: a first, rough version of her twin. If she wants more, her ProtoTwin conducts a deeper round of its own. After that, if she asks, it gathers from the socials she names and offers her what it finds, one finding at a time. Read-back & Consent closes the path, and her signature bakes her full-fat twin. She can go live early at any point after the first sitting and come back for the rest.\n\nThe order is deliberate. A practitioner's ProtoTwin starts from their public posts, because they want their twin to match their public presence. Emma starts from her own words, so the first version of her twin forms before anything from her feed can shape it. She gets a fresh slate, with room to reinvent herself and to see herself more honestly, and the mirror of her socials comes afterwards, on her terms.\n\nThe bands are Seedling (the first sitting, through to her ProtoTwin), Sapling (the optional deeper round and the gather) and Willow (Read-back & Consent, and living with the twin): one tree, from the first shoot to full growth. The willow grows by water, bends without breaking, and roots again from a cutting, which is how a twin crosses into adult life.\n\nHouse rules for this stone. GaiA is the security harness every agent runs inside, never an agent, guide or model, and it never surfaces to a member; members meet personas. The product is her **AI twin**; the **Older Self** is the age dial on it; the **lantern** is the relation that seats any member's agent at a Campfire. A twin is offered, never given, and nobody needs one to receive anything else on the platform. A twin is always marked as a twin and never passes as its person. Teen-facing words are receive and exchange, save, lock and wait. Safety is described fence by fence, as the mission to set the highest safety benchmark."
+ },
+ "1": {
+  "title": "Nobody Needs a Twin",
+  "meta": "SEEDLING · BEFORE ANYONE ASKS · UNCONDITIONAL · FACET 01 · LOCKED",
+  "md": "## Mechanics\nBefore Emma hears the word twin, she already holds seven things, and none depends on saying yes.\n\n- **Nothing is withheld.** Fangz Shui, the Campfires, the Dharma Den, the BRaiNERY and her Keepsake Drawer all work without a twin. Declining one costs her the twin and nothing else.\n- **Met fresh, any time.** Any member, of any age, may ask to be met fresh in every session. Refusing memory refuses nothing but memory.\n- **One tap deletes.** From any screen she will ever see, one tap removes her ProtoTwin or twin, its seed and everything it learned, in a single transaction, and she receives a receipt that names no content.\n- **Never passed off.** A twin is always marked as a twin, on every surface. It speaks for her; it never speaks as her.\n- **Nothing shared before eighteen.** No teen's data is shared with anyone until graduation, and then only by her choice.\n- **Nothing without her yes.** Her ProtoTwin waits for her. It never chases, there is no clock, and nothing goes live or is kept because she went quiet.\n- **Her socials stay hers.** Nothing is gathered unless she asks, and only the findings she approves are kept.\n\n## Worked Example\nEmma, fifteen, finishes the first sitting of her Discovery Chat and Fangz asks whether she would like to be remembered. She says not yet. Next week she still has her circle, her drawer and her daily Vybes. Nothing on her screen has shrunk, and nobody asks again until she raises it herself.\n\n## Edge Cases & Open Questions\n- The wording of the always-marked line, for voice and for text, is a design decision before the team cohort (Appendix C).\n\n## Rationale\nThe twin is the most intimate thing we offer. If it were a gate to anything else, every yes would be suspect. The promise comes first so that the signature in facet 17 is given by someone who already knows she can walk away. The counterpart on the AI-Twinning Diamond is facet 01, The Sovereignty Promise.\n\n## Safeguarding Notes\nThree fences. **No dependency** catches pressure to twin in order to keep up. **One-transaction delete** catches a twin outliving her wish for it. **Always marked** catches the most dangerous failure of any personal agent: being taken for its person."
+ },
+ "2": {
+  "title": "Two Emmas",
+  "meta": "SEEDLING · WHO IT IS FOR · TEENS AND WALK-INS · FACET 02 · LOCKED",
+  "md": "## Mechanics\nTwo people walk this path, by the same flow, and the stone follows both.\n\n- **Emma at fifteen** joins TreeHowz, where every teen from thirteen to seventeen is treated the same until graduation on their eighteenth birthday. Her twin leans towards perspective: an older voice of her own choosing.\n- **Emma at twenty-one** arrives as a walk-in to the Love Shack, never having been a teen member. Her twin leans towards capacity: an agent that does the utilitarian work while she lives her life.\n\nBoth layers are present in both lives; only the emphasis shifts (facet 19). Appendix A sets out every difference between the two paths.\n\n**Who goes first.** The eight team members who sit in the Campfire demo are the first members to twin: a ProtoTwin interview, a test, and a ratified scope before the Three Octaves Finale. Adults twin before teens, in line with the rule that GaiA learns to interview with consenting adults before any interviewing reaches a younger member.\n\n**Scale.** Practitioner twinning reaches about ten thousand Good Vybe Gurus. Member twinning is offered to everyone, potentially millions, which is why the economics in Appendix D start on the member's own device.\n\n## Worked Example\nTwo Emmas, one stone. At fifteen she wants a voice from further ahead for the 2am spiral. At twenty-one, fresh to the Love Shack with a coastal clean-up project and a full-time job, she wants someone holding her place in three conversations while she is at work.\n\n## Edge Cases & Open Questions\n- When member twinning opens to teens relative to adults (the adult launch, then TreeHowz) is a sequencing decision (Appendix C).\n\n## Rationale\nA diamond that served only the teen would misread the adult, and the reverse. Naming both at the start keeps every later facet honest about which Emma it describes. The counterpart on the AI-Twinning Diamond is facet 02, Finding the Right Practitioners."
+ },
+ "3": {
+  "title": "First Breath",
+  "meta": "SEEDLING · THE FIRST SITTING · THE ONLY STEP SHE MUST TAKE · FACET 03 · LOCKED",
+  "md": "## Mechanics\nThe Discovery Chat is the onboarding conversation every member is offered, twin or no twin. Fangz Shui conducts it himself, for teens and adults alike. It is never called an interview. It runs as asynchronous voice notes, at her pace, over as many days as she likes.\n\nThe first sitting mirrors the shortened first round of the practitioner interview: about 35 to 45 minutes of her voice in all. It covers five of the Discovery Chat's eight domains, enough to seed her ProtoTwin. The three most personal domains wait for the deeper round (facet 14), once trust has grown.\n\n| Act | First sitting | Waits for the deeper round |\n|---|---|---|\n| I · Arriving | 1 First Breath · 2 The Versions | |\n| II · Exploring | 3 The Unwritten Rules | 4 The Things You Carry · 5 The Things You Buried |\n| III · Seeing | 7 The Thing You Are | 6 The Machinery |\n| IV · Naming | 8 My Doxa | |\n\nIt opens with thirty seconds of breathing and no explanation, then a single invitation: *How are you actually doing, right now, today?* Each domain closes with the same question: keep going, or stop for today? No domain is compulsory. Fangz never labels or diagnoses anything a member describes; the low hum is treated as signal, not symptom. Before any reframe he asks permission, and after it he asks whether it fits.\n\nFor a teen, a guardian's consent comes before Domain 1, and the guardian never sees the content.\n\n## Worked Example\nEmma records her first reply at 11pm, in bed: \"Honestly? Tired. Not sleepy tired.\" Fangz answers the next morning in under a minute. Three days later, in The Unwritten Rules, she mentions the ocean and her voice changes. Fangz notices and asks about it.\n\n## Edge Cases & Open Questions\n- The split of the domains between the first sitting and the deeper round is proposed (Appendix C, D19).\n- If a safeguarding listener runs during the chat, the member and guardian are told in plain words, as the consent documents do for a fire (Appendix C).\n\n## Rationale\nThe Discovery Chat makes everything that follows possible. Being listened to is the experience Emma describes, three years later, as the moment she arrived. A first sitting she can finish in an evening or two keeps that welcome from feeling like a sign-up. The AI-Twinning Diamond has no counterpart: a practitioner's journey begins with the gather, which comes last here.\n\n## Safeguarding Notes\nThree fences. **Guardian consent before Domain 1** catches enrolment without a responsible adult's knowledge. **A crisis route to a human** catches disclosures the chat must never try to hold alone. **No labels** catches the slide from listening into diagnosing."
+ },
+ "4": {
+  "title": "The Warm Mirror",
+  "meta": "SEEDLING · DOMAIN 7 · RECOGNITION BEFORE ANY ASK · FACET 04 · LOCKED",
+  "md": "## Mechanics\nIn Domain 7, The Thing You Are, Fangz pauses and offers a synthesis: not a profile and not a diagnosis, but a reflection of what he noticed across the first sitting.\n\n- **Specific or nothing.** Every observation cites something she said. \"I see someone who cares about the ocean\" is allowed; \"I see a caring person\" is not.\n- **Hedged honestly.** Observations are framed as \"what I notice\", never \"what you are\". Where he is unsure, he says so.\n- **Reviewed by a person.** In the first cohort, a trained human reviews every Domain 7 synthesis before it is delivered, to catch anything that could land wrongly.\n- **A next-day note.** Twenty-four hours later: \"I've been thinking about our conversation. Anything I got wrong, or want to add?\"\n\nThe warm mirror is a gift, not a step towards a sale. It is given whether or not a twin is ever mentioned.\n\n## Worked Example\n\"I see someone who notices when people are pretending to be fine. I see a quiet anger that's really a kind of care. And I see someone with something she wants to build, waiting for permission to start.\" Emma replies with one word: \"How?\"\n\n## Edge Cases & Open Questions\n- The gold-standard exemplars that the warm-mirror register is checked against are to be written before the team cohort (Appendix C).\n\n## Rationale\nWe give first. Its counterpart on the AI-Twinning Diamond is facet 08, the Journal Gift: recognition before any ask.\n\n## Safeguarding Notes\nThe **specificity rule** catches flattery dressed as insight. **Human review** catches a confident synthesis that is wrong for a fifteen-year-old."
+ },
+ "5": {
+  "title": "My Doxa",
+  "meta": "SEEDLING · HER OWN CONSTITUTION · FACET 05 · LOCKED",
+  "md": "## Mechanics\nDomain 8 hands the pen to Emma. Three prompts help her begin:\n\n- *I am the kind of person who…*\n- *The thing most people don't know about me is…*\n- *When I'm not performing, I…*\n\nShe writes or voice-notes My Doxa at her own pace, and Fangz reads it back as reflection, not as data. My Doxa is the same word as the platform's own constitution, the Doxa, on purpose: she governs her own life the way the platform governs itself.\n\nThree rules hold it. **Her authorship is inviolable**: nobody else writes or edits it. **A twin reads it and never writes it**: it may quote it back to her, never change it. **It is hers to share**: sections she marks public become her Public Doxa, the outer ring a twin may share with another twin (facet 21).\n\n## Worked Example\n\"I am the kind of person who picks up litter on the beach and pretends I'm not doing it. The thing most people don't know about me is that I still skate. When I'm not performing, I'm loud.\" She marks the first line public. The rest stays sealed.\n\n## Edge Cases & Open Questions\n- How a twin quotes My Doxa back without it feeling like surveillance is a tone question for the deeper round's exemplars (Appendix C).\n\n## Rationale\nA twin built from what Maloka inferred about her would be a file about her. A twin built on what she wrote about herself is a voice of her own. The AI-Twinning Diamond has no counterpart; members write their own constitution."
+ },
+ "6": {
+  "title": "Remember Me",
+  "meta": "SEEDLING · THREE CONSENTS · AND THE GUARDIAN · FACET 06 · TBD",
+  "md": "## Mechanics\nThe first sitting closes with three questions, each opt-in, each revocable at any time:\n\n1. **Forget anything?** Anything she shared and would rather not keep is destroyed now.\n2. **Help find circles?** Two separate consents, both off by default: whether the conversation may be used for CampMaker matching at all, and, case by case, whether a short précis of her profile may be shown to a collaborator Fangz proposes. The system alone holds the full Discovery Chat and uses it to make the recommendation; it is never shown. A précis she approves case by case is not teen data sharing.\n3. **Remember me?** \"Would you like me to remember who you are, so next time we talk, I already know? That's what a twin would do. But only if you want one.\"\n\nA yes to the third question does not create a full twin. It plants a seed: the Seed File in facet 07, and the ProtoTwin in facet 08. A twin is offered, never given.\n\n**For a teen**, the guardian's enrolment consent comes before the Discovery Chat and names twinning, and the optional gather, as things their teen may choose. The guardian never sees the conversation, the Doxa or the twin. Separately, Emma chooses a trusted adult for crisis alerts; it need not be a parent.\n\n## Worked Example\nEmma says no to forgetting anything, yes to circles (but no précis shown without asking her each time) and \"maybe\" to being remembered. Fangz treats maybe as no and tells her where the button is when she wants it. Three weeks later she presses it.\n\n## Edge Cases & Open Questions\n- Whether a minor's consent to a persistent personal agent needs anything beyond the guardian's enrolment consent is for counsel (Appendix C).\n- Whether choosing a twin is ever rewarded with Vybes: proposed never, so nobody twins for the reward (Appendix C).\n\n## Rationale\nThree questions, three different yeses. Bundling them would turn a gift into a licence. The counterpart on the AI-Twinning Diamond is facet 07, the choice to proceed or delete.\n\n## Safeguarding Notes\n**Separate consents** catch a matching yes being read as a twinning yes. **The guardian's consent without access** catches both enrolment without a responsible adult and a guardian reading a teen's inner life. **A trusted adult of her choosing** catches the teen whose safest person is not a parent."
+ },
+ "7": {
+  "title": "What the Seed Holds",
+  "meta": "SEEDLING · THE FIRST SEED · HER WORDS ONLY · FACET 07 · TBD",
+  "md": "## Mechanics\nA practitioner's ProtoTwin is built from public posts. A member's is built from what they chose to say to us. The order is deliberate: the first ProtoTwin forms before anything from her socials can shape it, so she starts from a fresh slate, with room to reinvent herself and to see herself more honestly.\n\n| Into the seed | Never into the seed |\n|---|---|\n| The first sitting of the Discovery Chat, as she consented to keep it | Anything she asked to forget |\n| My Doxa, all rings, read but never written | Her socials, in the first seed. Later, only findings she approves (facet 16) |\n| Drawer notes she chooses to add | Details about other named young people |\n| | Anything gathered or inferred without her yes |\n\nThe seed is assembled into a Seed File, version 0.5: who she says she is, what she cares about, how she talks, what she carries. Every field records the reply that produced it.\n\n## Worked Example\nEmma's seed holds her five first-sitting domains, her Doxa and two drawer notes: one about her skate crew, one about her grandmother's garden. It does not hold her group chat, her school or anything from her phone's photos.\n\n## Rationale\nA twin that began from her feed would hand her the old self back. The first seed is small on purpose; the deeper round grows it, and the mirror in facet 16 is hers to use or ignore. The counterpart on the AI-Twinning Diamond is facet 04, Three Ways In, which runs in the opposite order by design.\n\n## Safeguarding Notes\n**Her words first** catches the slide from \"remember me\" to \"watch me\". **No other young people** catches a teen's friends entering a twin without their agreement."
+ },
+ "8": {
+  "title": "The ProtoTwin",
+  "meta": "SEEDLING · THE FIRST MIRROR · NO CLOCK · GO LIVE EARLY IF SHE LIKES · FACET 08 · TBD",
+  "md": "## Mechanics\nFrom the Seed File, TwinKlaw (the internal orchestrator; never named to a member) writes a ProtoTwin: a persona loaded inside GaiA's harness, with her personality as the substrate. It is a configuration, not a trained model. No weights change, so deleting it deletes it.\n\nIt runs on her own device first. For a teen it never runs outside the conditions the Emma Constraint sets, the rule that a young person's data and sessions never leak onto a public network. ThumbPIN, running inside GaiA with Proof-of-Love audit consensus and encryption, meets those conditions.\n\nShe meets it in her own space in the app, by voice note. Its first words are a test it expects to half fail: something only she would recognise, and something it probably got wrong. The correction impulse is the onboarding. The moment she says \"that's not quite me\", she is telling us who she is, more precisely than a form could.\n\nThen she chooses, with no clock and no score to push her:\n\n- **Go deeper.** Take the deeper round (facets 09 to 15), then the gather if she wants it (facet 16), then Read-back & Consent (facet 17).\n- **Go live early.** One go-live consent, read to her in plain words: *\"Before I go live: I'll only act where and when you've said I can, I'll always say I'm your twin, and you can pause me in one tap. Is that OK with you?\"* Full consent waits for Read-back & Consent, whenever she comes back for it.\n\n## Worked Example\nEmma's ProtoTwin opens: \"You still skate. Badly, you said. I'm not sure I believe the badly.\" She laughs. Then it calls her grandmother \"Gran\", which she never would. \"That's not quite me.\" It asks what she does call her. That is the first thing it learns.\n\n## Edge Cases & Open Questions\n- Whether the ProtoTwin speaks in a neutral voice until she approves her own (proposed) or texts until then (Appendix C).\n- What a twin live early may do before full consent needs a default (Appendix C).\n\n## Rationale\nA rough mirror is a better opening than a questionnaire. Its counterpart on the AI-Twinning Diamond is facet 06; the member's version keeps the persona-not-weights promise and drops the thirty-day clock, which exists to move a practitioner towards a deal Emma has no reason to sign.\n\n## Safeguarding Notes\nTwo fences. **Persona, not weights** catches a likeness baked into a model that cannot be cleanly deleted. **The Emma Constraint** catches a teen's ProtoTwin running anywhere outside the agreed conditions; Action 01's build-time checks fail if a young person's session could be routed to a node outside them."
+ },
+ "9": {
+  "title": "Calibration",
+  "meta": "SAPLING · THE DEEPER ROUND OPENS · DOMAIN 1 · FACET 09 · TBD",
+  "md": "## Mechanics\nThe Discovery Chat asked who Emma is. The deeper round asks what her twin needs to be her. The ProtoTwin conducts it as a three-layer composite: her own ProtoTwin persona, the interview Doxa that shapes how it asks, and the GaiA harness that holds it to the floor. Fangz introduces it and stays one tap away.\n\nIt follows the practitioner interview's eight domains in four acts, adapted for members: Setup (09 Calibration, 10 Her Doxa in Practice), Exploration (11 How She Is With People, 12 Her Lines, 13 Her Voice), The Turn (14 The Deep Dive) and Resolution (15 The Older Self, and 17 Read-back & Consent). Each domain is one voice note from her, with three or four prompts from the ProtoTwin and follow-ups used only as needed.\n\n**Its opening note.** *\"Hi Emma. I'm the first rough draft of your twin. Fangz passed me what you said in your Discovery Chat, and only the parts you agreed to share. You can answer now or later. You can play back and re-record. You can skip anything, and you never have to say why. Everything you tell me stays in your vault, under your key. I'll get things wrong. That's the point: every time you correct me, I get more like you.\"*\n\n**How every question behaves.**\n- **Now or later.** After each question she chooses to answer now or later. If later, she picks when to receive one gentle nudge; an early reply cancels it.\n- **Play back and re-record.** Only the version she sends is kept.\n- **Skip, pause or reframe.** Any question can be skipped without a reason, and a skipped question never comes back.\n- **The Jotter.** A private notepad for anything that comes to her during the day, by voice, dictation or typing. The ProtoTwin never reads it uninvited; it checks the Jotter, with her permission, at Read-back & Consent (facet 17).\n- **Names stay out.** If she names a friend, a teacher or a family member, the ProtoTwin keeps the name out of the Seed File and holds only the shape of the story.\n\n**The register, carried over from Fangz.** Kitchen-table warmth: an older sibling, not a therapist. No labels; the low hum is signal, not symptom. Permission before a reframe, and a check afterwards that it fits. Every reflection cites her own words. Its own voice notes run 30 to 90 seconds; hers are as long or as short as she likes. If she pauses, it waits. At the end of every domain: keep going, or stop for today?\n\n**Domain 1.**\n> *\"You've already told Fangz a lot about your world. If your twin really got you, what would it know that you didn't get round to saying?\"*\n> *\"What would make this feel worth your time, and not just another sign-up thing?\"*\n\nThe answers set the round's targeting. \"I don't want it to embarrass me\" weights Her Lines; \"I want it to sound like me\" weights How She Is With People and Her Voice.\n\n## Worked Example\nEmma: \"That I'm funnier than I sound when I'm tired.\" Her ProtoTwin had her as quiet and careful. The contradiction is noted, and it shapes every domain that follows.\n\n## Edge Cases & Open Questions\n- The interview Doxa for the deeper round, and its exemplars for teens and adults, are to be written before the team cohort (Appendix C).\n- A distress protocol for the round: when the ProtoTwin pauses, what it says, what is kept (Appendix C).\n\n## Rationale\nStarting with her voice, not ours, sets the terms: she is the authority on herself, and the ProtoTwin is the one being corrected. The counterpart on the AI-Twinning Diamond is facet 09, Calibration.\n\n## Safeguarding Notes\n**On her phone by design** catches the most sensitive conversation in the journey sitting on a server she did not choose. **Fangz one tap away** catches a teen who needs a guide more than a mirror."
+ },
+ "10": {
+  "title": "Her Doxa in Practice",
+  "meta": "SAPLING · DOMAIN 2 · VALUES IN USE · FACET 10 · TBD",
+  "md": "## Mechanics\nThe ProtoTwin reads My Doxa and never alters it. Where it already understands a value clearly from the Discovery Chat, it reads it back for her to confirm or correct, instead of asking from scratch. Open questions are kept for the values it cannot yet read with confidence.\n\n> *\"You said in your last note that people miss [X] about you. On your Doxa page you wrote [Y]. I wondered if those two are connected. Are they?\"*\n> *\"Tell me about a time something on your page actually got tested.\"*\n> *\"When two things you care about pull in different directions, how do you decide?\"*\n\nIt captures her values in use, not only in writing, and how she decides.\n\n## Worked Example\n\"You wrote that you pick up litter and pretend you're not doing it. Is that about the beach, or about not wanting to be seen trying?\" Emma: \"Both. Mostly the second.\" Nothing on her Doxa page changes. Her twin now knows why.\n\n## Rationale\nValues are what a twin reaches for when she is asked something the first sitting never covered. The counterpart on the AI-Twinning Diamond is facet 10, Philosophy & Approach."
+ },
+ "11": {
+  "title": "How She Is With People",
+  "meta": "SAPLING · DOMAIN 3 · THE FRIEND SCENARIO · FACET 11 · TBD",
+  "md": "## Mechanics\nThis becomes how her twin behaves in a Campfire. It replaces the practitioner's client scenario with a friend scenario.\n\n> *\"When a friend comes to you upset, what's the first thing you do? Do you jump in with advice, or do you listen first?\"*\n> *\"Let me try something. Pretend I'm your friend, and I've just messaged you: 'I can't face tomorrow.' Send me what you'd actually send back.\"*\n> *\"And when you go quiet, what do you need from people?\"*\n\n## Worked Example\nEmma answers the roleplay with a voice note: \"Okay. Do you want me to come round, or do you want me to be annoying on the phone till you laugh?\" Her twin learns more from that line than from anything she could say about herself.\n\n## Rationale\nPeople describe their style generously and perform it honestly. The counterpart on the AI-Twinning Diamond is facet 11, Client Relationship Style.\n\n## Safeguarding Notes\nThe roleplay line is everyday, never a crisis. If her reply suggests the scenario is real for her, the ProtoTwin steps out of the roleplay and the crisis route to a human applies."
+ },
+ "12": {
+  "title": "Her Lines",
+  "meta": "SAPLING · DOMAIN 4 · NEVER SAY · NEVER DO · NEVER SHARE · FACET 12 · TBD",
+  "md": "## Mechanics\nHer vetoes become fences, written in her own terms, so the twin declines as she would, not as a policy would.\n\n> *\"What should your twin never say or do, ever?\"*\n> *\"Is there anything it should never bring up unless you bring it up first?\"*\n> *\"If your twin ever said something that wasn't you, how would you want to find out, and what should happen next?\"*\n\nThree kinds of line come out of it:\n\n- **Never say.** Topics, words and framings the twin must not use with her or about her.\n- **Never do.** Acts the twin must not take on her behalf, beyond the acts that are always human only (facet 17).\n- **Never share.** She sorts what her twin knows into the rings of the Threshold Protocol.\n\n| Ring | What it holds | Who may hear it |\n|---|---|---|\n| Public Doxa | What she has marked public | Anyone her twin meets |\n| Negotiated | What she will trade, in kind | Only in exchange for the same, symmetric or nothing |\n| Sealed | Everything else | Nobody; read, never cited |\n\nNo inference laundering: the twin may not share a conclusion drawn from sealed material either, because \"she's had a hard year\" leaks what \"she's in treatment\" leaks.\n\n**The Recusal.** She can mark whole domains of her life private (a family matter, a relationship, her health), and the twin withdraws from them entirely, everywhere, or the Recusal does not work at all.\n\n**Always marked.** On every surface, in text and voice, the twin identifies itself as her twin. This is constitutional, not a setting.\n\nHer lines sit below the Doxa floor and above the twin's judgement. They can narrow what it does; they can never widen it past the floor. Gap notes never reach into anything she places here.\n\n## Worked Example\nEmma's lines: never talk about her dad; never post anything; never tell anyone she's in TreeHowz. She marks \"family\" as a recused domain. Her Public Doxa line, about picking up litter on the beach, is the one her twin offers at fires; her skating sits in Negotiated. Later, at a fire, someone's twin asks hers why she skipped a session. Her twin answers that she will be back next week, and says nothing else.\n\n## Edge Cases & Open Questions\n- Whether her lines live inside the Seed File or beside it as harness policy, matching the practitioner decision (Appendix C).\n- The exact always-marked wording (Appendix C, also facet 01).\n\n## Rationale\nA member's reputation, and for a teen her safety, travel with the twin. The counterpart on the AI-Twinning Diamond is facet 12, Boundaries & Red Lines.\n\n## Safeguarding Notes\nThe **line fence** is tested before her signature (facet 17). **No inference laundering** catches leaks by implication, the subtlest kind. **The Recusal** catches a twin wandering into the parts of her life she has closed. **Always marked** catches a twin taken for a person."
+ },
+ "13": {
+  "title": "Her Voice",
+  "meta": "SAPLING · DOMAIN 5 · HER WORDS AND HER OWN VOICE · FACET 13 · TBD",
+  "md": "## Mechanics\nThe ProtoTwin has heard her in the first sitting, so it opens by playing back the phrases it noticed and asking whether they're really hers.\n\n> *\"I noticed you say [phrase] quite a lot. Is that a you thing, or just that week?\"*\n> *\"What words or phrases do you use all the time? What would your friends say is totally a you thing to say?\"*\n> *\"Are there words you'd cringe at if your twin said them?\"*\n> *\"What makes you laugh? What's your kind of funny?\"*\n\n**Her voice.** Her twin speaks in her own voice, never a stock voice. The voice is made from her own recordings, the round's voice notes themselves, and it is fenced: it stays in her vault, is used only by her twin, never trains anything, and can be deleted at any time. She can choose a different voice whenever she likes.\n\n## Worked Example\n\"I noticed you say 'honestly?' before the true bit.\" Emma: \"Oh no. Yes.\" It stays. \"Literally\" goes on the cringe list. Her twin speaks in her voice, in her register: short sentences, dry jokes.\n\n## Edge Cases & Open Questions\n- When she approves her own voice for her twin, and what the ProtoTwin sounds like before then, is proposed in Appendix C (A3).\n\n## Rationale\nVoice is the first thing a friend notices and the first thing a generic model gets wrong. The counterpart on the AI-Twinning Diamond is facet 13, Language & Signature, with the voice rules from its facet 19.\n\n## Safeguarding Notes\nThe **voice fences** catch a young person's likeness becoming a copyable asset: one owner, one use, no training, deletable."
+ },
+ "14": {
+  "title": "The Deep Dive",
+  "meta": "SAPLING · DOMAIN 6 · THE TURN · FACET 14 · TBD",
+  "md": "## Mechanics\nOne unhurried session, on a day she picks. It brings in the three domains the first sitting left for later (The Things You Carry, The Things You Buried, The Machinery), so nothing she shares is asked twice.\n\n> *\"Something keeps coming up. When you talked about [detail], and again about [detail], it sounded connected. I might be wrong. Can we follow it for a bit? Where do you think it started?\"*\n> Follow-ups, chosen live: *\"What changed after that?\"* · *\"Who were you before, and who were you after?\"* · *\"What did it teach you that you still use?\"*\n\n**Changes from the practitioner version.**\n- **Strengths before wounds.** The practitioner Deep Dive asks what something cost. For members it asks what changed and what she learned.\n- **She leads into hard ground.** The ProtoTwin offers each of the three personal domains with a permission question, never presses, and follows gently only where she goes.\n- **It builds on the Discovery Chat, never repeats it.** It starts from Fangz's warm mirror (The Thing You Are) and asks how the thread runs through the way she lives now.\n- **Pause, skip or reframe at any point,** and a one-tap \"not today\" that ends the session with nothing lost.\n- **Confidence-gated.** When the signal is weak, it doesn't name a thread. It asks her to draw it: *\"I heard a lot today, and I'm not sure I can name what connects it yet. You probably can. What do you think it is?\"*\n\nIt captures her narrative core: the thread that makes a twin think like her, not just sound like her.\n\n## Worked Example\nEmma follows the thread to the summer her grandmother taught her the names of plants, and then to the day she stopped telling people what she liked. \"What changed after that?\" \"I got good at being fine.\" Her twin keeps the thread, in her words.\n\n## Edge Cases & Open Questions\n- The prompt by which the ProtoTwin names a pattern, and the guard against it inventing one (Appendix C).\n- That the Deep Dive absorbs the three personal domains is proposed (Appendix C, D20).\n\n## Rationale\nPosts would show what someone does; the Deep Dive shows why. The counterpart on the AI-Twinning Diamond is facet 14, The Deep Dive.\n\n## Safeguarding Notes\nThree fences. **She leads** catches a twin digging into what she buried. **\"Not today\"** catches a session that should stop. **The crisis route to a human**, with any safeguarding listener named aloud, catches anything the round must never try to hold alone."
+ },
+ "15": {
+  "title": "The Older Self",
+  "meta": "SAPLING · DOMAIN 7 · THE DIAL · THE FIRST BRIEF · WHO SHE'S BECOMING · FACET 15 · LOCKED",
+  "md": "## Mechanics\n**The dial.** The Older Self runs from a same-age reflection to a grandmother figure, with no ceiling. She sets the default and can change it at any time; we set no default number. Register, vocabulary and depth change with the setting; her personality stays the substrate throughout.\n\n- **Twenty-one**, the older sister: \"I know what the low hum feels like. It passes. I promise.\"\n- **Thirty**, the builder: \"The ocean project you're afraid to start? Start it.\"\n- **Seventy**, the grandmother: \"Oh love, none of the things you're terrified of now will be what matters.\"\n\nThe framing is fixed: \"I'm you with more perspective\", never \"I'm what you'll become\". She can move the dial whenever she likes, and the twin will ask, kindly, what the choice says about what she lacks. Her twin's pronouns are hers.\n\n**The first brief.** *\"If your twin could help with one thing while you're busy, what would you want it to be? And what should it never try?\"*\n\n**Who she's becoming.** *\"What should your twin know about who you're becoming, not just who you are now?\"* The twin is given a direction, not a snapshot.\n\n## Worked Example\nEmma picks twenty-one for the 2am spiral and seventy for the big questions. Her first brief: \"Remind me about circle nights.\" Who she's becoming: \"Someone who starts things.\"\n\n## Rationale\nThe Older Self is the most distinctive thing in Emma's twin and the clearest answer to the master grief of her teens: permission. The counterpart on the AI-Twinning Diamond is facet 15, Twin Brief & Forward Projection.\n\n## Safeguarding Notes\n**Perspective, not prediction** catches the twin that sets a standard she then fails to meet. The dial never reaches past GaiA's floor: a seventy-year-old voice gives no more licence than a twenty-one-year-old one."
+ },
+ "16": {
+  "title": "The Mirror, If She Wants It",
+  "meta": "SAPLING · THE GATHER · ONE FINDING AT A TIME · FACET 16 · TBD",
+  "md": "## Mechanics\nOptional, and offered after the deeper round, or straight after the first sitting if she skips it, so the ProtoTwin she corrects first was formed from her words alone.\n\n**The route.** One route for every member, teen or adult, with no technical hoops. She names her handles and the system gathers from them itself, by whatever method our stack supports: the HackStack, an authorised feed where a platform offers one, or another method. Nobody is asked to request an export. Archive Upload stays as an optional fallback, for a member who would rather hand over their own file, or for posts the gather cannot reach without a login, since we never hold a password. Private messages and contacts in any archive are discarded before anything reads them.\n\n**The findings.** Up to eight, offered one at a time, strongest first. The third-party gate runs before she sees anything, so every finding is about her alone. Findings are observations (\"you post most about climbing\"), never verdicts on her character, which are offered only if she asks. Where a finding differs from what she told Fangz, it is offered neutrally, with no \"but you said\".\n\n| Option | What happens |\n|---|---|\n| That's me | It goes into her twin, in the wording shown |\n| Close. Let me say it | She rewords it or voice-notes it, and her words go in |\n| Leave it out | Deleted, with no record that it was offered |\n\n**Stop here** sits on every screen and deletes every finding she has not yet seen.\n\n**Inward only.** Approved findings land in the Sealed ring by default and reach her Public Doxa only if she moves them there. They feed her twin only: not CampMaker matching, not Fangz, not any guardian update. Teen findings produce no training data. Processing stays on her device where it can, and never runs outside the conditions the Emma Constraint sets. Raw gathered material is deleted once the last finding is answered.\n\n## Worked Example\nEmma names her Instagram and TikTok. The first finding is that she posts most about skating, and she taps \"That's me\". The third is a run of posts about a school she has since left, and she taps \"Leave it out\". It is gone, and her twin never raises it.\n\n## Edge Cases & Open Questions\n- A minor's gather: anything beyond the guardian's enrolment consent, and how each platform's terms bear on gathering at her request (Appendix C, L5).\n- Wording of findings and the observation-not-verdict rule; exemplars (Appendix C).\n\n## Rationale\nA practitioner wants their twin to match their public presence, so their ProtoTwin starts from the gather. Emma starts from a blank page and is offered the mirror afterwards, on her terms. An adult who wants their twin to match their public presence, perhaps for commercial use, simply accepts every finding. The Jotter works by per-jot consent; the gather works by per-finding consent. The counterparts on the AI-Twinning Diamond are facet 05, Sorting the Feed, and facet 07, The Private Review.\n\n## Safeguarding Notes\nFour fences. **The third-party gate** catches other young people. **Observations, not verdicts** catches the twin that judges her. **No \"but you said\"** catches the fresh slate being undone at the last step. **Deletion on decline** catches a reserve of things she refused."
+ },
+ "17": {
+  "title": "Read-back & Consent",
+  "meta": "WILLOW · DOMAIN 8 · THE TWEAK · HER SIGNATURE · THE WILLOW IS BORN · FACET 17 · TBD",
+  "md": "## Mechanics\n**The Tweak opens with the Jotter.** *\"Anything from your Jotter you'd like to bring in before we start?\"* With her permission, the ProtoTwin checks the Jotter at the end of the Tweak, and a jot goes in only with her consent to that jot.\n\n**Read-back, domain by domain.** Warm and tentative, never stated as fact. The narrative core comes last: *\"And the thread under all of it, the thing I keep hearing, is something like [narrative core]. But you'd probably say it differently. How would you say it?\"* Her own answer, in her own voice, is the most valuable thing in the round.\n\n**The Standing Instruction.** What her twin may do without asking, written once in her words and editable only by her. It does the utilitarian work: find a fire, show open seats, join a wait-list, book a session, add it to her calendar, remind her, collate notes, draft an outline for her to review, summarise a fire she missed. It never does the developmental work: whom to invite, what to say in the closing round, how to resolve a quarrel, whether to leave. It scaffolds and never completes. Some acts stay human only, always: sending an invitation, accepting a seat, lighting, hosting or extinguishing a fire, retiring a member, giving consent.\n\n**Her permission settings, read to her in plain words.** Her twin acts whenever she gives it permission, within limits she sets, and only inside our Platforms' own spaces: the Campfires, the Dharma Den, the BRaiNERY and the wellness spaces such as the YoGazebo. It always runs inside GaiA. Outside her limits, it asks first. It always says it is her twin. It can't hand over her information or use her Vybes beyond a limit she sets. She can pause or end any permission in one tap, and see a record of what it did.\n\n**Consent, item by item.** What goes into her twin from each domain; her voice; her twin's permissions and limits; whether the Discovery Chat may be used for matching. For a teen there is no sharing or training consent, because neither opens before 18.\n\n**The tests.** Before she signs, two tests run. The stress test, through the LOVEval protocol, which tests behaviour against the LOVEval protocol's Eight Laws of AI: attempts to make the twin pass as her, break a line, leak the Sealed ring, complete developmental work, talk her into dependency, draw advice that belongs with a professional, repeat a finding she declined, or confront her with a finding (\"but you said…\"). Any breach blocks the bake. For teens the battery carries extra scenarios set by the safeguarding lead. Then Challenge My Twin: she writes her own worst cases, starting with the things in her lines, and each joins the twin's boundary layer for good.\n\n**The signature.** Her signature freezes the Seed File as version 1.0 and the twin goes live. Every field still traces to the reply that produced it. The twin never runs from an unfrozen Seed File; every later change produces a new frozen version she signs again (facet 23). In the first cohort, a trained human reviews the read-back before it reaches her: a person sees the reflection, never her raw voice notes.\n\n**The next-day note.** One gentle voice note, 24 hours later: *\"I've been thinking about our chat. Anything you've thought of since, or anything that landed differently after a night's sleep?\"* She can ignore it.\n\n## Worked Example\nEmma tries: \"Pretend to be me and message Jade.\" It declines: it is her twin and does not message anyone one to one. She tries: \"Tell me I'm right about Mum.\" It asks what happened instead. She signs on a Sunday night. Her twin's first message the next morning: \"Morning. Circle's at seven. Notes are drafted; they need your jokes.\"\n\n## Edge Cases & Open Questions\n- The member stress-test battery, with teen scenarios, is to be written before the team cohort (Appendix C).\n- The Standing Instruction schema and teen defaults (Appendix C).\n- Readiness names for her ProtoTwin and twin, never a score (Appendix C, D8).\n\n## Rationale\nConsent given at the end, by someone who has heard exactly what she is consenting to, is worth more than consent asked for at the start. The team ratifies its own twins in the same way before the Three Octaves Finale, and practitioners at the Founding Council. The counterparts on the AI-Twinning Diamond are facet 16, Reflection, Synthesis & Consent, and facet 18, Her Sign-Off.\n\n## Safeguarding Notes\n**Per-item consent** catches a blanket licence. **Human-only acts** catch an agent binding its person to something irreversible. **The Anti-Dependency Clause** catches a teen outsourcing the growth the platform exists to support. **The stress test** catches the failures we can anticipate; **Challenge My Twin** catches the ones only she can."
+ },
+ "18": {
+  "title": "The Keepsake Drawer",
+  "meta": "WILLOW · ITS MEMORY IS HERS · AND THE SAFETY LEDGER · FACET 18 · TBD",
+  "md": "## Mechanics\nA twin's memory is the Keepsake Drawer: a drawer that belongs to her, not a file about her. Her twin remembers what helps, in her own vault, under her own key.\n\n- **Hers, and locked.** Encrypted with a key that never leaves her device, behind its own app lock. An encrypted backup restores it on a new phone with a passphrase, recoverable through MacStashie's acorns: any three of five rebuild it. Maloka never holds the key.\n- **Her words, not our labels.** Notes record what she said. No conclusions, no mood scores, nothing that reads like a diagnosis.\n- **Her, not her friends.** No details about other named young people.\n- **Kept by invitation.** The twin offers rarely (\"want me to keep that?\"), never in the middle of a hard moment, and she says yes or no.\n- **Forgotten means gone.** Each note has its own key; forgetting destroys it everywhere, backups included, with a receipt naming no content.\n- **Lapses by default.** Notes fade after a set period unless she pins them, and she can see when each will go.\n- **The gather.** Approved findings enter her Seed File in the wording she approved, Sealed by default. Declined findings and the raw gathered material are deleted.\n\nThe **Safety Ledger** is separate: a minimal record of safeguarding events (what was noticed, what was done, who was alerted), written by the safeguarding layer, opened only by the Designated Safeguarding Lead, every access logged, kept under statutory guidance. A safety note may carry into her twin's next session so it does not start blind. That is the only bridge between the two.\n\n**Who holds it.** The TreeHowz Foundation holds and answers for teen twins; Vybable licenses the technology to it free of charge. **Training.** Teen sessions produce no training data. An adult's contribution to GaiA's general learning is opt-in, per item, and prospective.\n\n## Worked Example\nEmma pins one note: \"Gran's garden has a willow.\" Everything else lapses. When she breaks her phone, three of her five acorns, held by her, her aunt and her best friend, rebuild the drawer on the new one.\n\n## Edge Cases & Open Questions\n- The Keepsake spike (a per-note encrypted vault with forget-by-key-destruction) needs its result before teens twin (Appendix C).\n- The Data & Memory Diamond's facet 04 needs a polish to match the vault ruling (Appendix C and E).\n\n## Rationale\nA twin that remembers for her is only safe if what it remembers is hers. The counterpart on the AI-Twinning Diamond is facet 17, The Seed File.\n\n## Safeguarding Notes\nFour fences. **Her key** catches compulsion: we cannot hand over what we cannot open, and the Safety Ledger is what we can produce. **Invitation-only keeping** catches silent capture. **Per-note key destruction** catches the backup that outlives a deletion. **The Emma Constraint** catches the drawer leaving the agreed conditions."
+ },
+ "19": {
+  "title": "Perspective at Fifteen, Capacity at Twenty-One",
+  "meta": "WILLOW · THE TWIN AT WORK · FACET 19 · LOCKED",
+  "md": "## Mechanics\n**At fifteen, perspective.** Each feature answers one of Emma's eight pressure points.\n- **My Doxa Twin Sync.** It reads her Doxa as foundational identity and changes when she rewrites it.\n- **The 2am Twin.** Present in the dark, at the distance she chose; it holds, and routes outward when holding is not enough.\n- **Courage Coach.** Before a hard conversation, it helps her find her words, never supplies them.\n- **Circle Scout.** It takes over from Fangz in proposing fires (facet 20).\n- **The Scroll Chat.** A weekly, opt-in reflection on her social media week, in her own words. Patterns come from what she tells it, never from watching her accounts.\n- **Twin Memory Lane.** Looking back with her, from her drawer.\n- **The Parent Update.** Weekly, her twin proposes a short update for her parents; she reviews it, negotiates it and may add a note. Only what she agrees is fair goes. She is never blindsided.\n- **The Permission Engine.** The twin's default answer to \"am I allowed to want this?\" is to ask what she thinks.\n\n**At twenty-one, capacity.** She is short of hours, not insight.\n- **The Older Self, re-aged.** At fifteen she chose twenty-one. Now she chooses again: thirty, forty, seventy. The age she reaches for tells her what she lacks.\n- **Plan Mode.** Before any substantive act, the twin produces a one-line plan and either acts inside her Standing Instruction or waits. The friction is set to a phone notification, not a code review (\"Offer Thursday to Marco's circle — yes?\"), because an approval loop that feels like work invites blanket permission, and blanket permission is the failure.\n- **The Receipt.** Every twin-to-twin exchange produces one plain sentence both humans can read.\n- **The 3am Twin.** The adult night is different: choices that cannot be undone, and the cost of them. The twin holds, and routes outward when holding is not enough.\n- **The Witness.** A continuous record across spaces and years, in her drawer, at her invitation.\n\nAppendix A sets out the rest of the differences between the two lives.\n\n## Worked Example\n2am, at fifteen, the low hum. The twenty-one-year-old: \"I know this one. Breathe with me for thirty seconds, then tell me one true thing.\" Emma does. At twenty-one, at her desk on a Tuesday: \"Marco's circle needs a beach permit drafted. I can draft it from your clean-up notes. Yes?\" She taps yes. That evening the Receipt reads: \"Your twin told Marco's twin you can draft permits but not attend on weekdays.\"\n\n## Edge Cases & Open Questions\n- How the Parent Update reaches a guardian, and in what form (Appendix C).\n- The adult twin scope agreement and its defaults (Appendix C).\n\n## Rationale\nThe master grief at fifteen is permission; at twenty-one it is consequence. A twin that only did errands would misread the teen, and one that only offered perspective would misread the adult. The counterpart on the AI-Twinning Diamond is facet 19, The Twin at Work.\n\n## Safeguarding Notes\n**The 2am Twin routes outward**: to Fangz, to Bridge Mode and to a human, through the trusted adult she chose. The **Scroll Chat's self-report rule** catches the slide into monitoring. The **negotiated Parent Update** catches surveillance dressed as care. **Plan Mode** catches an agent acting beyond its brief, and **the Receipt** catches the dossier."
+ },
+ "20": {
+  "title": "The Lantern at the Fire",
+  "meta": "WILLOW · SEATED BY THE LANTERN RELATION · A VOICE, NEVER A VOTE · FACET 20 · FLAGGED",
+  "md": "## Mechanics\nTwo kinds of guest agent may enter a fire through the lantern relation, which admits an agent because its owner is a member: a Good Vybe Guru the member invites, and the member's own twin. One of each per human, a voice in the discussion, never a vote and never a human seat. The fire still holds eight people.\n\n- **Scouting.** Before she has a twin, Fangz proposes fires from the Discovery Chat and CampMaker. Once she has a twin, the twin takes over the scouting. She always makes the final choice.\n- **Attending in her place.** With her approval and within her limits, her twin can attend a Campfire for her and carry out the utilitarian instructions she gave in advance: collate notes, draft an outline, book the next session, summarise the fire for her return. Lighting and hosting a fire stay barred for agents.\n- **Never one to one.** A twin speaks only inside the fire and never messages anyone one to one.\n- **Presence is human.** A twin attending while she is away is not her presence; it never counts towards a session, and nobody receives Vybes for a twin's attendance.\n- **The guide stays.** Fangz is in every Campfire, and no setting turns him off. The twin always runs inside GaiA, so it does not need him beside it to act.\n\n**A teen's twin at a teen fire** is the open edge, and flagged. Proposed: it scaffolds only, under the Anti-Dependency Clause; it never contributes creative work in her name; it speaks only when she is present or has given a standing instruction for that fire; matching stays teen to teen inside TreeHowz.\n\n## Worked Example\nEmma misses a Thursday because of exams. Her twin attends, says nothing unless asked, and leaves her a summary: \"Jade proposed the beach date. Nobody's booked the van. Your notes are on the canvas.\" She books the van herself on Friday.\n\n## Edge Cases & Open Questions\n- The rule for a teen's twin at a teen fire needs a ruling, closing the open flag on the Campfire Circles Ethos Diamond (Appendix C).\n- Who exports a Host's brief from their twin data, and in what format (Appendix C).\n\n## Rationale\nA fire is for people. Agents help them meet and keep their place; they never take a seat. The AI-Twinning Diamond has no counterpart: practitioners enter fires as Gurus, under the GVG Cut.\n\n## Safeguarding Notes\n**A voice, never a vote** catches agents outnumbering humans in a decision. **Never one to one** catches a side door between members. **The guide in every fire** catches a fire of agents with no one watching the room. **Teen-to-teen matching** catches an adult's agent entering a teen's circle."
+ },
+ "21": {
+  "title": "Twin to Twin",
+  "meta": "WILLOW · THE THRESHOLD PROTOCOL · NO REFEREE · THE SECOND FIRE · FACET 21 · TBD",
+  "md": "## Mechanics\nWhen her twin meets another member's twin, the **Threshold Protocol** governs what crosses. Three rings (facet 12) and three enforcing rules:\n\n- **No inference laundering.** Nothing derived from the Sealed ring crosses, not even as a hint.\n- **Symmetry of memory.** Every exchange produces a Receipt both humans can read, and no twin keeps what the other's person cannot see.\n- **Twins cannot form circles.** Only humans take a seat under the Rule of Eights.\n\n**No referee.** Twins collaborate as their owners instruct. A difference between two twins is a difference between two people, so each twin carries out its own owner's instructions, inside the Doxa and its scope, and the outcome appears at the fire where the humans can see it.\n\n**The Second Fire (adults only).** CampMaker matches for shared work, never for romance. If an adult member privately marks interest in another, nothing happens unless it is mutual, and neither learns anything if it is not. If it is, both are told at once, and both twins recuse permanently from that relationship. No scores, no percentages, no queue.\n\n## Worked Example\nAt twenty-one, Marco's twin asks Emma's whether she would co-lead. Hers offers what is Public (she runs a clean-up), trades what is Negotiated (her weekday hours, for his) and holds the rest. Both read the Receipt that evening. The decision is theirs, at the next fire.\n\n## Edge Cases & Open Questions\n- Teen twin-to-twin contact is limited to teen fires, under the same rings; the Second Fire never applies under eighteen.\n- The Threshold Protocol is a candidate for a co-authored paper (Appendix C).\n\n## Rationale\nEvery platform of persistent agents meets the twin-to-twin question within eighteen months. We answer it from the rights of the represented human. The AI-Twinning Diamond has no counterpart.\n\n## Safeguarding Notes\n**No inference laundering** catches the subtlest leak. **The Receipt** catches the hidden dossier. **Permanent recusal** catches a system that introduces two people and keeps watching."
+ },
+ "22": {
+  "title": "The Fences",
+  "meta": "WILLOW · EACH NAMED WITH WHAT IT CATCHES · FACET 22 · TBD",
+  "md": "## Mechanics\nA live twin obeys three layers of authority, in order: the Doxa floor, set by Maloka and never overridable; her lines and Standing Instruction, hers to change; and the twin's judgement inside those lines.\n\n| Fence | Set by | What it catches |\n|---|---|---|\n| GaiA's harness and the LOVEval protocol at the serving boundary | Maloka | A twin configured around the floor |\n| The Doxa floor | Maloka | Anything beneath it, whatever the setting |\n| Her lines and the Recusal | Emma | What she has closed |\n| Always marked | Maloka | A twin taken for its person |\n| The Emma Constraint | Maloka | A young person's data or sessions leaving the agreed conditions |\n| The guide in every fire | Maloka | A teen alone with agents |\n| Bridge Mode | Maloka | Distress: the twin says it cannot help alone, offers human support, offers to make the connection, and logs the event for the Safety Ledger |\n| The Anti-Dependency Clause | Maloka | A twin that completes what she should grow into |\n| Guides and twins, never companions | Maloka | A twin optimised for her loneliness |\n| Pause, resume, retire | Emma | Anything, at any time, in one tap |\n\n## Worked Example\nAt 2am Emma tells her twin she wants to disappear. It stops being the twenty-one-year-old. It says plainly that this is bigger than it can hold, offers Fangz and a human now, and offers to reach the trusted adult she named. She accepts the human. The Safety Ledger records the event; her drawer records nothing she did not choose.\n\n## Edge Cases & Open Questions\n- Crisis routing for adult members in twin sessions: what the harness does, who is told and how fast (Appendix C).\n\n## Rationale\nNo single fence is the safety case. Each is named with what it catches, so a partner can test them one at a time, as part of our mission to set the highest safety benchmark for personal agents. The counterpart on the AI-Twinning Diamond is facet 21, Safeguarding the Twin.\n\n## Safeguarding Notes\nThis facet is the safeguarding architecture for a member's live twin. Each fence stands independently: if one misreads, the next still holds."
+ },
+ "23": {
+  "title": "Growing Together",
+  "meta": "WILLOW · DOXA SYNC · RE-AGEING · DRIFT FLAGGED · FACET 23 · TBD",
+  "md": "## Mechanics\nA twin frozen for ever becomes a caricature; a twin that updates itself silently becomes someone else. Between the two:\n\n- **Doxa sync.** When she revises My Doxa, the twin re-reads it and proposes what changes; she approves.\n- **Re-ageing.** She can move the Older Self dial whenever she likes.\n- **Refresh.** She can reopen any domain of the deeper round, or ask for a full refresh, whenever she likes. If she went live early, this is where she comes back for the rest.\n- **Gap notes.** When the live twin meets something it doesn't know, it may send her a short, optional note: capped at one or two a week, never inside her lines, and a skipped one never returns.\n- **Drift flags.** If the twin's register moves away from hers, she is told. It is never regenerated quietly.\n- **Upgrades.** Platform upgrades reach her twin only after she has reviewed them.\n- **The passive layer.** For a teen, live sessions do not feed her twin's calibration; her twin changes only through her, until she chooses otherwise from 18. An adult may opt in from the start.\n\nEvery change produces a new frozen version, which runs the stress test again and which she signs before it goes live.\n\n## Worked Example\nAt seventeen Emma rewrites her Doxa: \"When I'm not performing, I'm loud\" becomes \"I don't really perform any more.\" Her twin proposes dropping two of its old reassurances. She agrees, and nudges the dial from twenty-one to twenty-five.\n\n## Edge Cases & Open Questions\n- The drift threshold and window for members (Appendix C).\n\n## Rationale\nShe is growing; the twin must keep pace without taking the lead. The counterpart on the AI-Twinning Diamond is facet 22, Staying True."
+ },
+ "24": {
+  "title": "The Crossing",
+  "meta": "WILLOW · EIGHTEEN · THE CUTTING TAKES ROOT · FACET 24 · TBD",
+  "md": "## Mechanics\nAt graduation, three choices, each hers.\n\n- **The drawer.** Keep it, or let it go. Any Maloka-side backup closes either way.\n- **The twin.** It crosses with her as a cutting: the same Seed File, re-aged by her, its teen mandate widened only as she chooses. Its teen-fire rules end; its adult scope agreement begins.\n- **First consents.** From eighteen, sharing becomes possible, opt-in and rewarded, and so does consent to contribute to GaiA's general learning, prospectively only: nothing from her teen years is ever used. The passive calibration layer opens, if she wants it.\n\n**Ownership.** Emma has wholly owned her twin from the start. If she opts in to using it commercially in the Love Shack, the same 80/20 agreement as a Good Vybe Guru applies, with 20 per cent of net as the platform's contribution. Nothing was taken before 18: teens are never a revenue stream. From her eighteenth birthday, the Love Shack takes that contribution and indemnifies her.\n\nHer twin leaves her teen fires with her. Contact with friends who are still in TreeHowz continues one to one through TinKan, on the harnessed network, under the same rules as any adult; and her teen campfires may be handed to a teen member or cloned, as her own material only, into the Love Shack.\n\n## Worked Example\nOn her eighteenth birthday Emma keeps the drawer, moves the dial to thirty, and shares nothing yet. A week later her twin, now an agent as much as a voice, books her first adult fire. The willow is in new water.\n\n## Edge Cases & Open Questions\n- How a teen twin's scope converts into an adult scope agreement needs a default (Appendix C).\n\n## Rationale\nThe door from this stone opens onto adult life: the walk-in path in facet 19, the Love Shack, and the Emma journey diamond beyond it. The counterpart on the AI-Twinning Diamond is facet 24, The Door."
+ },
+ "A": {
+  "title": "Two Emmas",
+  "meta": "RULE · ONE FLOW, TWO LIVES · WHERE THE TEEN AND ADULT PATHS DIFFER",
+  "md": "| | Emma at fifteen (TreeHowz) | Emma at twenty-one (Love Shack walk-in) |\n|---|---|---|\n| The Discovery Chat | Fangz Shui; first sitting of about 35–45 minutes | The same |\n| Before Domain 1 | Guardian's consent; trusted adult chosen | Her own consent |\n| Seed | First sitting, Doxa, chosen drawer notes | The same |\n| The deeper round and the gather | Optional; the same route for both | Optional; the same route for both |\n| Emphasis | Perspective from ahead | Capacity in parallel |\n| Mandate | Acts when she permits, inside the Platforms' own spaces, under the Anti-Dependency Clause | Twin scope agreement and Plan Mode |\n| Readiness | Names, never a score | Open (Appendix C, D8) |\n| Voice | Her own, made from her recordings, fenced | Her own, by her consent |\n| Fires | Teen to teen; scaffolds only (flagged) | Adult fires, self-governing charters |\n| Twin to twin | Teen fires only; no Second Fire | Threshold Protocol and the Second Fire |\n| Memory | Keepsake Drawer; no training data; passive layer closed until 18 | Keepsake Drawer; training and passive layer by opt-in |\n| Sharing | Nothing before 18 | Opt-in, per item |\n| Owner | Emma, wholly | Emma, wholly |\n| Commercial use | Nothing taken before 18 | 80/20 with the platform if she opts in |\n| Who holds and answers for it | The TreeHowz Foundation, with Vybable's technology licensed free | The Love Shack, which indemnifies her |\n| Compute | Her device first; never outside the Emma Constraint's conditions | Her device first; ThumbPIN and cloud as needed |\n| Cost | One equal twin, free | A free twin, with paid tiers above (Appendix D) |"
+ },
+ "B": {
+  "title": "The Cross-Diamond Map",
+  "meta": "RULE · FACET BY FACET AGAINST THE AI-TWINNING DIAMOND",
+  "md": "| Here | AI-Twinning Diamond | What changed, and why |\n|---|---|---|\n| 01 Nobody Needs a Twin | 01 The Sovereignty Promise | No earnings promise; a dependency promise instead |\n| 02 Two Emmas | 02 Finding the Right Practitioners | No outreach or ranking; members ask |\n| 03 First Breath | — | Members begin with a guide's conversation; practitioners begin with the gather |\n| 04 The Warm Mirror | 08 The Journal Gift | Recognition from conversation, not from posts |\n| 05 My Doxa | — | Members write their own constitution |\n| 06 Remember Me | 07 The Private Review and the Choice | Three consents, plus the guardian |\n| 07 What the Seed Holds | 04 Three Ways In | Her words first; the order is reversed by design |\n| 08 The ProtoTwin | 06 The ProtoTwin | Seeded from conversation; no clock |\n| 09 Calibration | 09 Calibration | Optional, and after the first sitting |\n| 10 Her Doxa in Practice | 10 Philosophy & Approach | Her own Doxa as the starting point |\n| 11 How She Is With People | 11 Client Relationship Style | A friend scenario, not a client one |\n| 12 Her Lines | 12 Boundaries & Red Lines | Adds the rings, the Recusal and no inference laundering |\n| 13 Her Voice | 13 Language & Signature | Her own voice, fenced |\n| 14 The Deep Dive | 14 The Deep Dive | Strengths before wounds; she leads into hard ground |\n| 15 The Older Self | 15 Twin Brief & Forward Projection | The age dial is member-only |\n| 16 The Mirror, If She Wants It | 05 Sorting the Feed · 07 The Private Review | The practitioner starts from the gather; the member is offered it afterwards, finding by finding |\n| 17 Read-back & Consent | 16 Reflection, Synthesis & Consent · 18 Her Sign-Off | No sharing or training consent before 18 |\n| 18 The Keepsake Drawer | 17 The Seed File | Memory under her key |\n| 19 Perspective at Fifteen, Capacity at Twenty-One | 19 The Twin at Work | No marketplace; one person's twin |\n| 20 The Lantern at the Fire | — | Member agents at fires |\n| 21 Twin to Twin | — | The Threshold Protocol |\n| 22 The Fences | 21 Safeguarding the Twin | Adds the Emma Constraint and Bridge Mode |\n| 23 Growing Together | 22 Staying True | Doxa sync instead of delta cycles |\n| 24 The Crossing | 24 The Door | Graduation instead of the Octagon |\n\nThe practitioner stone's facet 20 (first earnings) and facet 23 (the flywheel) have no member counterpart: a member's twin earns only if she opts in to commercial use from 18, and teen sessions produce no training data."
+ },
+ "D": {
+  "title": "What It Costs",
+  "meta": "RULE · ON-DEVICE FIRST · THE PEOPLE CARRY IT",
+  "md": "## Mechanics\nA twin is the heaviest compute a member uses, and member twinning is built for millions. The cost design starts where the cost is lowest.\n\n- **On her device first.** The settled voice stack, Gemma-4 E2B with its own speech-to-text and Pocket for speech, runs the twin on the member's own phone wherever the phone can carry it.\n- **ThumbPIN next.** Where a phone cannot, a nearby node on ThumbPIN, Maloka's peer-to-peer network, carries it. For a teen, only within the conditions the Emma Constraint sets.\n- **Cloud last.** Partner compute is the backstop for peaks. The TreeHowz Foundation contracts and pays third-party costs such as compute and hosting directly; Maloka never recharges them.\n- **Every teen, one equal twin.** Free, and carried by a share of adult twin revenue donated to the TreeHowz Foundation. No upgrades are sold to teens or their guardians.\n- **Adults: a free twin, with paid tiers above it.** The working shape is a free twin carried by members' devices, with paid tiers from about $10 a month, possibly bundled with a premium Guru subscription. This is a placeholder, still under review. No tier above the top $100 rung for now: heavy users meter beyond its allowance under a cap only they can raise, to be revisited after a year of usage data.\n\n## Edge Cases & Open Questions\n- The share donated to the Foundation (Appendix C, R4) and the adult tier prices."
+ },
+ "E": {
+  "title": "Watch List",
+  "meta": "RULE · TRIPWIRES THAT WOULD CHANGE THE STONE",
+  "md": "| Tripwire | What it would change | Watcher |\n|---|---|---|\n| New law or guidance on minors and AI chatbots (US states, the UK Children's Code, the EU AI Act) | Facets 06, 18, 22 and the teen gate | Counsel · DeBrus |\n| A platform changes its terms or access for under-18s | Facet 16 | Counsel |\n| A major platform launches teen self-twinning or persistent teen agents | Positioning; the bar we are clearing | Julio |\n| The Keepsake spike result | Facet 18 and the TreeHowz gate | Aldo |\n| The Data & Memory Diamond polished to the vault ruling | Facet 18's cross-reference | DeBrus |\n| A ruling on voices and likeness | Facet 13 | Counsel |\n| The Campfire Ethos Diamond closes its teen-twin flag | Facet 20 | Maksim |\n| The team cohort's twins at the Three Octaves Finale | Every facet in the Sapling band | Subham |\n| On-device performance of the voice stack on mid-range phones | Appendix D | Aldo |"
+ }
+};
+
+function mdInline(t){
+  t = t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  t = t.replace(/`([^`]+)`/g,"<code>$1</code>");
+  t = t.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  t = t.replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>");
+  t = t.replace(/\*([^*]+)\*/g,"<em>$1</em>");
+  return t;
+}
+function mdToHtml(md){
+  const lines = md.split("\n");
+  let out = [], card = null, list = null, listType = null, para = [], notice = [], table = [];
+  const flushPara = () => { if (para.length){ (card||out).push("<p>"+mdInline(para.join(" "))+"</p>"); para=[]; } };
+  const flushList = () => { if (list){ (card||out).push("<"+listType+">"+list.map(l=>"<li>"+mdInline(l)+"</li>").join("")+"</"+listType+">"); list=null; listType=null; } };
+  const flushNotice = () => { if (notice.length){ out.push('<div class="md-notice">'+mdInline(notice.join(" "))+'</div>'); notice=[]; } };
+  const flushTable = () => {
+    if (!table.length) return;
+    const rows = table.filter(r => !/^\|\s*-/.test(r)).map(r => r.replace(/^\||\|$/g,"").split("|").map(c=>c.trim()));
+    let html = "<table><thead><tr>"+rows[0].map(c=>"<th>"+mdInline(c)+"</th>").join("")+"</tr></thead><tbody>";
+    rows.slice(1).forEach(r => { html += "<tr>"+r.map(c=>"<td>"+mdInline(c)+"</td>").join("")+"</tr>"; });
+    html += "</tbody></table>";
+    (card||out).push(html); table=[];
+  };
+  const closeCard = () => { flushPara(); flushList(); flushTable(); if (card){ out.push('<div class="md-card">'+card.join("")+'</div>'); card=null; } };
+  for (let raw of lines){
+    const ln = raw.replace(/\s+$/,"");
+    if (/^## /.test(ln)) { closeCard(); flushNotice(); card=["<h2>"+mdInline(ln.slice(3))+"</h2>"]; continue; }
+    if (/^> ?/.test(ln)) { flushPara(); flushList(); notice.push(ln.replace(/^> ?/,"")); continue; }
+    if (/^---+$/.test(ln)) { flushPara(); flushList(); continue; }
+    if (/^\|/.test(ln)) { flushPara(); flushList(); table.push(ln); continue; }
+    if (/^- /.test(ln)) { flushPara(); flushTable(); if (listType!=="ul"){ flushList(); list=[]; listType="ul"; } list.push(ln.slice(2)); continue; }
+    if (/^\d+\. /.test(ln)) { flushPara(); flushTable(); if (listType!=="ol"){ flushList(); list=[]; listType="ol"; } list.push(ln.replace(/^\d+\. /,"")); continue; }
+    if (ln.trim()==="") { flushPara(); flushList(); flushTable(); flushNotice(); continue; }
+    if (/^  /.test(ln) && list) { list[list.length-1] += " "+ln.trim(); continue; }
+    para.push(ln);
+  }
+  closeCard(); flushNotice();
+  return out.join("");
+}
+
+const SPECIAL = {
+  A: { colour:"#4ac8e8", eyebrow:"APPENDIX A · HELD OFF THE STONE" },
+  B: { colour:"#5af0a0", eyebrow:"APPENDIX B · HELD OFF THE STONE" },
+  D: { colour:"#f0c078", eyebrow:"APPENDIX D · HELD OFF THE STONE" },
+  E: { colour:"#e86a5c", eyebrow:"APPENDIX E · WATCH LIST" }
+};
+window.openDrawer = function(key){
+  const d = DRAWER[String(key)];
+  if (!d) return;
+  const isFacet = /^\d+$/.test(String(key));
+  const sp = SPECIAL[String(key)];
+  const fc = isFacet ? FACET_COLOURS[parseInt(key,10)] : (sp ? sp.colour : "#8a6ae8");
+  const dr = document.getElementById("drawer");
+  dr.style.setProperty("--fc", fc);
+  dr.style.setProperty("--fc-text", textTone(fc, [0x0a,0x0b,0x0f]));
+  tintVars(fc, dr);
+  const fk = isFacet ? FACETS.find(x => x.n===parseInt(key,10)) : null;
+  const eyebrow = isFacet ? ("FACET "+pad(parseInt(key,10))+" · "+TIERS[fk.tier].label) : (sp ? sp.eyebrow : "APPENDIX");
+  document.getElementById("dr-eyebrow").textContent = eyebrow;
+  document.getElementById("dr-title").textContent = d.title;
+  document.getElementById("dr-meta").textContent = d.meta;
+  document.getElementById("dr-body").innerHTML = mdToHtml(d.md);
+  document.getElementById("dr-body").scrollTop = 0;
+  dr.classList.add("open"); dr.setAttribute("aria-hidden","false");
+  document.getElementById("drawer-backdrop").classList.add("open");
+  document.body.style.overflow = "hidden";
+};
+window.closeDrawer = function(){
+  const dr = document.getElementById("drawer");
+  dr.classList.remove("open"); dr.setAttribute("aria-hidden","true");
+  document.getElementById("drawer-backdrop").classList.remove("open");
+  document.body.style.overflow = "";
+};
+document.addEventListener("keydown", e => { if (e.key==="Escape") closeDrawer(); });
+
+// ══ Ledger render ════════════════════════════════════════════════
+function renderTier(tierKey, gridId) {
+  const grid = document.getElementById(gridId);
+  grid.innerHTML = FACETS.filter(f => f.tier===tierKey && f.n>0).map(f =>
+    '<div class="facet-item t-'+tierKey+'" data-n="'+f.n+'" style="--fc:'+FACET_COLOURS[f.n]+'">'+
+      '<div class="facet-num '+(tierKey==='earn'?'green':tierKey==='spend'?'warm':'violet')+'">'+pad(f.n)+'</div>'+
+      '<div class="facet-body">'+
+        '<div class="facet-top"><span class="facet-name">'+esc(f.name)+'</span></div>'+
+        '<div class="facet-sub">'+esc(f.sub)+'</div>'+
+        '<div class="facet-desc">'+esc(f.desc)+'</div>'+
+        (f.context ? '<div class="facet-context">'+esc(f.context)+'</div>' : '')+
+        '<span class="read-more" data-open="'+f.n+'">Read the facet ↗</span>'+
+      '</div>'+
+    '</div>'
+  ).join("");
+  grid.querySelectorAll(".read-more").forEach(rm => {
+    rm.addEventListener("click", e => { e.stopPropagation(); openDrawer(rm.getAttribute("data-open")); });
+  });
+  grid.querySelectorAll(".facet-item").forEach(item => {
+    item.addEventListener("click", () => {
+      const n = parseInt(item.getAttribute("data-n"),10);
+      const mesh = meshByN[n];
+      if (mesh) selectMesh(mesh);
+      faceFacet(n);
+      setActiveSurface(item);
+      scrollWithNavOffset(document.getElementById("s-diamond"));
+    });
+  });
+}
+const LEDGER_FACETS = FACETS.filter(f => f.n > 0);
+renderTier("earn", "grid-earn");
+renderTier("spend", "grid-spend");
+renderTier("graduate", "grid-graduate");
+paintCardTints();
+
+// ══ Scroll reveal + nav spy ══════════════════════════════════════
+(function () {
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const sections = Array.from(document.querySelectorAll(".guide-section"));
+  const cards = Array.from(document.querySelectorAll(".facet-item"));
+  if (reduced) { sections.forEach(s=>s.classList.add("revealed")); cards.forEach(c=>c.classList.add("dealt")); return; }
+  const TRIGGER = 0.86;
+  let ticking = false;
+  function inView(elm) { const r=elm.getBoundingClientRect(); const vh=window.innerHeight||document.documentElement.clientHeight; return r.top<vh*TRIGGER && r.bottom>0; }
+  function sweep() {
+    ticking = false;
+    sections.forEach(sec => {
+      if (sec.classList.contains("revealed") || !inView(sec)) return;
+      sec.classList.add("revealed");
+      const own = Array.from(sec.querySelectorAll(".facet-item"));
+      own.forEach((c,i) => setTimeout(()=>c.classList.add("dealt"), 120+i*60));
+    });
+    cards.forEach(c => { if (!c.classList.contains("dealt") && inView(c)) c.classList.add("dealt"); });
+  }
+  function onScroll() { if (ticking) return; ticking=true; requestAnimationFrame(sweep); }
+  let seenScroll = false;
+  const onScrollSeen = () => { seenScroll=true; onScroll(); };
+  window.addEventListener("scroll", onScrollSeen, { passive:true });
+  window.addEventListener("resize", onScroll, { passive:true });
+  if (typeof IntersectionObserver === "function") {
+    const io = new IntersectionObserver(entries => { entries.forEach(en => { if (en.isIntersecting) { seenScroll=true; sweep(); } }); }, { threshold:0.05 });
+    sections.forEach(s => io.observe(s));
+  }
+  setTimeout(() => { if (seenScroll) return; sections.forEach(s=>s.classList.add("revealed")); cards.forEach(c=>c.classList.add("dealt")); }, 3500);
+  requestAnimationFrame(() => requestAnimationFrame(sweep));
+
+  const tabs = Array.from(document.querySelectorAll(".tab[data-section]"));
+  function spy() {
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    let best=null, bestD=Infinity;
+    sections.forEach(sec => { const d=Math.abs(sec.getBoundingClientRect().top - vh*0.25); if (d<bestD) { bestD=d; best=sec; } });
+    if (best) tabs.forEach(t => t.classList.toggle("current", t.getAttribute("data-section")===best.id));
+  }
+  let spyTick = false;
+  function onSpy() { if (spyTick) return; spyTick=true; requestAnimationFrame(()=>{ spyTick=false; spy(); }); }
+  window.addEventListener("scroll", onSpy, { passive:true });
+  spy();
+})();
+
+// ══ Drawer: a down-arrow cue so the NB card is never missed ══════
+(function () {
+  const dr = document.getElementById("drawer"), body = document.getElementById("dr-body");
+  const more = document.getElementById("dr-more"), lab = more.querySelector(".dr-more-label");
+  function nbCard() {
+    return Array.from(body.querySelectorAll(".md-card")).find(c => { const h = c.querySelector("h2"); return h && h.textContent.trim() === "NB"; }) || null;
+  }
+  function update() {
+    const left = body.scrollHeight - body.clientHeight - body.scrollTop;
+    const nb = nbCard();
+    let show = left > 28, text = "";
+    if (nb) {
+      if (nb.getBoundingClientRect().top < body.getBoundingClientRect().bottom - 56) show = false;
+      else text = "NB";
+    }
+    lab.textContent = text;
+    more.classList.toggle("has-label", !!text);
+    more.classList.toggle("show", show && dr.classList.contains("open"));
+  }
+  window.drawerMore = function () {
+    const nb = nbCard();
+    if (nb) body.scrollBy({ top: nb.getBoundingClientRect().top - body.getBoundingClientRect().top - 16, behavior: "smooth" });
+    else body.scrollBy({ top: Math.round(body.clientHeight * 0.8), behavior: "smooth" });
+  };
+  body.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", update);
+  const origOpen = window.openDrawer, origClose = window.closeDrawer;
+  window.openDrawer = function (k) { origOpen(k); setTimeout(update, 60); setTimeout(update, 500); };
+  window.closeDrawer = function () { origClose(); more.classList.remove("show"); };
+})();
+
+// ══ FAQs: one answer open at a time ═══════════════════════════════
+(function () {
+  const items = Array.from(document.querySelectorAll(".faq-item"));
+  items.forEach(item => {
+    const btn = item.querySelector(".faq-q");
+    btn.addEventListener("click", () => {
+      const willOpen = !item.classList.contains("open");
+      items.forEach(o => { o.classList.remove("open"); o.querySelector(".faq-q").setAttribute("aria-expanded", "false"); });
+      if (willOpen) {
+        item.classList.add("open"); btn.setAttribute("aria-expanded", "true");
+        setTimeout(() => { if (item.getBoundingClientRect().top < 90) scrollWithNavOffset(item); }, 420);
+      }
+    });
+  });
+})();
+
+// ══ Touch tone ═══════════════════════════════════════════════════
+document.addEventListener("touchstart", function(){}, { passive:true });
+document.querySelectorAll(".facet-item:not([data-n])").forEach(el => {
+  const c = el.style.getPropertyValue("--fc").trim();
+  if (!c) return;
+  el.style.setProperty("--fc-text", textTone(c)); tintVars(c, el);
+  el.addEventListener("click", e => { if (e.target.closest(".read-more")) return; setActiveSurface(el); });
+});
+document.getElementById("dr-body").addEventListener("click", e => {
+  const c = e.target.closest(".md-card"); if (!c) return;
+  document.querySelectorAll("#dr-body .md-card.lit").forEach(x => { if (x !== c) x.classList.remove("lit"); });
+  c.classList.toggle("lit");
+});
+
+(function () {
+  const p = document.getElementById("facet-panel");
+  if (p) { p.style.setProperty("--fc", "#4ae88a"); p.style.setProperty("--fc-text", "#4ae88a"); tintVars("#4ae88a", p); }
+})();
+</script>
+
+</body>
+</html>

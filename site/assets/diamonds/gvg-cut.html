@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The GVG Cut · Maloka Labs</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root { box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); }
+html { scroll-padding-top:env(safe-area-inset-top,0px); }
+
+:root {
+  --bg-deep: #0a0b0f;
+  --bg-card: #12131a;
+  --bg-card-hover: #181a24;
+  --bg-surface: #1a1b26;
+  --border: #1e2030;
+  --border-glow: #2a3050;
+  --text-primary: #e8e6e1;
+  --text-secondary: #ffffff;
+  --text-muted: #9b9db8;
+  --accent-warm: #e8a44a; --accent-warm-soft: rgba(232,164,74,0.12);
+  --accent-green: #4ae88a; --accent-green-soft: rgba(74,232,138,0.1);
+  --accent-violet: #8a6ae8; --accent-violet-soft: rgba(138,106,232,0.1);
+  --accent-coral: #e86a5c; --accent-coral-soft: rgba(232,106,92,0.1);
+  --accent-cyan: #4ac8e8; --accent-cyan-soft: rgba(74,200,232,0.1);
+  --accent-rose: #e84a8a; --accent-rose-soft: rgba(232,74,138,0.1);
+  --font-display: 'Instrument Serif', serif;
+  --font-body: 'DM Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--bg-deep); color:var(--text-secondary); font-family:var(--font-body); font-weight:300; line-height:1.7; overflow-x:hidden; }
+body::before {
+  content:''; position:fixed; top:-50%; left:-50%; width:200%; height:200%;
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(138,106,232,0.04) 0%, transparent 50%),
+    radial-gradient(ellipse at 70% 80%, rgba(232,164,74,0.03) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(74,232,138,0.02) 0%, transparent 60%);
+  pointer-events:none; z-index:0;
+}
+.container { max-width:1080px; margin:0 auto; padding:0 32px 40px; position:relative; z-index:1; }
+
+.tab-nav { position:sticky; top:env(safe-area-inset-top,0px); z-index:100; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); background:rgba(10,11,15,0.92); border-bottom:1px solid var(--border); padding:0 32px; }
+.tab-scroll { display:flex; overflow-x:auto; scrollbar-width:none; max-width:1080px; margin:0 auto; }
+.tab-scroll::-webkit-scrollbar { display:none; }
+.tab { opacity:0.62; font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); padding:16px 20px; cursor:pointer; white-space:nowrap; border-bottom:2px solid transparent; transition:opacity .3s ease, border-color .3s ease; }
+.tab:hover { opacity:1; border-bottom-color:currentColor; }
+.tab.current { opacity:1; border-bottom-color:currentColor; }
+@media (max-width:700px){ .tab{ font-size:8px; padding:12px 14px; } .container{ padding:0 20px 32px; } }
+
+header { text-align:center; padding:44px 0 14px; opacity:0; animation:fadeUp .8s ease-out .2s forwards; }
+.header-eyebrow { font-family:var(--font-mono); font-size:11px; letter-spacing:3px; color:var(--accent-warm); margin-bottom:20px; }
+header h1 { font-family:var(--font-display); font-size:clamp(2.4rem,5vw,3.6rem); font-weight:400; line-height:1.2; color:var(--text-primary); margin-bottom:20px; }
+header h1 em { font-style:italic; color:var(--accent-warm); }
+.header-sub { font-size:16px; color:var(--text-secondary); max-width:680px; margin:0 auto 10px; line-height:1.8; }
+
+.guide-section { padding:48px 0 8px; opacity:0; transform:translateY(26px); transition:opacity .7s ease-out, transform .7s cubic-bezier(.22,1,.36,1); }
+.guide-section.revealed { opacity:1; transform:translateY(0); }
+#s-diamond { padding-top:4px; }
+.section-label { font-family:var(--font-mono); font-size:11px; letter-spacing:3px; text-transform:uppercase; margin-bottom:12px; }
+.section-title { font-family:var(--font-display); font-size:2rem; font-weight:400; color:var(--text-primary); margin-bottom:14px; }
+.section-title em { font-style:italic; }
+.section-desc { font-size:15px; line-height:1.85; color:var(--text-secondary); max-width:760px; margin-bottom:32px; }
+.divider { height:1px; background:linear-gradient(90deg,transparent,var(--border-glow),transparent); margin:40px 0 0; }
+
+/* Diamond stage */
+.diamond-stage { display:grid; grid-template-columns:1.55fr 1fr; gap:24px; align-items:stretch; }
+.canvas-wrap { position:relative; background:var(--bg-card); border:1px solid var(--border); border-radius:16px; overflow:hidden; height:630px; cursor:grab; touch-action:none; }
+.canvas-wrap:active { cursor:grabbing; }
+.canvas-wrap canvas { display:block; }
+#tip { position:absolute; pointer-events:none; font-family:var(--font-mono); font-size:10px; letter-spacing:1px; color:var(--text-primary); background:rgba(10,11,15,0.9); border:1px solid var(--border-glow); border-radius:6px; padding:6px 10px; opacity:0; transition:opacity .15s ease; white-space:nowrap; z-index:5; }
+.canvas-controls { position:absolute; top:14px; left:0; right:0; display:flex; justify-content:center; flex-wrap:wrap; gap:6px; z-index:4; padding:0 12px; }
+.ctrl-btn { --ctrl:var(--text-primary); font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); background:rgba(18,19,26,0.85); border:1px solid var(--border); border-radius:6px; padding:7px 13px; cursor:pointer; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); transition:all .3s ease; user-select:none; }
+.ctrl-btn:hover { color:var(--ctrl); border-color:var(--ctrl); }
+.ctrl-btn.active { color:var(--ctrl); border-color:var(--ctrl); }
+.canvas-wrap::after { content:''; position:absolute; bottom:0; left:0; right:0; height:64px; background:linear-gradient(to top, rgba(18,19,26,0.92), rgba(18,19,26,0)); pointer-events:none; z-index:3; }
+.canvas-hint { position:absolute; bottom:16px; left:0; right:0; text-align:center; font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; color:#a8aac2; pointer-events:none; padding:0 14px; line-height:1.6; z-index:4; }
+
+/* Facet panel */
+.facet-panel { cursor:pointer; -webkit-tap-highlight-color:transparent; background:var(--bg-card); border:1px solid var(--border); border-radius:16px; padding:36px 32px; position:relative; display:flex; flex-direction:column; transition:all .3s ease; }
+.facet-panel::before { content:''; position:absolute; top:0; left:10%; right:10%; height:1px; z-index:2; background:linear-gradient(90deg,transparent,var(--fc,var(--accent-warm)),transparent); transition:background .6s ease; }
+.facet-panel::after { content:''; position:absolute; inset:0; z-index:0; pointer-events:none; border-radius:16px; opacity:.55; transition:opacity .4s ease, background .6s ease;
+  background:radial-gradient(120% 85% at 82% -14%, var(--t1,rgba(138,106,232,0.72)) 0%, var(--t2,rgba(138,106,232,0.32)) 32%, var(--t3,rgba(138,106,232,0.10)) 62%, transparent 90%); }
+.facet-panel > * { position:relative; z-index:1; }
+#fp-eyebrow { font-family:var(--font-mono); font-size:10px; letter-spacing:2.5px; margin-bottom:14px; color:var(--text-muted); }
+#fp-title { font-family:var(--font-display); font-size:1.7rem; font-weight:400; color:var(--text-primary); line-height:1.25; margin-bottom:10px; }
+#fp-sub { font-family:var(--font-mono); font-size:9.5px; letter-spacing:1.5px; color:var(--text-muted); margin-bottom:18px; }
+#fp-desc { font-size:14px; line-height:1.85; color:var(--text-secondary); flex:1; }
+#fp-context { font-family:var(--font-mono); font-size:11px; color:var(--text-muted); padding:12px 16px; background:var(--bg-surface); border:1px solid var(--border); border-radius:8px; margin-top:16px; line-height:1.7; display:none; }
+#fp-context em { color:var(--text-secondary); font-style:italic; }
+#fp-action { margin-top:24px; display:flex; flex-wrap:wrap; gap:8px; }
+.fp-btn { font-family:var(--font-mono); font-size:10px; letter-spacing:2px; text-transform:uppercase; padding:12px 18px; border-radius:8px; border:1px solid var(--border-glow); background:var(--bg-surface); color:var(--text-muted); cursor:default; display:inline-block; transition:all .3s ease; }
+.fp-btn.ghost { border-color:var(--border); background:transparent; color:var(--text-muted); cursor:pointer; }
+.fp-btn.ghost:hover { color:var(--text-primary); border-color:var(--border-glow); }
+.fp-btn.primary { border-color:var(--fc,var(--accent-green)); background:var(--fc,var(--accent-green)); color:#0a0b0f; cursor:pointer; font-weight:500; }
+.fp-btn.primary:hover { filter:brightness(1.1); }
+#fp-hint { font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; color:var(--text-muted); margin-top:12px; }
+
+/* Legend */
+.legend { display:flex; flex-wrap:wrap; gap:12px; margin-top:20px; font-family:var(--font-mono); font-size:9.5px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); align-items:center; }
+.legend .dot { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:7px; vertical-align:middle; transform:rotate(45deg); }
+
+/* Ledger grid */
+.facet-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.facet-item { opacity:0; transform:translateY(18px); transition:opacity .6s ease-out, transform .6s cubic-bezier(.22,1,.36,1), background .3s ease, border-color .3s ease, box-shadow .3s ease; display:flex; gap:16px; background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:22px; cursor:pointer; position:relative; overflow:hidden; border-left:3px solid var(--fc,var(--border)); scroll-margin-top:80px; }
+.facet-item.dealt { opacity:1; transform:translateY(0); }
+.facet-item.dealt:hover, .facet-item.dealt.active { transform:none; }
+.facet-item::after { content:''; position:absolute; inset:0; z-index:0; pointer-events:none; opacity:.42; transition:opacity .45s ease;
+  background:linear-gradient(100deg, var(--t1,rgba(138,106,232,0.55)) 0%, var(--t2,rgba(138,106,232,0.22)) 32%, var(--t3,rgba(138,106,232,0.07)) 60%, transparent 86%); }
+.facet-item.t-spend::after { opacity:.68; }
+.facet-item > * { position:relative; z-index:1; }
+@media (hover:hover) and (pointer:fine) {
+  .facet-item:hover { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--fc,var(--border-glow)), 0 0 34px var(--t2,rgba(138,106,232,0.46)), 0 14px 40px rgba(0,0,0,0.5); }
+  .facet-item:hover::after { opacity:1; }
+  .facet-item:hover .facet-name { color:#ffffff; }
+  .facet-item:hover .facet-num { background:var(--fc,var(--border-glow)) !important; color:#0a0b0f !important; }
+}
+.facet-item.flash { animation:cardFlash 1.6s ease-out forwards; }
+@keyframes cardFlash { 0%{background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 3px var(--t2,rgba(138,106,232,0.46));} 35%{background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--t3,rgba(138,106,232,0.18));} 100%{background:var(--bg-card); border-color:var(--border); box-shadow:none;} }
+.facet-item.active { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--fc,var(--border-glow)), 0 0 34px var(--t2,rgba(138,106,232,0.46)), 0 14px 40px rgba(0,0,0,0.5); }
+.facet-item.active::after { opacity:1; }
+.facet-item.active .facet-name { color:#ffffff; }
+.facet-item.active .facet-num { background:var(--fc,var(--border-glow)) !important; color:#0a0b0f !important; }
+.facet-num { transition:background .35s ease, color .35s ease; font-family:var(--font-mono); font-size:12px; font-weight:500; min-width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.facet-num.green{background:var(--accent-green-soft);color:var(--accent-green);}
+.facet-num.warm{background:var(--accent-warm-soft);color:var(--accent-warm);}
+.facet-num.violet{background:var(--accent-violet-soft);color:var(--accent-violet);}
+.facet-body { flex:1; min-width:0; }
+.facet-top { display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:4px; }
+.facet-name { transition:color .35s ease; font-family:var(--font-display); font-size:1.15rem; color:var(--text-primary); line-height:1.3; }
+.facet-sub { font-family:var(--font-mono); font-size:8.5px; letter-spacing:1.2px; color:var(--text-muted); margin-bottom:8px; }
+.facet-desc { font-size:13px; line-height:1.7; color:var(--text-secondary); }
+.facet-context { font-family:var(--font-mono); font-size:11px; color:var(--text-muted); padding:10px 14px; background:var(--bg-surface); border:1px solid var(--border); border-radius:7px; margin-top:10px; line-height:1.65; }
+.facet-context em { color:var(--text-secondary); font-style:italic; }
+
+footer { border-top:1px solid var(--border); margin-top:40px; padding:48px 0; text-align:center; }
+.footer-text { font-family:var(--font-mono); font-size:11px; letter-spacing:2px; color:var(--accent-warm); margin-bottom:12px; }
+.footer-tagline { font-family:var(--font-display); font-size:1.3rem; font-style:italic; color:var(--text-secondary); }
+.footer-note { font-family:var(--font-mono); font-size:10px; color:var(--text-muted); margin-top:18px; letter-spacing:.5px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
+  .guide-section { opacity:1; transform:none; }
+  .facet-item { opacity:1; transform:none; }
+  header { opacity:1; }
+}
+@keyframes fadeUp { from{opacity:0; transform:translateY(20px);} to{opacity:1; transform:translateY(0);} }
+
+@media (max-width:700px) {
+  .diamond-stage { grid-template-columns:1fr; }
+  .canvas-wrap { height:468px; }
+  .ctrl-btn { font-size:8px; padding:6px 9px; letter-spacing:1px; }
+  .canvas-controls { gap:4px; top:10px; }
+  .facet-grid { grid-template-columns:1fr; }
+  .facet-item { padding:18px; }
+  header { padding:64px 0 36px; }
+}
+
+/* Touch tone — every panel answers a press the way it answers a hover */
+.facet-item, .facet-panel, .md-card { -webkit-tap-highlight-color:transparent; }
+.md-card { transition:background .3s ease, border-color .3s ease, box-shadow .3s ease; }
+.facet-item:active, .facet-panel:active { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--fc,var(--border-glow)), 0 0 34px var(--t2,rgba(138,106,232,0.46)); }
+.facet-item:active::after, .facet-panel:active::after { opacity:1; }
+.facet-item:active .facet-name { color:#ffffff; }
+.facet-item:active .facet-num { background:var(--fc,var(--border-glow)) !important; color:#0a0b0f !important; }
+.md-card:active, .md-card.lit { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 1px var(--fc,var(--border-glow)), 0 0 26px var(--t2,rgba(138,106,232,0.3)); }
+
+/* FAQs */
+.faq-group-label { font-family:var(--font-mono); font-size:10px; letter-spacing:2.5px; text-transform:uppercase; color:var(--accent-cyan); margin:30px 0 12px; }
+.faq-list { display:flex; flex-direction:column; gap:10px; }
+.faq-item { --fc:#4ac8e8; background:var(--bg-card); border:1px solid var(--border); border-left:3px solid var(--fc); border-radius:12px; overflow:hidden; transition:background .3s ease, border-color .3s ease, box-shadow .3s ease; }
+.faq-item:hover, .faq-item.open { background:var(--bg-card-hover); border-color:var(--fc); }
+.faq-item.open { box-shadow:0 0 0 1px var(--fc), 0 0 26px rgba(74,200,232,0.22); }
+.faq-q { width:100%; display:flex; align-items:center; gap:14px; padding:16px 18px; background:none; border:0; color:var(--text-primary); font-family:var(--font-body); font-size:15px; font-weight:500; line-height:1.5; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.faq-q:active { background:rgba(74,200,232,0.08); }
+.faq-num { font-family:var(--font-mono); font-size:11px; font-weight:500; min-width:34px; height:30px; padding:0 6px; border-radius:8px; display:flex; align-items:center; justify-content:center; flex-shrink:0; background:rgba(74,200,232,0.12); color:var(--fc); transition:background .3s ease, color .3s ease; }
+.faq-item.open .faq-num { background:var(--fc); color:#0a0b0f; }
+.faq-qtext { flex:1; min-width:0; }
+.faq-chev { width:18px; height:18px; flex-shrink:0; color:var(--fc); transition:transform .35s ease; }
+.faq-item.open .faq-chev { transform:rotate(180deg); }
+.faq-a { display:grid; grid-template-rows:0fr; transition:grid-template-rows .4s ease; }
+.faq-item.open .faq-a { grid-template-rows:1fr; }
+.faq-a-inner { overflow:hidden; }
+.faq-a-body { padding:2px 20px 20px 66px; font-size:15px; line-height:1.85; color:var(--text-secondary); }
+.faq-a-body p { margin-bottom:12px; }
+.faq-a-body p:last-child { margin-bottom:0; }
+@media (max-width:700px) { .faq-a-body { padding:2px 18px 18px 18px; } .faq-q { padding:14px 14px; gap:12px; } }
+@media (prefers-reduced-motion: reduce) { .faq-a, .faq-chev { transition:none; } }
+
+/* Drawer — "more below" cue */
+.dr-more { position:absolute; left:50%; bottom:calc(20px + env(safe-area-inset-bottom,0px)); transform:translate(-50%,10px); z-index:5; display:flex; align-items:center; justify-content:center; gap:8px; padding:11px 16px; min-height:44px; border-radius:999px; border:1px solid var(--fc,var(--border-glow)); background:rgba(18,19,26,0.94); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); color:var(--fc-text,var(--text-primary)); font-family:var(--font-mono); font-size:10px; letter-spacing:2px; cursor:pointer; opacity:0; pointer-events:none; transition:opacity .3s ease, transform .3s ease, background .25s ease, color .25s ease; box-shadow:0 8px 28px rgba(0,0,0,.55), 0 0 22px var(--t2,rgba(138,106,232,.3)); -webkit-tap-highlight-color:transparent; }
+.dr-more:not(.has-label) { width:44px; padding:11px; }
+.dr-more.show { opacity:1; transform:translate(-50%,0); pointer-events:auto; }
+.dr-more:active { background:var(--fc,var(--border-glow)); color:#0a0b0f; }
+.dr-more svg { width:16px; height:16px; flex-shrink:0; animation:drBob 1.8s ease-in-out infinite; }
+@keyframes drBob { 0%,100% { transform:translateY(-2px); } 50% { transform:translateY(3px); } }
+@media (prefers-reduced-motion: reduce) { .dr-more svg { animation:none; } }
+
+.md-card a { color:var(--fc-text,var(--accent-warm)); text-decoration:underline; text-decoration-color:color-mix(in srgb, var(--fc,#e8a44a) 45%, transparent); text-underline-offset:3px; -webkit-tap-highlight-color:transparent; }
+.md-card a:hover { text-decoration-color:currentColor; }
+a.tab { text-decoration:none; }
+
+/* Drawer */
+#drawer-backdrop { position:fixed; inset:0; background:rgba(10,11,15,0.72); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); opacity:0; pointer-events:none; transition:opacity .35s ease; z-index:200; }
+#drawer-backdrop.open { opacity:1; pointer-events:auto; }
+#drawer { position:fixed; top:0; right:0; bottom:0; width:min(640px, 94vw); background:var(--bg-deep); border-left:1px solid var(--border-glow); transform:translateX(104%); transition:transform .42s cubic-bezier(.22,1,.36,1); z-index:201; display:flex; flex-direction:column; box-shadow:-30px 0 80px rgba(0,0,0,.6); }
+#drawer.open { transform:translateX(0); }
+#drawer::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,transparent,var(--fc,var(--accent-warm)),transparent); z-index:2; }
+.drawer-head { padding:calc(28px + env(safe-area-inset-top,0px)) 32px 20px; border-bottom:1px solid var(--border); position:relative; flex-shrink:0; }
+.drawer-head::after { content:''; position:absolute; inset:0; pointer-events:none; opacity:.5; background:radial-gradient(120% 90% at 90% -20%, var(--t2,rgba(138,106,232,0.3)) 0%, transparent 70%); }
+.drawer-head > * { position:relative; z-index:1; }
+.drawer-eyebrow { font-family:var(--font-mono); font-size:9.5px; letter-spacing:2.5px; color:var(--fc-text,var(--text-muted)); margin-bottom:10px; }
+.drawer-title { font-family:var(--font-display); font-size:1.7rem; font-weight:400; color:var(--text-primary); line-height:1.2; padding-right:56px; }
+.drawer-meta { font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; color:var(--text-muted); margin-top:10px; }
+.drawer-close { position:absolute; top:calc(20px + env(safe-area-inset-top,0px)); right:18px; z-index:3; width:44px; height:44px; border-radius:12px; border:1px solid var(--border-glow); background:var(--bg-surface); color:var(--text-primary); font-family:var(--font-mono); font-size:20px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all .25s ease; -webkit-tap-highlight-color:transparent; }
+.drawer-close:hover { color:var(--text-primary); border-color:var(--border-glow); }
+.drawer-body { overflow-y:auto; padding:24px 32px calc(56px + env(safe-area-inset-bottom,0px)); flex:1; scrollbar-width:thin; scrollbar-color:var(--border-glow) transparent; }
+.md-notice { font-family:var(--font-body); font-size:13.5px; line-height:1.75; color:var(--text-secondary); background:var(--accent-coral-soft); border:1px solid var(--accent-coral); border-left:3px solid var(--accent-coral); border-radius:10px; padding:16px 20px; margin-bottom:22px; }
+.md-notice strong { color:var(--accent-coral); }
+.md-card { background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:22px 24px; margin-bottom:14px; }
+.md-card h2 { font-family:var(--font-mono); font-size:10px; letter-spacing:2.5px; text-transform:uppercase; color:var(--fc-text,var(--accent-warm)); margin-bottom:12px; font-weight:500; }
+.md-card p { font-size:14px; line-height:1.8; color:var(--text-secondary); margin-bottom:12px; }
+.md-card p:last-child { margin-bottom:0; }
+.md-card ul, .md-card ol { padding-left:20px; margin:4px 0 12px; }
+.md-card li { font-size:13.5px; line-height:1.75; color:var(--text-secondary); margin-bottom:6px; }
+.md-card strong { color:var(--text-primary); font-weight:500; }
+.md-card em { color:var(--text-primary); }
+.md-card code { font-family:var(--font-mono); font-size:12px; background:var(--bg-surface); padding:1px 5px; border-radius:4px; }
+.md-card table { width:100%; border-collapse:collapse; margin:8px 0 14px; font-size:12.5px; }
+.md-card th { font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); text-align:left; padding:8px 10px; border-bottom:1px solid var(--border-glow); }
+.md-card td { padding:9px 10px; border-bottom:1px solid var(--border); color:var(--text-secondary); vertical-align:top; line-height:1.55; }
+.md-card tr:last-child td { border-bottom:none; }
+.read-more { font-family:var(--font-mono); font-size:8.5px; letter-spacing:1.5px; text-transform:uppercase; color:var(--fc-text,var(--text-muted)); margin-top:12px; display:inline-block; cursor:pointer; border-bottom:1px solid transparent; transition:border-color .25s ease; }
+.read-more:hover { border-bottom-color:currentColor; }
+@media (max-width:700px){ .drawer-head{padding:calc(22px + env(safe-area-inset-top,0px)) 20px 16px;} .drawer-body{padding:18px 20px calc(48px + env(safe-area-inset-bottom,0px));} .drawer-title{font-size:1.4rem;} .drawer-close{right:12px;} }
+</style>
+</head>
+<body>
+
+<nav class="tab-nav">
+  <div class="tab-scroll">
+    <span class="tab" data-section="s-diamond" style="color:var(--accent-coral)" onclick="jumpToSection('s-diamond')">The Diamond</span>
+    <span class="tab" data-section="s-preamble" style="color:var(--accent-cyan)" onclick="jumpToSection('s-preamble')">Preamble</span>
+    <span class="tab" data-section="s-earn" style="color:var(--accent-green)" onclick="jumpToSection('s-earn')">Grow 01–08</span>
+    <span class="tab" data-section="s-spend" style="color:var(--accent-warm)" onclick="jumpToSection('s-spend')">Tend 09–16</span>
+    <span class="tab" data-section="s-graduate" style="color:var(--accent-violet)" onclick="jumpToSection('s-graduate')">Belong 17–24</span>
+    <span class="tab" data-section="s-appendix" style="color:var(--accent-cyan)" onclick="jumpToSection('s-appendix')">Appendix</span>
+    <span class="tab" data-section="s-watch" style="color:var(--accent-coral)" onclick="jumpToSection('s-watch')">Watch List</span>
+  </div>
+</nav>
+
+<div class="container">
+
+  <header>
+    <div class="header-eyebrow">MALOKA LABS — GOOD VYBES GURU DIAMOND · FOR PRACTITIONERS</div>
+    <h1>The Good Vybes Guru <em>Cut</em></h1>
+    <p class="header-sub">Twenty-four facets of life on the platform with a Good Vybes Guru — Grow, Tend and Belong — built from the pains of a solo wellness practitioner and the jobs a Guru takes off their plate.</p>
+  </header>
+
+  <!-- ════ THE DIAMOND ════ -->
+  <section class="guide-section" id="s-diamond">
+    <div class="diamond-stage">
+      <div class="canvas-wrap" id="canvas-wrap">
+        <div id="tip"></div>
+        <div class="canvas-controls">
+          <span class="ctrl-btn active" data-view="free" onclick="setView('free',this)">All</span>
+          <span class="ctrl-btn" data-view="earn" style="--ctrl:var(--accent-green)" onclick="setView('earn',this)">Grow</span>
+          <span class="ctrl-btn" data-view="spend" style="--ctrl:var(--accent-warm)" onclick="setView('spend',this)">Tend</span>
+          <span class="ctrl-btn" data-view="graduate" style="--ctrl:var(--accent-violet)" onclick="setView('graduate',this)">Belong</span>
+          <span class="ctrl-btn active" id="spin-btn" onclick="toggleSpin(this)">Spin</span>
+        </div>
+        <div class="canvas-hint">DRAG TO ROTATE · TAP A NUMBERED FACET · READ FACET'S CONTENT IN POP-UP PANEL</div>
+      </div>
+      <div class="facet-panel" id="facet-panel">
+        <div id="fp-eyebrow">THE GVG CUT</div>
+        <div id="fp-title">Choose a facet</div>
+        <div id="fp-sub">THE TABLE · 24 FACETS · 3 BANDS</div>
+        <div id="fp-desc">Start at the table on top, 00, for the preamble, then follow the numbers engraved on the stone from 01 — or tap any facet to see what it carries, then read it in full in the drawer.</div>
+        <div id="fp-context"></div>
+        <div id="fp-action"></div>
+        <div id="fp-hint"></div>
+      </div>
+    </div>
+
+    <div class="legend"><span><span class="dot" style="background:linear-gradient(135deg,#78f0b8,#2ab868)"></span>GROW — CROWN</span><span><span class="dot" style="background:linear-gradient(135deg,#f0c078,#c8842a)"></span>TEND — BELT</span><span><span class="dot" style="background:linear-gradient(135deg,#b0a0f0,#5b4abf)"></span>BELONG — FOUNDATION</span></div>
+    <div class="section-desc" style="margin-top:20px;">Every facet answers a pain that a solo wellness practitioner carries. Colour marks its band — the crown, the belt and the foundation are simply where each band sits on the diamond, not a ranking. <strong style="color:var(--text-primary);">Eight facets are drawn from ruled canon, fourteen are working drafts from our notes, and two are open.</strong> The Pain Map in the Appendix shows which facet answers each pain. Open questions are kept off the stone, in the stone's Decisions &amp; Rulings Register.</div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ PREAMBLE ════ -->
+  <section class="guide-section" id="s-preamble">
+    <div class="section-label" style="color:var(--accent-cyan);">Preamble — Before facet 01</div>
+    <div class="section-title">The second <em style="color:var(--accent-cyan);">seven jobs</em></div>
+    <div class="section-desc">The table on top of the stone, facet 00, opens the preamble: what this diamond is, the frame it answers, and Melini.</div>
+    <div class="facet-item dealt" style="--fc:#4ac8e8;cursor:default;"><div class="facet-num" style="background:var(--accent-cyan-soft);color:#4ac8e8">00</div><div class="facet-body"><div class="facet-top"><span class="facet-name">The Table</span></div><div class="facet-sub">START HERE · THE PREAMBLE</div><div class="facet-desc">The flat top of the stone, and the place to start: what this diamond is for, whose pains it answers, and how its three bands sit together.</div><div class="facet-context">Facet 00 · the preamble · then follow the numbers from 01</div><span class="read-more" style="--fc-text:#4ac8e8" onclick="openDrawer('0')">Read the preamble ↗</span></div></div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ EARN ════ -->
+  <section class="guide-section" id="s-earn">
+    <div class="section-label" style="color:var(--accent-green);">01 · Crown — Facets 01–08</div>
+    <div class="section-title">The <em style="color:var(--accent-green);">Grow</em> band</div>
+    <div class="section-desc">Visibility, discovery and income — the outward-facing half of the practice.</div>
+    <div class="facet-grid" id="grid-earn"></div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ SPEND ════ -->
+  <section class="guide-section" id="s-spend">
+    <div class="section-label" style="color:var(--accent-warm);">02 · The Belt — Facets 09–16</div>
+    <div class="section-title">The <em style="color:var(--accent-warm);">Tend</em> band</div>
+    <div class="section-desc">Operations, the back office and the practice's plumbing.</div>
+    <div class="facet-grid" id="grid-spend"></div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ GRADUATE ════ -->
+  <section class="guide-section" id="s-graduate">
+    <div class="section-label" style="color:var(--accent-violet);">03 · Foundation — Facets 17–24</div>
+    <div class="section-title">The <em style="color:var(--accent-violet);">Belong</em> band</div>
+    <div class="section-desc">Vocation, governance and community — why a practitioner stays.</div>
+    <div class="facet-grid" id="grid-graduate"></div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ APPENDIX ════ -->
+  <section class="guide-section" id="s-appendix">
+    <div class="section-label" style="color:var(--accent-cyan);">Appendix — Held off the stone</div>
+    <div class="section-title">One reference that is <em style="color:var(--accent-cyan);">not</em> a facet</div>
+    <div class="section-desc">The Pain Map sits beside the diamond: it shows which facet answers each pain in the register. The register of everything still to decide is kept off the stone, in its own Decisions &amp; Rulings Register.</div>
+    <div class="facet-item dealt" style="--fc:#4ac8e8;cursor:default;"><div class="facet-num" style="background:var(--accent-cyan-soft);color:#4ac8e8">A</div><div class="facet-body"><div class="facet-top"><span class="facet-name">The Pain Map</span></div><div class="facet-sub">SIXTEEN PAINS · THREE FACETS OF PAINS · REFERENCE</div><div class="facet-desc">Every pain in the practitioner register, and the facets that answer it: twelve operational pains, four vocational pains, and the facets and candidate that live inside them.</div><div class="facet-context">From The Solo Wellness Practitioner Pain-Point Register v0.2.</div><span class="read-more" style="--fc-text:#4ac8e8" onclick="openDrawer('A')">Read the Pain Map ↗</span></div></div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ WATCH LIST ════ -->
+  <section class="guide-section" id="s-watch">
+    <div class="section-label" style="color:var(--accent-coral);">Appendix — Watch List</div>
+    <div class="section-title">What would <em style="color:var(--accent-coral);">change the stone</em></div>
+    <div class="section-desc">The tripwires that would change this diamond, each with a watcher, so the stone never becomes a snapshot.</div>
+    <div class="facet-item dealt" style="--fc:#e86a5c;cursor:default;"><div class="facet-num" style="background:var(--accent-coral-soft);color:#e86a5c">W</div><div class="facet-body"><div class="facet-top"><span class="facet-name">Watch List</span></div><div class="facet-sub">TRIPWIRES THAT WOULD CHANGE THE STONE</div><div class="facet-desc">The things that would change this diamond, each with someone watching for it, so the stone never becomes a snapshot.</div><div class="facet-context">Reviewed at every polish.</div><span class="read-more" style="--fc-text:#e86a5c" onclick="openDrawer('W')">Read the Watch List ↗</span></div></div>
+    <div class="divider"></div>
+  </section>
+
+  <footer>
+    <div class="footer-text">The GVG Cut Diamond v0.1 · Maloka Labs · London · 9 December 2026</div>
+    <div class="footer-tagline">The Wellness Intelligence Company</div>
+    <div class="footer-note" style="margin-top:14px;color:var(--text-secondary);">Rough cut by deBrus &amp; Zen Skunkworks Dept.</div>
+    <div class="footer-note">Internal rough cut · Sources: Good Vybes Guru Agreement term sheet v0.6 · Solo Wellness Practitioner Pain-Point Register v0.2 · GVG Directory spec · The Dan system (April 2026)</div>
+  </footer>
+
+</div>
+
+
+<div id="drawer-backdrop" onclick="closeDrawer()"></div>
+<aside id="drawer" aria-hidden="true">
+  <div class="drawer-head">
+    <button class="drawer-close" onclick="closeDrawer()" aria-label="Close">×</button>
+    <div class="drawer-eyebrow" id="dr-eyebrow"></div>
+    <div class="drawer-title" id="dr-title"></div>
+    <div class="drawer-meta" id="dr-meta"></div>
+  </div>
+  <div class="drawer-body" id="dr-body"></div>
+  <button class="dr-more" id="dr-more" type="button" onclick="drawerMore()" aria-label="Scroll down for more"><span class="dr-more-label"></span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
+</aside>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ══ Facet colours — tonal variation within each band ═══════════════
+const FACET_COLOURS = {
+  0:"#4ac8e8",
+  1:"#5af0a0", 2:"#3ec880", 3:"#78f0b8", 4:"#2ab868",
+  5:"#60e8a8", 6:"#48d090", 7:"#88f0c0", 8:"#34c078",
+  9:"#f0c078", 10:"#e2ae52", 11:"#f7d68e", 12:"#caa136",
+  13:"#ecc470", 14:"#dab146", 15:"#f2ce66", 16:"#e8bc5e",
+  17:"#9f8fef", 18:"#7660ce", 19:"#b0a0f0", 20:"#6a5acd",
+  21:"#8a78e0", 22:"#9b8af0", 23:"#7050c0", 24:"#a892f0"
+};
+const hexInt = h => parseInt(h.slice(1), 16);
+function textTone(hex, bg) {
+  bg = bg || [0x12,0x13,0x1a];
+  const rgb = [1,3,5].map(i => parseInt(hex.slice(i,i+2),16));
+  const lum = c => { const s = c.map(v => { v/=255; return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4); }); return 0.2126*s[0]+0.7152*s[1]+0.0722*s[2]; };
+  const bgL = lum(bg);
+  const ratio = c => { const a=lum(c), hi=Math.max(a,bgL), lo=Math.min(a,bgL); return (hi+0.05)/(lo+0.05); };
+  let out = rgb;
+  for (let m=0; m<=1.001 && ratio(out)<4.5; m+=0.04) out = rgb.map(v => Math.round(v+(255-v)*m));
+  return "#"+out.map(v=>v.toString(16).padStart(2,"0")).join("");
+}
+
+const TIERS = {
+  table:    { label:"THE TABLE",               css:"var(--accent-cyan)"   },
+  earn:     { label:"GROW",       css:"var(--accent-green)"  },
+  spend:    { label:"TEND",       css:"var(--accent-warm)"   },
+  graduate: { label:"BELONG",     css:"var(--accent-violet)" }
+};
+
+// ══ Facet data ══════════════════════════════════════════════════════
+const FACETS = [
+ {
+  "n": 0,
+  "tier": "table",
+  "name": "The Table",
+  "sub": "START HERE · THE PREAMBLE",
+  "desc": "The flat top of the stone, and the place to start: what this diamond is for, whose pains it answers, and how its three bands sit together.",
+  "context": "Facet 00 · the preamble · then follow the numbers from 01"
+ },
+ {
+  "n": 1,
+  "tier": "earn",
+  "name": "Discovery & Signal",
+  "sub": "HOSEPIPE · FOUND WITHOUT CHASING AN ALGORITHM",
+  "desc": "How a practitioner gets found without chasing an algorithm. HosePipe, our filtered feed, brings the signals from their vertical to them, so discovery stops being a 2am scroll.",
+  "context": "HosePipe was called GardenHose when this facet was first framed."
+ },
+ {
+  "n": 2,
+  "tier": "earn",
+  "name": "Your Twin at Work",
+  "sub": "THE GURU WHILE THE PRACTITIONER RESTS",
+  "desc": "What the Guru does while the practitioner doesn't have to: the same five questions at midnight, the 2am message, their teaching kept available to members. How the twin is made lives in its own diamond.",
+  "context": "The making of the twin: the AI-Twinning diamond (Mirror · Converse · Live)."
+ },
+ {
+  "n": 3,
+  "tier": "earn",
+  "name": "Content Engine",
+  "sub": "SOCIAL AMPLIFICATION · REPURPOSING · THE UNPAID SECOND JOB",
+  "desc": "Content is the unpaid second job. The Guru drafts from the practitioner's own teaching, repurposes what they have already made, and publishes nothing without their yes."
+ },
+ {
+  "n": 4,
+  "tier": "earn",
+  "name": "Search & SEO Presence",
+  "sub": "OWNED DISCOVERABILITY · LOCAL PRESENCE · THE KNOWLEDGE SHEET",
+  "desc": "Discoverability the practitioner owns, outside any one platform. Two Core Guru Skills lead: Local Presence for Google visibility, and the Knowledge Sheet, which makes their methodology citable by AI assistants."
+ },
+ {
+  "n": 5,
+  "tier": "earn",
+  "name": "Booking & Scheduling",
+  "sub": "THE END OF BOOKING CHAOS",
+  "desc": "The end of booking chaos: no more double-bookings, time-zone tangles or no-shows chased by message. The Guru keeps the diary and answers \"when can I come?\" at any hour."
+ },
+ {
+  "n": 6,
+  "tier": "earn",
+  "name": "GVRP Wallet & Revenue",
+  "sub": "80/20 OF NET · PAID MONTHLY · THE NO-LOSE PLEDGE",
+  "desc": "How the practitioner is paid: 80% of Net Revenue, monthly, with a dashboard and a right to audit. A subscription from go-live, and a proposed pledge that covers it as a credit until their Guru's earnings do.",
+  "context": "Terms from the Good Vybes Guru Agreement term sheet v0.6, a draft for internal review."
+ },
+ {
+  "n": 7,
+  "tier": "earn",
+  "name": "Cross-Border Commerce",
+  "sub": "INTERNATIONAL BILLING · THE TAX BOUNDARY · REFER, DON'T ADVISE",
+  "desc": "Digital teaching crosses borders, but tax and payment rules don't. We help the practitioner see their obligations and point them to qualified advice, and we never pretend to give it."
+ },
+ {
+  "n": 8,
+  "tier": "earn",
+  "name": "Directory & Client Matching",
+  "sub": "VERTICAL · CITY · NEIGHBOURHOOD · NO COLD OUTREACH",
+  "desc": "The marketplace layer that replaces cold outreach. Members find a Guru by vertical, city and neighbourhood, and are never asked where they are."
+ },
+ {
+  "n": 9,
+  "tier": "spend",
+  "name": "Admin Automation",
+  "sub": "THE SECOND SEVEN JOBS · TAKEN OFF THE PLATE",
+  "desc": "The second seven jobs, taken off the practitioner's plate: the receptionist, the bookkeeper, the IT support, and the human bridge between apps that don't talk to each other."
+ },
+ {
+  "n": 10,
+  "tier": "spend",
+  "name": "Practice Dashboard",
+  "sub": "THE GROW AND TEND SPLIT · VITALS AT A GLANCE",
+  "desc": "One view of the practice's vitals: bookings, earnings, members, and what is waiting for a yes. It replaces the eight tabs a practitioner keeps open."
+ },
+ {
+  "n": 11,
+  "tier": "spend",
+  "name": "Data & Privacy Vault",
+  "sub": "DATA OWNERSHIP · GDPR · THE PRACTITIONER'S VAULT",
+  "desc": "The practitioner owns their data outright, during and after the Term. It trains their own Guru and nothing else, and they can ask for it to be deleted at any time, free."
+ },
+ {
+  "n": 12,
+  "tier": "spend",
+  "name": "Insurance & Compliance",
+  "sub": "THE PAPERWORK LAYER · INDEMNITY FOR THE GURU",
+  "desc": "The paperwork nobody trained them to do. Vybable carries liability for its Gurus' mistakes and insures against it; the practitioner keeps their own professional cover for their practice."
+ },
+ {
+  "n": 13,
+  "tier": "spend",
+  "name": "Retreat & Event Logistics",
+  "sub": "THE APEX OFFERING · LATER IN THE JOURNEY",
+  "desc": "The retreat is often a practice's apex offering and its most frightening job. This facet is for the established practitioner, later in the journey."
+ },
+ {
+  "n": 14,
+  "tier": "spend",
+  "name": "CE & Credential Tracking",
+  "sub": "THE CREDENTIAL TREADMILL · MADE PASSIVE · THE BRaiNERY",
+  "desc": "The continuing-education treadmill, made passive: the Guru keeps the record and flags what is due, and the BRaiNERY is where further learning lives."
+ },
+ {
+  "n": 15,
+  "tier": "spend",
+  "name": "Succession Planning",
+  "sub": "THE SUCCESSION VOID · THE GURU AS CONTINUITY",
+  "desc": "No practitioner has had a real succession instrument: when they retire, fall ill or die, the practice dies with them. The Guru is continuity, under their name and their rules."
+ },
+ {
+  "n": 16,
+  "tier": "spend",
+  "name": "Financial Reporting",
+  "sub": "RECONCILED AT SOURCE · TAX-READY BY DEFAULT",
+  "desc": "The books kept as the practice runs: every Guru payment reconciled at source, so year-end means a report, not a shoebox."
+ },
+ {
+  "n": 17,
+  "tier": "graduate",
+  "name": "Safeguarding & Duty of Care",
+  "sub": "THE VOCATIONAL PAIN ABOVE ALL OTHERS · THE GAIA HARNESS",
+  "desc": "Safeguarding is a weight carried every session, not once a year. Every Guru runs inside the GaiA harness, and the practitioner gets support for the duty of care they already carry."
+ },
+ {
+  "n": 18,
+  "tier": "graduate",
+  "name": "Doxa Governance",
+  "sub": "THE CONSTITUTIONAL FLOOR · WHY THEY CAN TRUST THE SYSTEM",
+  "desc": "The constitutional floor under every Guru: rules anyone can read, a harness that governs every exchange, and a clear line between the practitioner's authority and Vybable's."
+ },
+ {
+  "n": 19,
+  "tier": "graduate",
+  "name": "The Dan System",
+  "sub": "EARNED STANDING · THREE DANS SHOWN, FIVE HELD BACK",
+  "desc": "Earned standing, without the certification industry's extraction. There are eight dans in all. Practitioners see the first three, Founding, Practising and Stewarding Guru; the rest are defined with the first cohort."
+ },
+ {
+  "n": 20,
+  "tier": "graduate",
+  "name": "Campfire Circles",
+  "sub": "PEER COMMUNITY · FROM ALONE TO AMONG",
+  "desc": "The antidote to solo practice: peers who do the same work, around the same fire. Campfire Circles give practitioners what a guild once did."
+ },
+ {
+  "n": 21,
+  "tier": "graduate",
+  "name": "Mentorship & Stewarding",
+  "sub": "STEWARDING GURUS · THE GRASSHOPPERS",
+  "desc": "Mentoring runs two ways: Stewarding Gurus guide newer practitioners, and every Guru can guide members growing their own craft, the Grasshoppers."
+ },
+ {
+  "n": 22,
+  "tier": "graduate",
+  "name": "The Courage Gap",
+  "sub": "KNOWING IS NOT DARING",
+  "desc": "Insight is not nerve. A practitioner shown that they are undercharging may still hesitate: what if I lose the clients I love? This facet treats the courage gap as a pain of its own."
+ },
+ {
+  "n": 23,
+  "tier": "graduate",
+  "name": "The Practitioner's Covenant",
+  "sub": "THEIR RIGHTS · OUR GUARANTEES · MADE EXPLICIT",
+  "desc": "Your method is yours. Your voice is yours. Your exit is yours. The practitioner's rights and our guarantees, written down in one place."
+ },
+ {
+  "n": 24,
+  "tier": "graduate",
+  "name": "Legacy & Vocation Renewal",
+  "sub": "THE CLOSING ARC · A TEACHER AGAIN",
+  "desc": "The closing arc: the business recedes far enough for the craft to come back to the centre. The practitioner gets to teach again, not run a business."
+ }
+];
+
+// ══ Active surface — one panel/card lit at a time ═══════════════════
+const SURFACES = ".facet-panel, .facet-item";
+function setActiveSurface(el) {
+  document.querySelectorAll(SURFACES).forEach(s => { if (s !== el) s.classList.remove("active"); });
+  if (el) el.classList.add("active");
+}
+
+function tintVars(hex, el) {
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  const set = (k,a) => el.style.setProperty(k, `rgba(${r},${g},${b},${a})`);
+  set("--t1",0.92); set("--t2",0.46); set("--t3",0.18); set("--t4",0.07);
+}
+function paintCardTints() {
+  document.querySelectorAll(".facet-item[data-n]").forEach(el => {
+    const n = parseInt(el.getAttribute("data-n"),10);
+    const c = FACET_COLOURS[n];
+    if (c) { el.style.setProperty("--fc", c); el.style.setProperty("--fc-text", textTone(c)); tintVars(c, el); }
+  });
+}
+
+// ══ Helpers ══════════════════════════════════════════════════════
+const pad = n => String(n).padStart(2,"0");
+const clampNum = (v,a,b) => Math.max(a, Math.min(b,v));
+
+// ══ Three.js — the 24-facet diamond ══════════════════════════════
+const wrap = document.getElementById("canvas-wrap");
+const tip = document.getElementById("tip");
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+let camZ = 7.9;
+camera.position.set(0, -0.04, camZ);
+
+const renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setClearColor(0x000000, 0);
+wrap.appendChild(renderer.domElement);
+
+scene.add(new THREE.AmbientLight(0x8890aa, 0.42));
+const dl = new THREE.DirectionalLight(0xffffff, 0.55); dl.position.set(5,8,6); scene.add(dl);
+const pv = new THREE.PointLight(0x4ae88a, 0.55, 40); pv.position.set(-7,2,5); scene.add(pv);
+const pw = new THREE.PointLight(0xe8a44a, 0.5, 40); pw.position.set(6,-5,4); scene.add(pw);
+const orbitLight = new THREE.PointLight(0xffffff, 0.22, 30); orbitLight.position.set(5,0,5); scene.add(orbitLight);
+
+const R = 1.72, BH = 0.52, P = 1.55;
+const upper = [], lower = [];
+for (let i=0; i<8; i++){
+  const a = (i/8)*Math.PI*2 + Math.PI/8;
+  upper.push(new THREE.Vector3(Math.cos(a)*R, BH, -Math.sin(a)*R));
+  lower.push(new THREE.Vector3(Math.cos(a)*R, -BH, -Math.sin(a)*R));
+}
+const apexTop = new THREE.Vector3(0, BH+P, 0);
+// The table — a flat octagon in place of the crown's point
+const TH = BH + 0.62, RT = 0.95;
+const tableV = [];
+for (let i=0; i<8; i++){ const a = (i/8)*Math.PI*2 + Math.PI/8; tableV.push(new THREE.Vector3(Math.cos(a)*RT, TH, -Math.sin(a)*RT)); }
+const apexBot = new THREE.Vector3(0, -BH-P, 0);
+
+const diamond = new THREE.Group();
+const meshByN = {};
+const facetMeshes = [];
+
+function triGeom(points) {
+  let tri;
+  if (points.length === 3) tri = points;
+  else if (points.length === 4) tri = [points[0],points[1],points[2],points[0],points[2],points[3]];
+  else { tri = []; for (let k=1; k<points.length-1; k++) tri.push(points[0], points[k], points[k+1]); }
+  const pos = new Float32Array(tri.length*3);
+  tri.forEach((p,i) => { pos[i*3]=p.x; pos[i*3+1]=p.y; pos[i*3+2]=p.z; });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(pos,3));
+  g.computeVertexNormals();
+  return g;
+}
+function buildFacet(points, facet) {
+  const geom = triGeom(points);
+  const own = hexInt(FACET_COLOURS[facet.n]);
+  const mat = new THREE.MeshPhongMaterial({
+    color:own, emissive:own, emissiveIntensity:0.12, flatShading:true,
+    transparent:false, opacity:1, side:THREE.DoubleSide, shininess:80, specular:0x333344, depthWrite:true
+  });
+  const mesh = new THREE.Mesh(geom, mat);
+  mesh.userData.facet = facet;
+  diamond.add(mesh);
+  meshByN[facet.n] = mesh;
+  facetMeshes.push(mesh);
+}
+FACETS.forEach(f => {
+  if (f.n === 0) { buildFacet(tableV.slice(), f); }
+  else if (f.n <= 8) { const i=f.n-1, j=(i+1)%8; buildFacet([tableV[i], upper[i], upper[j], tableV[j]], f); }
+  else if (f.n <= 16) { const i=(f.n-2)%8, j=(i+1)%8; buildFacet([upper[i], upper[j], lower[j], lower[i]], f); }
+  else { const i=(f.n-11)%8, j=(i+1)%8; buildFacet([apexBot, lower[j], lower[i]], f); }
+});
+// ══ Engraved facet numbers — flush on each facet, read upright from the front ══
+function facetPoints(n) {
+  if (n === 0) return tableV.slice();
+  if (n <= 8) { const i=n-1, j=(i+1)%8; return [tableV[i], upper[i], upper[j], tableV[j]]; }
+  if (n <= 16) { const i=(n-2)%8, j=(i+1)%8; return [upper[i], upper[j], lower[j], lower[i]]; }
+  const i=(n-11)%8, j=(i+1)%8; return [apexBot, lower[j], lower[i]];
+}
+function drawEngraving(ctx, text, hex) {
+  const S = 256;
+  ctx.clearRect(0,0,S,S);
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.font = '500 124px "JetBrains Mono", monospace';
+  const x = S/2, y = S/2 + 6;
+  const rgb = [1,3,5].map(i => parseInt(hex.slice(i,i+2),16));
+  const deep = rgb.map(v => Math.round(v*0.62));
+  ctx.fillStyle = "rgba(255,255,255,0.16)"; ctx.fillText(text, x+2, y+2);
+  ctx.fillStyle = "rgba("+deep[0]+","+deep[1]+","+deep[2]+",0.55)"; ctx.fillText(text, x, y);
+}
+const engravings = [];
+facetMeshes.forEach(mesh => {
+  const f = mesh.userData.facet;
+  const pts = facetPoints(f.n);
+  const c = new THREE.Vector3(); pts.forEach(p => c.add(p)); c.divideScalar(pts.length);
+  const nrm = new THREE.Vector3().subVectors(pts[1], pts[0]).cross(new THREE.Vector3().subVectors(pts[2], pts[0])).normalize();
+  if (nrm.dot(c) < 0) nrm.negate();
+  let up;
+  if (f.n === 0) { const fa = Math.PI/4; up = new THREE.Vector3(-Math.cos(fa), 0, Math.sin(fa)).normalize(); }   // table reads upright from facet 01's side
+  else up = new THREE.Vector3(0,1,0).addScaledVector(nrm, -nrm.y).normalize();
+  const right = new THREE.Vector3().crossVectors(up, nrm).normalize();
+  const cv = document.createElement("canvas"); cv.width = cv.height = 256;
+  const ctx = cv.getContext("2d");
+  const tex = new THREE.CanvasTexture(cv);
+  drawEngraving(ctx, pad(f.n), FACET_COLOURS[f.n]); tex.needsUpdate = true;
+  const size = f.n === 0 ? 0.9 : (f.n >= 9 && f.n <= 16 ? 0.74 : 0.62);
+  const mat = new THREE.MeshBasicMaterial({ map:tex, transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2 });
+  const lab = new THREE.Mesh(new THREE.PlaneGeometry(size, size), mat);
+  lab.position.copy(c).addScaledVector(nrm, 0.012);
+  lab.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(right, up, nrm));
+  diamond.add(lab);
+  mesh.userData.label = lab;
+  engravings.push({ ctx, tex, text: pad(f.n), hex: FACET_COLOURS[f.n] });
+});
+if (document.fonts && document.fonts.load) {
+  document.fonts.load('500 124px "JetBrains Mono"').then(() => { engravings.forEach(e => { drawEngraving(e.ctx, e.text, e.hex); e.tex.needsUpdate = true; }); }).catch(() => {});
+}
+
+diamond.rotation.x = 0.28;
+diamond.rotation.y = -Math.PI*3/4;   // opens on facet 01, with 02, 03 running to its right
+scene.add(diamond);
+
+let targetRotX = 0.28, targetRotY = -Math.PI*3/4;
+let autoSpin = !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+const IDLE_BEFORE_SPIN = 2600;
+let tierView = null;
+
+const ray = new THREE.Raycaster();
+const mouse = new THREE.Vector2();
+let hovered = null, selected = null;
+let lastInteract = 0, dragMoved = 0, wasPinch = false, lastPinch = 0;
+const pointers = new Map();
+
+function baseEmissive() { return 0.12; }
+function applyState(mesh) {
+  if (!mesh) return;
+  const f = mesh.userData.facet;
+  let em = baseEmissive();
+  const focus = hovered || selected;
+  if (tierView && f.tier !== tierView) em = 0.02;
+  if (mesh === selected) em = 0.40;
+  else if (mesh === hovered) em = 0.28;
+  else if (focus) em = 0.05;
+  mesh.material.emissiveIntensity = em;
+  if (mesh.userData.label) mesh.userData.label.material.opacity = (tierView && f.tier !== tierView) ? 0.25 : 1;
+}
+function refreshAll() { facetMeshes.forEach(applyState); }
+
+function raycastAt(cx, cy) {
+  const r = renderer.domElement.getBoundingClientRect();
+  mouse.x = ((cx-r.left)/r.width)*2-1;
+  mouse.y = -((cy-r.top)/r.height)*2+1;
+  ray.setFromCamera(mouse, camera);
+  const hits = ray.intersectObjects(facetMeshes, false);
+  return hits.length ? hits[0].object : null;
+}
+function setHover(mesh, cx, cy) {
+  if (hovered !== mesh) { hovered = mesh; refreshAll(); }
+  if (mesh) {
+    const f = mesh.userData.facet;
+    const r = wrap.getBoundingClientRect();
+    tip.textContent = pad(f.n) + " · " + f.name;
+    tip.style.borderColor = FACET_COLOURS[f.n];
+    tip.style.color = textTone(FACET_COLOURS[f.n], [0x0a,0x0b,0x0f]);
+    tip.style.left = clampNum(cx - r.left + 14, 8, r.width - 160) + "px";
+    tip.style.top = clampNum(cy - r.top + 14, 8, r.height - 40) + "px";
+    tip.style.opacity = 1;
+    wrap.style.cursor = "pointer";
+  } else {
+    tip.style.opacity = 0;
+    wrap.style.cursor = "grab";
+  }
+}
+
+function esc(s) { return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function ctxHtml(s) { return esc(s).replace(/\*([^*]+)\*/g,"<em>$1</em>"); }
+function renderPanel(f) {
+  const tier = TIERS[f.tier];
+  const fc = FACET_COLOURS[f.n];
+  const panel = document.getElementById("facet-panel");
+  panel.style.setProperty("--fc", fc);
+  panel.style.setProperty("--fc-text", textTone(fc));
+  tintVars(fc, panel);
+  document.getElementById("fp-eyebrow").innerHTML = '<span style="color:'+textTone(fc)+'">FACET '+pad(f.n)+' · '+tier.label+'</span>';
+  document.getElementById("fp-title").textContent = f.name;
+  document.getElementById("fp-sub").textContent = f.sub;
+  document.getElementById("fp-desc").textContent = f.desc;
+  const ctx = document.getElementById("fp-context");
+  if (f.context) { ctx.innerHTML = ctxHtml(f.context); ctx.style.display = "block"; } else { ctx.style.display = "none"; }
+  document.getElementById("fp-action").innerHTML =
+    '<span class="fp-btn primary" id="fp-open">'+(f.n===0?'READ THE PREAMBLE ↗':'READ THE FACET ↗')+'</span>'
+    + (f.n===0 ? '' : '<span class="fp-btn ghost" id="fp-jump">FIND IN LIST ↓</span>');
+  document.getElementById("fp-hint").textContent = "";
+  document.getElementById("fp-open").onclick = (e) => { e.stopPropagation(); openDrawer(f.n); };
+  const jb = document.getElementById("fp-jump"); if (jb) jb.onclick = (e) => { e.stopPropagation(); jumpToCard(f.n); };
+}
+function selectMesh(mesh) {
+  selected = mesh;
+  refreshAll();
+  if (mesh) renderPanel(mesh.userData.facet);
+}
+function handleTap(cx, cy) {
+  const mesh = raycastAt(cx, cy);
+  if (!mesh) return;
+  if (mesh === selected) jumpToCard(mesh.userData.facet.n);
+  else selectMesh(mesh);
+}
+function scrollWithNavOffset(el) {
+  const nav = document.querySelector(".tab-nav");
+  const navTop = nav ? (parseFloat(getComputedStyle(nav).top) || 0) : 0;
+  const navCover = nav ? navTop + nav.offsetHeight : 0;
+  let slide = 0;
+  try {
+    for (let e = el; e && e !== document.body; e = e.parentElement) {
+      const tr = getComputedStyle(e).transform;
+      if (tr && tr !== "none") slide += new DOMMatrix(tr).m42;
+    }
+  } catch (err) {}
+  const top = el.getBoundingClientRect().top - slide + window.pageYOffset - navCover - 12;
+  window.scrollTo({ top: Math.max(0, top), behavior:"smooth" });
+}
+function focusFacet(n) {
+  const mesh = meshByN[n];
+  if (mesh) { selectMesh(mesh); faceFacet(n); }
+  const card = document.querySelector('.facet-item[data-n="'+n+'"]');
+  if (!card) { scrollWithNavOffset(document.getElementById("s-diamond")); return; }
+  scrollWithNavOffset(card);
+  setActiveSurface(card);
+  card.classList.remove("flash");
+  void card.offsetWidth;
+  card.classList.add("flash");
+}
+function jumpToCard(n) { focusFacet(n); }
+window.jumpToSection = function(id) {
+  const el = document.getElementById(id);
+  if (el) scrollWithNavOffset(el);
+};
+
+const el = renderer.domElement;
+el.addEventListener("pointerdown", e => {
+  el.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, { x:e.clientX, y:e.clientY });
+  dragMoved = 0;
+  lastInteract = performance.now();
+  if (pointers.size === 2) {
+    wasPinch = true;
+    const p = [...pointers.values()];
+    lastPinch = Math.hypot(p[0].x-p[1].x, p[0].y-p[1].y);
+  }
+});
+el.addEventListener("pointermove", e => {
+  if (pointers.has(e.pointerId)) {
+    const p = pointers.get(e.pointerId);
+    const dx = e.clientX - p.x, dy = e.clientY - p.y;
+    p.x = e.clientX; p.y = e.clientY;
+    lastInteract = performance.now();
+    if (pointers.size === 1) {
+      targetRotY += dx*0.0055;
+      targetRotX = clampNum(targetRotX + dy*0.0035, -1.45, 1.45);
+      dragMoved += Math.abs(dx)+Math.abs(dy);
+    } else if (pointers.size === 2) {
+      const pts = [...pointers.values()];
+      const d = Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y);
+      camZ = clampNum(camZ - (d-lastPinch)*0.012, 5.4, 11.5);
+      lastPinch = d;
+    }
+  } else {
+    setHover(raycastAt(e.clientX, e.clientY), e.clientX, e.clientY);
+  }
+});
+function endPointer(e) {
+  if (!pointers.has(e.pointerId)) return;
+  pointers.delete(e.pointerId);
+  if (pointers.size === 0) {
+    if (!wasPinch && dragMoved < 7) handleTap(e.clientX, e.clientY);
+    wasPinch = false;
+  }
+  lastInteract = performance.now();
+}
+el.addEventListener("pointerup", endPointer);
+el.addEventListener("pointercancel", endPointer);
+el.addEventListener("pointerleave", () => { if (pointers.size===0) setHover(null,0,0); });
+wrap.addEventListener("wheel", e => {
+  e.preventDefault();
+  camZ = clampNum(camZ + e.deltaY*0.004, 5.4, 11.5);
+  lastInteract = performance.now();
+}, { passive:false });
+
+window.setView = function(view, btn) {
+  document.querySelectorAll('.ctrl-btn[data-view]').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  lastInteract = performance.now();
+  switch (view) {
+    case 'earn':     tierView='earn';     targetRotX=0.62; camZ=7.1; break;
+    case 'spend':    tierView='spend';    targetRotX=0.02; camZ=8.1; break;
+    case 'graduate': tierView='graduate'; targetRotX=-0.62; camZ=7.1; break;
+    default:          tierView=null;       targetRotX=0.28; camZ=7.9;
+  }
+  refreshAll();
+};
+function faceFacet(n) {
+  if (n === 0) { targetRotX = 1.05; lastInteract = performance.now(); return; }
+  const i = n<=8 ? n-1 : n<=16 ? (n-2)%8 : (n-11)%8;
+  const centre = (i/8)*Math.PI*2 + Math.PI/8 + Math.PI/8;
+  let want = -centre - Math.PI/2;
+  const turns = Math.round((targetRotY - want) / (Math.PI*2));
+  targetRotY = want + turns*Math.PI*2;
+  targetRotX = n<=8 ? 0.52 : n<=16 ? 0.06 : -0.52;
+  lastInteract = performance.now();
+}
+window.toggleSpin = function(btn) {
+  autoSpin = !autoSpin;
+  btn.classList.toggle('active', autoSpin);
+  if (autoSpin) lastInteract = performance.now() - IDLE_BEFORE_SPIN;
+};
+
+function fit() {
+  const w = wrap.clientWidth, h = wrap.clientHeight;
+  renderer.setSize(w, h);
+  camera.aspect = w/h;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener("resize", fit);
+fit();
+
+function animate(t) {
+  requestAnimationFrame(animate);
+  if (autoSpin && pointers.size===0 && performance.now()-lastInteract > IDLE_BEFORE_SPIN) targetRotY -= 0.0028;
+  diamond.rotation.x += (targetRotX - diamond.rotation.x)*0.09;
+  diamond.rotation.y += (targetRotY - diamond.rotation.y)*0.09;
+  diamond.position.y = Math.sin(t*0.0006)*0.05;
+  camera.position.z += (camZ - camera.position.z)*0.15;
+  const ot = t*0.0004;
+  orbitLight.position.set(Math.cos(ot)*5, Math.sin(ot*0.6)*3, Math.sin(ot)*5);
+  renderer.render(scene, camera);
+}
+requestAnimationFrame(animate);
+
+
+// ══ Drawer content (built from the diamond mine, v0_1) ═══════════
+const DRAWER = {"0": {"title": "The Table", "meta": "THE TABLE · THE PREAMBLE · FACET 00", "md": "## What this diamond is\n\nThe GVG Cut is the stone for life on the platform as a practitioner with a Good Vybes Guru. A Good Vybes Guru is the AI-Twin of a wellness practitioner's practice: built from their own work, and operated by Vybable under the GaiA harness. How the twin is made lives in its own stone, the AI-Twinning diamond. This stone starts where that one ends: the Guru is live, and the practitioner gets their week back.\n\n## The second seven jobs\n\nPractitioners trained to teach. Most of their week goes on seven other jobs nobody mentioned: marketer, content producer, accountant, customer-service team, social-media strategist, brand and algorithm-whisperer. Our landing-page draft says it plainly: \"A Good Vybes Guru is the instrument that takes the second seven off your plate — so the first one, the one you actually fell in love with, can breathe again.\"\n\n## Three bands\n\n**Grow** (the crown, 01–08) is visibility, discovery and income, the outward-facing half of the practice. **Tend** (the belt, 09–16) is operations, the back office and the practice's plumbing. **Belong** (the foundation, 17–24) is vocation, governance and community: why a practitioner stays. The twelve operational pains in the practitioner register sit mostly in Grow and Tend; the four vocational pains sit mostly in Belong. The Pain Map in Appendix A shows where each one is answered.\n\n## Melini\n\nMelini, our fictional yoga teacher in her thirties, carries every pain in the register at once, so a stone that answers her answers everyone. She appears in each facet's worked example. The change we are building for her runs in three arcs: from fragmented to whole, from tenant to owner, and from alone to among. The headline is simple: she gets to be a teacher again, not a CEO.\n\n## NB\n\nThis is a rough cut. Each facet's header line says how firm it is: drawn from ruled canon, a working draft from our notes, or open. Every open question, and every source we could read only in part, sits in the stone's Decisions & Rulings Register, kept off the stone."}, "1": {"title": "Discovery & Signal", "meta": "GROW · CROWN · FACET 01 · WORKING DRAFT", "md": "## The pain\n\nGetting found (pain 1). The hard cost is advertising spend that is hard to afford, and boosted posts with little attribution. The hidden cost is the hours spent making marketing instead of practising, and an algorithm that owes the practitioner nothing deciding whether they earn this month.\n\n## What we offer\n\nHosePipe is our idea for a filtered feed drawn from the Ahrefs Firehose. For a practitioner it would carry the trends, opportunities and live signals in their own vertical, tuned to their interests, so the signal arrives already sifted. Their Guru reads it with them and suggests what is worth acting on, checked against the hours they actually have.\n\n## Melini's week\n\nOn Monday morning Melini's Guru shows her three things from the yoga feed: a local studio dropping its Sunday class, a question her students keep asking online, and a festival looking for teachers. She picks one. She didn't open Instagram to find any of them.\n\n## Still open\n\n- HosePipe is an idea, not a build, and the terms of access to the Firehose are not settled.\n- How much of the signal the Guru acts on by itself, and how much waits for the practitioner's yes.\n\n## NB\n\nGetting found is the pain practitioners name first, and the one where the platform has to prove that it serves them and not an algorithm."}, "2": {"title": "Your Twin at Work", "meta": "GROW · CROWN · FACET 02 · DRAWN FROM CANON", "md": "## The pain\n\nInability to scale (pain 11). The practitioner earns only when they are in the room. Nothing compounds, nothing carries on while they rest, and illness, burnout or age will end the income.\n\n## What the Guru does\n\nA Good Vybes Guru is the AI-Twin of the practitioner's practice: their voice, knowledge and methodology, operated by Vybable under the GaiA harness and available to members on the Wylde platforms. It takes the jobs that never stop: the same five questions at midnight, the 2am message, the student who needs reminding of last week's sequence. The practitioner has authority over the Guru's voice, knowledge domain and persona.\n\n## What the practitioner keeps\n\n- **Their data, outright:** content, voice, name, likeness, Seed File and methodology.\n- **80% of Net Revenue.** Net Revenue is Gross Revenue less a fixed 10% for payment processing and an operational cost contribution, so on every 100 of Gross Revenue the practitioner receives 72.\n- **Their Guru,** on condition that it runs only on our platforms.\n\n## Melini's week\n\nAt 11pm a student in another time zone asks Melini's Guru how to ease into pigeon pose with a tight hip. The Guru answers in Melini's words, from Melini's own teaching. Melini is asleep.\n\n## Still open\n\n- Pilot evidence from real practitioners, published with timeframe, audience size and effort.\n\n## NB\n\nThe practitioner's data trains their own Guru and nothing else. GaiA is never trained on it."}, "3": {"title": "Content Engine", "meta": "GROW · CROWN · FACET 03 · WORKING DRAFT", "md": "## The pain\n\nContent and presence production (pain 7). The hard cost is a stack of subscriptions for design, video and websites, half of them barely used. The hidden cost is the unpaid second job of producing content, the comparison spiral against better-resourced peers, and a website that is now out of date.\n\n## What we offer\n\nThe Guru turns the practitioner's own teaching into posts, newsletters and short pieces, and repurposes what they have already made. Content the Guru publishes from the practitioner's methodology belongs to the practitioner. Under the Guru Skills rules, nothing goes public or outbound without the practitioner's yes.\n\n## A point of dignity\n\nOur landing-page draft names what the platforms did: they made teachers of presence into performers and content machines. The Guru holds the always-on version of the teaching, so the practitioner can stop performing.\n\n## Melini's week\n\nMelini records one ten-minute voice note after Thursday's class. By Friday her Guru has drafted a newsletter, three captions and a short reel script from it. She changes one line and says yes to two.\n\n## Still open\n\n- Which channels the content engine posts to at launch, and by which access route.\n- Whether premium marketing sits inside the subscription or as an optional service; the term sheet lists it as optional.\n\n## NB\n\nThe aim is less content work for the practitioner, never more content for its own sake."}, "4": {"title": "Search & SEO Presence", "meta": "GROW · CROWN · FACET 04 · DRAWN FROM CANON", "md": "## The pain\n\nGetting found (pain 1) and platform dependency (pain 12). A practitioner who exists only on one platform owns very little of how people find them.\n\n## What we offer\n\n- **Local Presence.** The first Core Guru Skill, adapted from a local-SEO playbook: Google Business Profile visibility for practitioners who teach from a venue. It uses official Google access only.\n- **The Knowledge Sheet** (working name). The second Core Skill turns what the practitioner said in their ProtoTwin interview into structured, citable information that AI assistants can find and quote.\n\n## Melini's week\n\nSomeone two streets from Melini's studio asks their phone for a gentle yoga class nearby. Melini's listing comes up with this week's times, because her Guru updated them on Monday.\n\n## Still open\n\n- A full competitor teardown waits until the Google v. SerpApi case settles and a provider with clear terms exists.\n- Community-authored skills open only once the Proof-of-Love audit exists; Core skills only at launch.\n\n## NB\n\nOwned discoverability is the first step from tenant to owner."}, "5": {"title": "Booking & Scheduling", "meta": "GROW · CROWN · FACET 05 · WORKING DRAFT", "md": "## The pain\n\nBooking and scheduling (pain 2). The hard cost is a scheduling subscription, when there is one at all. The hidden cost is double-bookings, no-shows that cannot be enforced against, time-zone tangles for online clients, endless back-and-forth across message threads, and the constant low-grade dread of having dropped something.\n\n## What we offer\n\nThe diary is one of the three back-office jobs our founding-member offer names, with social media and Google visibility. The Guru answers booking questions at any hour, offers the practitioner's real availability, and confirms or reschedules without the practitioner in the thread.\n\n## Melini's week\n\nA student messages at 10pm asking to move Saturday's private session. The Guru offers the two slots Melini set aside, the student takes Sunday, and in the morning Melini sees one line: moved, confirmed.\n\n## Still open\n\n- Which calendar and booking tools the Guru connects with at launch.\n- Whether no-show deposits are offered, and on whose terms.\n\n## NB\n\nThe dread of having dropped something is the cost this facet exists to remove."}, "6": {"title": "GVRP Wallet & Revenue", "meta": "GROW · CROWN · FACET 06 · DRAWN FROM CANON · TERM SHEET v0.6", "md": "## The pain\n\nGetting paid (pain 3) and pricing and money confidence (pain 8). Chasing late payers, fees and unpredictable income on one side; on the other, chronic undercharging, possibly the largest cost in the whole register, because it never appears as an expense.\n\n## The deal\n\n- **Revenue share.** 80% of Net Revenue to the practitioner and 20% to Vybable. Net Revenue is Gross Revenue less a fixed 10% for payment processing and an operational cost contribution. Neither the 10% nor the 20% can rise during the Term.\n- **Payment.** Monthly, within 15 days of month-end, with a revenue dashboard and a right to an independent audit.\n- **Excluded revenue.** What the practitioner earns outside the platforms, offline or through unrelated channels, is not shared.\n- **Subscription.** A monthly subscription that starts at go-live, not at signature. The working estimate is about $75 a month.\n- **The no-lose pledge** (proposed, awaiting the founder's ruling). From the seventh month, in any month the practitioner's share does not cover the subscription, Vybable credits the shortfall against the next month's subscription, while the practitioner keeps up their promotion commitment. It is always a credit, never cash.\n- **Good Vybes.** The rewards programme is a discretionary engagement programme, not a guaranteed financial payment.\n\n## Melini's month\n\nMelini's Guru takes 500 in Gross Revenue in March. 50 goes on processing and the operational contribution, and of the 450 left Melini receives 360. Her dashboard shows every line.\n\n## Still open\n\n- The subscription amount, and whether it is fixed for the Term (Rob).\n- The minimum promotion commitment, which the pledge depends on (Julio and Rob).\n- The pledge itself (DeBrus).\n- The 21 September framework promised day-one payments and no held funds; the term sheet pays monthly. The register asks which holds.\n\n## NB\n\nA platform on the practitioner's side helps them see when they have been undercharging. An extractive one would keep their prices low."}, "7": {"title": "Cross-Border Commerce", "meta": "GROW · CROWN · FACET 07 · WORKING DRAFT", "md": "## The pain\n\nInternational billing, a facet of getting paid and tax (pains 3 and 4). A practitioner may have students in several countries and little idea of their obligations in any of them: VAT thresholds, digital-services taxes, currency losses and invoicing rules that differ by jurisdiction.\n\n## What we offer\n\nPayments for Guru services run through platform payment systems, and the fixed 10% deduction covers payment processing. Where tax obligations arise, the platform shows the practitioner what it can see and refers them to jurisdiction-specific advice.\n\n## The boundary\n\nRefer, don't advise. General guidance has limits here, and a practitioner may genuinely owe tax in several countries. No software should tell them they don't.\n\n## Melini's month\n\nMelini's members now include students in Ireland, Canada and Singapore. Her dashboard groups her Guru's earnings by country and points her to a qualified adviser. It doesn't tell her what she owes.\n\n## Still open\n\n- Our payments partner and its tax tooling; the August payments brief found tax tooling missing.\n- What the dashboard shows by country, and from when.\n\n## NB\n\nThe honest answer here is a referral, not a reassurance."}, "8": {"title": "Directory & Client Matching", "meta": "GROW · CROWN · FACET 08 · DRAWN FROM CANON", "md": "## The pain\n\nGetting found (pain 1) and client relationships (pain 6): cold outreach, and first-timers who never convert because no one followed up.\n\n## The Directory\n\n- **Four filters.** Wellness vertical (one of ten), city (50 at launch), neighbourhood, and an optional practitioner preference.\n- **Five sorts.** Alphabetical, proximity, popularity, GVRP-earning and randomised.\n- **Privacy.** Location is never required. \"We never ask where you are. You tell us where you'd like to look.\"\n- **A daily allowance.** Text and voice time with a Guru is capped at about an hour each a day, which bounds the intensity of the relationship and protects real practitioners from being swamped.\n- **Credentials** show on a listing as a badge, never as a filter.\n\n## Melini's week\n\nA student who has just moved to Melini's neighbourhood filters for yoga, picks her city and district, and finds Melini's Guru with this week's open class. Melini sent no cold message.\n\n## Still open\n\n- The default sort.\n- Whether a practitioner's neighbourhood allotment shows on their listing; an exclusivity idea from April that was never ruled.\n- Real practitioners in place of the seed personas before launch.\n\n## NB\n\nThe Directory is where members sample a Guru before they subscribe."}, "9": {"title": "Admin Automation", "meta": "TEND · BELT · FACET 09 · WORKING DRAFT", "md": "## The pain\n\nAdministrative load and tool sprawl (pain 9). Overlapping subscriptions, and the integration burden: none of the tools talk to each other, so the practitioner becomes the human bridge, moving data between them by hand, and is never fully present for the practice itself.\n\n## The frame\n\nYou trained to teach. Somewhere along the way you also became a marketer, a content producer, an accountant, a customer-service team, a social-media strategist, a brand and an algorithm-whisperer. The Guru is the instrument that takes the second seven off the plate.\n\n## What we offer\n\nThe founding-member offer names three jobs to start with: social media, the diary and Google visibility (facets 03, 05 and 04). Each further job arrives as a Guru Skill on a Skill Card, written by Maloka at launch.\n\n## Melini's week\n\nMelini used to lose Sunday night to Monday's admin. This Sunday she reads one summary from her Guru: what it did, and what is waiting for her yes.\n\n## Still open\n\n- Which jobs come after the first three, and in what order.\n\n## NB\n\nFrom fragmented to whole: the practitioner stops being the integration layer."}, "10": {"title": "Practice Dashboard", "meta": "TEND · BELT · FACET 10 · WORKING DRAFT", "md": "## The pain\n\nAdministrative load (pain 9) and client relationships (pain 6): eight tabs and no single view, while regulars drift away unnoticed and every session starts cold.\n\n## What we offer\n\nOne dashboard for the practice, split as this stone was first drawn: Grow on one side (discovery, content, earnings) and Tend on the other (the diary, members, the books). It carries the revenue reporting the term sheet promises, and the anonymised insights the practitioner receives about how their Guru is used.\n\n## The drift moment\n\nA regular of eight months quietly stops booking, and the dashboard notices before they have gone. When we first walked Melini through the idea in August, her line was: \"Nobody has ever helped me see a client leaving before she'd left.\"\n\n## Melini's week\n\nMelini opens one screen on Monday: four bookings, last month's earnings, two drafts waiting for her yes, and a note that a long-standing student hasn't booked for three weeks.\n\n## Still open\n\n- The dashboard's design. An earlier version carried the Grow and Tend split as its two halves, and it predates the current terms.\n\n## NB\n\nThe practitioner sees anonymised insights about their Guru, never members' transcripts."}, "11": {"title": "Data & Privacy Vault", "meta": "TEND · BELT · FACET 11 · DRAWN FROM CANON · TERM SHEET v0.6", "md": "## The pain\n\nPlatform dependency (pain 12): owning very little, not the audience, not the client list, not the content. Student-data and privacy obligations add a legal weight on top; the register folds them into safeguarding (pain 13).\n\n## The terms\n\n- **Ownership.** Practitioner Data is the practitioner's outright: posts, images, video, voice, writing, interview answers, the Seed File, methodology, name and likeness.\n- **Use.** It trains their own Guru only. It never trains GaiA, or any other model, Guru or product.\n- **Conversations.** Members keep their own conversations. The practitioner receives aggregate, anonymised insights, never transcripts.\n- **Deletion.** Free, at any time. Payment is never made a condition of deletion.\n- **Before signature.** The ProtoTwin built during onboarding deletes itself 30 days after creation unless the agreement is signed.\n- **On exit.** The practitioner receives a copy of their data and, on request, its deletion. The Guru Weights are deleted, and Vybable confirms it in writing.\n\n## Melini's week\n\nMelini asks what went into her Guru. She gets a plain account of everything she gave it, and the terms say it is hers to take when she leaves.\n\n## Still open\n\n- How a deletion request during the Term interacts with the Term commitments, for counsel.\n\n## NB\n\nFrom tenant to owner: the data is the practitioner's; the brand, the harness and the weights are Vybable's."}, "12": {"title": "Insurance & Compliance", "meta": "TEND · BELT · FACET 12 · DRAWN FROM CANON · TERM SHEET v0.6", "md": "## The pain\n\nInsurance (pain 5): cover bought in a panic and rarely shopped around, uncertainty over whether it matches what is practised, lapsed policies, and a chilling effect on what the practitioner is willing to offer.\n\n## What we offer\n\n- **Indemnity.** Vybable indemnifies the practitioner against claims arising from the Guru's mistakes, and maintains insurance covering that liability.\n- **Standards.** The practitioner keeps up professional standards in their field, keeps their credentials accurate, and tells Vybable promptly of any sanction, loss of licence or legal claim.\n\n## Melini's week\n\nMelini wonders whether her own policy covers what her Guru says at midnight. It doesn't need to: that liability is Vybable's.\n\n## Still open\n\n- Broker quotes for Guru liability cover (Maloka).\n- Whether we help practitioners review their own cover, and through whom.\n\n## NB\n\nInsurance is the once-a-year cover. Safeguarding, facet 17, is the continuous practice of care."}, "13": {"title": "Retreat & Event Logistics", "meta": "TEND · BELT · FACET 13 · OPEN", "md": "## The pain\n\nRetreat and event logistics (pain 16): venue deposits at risk, travel and event insurance, and an event that may not fill; event production at the scale of one person. The pain is rarely \"I can't book sessions\". It is \"I know a retreat would transform my business, but the logistics terrify me.\"\n\n## Where we stand\n\nOpen. The register marks this as a later-stage concern, once a practice is established, and our earlier work kept it out of day-one focus. No service is designed yet.\n\n## Melini's year\n\nIn her second year Melini wants to run a weekend retreat. This facet is where that help will live.\n\n## Still open\n\n- What the Guru takes on: interest lists, bookings, participant information, dietary needs.\n- Whether venues and event insurance come through partners.\n\n## NB\n\nThe apex offering keeps a place on the stone before it has a design."}, "14": {"title": "CE & Credential Tracking", "meta": "TEND · BELT · FACET 14 · WORKING DRAFT", "md": "## The pain\n\nCredential creep and the continuing-education treadmill (pain 15). Every specialism costs money and time, the hours requirement is relentless, and the feeling of being one certificate behind never quite goes away.\n\n## What we offer\n\nThe Guru keeps the practitioner's credentials and continuing-education hours on record and flags renewals before they lapse. Our earlier work routes further learning to the BRaiNERY, our learning space. In the Directory, credentials show as a badge, never as a filter.\n\n## Melini's week\n\nMelini's Guru reminds her that her first-aid certificate runs out in six weeks.\n\n## Still open\n\n- What the BRaiNERY offers practitioners, and on what terms.\n- Whether standing in the Dan system (facet 19) ever counts towards outside continuing-education requirements.\n\n## NB\n\nThe treadmill is structural. We can lighten it; we can't stop it."}, "15": {"title": "Succession Planning", "meta": "TEND · BELT · FACET 15 · DRAWN FROM CANON", "md": "## The pain\n\nInability to scale (pain 11): illness, burnout or age will end the income. Our landing-page work found mortality the most under-served territory of all, because the practice dies with the practitioner.\n\n## What the terms say\n\n- **Revenue to the estate.** The practitioner's rights to revenue share pass to their estate.\n- **Compassionate exit.** On the practitioner's death or serious incapacity, they or their estate may end the agreement early, with no restriction and no remaining subscription.\n- **The gift that keeps giving** (ruled for the landing page, 17 November 2026). The practitioner may transfer or bequeath their holding and revenue rights, under amended terms in the agreement.\n\n## Melini's years\n\nMelini's knees won't carry a full timetable for ever. Her Guru keeps her teaching available after the classes stop, and she decides who inherits her revenue rights.\n\n## Still open\n\n- The amended terms for transfer and bequest are not yet in the v0.6 term sheet.\n\n## NB\n\nThe first practice with a future beyond the practitioner's body."}, "16": {"title": "Financial Reporting", "meta": "TEND · BELT · FACET 16 · WORKING DRAFT", "md": "## The pain\n\nTax and compliance (pain 4): the year-end dread, hours rebuilding a year of income from scattered records, fear of getting it wrong with the tax authority, and never knowing the true margin of the business.\n\n## What we offer\n\nGuru revenue flows through platform payment systems, so every transaction carries its own record. The monthly revenue report, the dashboard and the right to audit (facet 06) become the practitioner's year-end pack for the Guru side of the practice.\n\n## Melini's year\n\nIn January Melini sends her accountant one export for her Guru's year, instead of losing three days to a shoebox.\n\n## Still open\n\n- Whether the books extend to the practitioner's own off-platform income, which the agreement does not share.\n- The payments partner's reconciliation and tax tooling.\n\n## NB\n\nNot knowing the true margin is a cost in itself. This facet makes the margin visible."}, "17": {"title": "Safeguarding & Duty of Care", "meta": "BELONG · FOUNDATION · FACET 17 · WORKING DRAFT", "md": "## The pain\n\nSafeguarding and duty of care (pain 13): verbal screening before each class, hypermobile and trauma-affected students through a two-dimensional screen, and responsibility for someone practising beside a coffee table that cannot be seen. Most solo practitioners improvise, because no one taught them a protocol for safe digital delivery.\n\n## What we offer\n\n- **The harness.** Every Guru runs inside the GaiA harness, under the LOVEval protocol's Eight Laws of AI, with Proof-of-Love auditing.\n- **Indemnity.** Vybable carries liability for the Guru's mistakes (facet 12).\n- **Support for the practitioner's own care.** Health questionnaires, consent records and a safe-delivery practice the practitioner can trust.\n\n## Melini's week\n\nBefore a new student's first online class, Melini's Guru has already collected the health questionnaire and noted an old shoulder injury. Melini starts the class knowing.\n\n## Still open\n\n- Which safeguarding tools ship at launch.\n- How the Guru escalates when a member raises something serious.\n\n## NB\n\nOur mission is to set the highest safety benchmark for practitioners and members alike. It is the same harness that protects the teens of the Treehouse."}, "18": {"title": "Doxa Governance", "meta": "BELONG · FOUNDATION · FACET 18 · WORKING DRAFT", "md": "## The pain\n\nPlatform dependency (pain 12): practitioners live at the mercy of rules that change at an operator's convenience.\n\n## What we offer\n\n- **A readable constitution.** Every Guru is governed under GaiA's constitutional framework, the Doxa.\n- **Split authority.** The practitioner has authority over the Guru's voice, knowledge domain and persona; Vybable over the platforms, the harness, technical development and the roadmap. Major decisions affecting a practitioner's Guru need both parties' consent.\n- **Disputes.** Good-faith discussion first, then mediation.\n\n## Still open\n\n- The governance promises in our landing-page draft (an Ecosystem Council, a safety veto and an amendment log) are held until DeBrus confirms them.\n\n## Melini's week\n\nMelini reads the rules her Guru runs under in one evening. She knows which decisions are hers alone, and which need both signatures.\n\n## NB\n\nEvery partner asks what stops us becoming what we criticise. The Doxa is our answer in writing."}, "19": {"title": "The Dan System", "meta": "BELONG · FOUNDATION · FACET 19 · DRAWN FROM CANON", "md": "## The pain\n\nCredential creep (pain 15) and isolation (pain 10): a market that rewards stacked certificates, and no benchmark for a practitioner working alone.\n\n## The first three dans\n\n| Dan | Name | Turn | Shift |\n|---|---|---|---|\n| 1st | Shodan · Founding Guru | The Living Turn | Verified → Serving |\n| 2nd | Nidan · Practising Guru | The Deepening Turn | Serving → Rooting |\n| 3rd | Sandan · Stewarding Guru | The Standing Turn | Rooting → Recognised |\n\nThe five higher dans are defined, and held back until the first cohort reaches the third. We don't publish mastery levels we haven't yet seen earned.\n\n## How standing is earned\n\nTwo signals: community voice, the endorsement of members, and a peer panel of higher-ranked practitioners, weighted differently at each stage.\n\n## Melini's years\n\nMelini goes live as a Founding Guru. Two years on, her members and a peer panel recognise her as a Stewarding Guru.\n\n## Still open\n\n- The cold start: who sits on the first peer panels before anyone holds a higher dan.\n\n## NB\n\nStanding is earned in the practice, and nobody can buy it."}, "20": {"title": "Campfire Circles", "meta": "BELONG · FOUNDATION · FACET 20 · WORKING DRAFT", "md": "## The pain\n\nIsolation (pain 10): no peers, no benchmark, no one to ask \"is this normal, am I charging right\", and none of the support a guild, studio or agency once gave.\n\n## What we offer\n\nCampfire Circles are the platform's collaborative space: small circles that meet and make things together, with Fangz Shui guiding and Good Vybes Gurus in support. For practitioners they are peer rooms, where people doing the same work compare notes, test their prices and build things together.\n\n## Melini's week\n\nOn Wednesday evening Melini sits at a fire with seven other teachers. Two of them raised their prices last spring, and they tell her how it went.\n\n## Still open\n\n- Whether practitioners have circles of their own, apart from the member circles their Gurus join as guests.\n\n## NB\n\nA Guru is not company. If a practitioner needs a peer, a mentor or a friend, that is a signal to find a human, and the fire is a good place to look."}, "21": {"title": "Mentorship & Stewarding", "meta": "BELONG · FOUNDATION · FACET 21 · WORKING DRAFT", "md": "## The pain\n\nIsolation (pain 10) and the courage gap (facet 22): learning alone, with no one further along to ask.\n\n## Two kinds of mentoring\n\n- **Practitioner to practitioner.** At the third dan, Stewarding Gurus begin to guide newer practitioners. How far that goes is defined with the first cohort (facet 19).\n- **Guru to member.** The Guru Grasshopper Guidance Programme (an idea, December 2026): Gurus guide members to develop their own products, services and skills. The ladder runs member → Grasshopper → Guru, and a Grasshopper graduates by \"taking the pebble\".\n\n## Melini's years\n\nIn her third year Melini guides two newly live teachers through their first months, and her Guru runs a Grasshopper series for members building their own breathwork practice.\n\n## Still open\n\n- How mentoring is recognised: in the dans, in revenue, or both.\n- The Grasshopper programme is an idea, not yet ruled.\n\n## NB\n\nA practice that teaches teachers lasts longer than one that only teaches students."}, "22": {"title": "The Courage Gap", "meta": "BELONG · FOUNDATION · FACET 22 · OPEN", "md": "## The pain\n\nThe courage gap, the register's candidate pain. Knowing the right number does not supply the courage to change it. The barrier is emotional and relational, not informational.\n\n## Where we stand\n\nPutting it on the stone treats the courage gap as a pain in its own right, and not as a facet of pricing confidence (pain 8). That choice is logged in the register for a ruling. Our earlier thinking pointed to peer community as the answer: other practitioners who have made the same move (facet 20).\n\n## Melini's week\n\n\"What if I lose the regulars I love?\" Melini asks her circle, not her Guru, and hears from two teachers who raised their prices and kept their regulars.\n\n## Still open\n\n- Whether the courage gap stands alone or folds into pain 8.\n\n## NB\n\nThe platform can show a practitioner the number. Only people can help them dare."}, "23": {"title": "The Practitioner's Covenant", "meta": "BELONG · FOUNDATION · FACET 23 · WORKING DRAFT", "md": "## Where it comes from\n\nThe Practitioner's Covenant was first drafted in March 2026 as the capstone principle of our constitution, the one that faces the practitioner instead of the member: \"Your Method Is Yours. Your Voice Is Yours. Your Exit Is Yours.\"\n\n## What it holds today\n\nFrom the term sheet v0.6:\n\n- The practitioner owns their data outright, and it trains their own Guru only (facet 11).\n- The 10% deduction and the 20% share are locked for the Term.\n- Vybable insures and indemnifies the practitioner against the Guru's mistakes (facet 12).\n- The practitioner may leave at once, with no remaining subscription, if Vybable fails to pay, raises the deduction or the share, lets the Guru go dark for more than 30 days, becomes insolvent, or changes material terms without consent.\n- Exclusivity covers only other AI personas of the practitioner, never their practice, and ends with the Term.\n\n## What the practitioner commits to\n\nA minimum term of three years, then annual renewals; either party may decline a renewal on three months' notice. No exit on a whim during the Term. Exclusivity for AI personas, a promotion commitment, and professional standards.\n\n## Still open\n\n- The Covenant's own text, written into the Doxa.\n- Counsel's review of conditional ownership, deletion during the Term, restraint of trade and governing law.\n\n## Melini's signature\n\nBefore she signs, Melini reads one page: what is hers, what we guarantee, and the five reasons she could leave at once.\n\n## NB\n\nThe March draft promised that if a practitioner leaves, their data leaves with them. The term sheet keeps that promise: on exit the practitioner takes their data, and the Guru is retired."}, "24": {"title": "Legacy & Vocation Renewal", "meta": "BELONG · FOUNDATION · FACET 24 · WORKING DRAFT", "md": "## The arc\n\nThe change runs in three arcs. From fragmented to whole: the admin stops breaking up the practitioner's attention (the Tend band). From tenant to owner: they end up owning their client list, their content, their records and their pricing decisions (the Grow band and the Covenant). From alone to among: they end up among practitioners who do what they do (the Belong band).\n\n## The headline\n\nThe real transformation is that the practitioner gets to be a teacher again. \"Become the CEO of your practice\" is the Silicon Valley story, and it quietly insults them.\n\n## The digital translation gap\n\nThe digital translation gap (pain 14) is the one we cannot fully close: the honest question of whether an embodied practice is diminished by the screen. We narrow it and claim no more. The operational weight lifts; the vocational weight is carried with the practitioner, not by them alone. A Guru that takes the midnight questions leaves them more time in the room.\n\n## Melini's year\n\nA year after her Guru goes live, Melini's Sundays are hers again, and Monday starts with a class, not an inbox.\n\n## Still open\n\n- Pilot evidence that the arc holds for real practitioners.\n\n## NB\n\nThe stone ends where the practice began: with the teaching."}, "A": {"title": "The Pain Map (a reference, not a facet)", "meta": "APPENDIX A · WHICH FACET ANSWERS EACH PAIN", "md": "## Operational pains (running the practice)\n\n| # | Pain | Answered in |\n|---|---|---|\n| 1 | Getting found | 01 · 04 · 08 |\n| 2 | Booking and scheduling | 05 |\n| 3 | Getting paid | 06 · 07 |\n| 4 | Tax and compliance | 07 · 16 |\n| 5 | Insurance | 12 |\n| 6 | Client relationships and retention | 08 · 10 |\n| 7 | Content and presence production | 03 |\n| 8 | Pricing and money confidence | 06 · 22 |\n| 9 | Administrative load and tool sprawl | 09 · 10 |\n| 10 | Isolation | 19 · 20 · 21 |\n| 11 | Inability to scale | 02 · 15 |\n| 12 | Platform dependency | 04 · 11 · 18 · 23 |\n\n## Vocational pains (the practice itself)\n\n| # | Pain | Answered in |\n|---|---|---|\n| 13 | Safeguarding and duty of care | 17 |\n| 14 | The digital translation gap | 24 (narrowed, not closed) |\n| 15 | Credential creep and the continuing-education treadmill | 14 · 19 |\n| 16 | Retreat and event logistics | 13 (open) |\n\n## Facets and the candidate\n\n| Item | Lives in | Answered in |\n|---|---|---|\n| International billing | Pains 3 and 4 | 07 |\n| Cultural navigation | Pain 8 | Not yet on the stone |\n| The courage gap | Candidate pain | 22 |\n\n## NB\n\nCultural navigation has no home on the stone yet. The register asks for help, not presumption: tools to teach with lineage acknowledged, and humility about the rest."}, "W": {"title": "Watch List", "meta": "APPENDIX · TRIPWIRES THAT WOULD CHANGE THE STONE", "md": "## Watch List\n\n| Tripwire | What it would change | Watcher |\n|---|---|---|\n| The founder rules on the no-lose pledge | Facets 06 and 23 | Skunkworks |\n| The subscription amount is set, and fixed or variable for the Term | Facets 06 and 23 | Rob |\n| The minimum promotion commitment is defined | Facets 06 and 23 | Julio and Rob |\n| Counsel reviews conditional ownership, deletion during the Term, restraint of trade and governing law | Facets 11, 15 and 23 | Skunkworks, briefing counsel |\n| Broker quotes for Guru liability cover arrive | Facets 12 and 17 | Rob |\n| The offerings stone is cut, to stand beside this one (ruled 9 December 2026) | Links from the Grow and Tend bands to it | Skunkworks |\n| The pain register is reconciled with the July additions and with primary practitioner research | Every facet, and Appendix A | Skunkworks |\n| Pilot results arrive from real practitioners | Facets 02, 03, 06 and 24 | Skunkworks |\n| HosePipe moves from idea to build | Facet 01 | Skunkworks |\n| The first cohort reaches the third dan | Facets 19 and 21 | Skunkworks |\n| The Covenant's text is written into the Doxa | Facets 18 and 23 | Skunkworks |\n| The Directory's default sort and launch population are settled | Facet 08 | Skunkworks |\n| Community-authored Guru Skills open, once the Proof-of-Love audit exists | Facets 03, 04 and 09 | Skunkworks |\n| The amended terms for transfer and bequest are written into the agreement | Facet 15 | Skunkworks |"}};
+
+function mdInline(t){
+  t = t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  t = t.replace(/`([^`]+)`/g,"<code>$1</code>");
+  t = t.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  t = t.replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>");
+  t = t.replace(/\*([^*]+)\*/g,"<em>$1</em>");
+  return t;
+}
+function mdToHtml(md){
+  const lines = md.split("\n");
+  let out = [], card = null, list = null, listType = null, para = [], notice = [], table = [];
+  const flushPara = () => { if (para.length){ (card||out).push("<p>"+mdInline(para.join(" "))+"</p>"); para=[]; } };
+  const flushList = () => { if (list){ (card||out).push("<"+listType+">"+list.map(l=>"<li>"+mdInline(l)+"</li>").join("")+"</"+listType+">"); list=null; listType=null; } };
+  const flushNotice = () => { if (notice.length){ out.push('<div class="md-notice">'+mdInline(notice.join(" "))+'</div>'); notice=[]; } };
+  const flushTable = () => {
+    if (!table.length) return;
+    const rows = table.filter(r => !/^\|\s*-/.test(r)).map(r => r.replace(/^\||\|$/g,"").split("|").map(c=>c.trim()));
+    let html = "<table><thead><tr>"+rows[0].map(c=>"<th>"+mdInline(c)+"</th>").join("")+"</tr></thead><tbody>";
+    rows.slice(1).forEach(r => { html += "<tr>"+r.map(c=>"<td>"+mdInline(c)+"</td>").join("")+"</tr>"; });
+    html += "</tbody></table>";
+    (card||out).push(html); table=[];
+  };
+  const closeCard = () => { flushPara(); flushList(); flushTable(); if (card){ out.push('<div class="md-card">'+card.join("")+'</div>'); card=null; } };
+  for (let raw of lines){
+    const ln = raw.replace(/\s+$/,"");
+    if (/^## /.test(ln)) { closeCard(); flushNotice(); card=["<h2>"+mdInline(ln.slice(3))+"</h2>"]; continue; }
+    if (/^> ?/.test(ln)) { flushPara(); flushList(); notice.push(ln.replace(/^> ?/,"")); continue; }
+    if (/^---+$/.test(ln)) { flushPara(); flushList(); continue; }
+    if (/^\|/.test(ln)) { flushPara(); flushList(); table.push(ln); continue; }
+    if (/^- /.test(ln)) { flushPara(); flushTable(); if (listType!=="ul"){ flushList(); list=[]; listType="ul"; } list.push(ln.slice(2)); continue; }
+    if (/^\d+\. /.test(ln)) { flushPara(); flushTable(); if (listType!=="ol"){ flushList(); list=[]; listType="ol"; } list.push(ln.replace(/^\d+\. /,"")); continue; }
+    if (ln.trim()==="") { flushPara(); flushList(); flushTable(); flushNotice(); continue; }
+    if (/^  /.test(ln) && list) { list[list.length-1] += " "+ln.trim(); continue; }
+    para.push(ln);
+  }
+  closeCard(); flushNotice();
+  return out.join("");
+}
+
+const SPECIAL = {
+  A: { colour:"#4ac8e8", eyebrow:"APPENDIX A · THE PAIN MAP" },
+  W: { colour:"#e86a5c", eyebrow:"APPENDIX · WATCH LIST" }
+};
+window.openDrawer = function(key){
+  const d = DRAWER[String(key)];
+  if (!d) return;
+  const isFacet = /^\d+$/.test(String(key));
+  const sp = SPECIAL[String(key)];
+  const fc = isFacet ? FACET_COLOURS[parseInt(key,10)] : (sp ? sp.colour : "#8a6ae8");
+  const dr = document.getElementById("drawer");
+  dr.style.setProperty("--fc", fc);
+  dr.style.setProperty("--fc-text", textTone(fc, [0x0a,0x0b,0x0f]));
+  tintVars(fc, dr);
+  const fk = isFacet ? FACETS.find(x => x.n===parseInt(key,10)) : null;
+  const eyebrow = isFacet ? ("FACET "+pad(parseInt(key,10))+" · "+TIERS[fk.tier].label) : (sp ? sp.eyebrow : "APPENDIX");
+  document.getElementById("dr-eyebrow").textContent = eyebrow;
+  document.getElementById("dr-title").textContent = d.title;
+  document.getElementById("dr-meta").textContent = d.meta;
+  document.getElementById("dr-body").innerHTML = mdToHtml(d.md);
+  document.getElementById("dr-body").scrollTop = 0;
+  dr.classList.add("open"); dr.setAttribute("aria-hidden","false");
+  document.getElementById("drawer-backdrop").classList.add("open");
+  document.body.style.overflow = "hidden";
+};
+window.closeDrawer = function(){
+  const dr = document.getElementById("drawer");
+  dr.classList.remove("open"); dr.setAttribute("aria-hidden","true");
+  document.getElementById("drawer-backdrop").classList.remove("open");
+  document.body.style.overflow = "";
+};
+document.addEventListener("keydown", e => { if (e.key==="Escape") closeDrawer(); });
+
+// ══ Ledger render ════════════════════════════════════════════════
+function renderTier(tierKey, gridId) {
+  const grid = document.getElementById(gridId);
+  grid.innerHTML = FACETS.filter(f => f.tier===tierKey && f.n>0).map(f =>
+    '<div class="facet-item t-'+tierKey+'" data-n="'+f.n+'" style="--fc:'+FACET_COLOURS[f.n]+'">'+
+      '<div class="facet-num '+(tierKey==='earn'?'green':tierKey==='spend'?'warm':'violet')+'">'+pad(f.n)+'</div>'+
+      '<div class="facet-body">'+
+        '<div class="facet-top"><span class="facet-name">'+esc(f.name)+'</span></div>'+
+        '<div class="facet-sub">'+esc(f.sub)+'</div>'+
+        '<div class="facet-desc">'+esc(f.desc)+'</div>'+
+        (f.context ? '<div class="facet-context">'+ctxHtml(f.context)+'</div>' : '')+
+        '<span class="read-more" data-open="'+f.n+'">Read the facet ↗</span>'+
+      '</div>'+
+    '</div>'
+  ).join("");
+  grid.querySelectorAll(".read-more").forEach(rm => {
+    rm.addEventListener("click", e => { e.stopPropagation(); openDrawer(rm.getAttribute("data-open")); });
+  });
+  grid.querySelectorAll(".facet-item").forEach(item => {
+    item.addEventListener("click", () => {
+      const n = parseInt(item.getAttribute("data-n"),10);
+      const mesh = meshByN[n];
+      if (mesh) selectMesh(mesh);
+      faceFacet(n);
+      setActiveSurface(item);
+      scrollWithNavOffset(document.getElementById("s-diamond"));
+    });
+  });
+}
+const LEDGER_FACETS = FACETS.filter(f => f.n > 0);
+renderTier("earn", "grid-earn");
+renderTier("spend", "grid-spend");
+renderTier("graduate", "grid-graduate");
+paintCardTints();
+
+// ══ Scroll reveal + nav spy ══════════════════════════════════════
+(function () {
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const sections = Array.from(document.querySelectorAll(".guide-section"));
+  const cards = Array.from(document.querySelectorAll(".facet-item"));
+  if (reduced) { sections.forEach(s=>s.classList.add("revealed")); cards.forEach(c=>c.classList.add("dealt")); return; }
+  const TRIGGER = 0.86;
+  let ticking = false;
+  function inView(elm) { const r=elm.getBoundingClientRect(); const vh=window.innerHeight||document.documentElement.clientHeight; return r.top<vh*TRIGGER && r.bottom>0; }
+  function sweep() {
+    ticking = false;
+    sections.forEach(sec => {
+      if (sec.classList.contains("revealed") || !inView(sec)) return;
+      sec.classList.add("revealed");
+      const own = Array.from(sec.querySelectorAll(".facet-item"));
+      own.forEach((c,i) => setTimeout(()=>c.classList.add("dealt"), 120+i*60));
+    });
+    cards.forEach(c => { if (!c.classList.contains("dealt") && inView(c)) c.classList.add("dealt"); });
+  }
+  function onScroll() { if (ticking) return; ticking=true; requestAnimationFrame(sweep); }
+  let seenScroll = false;
+  const onScrollSeen = () => { seenScroll=true; onScroll(); };
+  window.addEventListener("scroll", onScrollSeen, { passive:true });
+  window.addEventListener("resize", onScroll, { passive:true });
+  if (typeof IntersectionObserver === "function") {
+    const io = new IntersectionObserver(entries => { entries.forEach(en => { if (en.isIntersecting) { seenScroll=true; sweep(); } }); }, { threshold:0.05 });
+    sections.forEach(s => io.observe(s));
+  }
+  setTimeout(() => { if (seenScroll) return; sections.forEach(s=>s.classList.add("revealed")); cards.forEach(c=>c.classList.add("dealt")); }, 3500);
+  requestAnimationFrame(() => requestAnimationFrame(sweep));
+
+  const tabs = Array.from(document.querySelectorAll(".tab[data-section]"));
+  function spy() {
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    let best=null, bestD=Infinity;
+    sections.forEach(sec => { const d=Math.abs(sec.getBoundingClientRect().top - vh*0.25); if (d<bestD) { bestD=d; best=sec; } });
+    if (best) tabs.forEach(t => t.classList.toggle("current", t.getAttribute("data-section")===best.id));
+  }
+  let spyTick = false;
+  function onSpy() { if (spyTick) return; spyTick=true; requestAnimationFrame(()=>{ spyTick=false; spy(); }); }
+  window.addEventListener("scroll", onSpy, { passive:true });
+  spy();
+})();
+
+// ══ Drawer: a down-arrow cue so the NB card is never missed ══════
+(function () {
+  const dr = document.getElementById("drawer"), body = document.getElementById("dr-body");
+  const more = document.getElementById("dr-more"), lab = more.querySelector(".dr-more-label");
+  function nbCard() {
+    return Array.from(body.querySelectorAll(".md-card")).find(c => { const h = c.querySelector("h2"); return h && h.textContent.trim() === "NB"; }) || null;
+  }
+  function update() {
+    const left = body.scrollHeight - body.clientHeight - body.scrollTop;
+    const nb = nbCard();
+    let show = left > 28, text = "";
+    if (nb) {
+      if (nb.getBoundingClientRect().top < body.getBoundingClientRect().bottom - 56) show = false;
+      else text = "NB";
+    }
+    lab.textContent = text;
+    more.classList.toggle("has-label", !!text);
+    more.classList.toggle("show", show && dr.classList.contains("open"));
+  }
+  window.drawerMore = function () {
+    const nb = nbCard();
+    if (nb) body.scrollBy({ top: nb.getBoundingClientRect().top - body.getBoundingClientRect().top - 16, behavior: "smooth" });
+    else body.scrollBy({ top: Math.round(body.clientHeight * 0.8), behavior: "smooth" });
+  };
+  body.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", update);
+  const origOpen = window.openDrawer, origClose = window.closeDrawer;
+  window.openDrawer = function (k) { origOpen(k); setTimeout(update, 60); setTimeout(update, 500); };
+  window.closeDrawer = function () { origClose(); more.classList.remove("show"); };
+})();
+
+// ══ FAQs: one answer open at a time ═══════════════════════════════
+(function () {
+  const items = Array.from(document.querySelectorAll(".faq-item"));
+  items.forEach(item => {
+    const btn = item.querySelector(".faq-q");
+    btn.addEventListener("click", () => {
+      const willOpen = !item.classList.contains("open");
+      items.forEach(o => { o.classList.remove("open"); o.querySelector(".faq-q").setAttribute("aria-expanded", "false"); });
+      if (willOpen) {
+        item.classList.add("open"); btn.setAttribute("aria-expanded", "true");
+        setTimeout(() => { if (item.getBoundingClientRect().top < 90) scrollWithNavOffset(item); }, 420);
+      }
+    });
+  });
+})();
+
+// ══ Touch tone ═══════════════════════════════════════════════════
+document.addEventListener("touchstart", function(){}, { passive:true });
+document.querySelectorAll(".facet-item:not([data-n])").forEach(el => {
+  const c = el.style.getPropertyValue("--fc").trim();
+  if (!c) return;
+  el.style.setProperty("--fc-text", textTone(c)); tintVars(c, el);
+  el.addEventListener("click", e => { if (e.target.closest(".read-more")) return; setActiveSurface(el); });
+});
+document.getElementById("dr-body").addEventListener("click", e => {
+  const c = e.target.closest(".md-card"); if (!c) return;
+  document.querySelectorAll("#dr-body .md-card.lit").forEach(x => { if (x !== c) x.classList.remove("lit"); });
+  c.classList.toggle("lit");
+});
+
+(function () {
+  const p = document.getElementById("facet-panel");
+  if (p) { p.style.setProperty("--fc", "#4ae88a"); p.style.setProperty("--fc-text", "#4ae88a"); tintVars("#4ae88a", p); }
+})();
+</script>
+
+</body>
+</html>

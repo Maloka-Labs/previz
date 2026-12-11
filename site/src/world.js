@@ -231,12 +231,27 @@ export function createWorld(container, opts = {}) {
   }
 
   let progress = 0, vel = 0, debugCam = null;
+  // explore mode: an orbit camera around the dome (driven from explore.js), blended in and out
+  const explore = { target: 0, mix: 0, pos: new THREE.Vector3(), look: new THREE.Vector3(), set: false };
+  const _pickRay = new THREE.Raycaster(), _ndc = new THREE.Vector2();
   const facetBand = opts.facetBand || [0.3, 0.74];
   const cosmicBand = opts.cosmicBand || [0.48, 0.9];
   const api = {
     renderer, scene, camera, particles, van,
     setProgress(p) { progress = clamp(p, 0, 1); },
     setPaused(b) { paused = !!b; },
+    setExplore(on) { explore.target = on ? 1 : 0; if (dome.userData.setExplore) dome.userData.setExplore(on); },
+    setExploreCam(pos, look) { explore.pos.fromArray(pos); explore.look.fromArray(look); explore.set = true; },
+    exploreMix() { return explore.mix; },
+    /** what diamond is under this screen point (client px)? */
+    pickDiamond(x, y) {
+      if (!dome.userData.pick) return null;
+      _ndc.set((x / innerWidth) * 2 - 1, -(y / innerHeight) * 2 + 1);
+      _pickRay.setFromCamera(_ndc, camera);
+      return dome.userData.pick(_pickRay);
+    },
+    highlightDiamonds(ids) { if (dome.userData.highlight) dome.userData.highlight(ids); },
+    diamondCentre(id) { const v = dome.userData.centreOf && dome.userData.centreOf(id); return v ? v.toArray() : null; },
     /** dev aid: pin the entrance at a (0 = out of shot … 1 = parked), or release with null */
     debugArrive(a) { if (vanState) { vanState.frozen = a; vanState.parkedAt = -100; } },
     /** roll GaiA in from the left; instant if motion is reduced or the reader is already past the hero */
@@ -292,6 +307,11 @@ export function createWorld(container, opts = {}) {
       }
       const bob = Math.sin(t * 0.6) * 0.25;
       camera.position.set(p.x + pPar.x * 2.2, p.y + bob + pPar.y * 1.2, p.z);
+      explore.mix = clamp(explore.mix + (explore.target ? 1 : -1) * dt / 1.3, 0, 1);
+      if (explore.mix > 0 && explore.set) {
+        const e = explore.mix * explore.mix * (3 - 2 * explore.mix);
+        camera.position.lerp(explore.pos, e); l.lerp(explore.look, e);
+      }
       camera.lookAt(l);
     }
     camera.updateMatrixWorld();
@@ -339,7 +359,7 @@ export function createWorld(container, opts = {}) {
       g.scale.setScalar(lerp(2.0, 2.7, clamp((u.baseEmissive - 0.18) / 1.2, 0, 1)));
       g.rotateOnAxis(u.dir, dt * u.spin);
     }
-    dome.rotation.y += dt * 0.02;
+    if (!explore.target) dome.rotation.y += dt * 0.02;   // hold still while someone is exploring it
     if (particles) particles.update(dt, t);
 
     // GaiA: idle by the dome, then away down the lane and through the portal

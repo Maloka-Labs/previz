@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Patchwork Diamond · Maloka Labs</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root { box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); }
+html { scroll-padding-top:env(safe-area-inset-top,0px); }
+
+:root {
+  --bg-deep: #0a0b0f;
+  --bg-card: #12131a;
+  --bg-card-hover: #181a24;
+  --bg-surface: #1a1b26;
+  --border: #1e2030;
+  --border-glow: #2a3050;
+  --text-primary: #e8e6e1;
+  --text-secondary: #ffffff;
+  --text-muted: #9b9db8;
+  --accent-warm: #e8a44a; --accent-warm-soft: rgba(232,164,74,0.12);
+  --accent-green: #4ae88a; --accent-green-soft: rgba(74,232,138,0.1);
+  --accent-violet: #8a6ae8; --accent-violet-soft: rgba(138,106,232,0.1);
+  --accent-coral: #e86a5c; --accent-coral-soft: rgba(232,106,92,0.1);
+  --accent-cyan: #4ac8e8; --accent-cyan-soft: rgba(74,200,232,0.1);
+  --accent-rose: #e84a8a; --accent-rose-soft: rgba(232,74,138,0.1);
+  --font-display: 'Instrument Serif', serif;
+  --font-body: 'DM Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--bg-deep); color:var(--text-secondary); font-family:var(--font-body); font-weight:300; line-height:1.7; overflow-x:hidden; }
+body::before {
+  content:''; position:fixed; top:-50%; left:-50%; width:200%; height:200%;
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(138,106,232,0.04) 0%, transparent 50%),
+    radial-gradient(ellipse at 70% 80%, rgba(232,164,74,0.03) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(74,232,138,0.02) 0%, transparent 60%);
+  pointer-events:none; z-index:0;
+}
+.container { max-width:1080px; margin:0 auto; padding:0 32px 40px; position:relative; z-index:1; }
+
+.tab-nav { position:sticky; top:env(safe-area-inset-top,0px); z-index:100; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); background:rgba(10,11,15,0.92); border-bottom:1px solid var(--border); padding:0 32px; }
+.tab-scroll { display:flex; overflow-x:auto; scrollbar-width:none; max-width:1080px; margin:0 auto; }
+.tab-scroll::-webkit-scrollbar { display:none; }
+.tab { opacity:0.62; font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); padding:16px 20px; cursor:pointer; white-space:nowrap; border-bottom:2px solid transparent; transition:opacity .3s ease, border-color .3s ease; }
+.tab:hover { opacity:1; border-bottom-color:currentColor; }
+.tab.current { opacity:1; border-bottom-color:currentColor; }
+@media (max-width:700px){ .tab{ font-size:8px; padding:12px 14px; } .container{ padding:0 20px 32px; } }
+
+header { text-align:center; padding:44px 0 14px; opacity:0; animation:fadeUp .8s ease-out .2s forwards; }
+.header-eyebrow { font-family:var(--font-mono); font-size:11px; letter-spacing:3px; color:var(--accent-warm); margin-bottom:20px; }
+header h1 { font-family:var(--font-display); font-size:clamp(2.4rem,5vw,3.6rem); font-weight:400; line-height:1.2; color:var(--text-primary); margin-bottom:20px; }
+header h1 em { font-style:italic; color:var(--accent-warm); }
+.header-sub { font-size:16px; color:var(--text-secondary); max-width:680px; margin:0 auto 10px; line-height:1.8; }
+
+.guide-section { padding:48px 0 8px; opacity:0; transform:translateY(26px); transition:opacity .7s ease-out, transform .7s cubic-bezier(.22,1,.36,1); }
+.guide-section.revealed { opacity:1; transform:translateY(0); }
+#s-diamond { padding-top:4px; }
+.section-label { font-family:var(--font-mono); font-size:11px; letter-spacing:3px; text-transform:uppercase; margin-bottom:12px; }
+.section-title { font-family:var(--font-display); font-size:2rem; font-weight:400; color:var(--text-primary); margin-bottom:14px; }
+.section-title em { font-style:italic; }
+.section-desc { font-size:15px; line-height:1.85; color:var(--text-secondary); max-width:760px; margin-bottom:32px; }
+.divider { height:1px; background:linear-gradient(90deg,transparent,var(--border-glow),transparent); margin:40px 0 0; }
+.stat-badge { display:inline-block; font-family:var(--font-mono); font-size:13px; font-weight:500; padding:2px 8px; border-radius:4px; }
+.stat-badge.warm{background:var(--accent-warm-soft);color:var(--accent-warm);}
+.stat-badge.violet{background:var(--accent-violet-soft);color:var(--accent-violet);}
+.stat-badge.green{background:var(--accent-green-soft);color:var(--accent-green);}
+.stat-badge.coral{background:var(--accent-coral-soft);color:var(--accent-coral);}
+
+/* Diamond stage */
+.diamond-stage { display:grid; grid-template-columns:1.55fr 1fr; gap:24px; align-items:stretch; }
+.canvas-wrap { position:relative; background:var(--bg-card); border:1px solid var(--border); border-radius:16px; overflow:hidden; height:630px; cursor:grab; touch-action:none; }
+.canvas-wrap:active { cursor:grabbing; }
+.canvas-wrap canvas { display:block; }
+#tip { position:absolute; pointer-events:none; font-family:var(--font-mono); font-size:10px; letter-spacing:1px; color:var(--text-primary); background:rgba(10,11,15,0.9); border:1px solid var(--border-glow); border-radius:6px; padding:6px 10px; opacity:0; transition:opacity .15s ease; white-space:nowrap; z-index:5; }
+.canvas-controls { position:absolute; top:14px; left:0; right:0; display:flex; justify-content:center; flex-wrap:wrap; gap:6px; z-index:4; padding:0 12px; }
+.ctrl-btn { --ctrl:var(--text-primary); font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); background:rgba(18,19,26,0.85); border:1px solid var(--border); border-radius:6px; padding:7px 13px; cursor:pointer; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); transition:all .3s ease; user-select:none; }
+.ctrl-btn:hover { color:var(--ctrl); border-color:var(--ctrl); }
+.ctrl-btn.active { color:var(--ctrl); border-color:var(--ctrl); }
+.canvas-wrap::after { content:''; position:absolute; bottom:0; left:0; right:0; height:64px; background:linear-gradient(to top, rgba(18,19,26,0.92), rgba(18,19,26,0)); pointer-events:none; z-index:3; }
+.canvas-hint { position:absolute; bottom:16px; left:0; right:0; text-align:center; font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; color:#a8aac2; pointer-events:none; padding:0 14px; line-height:1.6; z-index:4; }
+
+/* Facet panel */
+.facet-panel { cursor:pointer; -webkit-tap-highlight-color:transparent; background:var(--bg-card); border:1px solid var(--border); border-radius:16px; padding:36px 32px; position:relative; display:flex; flex-direction:column; transition:all .3s ease; }
+.facet-panel::before { content:''; position:absolute; top:0; left:10%; right:10%; height:1px; z-index:2; background:linear-gradient(90deg,transparent,var(--fc,var(--accent-warm)),transparent); transition:background .6s ease; }
+.facet-panel::after { content:''; position:absolute; inset:0; z-index:0; pointer-events:none; border-radius:16px; opacity:.55; transition:opacity .4s ease, background .6s ease;
+  background:radial-gradient(120% 85% at 82% -14%, var(--t1,rgba(138,106,232,0.72)) 0%, var(--t2,rgba(138,106,232,0.32)) 32%, var(--t3,rgba(138,106,232,0.10)) 62%, transparent 90%); }
+.facet-panel > * { position:relative; z-index:1; }
+#fp-eyebrow { font-family:var(--font-mono); font-size:10px; letter-spacing:2.5px; margin-bottom:14px; color:var(--text-muted); }
+#fp-title { font-family:var(--font-display); font-size:1.7rem; font-weight:400; color:var(--text-primary); line-height:1.25; margin-bottom:10px; }
+#fp-sub { font-family:var(--font-mono); font-size:9.5px; letter-spacing:1.5px; color:var(--text-muted); margin-bottom:18px; }
+#fp-desc { font-size:14px; line-height:1.85; color:var(--text-secondary); flex:1; }
+#fp-context { font-family:var(--font-mono); font-size:11px; color:var(--text-muted); padding:12px 16px; background:var(--bg-surface); border:1px solid var(--border); border-radius:8px; margin-top:16px; line-height:1.7; display:none; }
+#fp-context em { color:var(--text-secondary); font-style:italic; }
+#fp-action { margin-top:24px; display:flex; flex-wrap:wrap; gap:8px; }
+.fp-btn { font-family:var(--font-mono); font-size:10px; letter-spacing:2px; text-transform:uppercase; padding:12px 18px; border-radius:8px; border:1px solid var(--border-glow); background:var(--bg-surface); color:var(--text-muted); cursor:default; display:inline-block; transition:all .3s ease; }
+.fp-btn.status { border-color:var(--fc,var(--accent-green)); background:var(--t3,rgba(74,232,138,0.14)); color:var(--fc-text,var(--accent-green)); }
+.fp-btn.ghost { border-color:var(--border); background:transparent; color:var(--text-muted); cursor:pointer; }
+.fp-btn.ghost:hover { color:var(--text-primary); border-color:var(--border-glow); }
+#fp-hint { font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; color:var(--text-muted); margin-top:12px; }
+
+/* Legend */
+.legend { display:flex; flex-wrap:wrap; gap:12px; margin-top:20px; font-family:var(--font-mono); font-size:9.5px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); align-items:center; }
+.legend .dot { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:7px; vertical-align:middle; transform:rotate(45deg); }
+
+/* Ledger grid */
+.facet-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.facet-item { opacity:0; transform:translateY(18px); transition:opacity .6s ease-out, transform .6s cubic-bezier(.22,1,.36,1), background .3s ease, border-color .3s ease, box-shadow .3s ease; display:flex; gap:16px; background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:22px; cursor:pointer; position:relative; overflow:hidden; border-left:3px solid var(--fc,var(--border)); scroll-margin-top:80px; }
+.facet-item.dealt { opacity:1; transform:translateY(0); }
+.facet-item.dealt:hover, .facet-item.dealt.active { transform:none; }
+.facet-item::after { content:''; position:absolute; inset:0; z-index:0; pointer-events:none; opacity:.42; transition:opacity .45s ease;
+  background:linear-gradient(100deg, var(--t1,rgba(138,106,232,0.55)) 0%, var(--t2,rgba(138,106,232,0.22)) 32%, var(--t3,rgba(138,106,232,0.07)) 60%, transparent 86%); }
+.facet-item.t-spend::after { opacity:.68; }
+.facet-item > * { position:relative; z-index:1; }
+@media (hover:hover) and (pointer:fine) {
+  .facet-item:hover { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--fc,var(--border-glow)), 0 0 34px var(--t2,rgba(138,106,232,0.46)), 0 14px 40px rgba(0,0,0,0.5); }
+  .facet-item:hover::after { opacity:1; }
+  .facet-item:hover .facet-name { color:#ffffff; }
+  .facet-item:hover .facet-num { background:var(--fc,var(--border-glow)) !important; color:#0a0b0f !important; }
+}
+.facet-item.flash { animation:cardFlash 1.6s ease-out forwards; }
+@keyframes cardFlash { 0%{background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 3px var(--t2,rgba(138,106,232,0.46));} 35%{background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--t3,rgba(138,106,232,0.18));} 100%{background:var(--bg-card); border-color:var(--border); box-shadow:none;} }
+.facet-item.active { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--fc,var(--border-glow)), 0 0 34px var(--t2,rgba(138,106,232,0.46)), 0 14px 40px rgba(0,0,0,0.5); }
+.facet-item.active::after { opacity:1; }
+.facet-item.active .facet-name { color:#ffffff; }
+.facet-item.active .facet-num { background:var(--fc,var(--border-glow)) !important; color:#0a0b0f !important; }
+.facet-num { transition:background .35s ease, color .35s ease; font-family:var(--font-mono); font-size:12px; font-weight:500; min-width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.facet-num.green{background:var(--accent-green-soft);color:var(--accent-green);}
+.facet-num.warm{background:var(--accent-warm-soft);color:var(--accent-warm);}
+.facet-num.violet{background:var(--accent-violet-soft);color:var(--accent-violet);}
+.facet-num.coral{background:var(--accent-coral-soft);color:var(--accent-coral);}
+.facet-body { flex:1; min-width:0; }
+.facet-top { display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:4px; }
+.facet-name { transition:color .35s ease; font-family:var(--font-display); font-size:1.15rem; color:var(--text-primary); line-height:1.3; }
+.facet-sub { font-family:var(--font-mono); font-size:8.5px; letter-spacing:1.2px; color:var(--text-muted); margin-bottom:8px; }
+.facet-desc { font-size:13px; line-height:1.7; color:var(--text-secondary); }
+.facet-context { font-family:var(--font-mono); font-size:11px; color:var(--text-muted); padding:10px 14px; background:var(--bg-surface); border:1px solid var(--border); border-radius:7px; margin-top:10px; line-height:1.65; }
+.facet-context em { color:var(--text-secondary); font-style:italic; }
+.chip { font-family:var(--font-mono); font-size:8.5px; letter-spacing:1px; padding:3px 8px; border-radius:4px; white-space:nowrap; flex-shrink:0; }
+.chip.canon { background:var(--accent-green-soft); color:var(--accent-green); }
+.chip.draft { background:transparent; color:var(--accent-cyan); border:1px solid rgba(74,200,232,0.35); }
+.fp-tag { font-family:var(--font-mono); font-size:9.5px; letter-spacing:2px; color:var(--accent-cyan); padding:6px 10px; border:1px solid rgba(74,200,232,0.35); border-radius:6px; align-self:center; }
+.chip.locked { background:var(--accent-green-soft); color:var(--accent-green); }
+.chip.tbd { background:var(--accent-cyan-soft); color:var(--accent-cyan); }
+.chip.placeholder { background:var(--accent-warm-soft); color:var(--accent-warm); }
+.chip.flagged { background:var(--accent-coral-soft); color:var(--accent-coral); border:1px solid var(--accent-coral); }
+
+footer { border-top:1px solid var(--border); margin-top:40px; padding:48px 0; text-align:center; }
+.footer-text { font-family:var(--font-mono); font-size:11px; letter-spacing:2px; color:var(--accent-warm); margin-bottom:12px; }
+.footer-tagline { font-family:var(--font-display); font-size:1.3rem; font-style:italic; color:var(--text-secondary); }
+.footer-note { font-family:var(--font-mono); font-size:10px; color:var(--text-muted); margin-top:18px; letter-spacing:.5px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
+  .guide-section { opacity:1; transform:none; }
+  .facet-item { opacity:1; transform:none; }
+  header { opacity:1; }
+}
+@keyframes fadeUp { from{opacity:0; transform:translateY(20px);} to{opacity:1; transform:translateY(0);} }
+
+@media (max-width:700px) {
+  .diamond-stage { grid-template-columns:1fr; }
+  .canvas-wrap { height:468px; }
+  .ctrl-btn { font-size:8px; padding:6px 9px; letter-spacing:1px; }
+  .canvas-controls { gap:4px; top:10px; }
+  .facet-grid { grid-template-columns:1fr; }
+  .facet-item { padding:18px; }
+  header { padding:64px 0 36px; }
+}
+
+/* Touch tone — every panel answers a press the way it answers a hover */
+.facet-item, .facet-panel, .md-card { -webkit-tap-highlight-color:transparent; }
+.md-card { transition:background .3s ease, border-color .3s ease, box-shadow .3s ease; }
+.facet-item:active, .facet-panel:active { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--fc,var(--border-glow)), 0 0 34px var(--t2,rgba(138,106,232,0.46)); }
+.facet-item:active::after, .facet-panel:active::after { opacity:1; }
+.facet-item:active .facet-name { color:#ffffff; }
+.facet-item:active .facet-num { background:var(--fc,var(--border-glow)) !important; color:#0a0b0f !important; }
+.md-card:active, .md-card.lit { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 1px var(--fc,var(--border-glow)), 0 0 26px var(--t2,rgba(138,106,232,0.3)); }
+
+/* FAQs */
+.faq-group-label { font-family:var(--font-mono); font-size:10px; letter-spacing:2.5px; text-transform:uppercase; color:var(--accent-cyan); margin:30px 0 12px; }
+.faq-list { display:flex; flex-direction:column; gap:10px; }
+.faq-item { --fc:#4ac8e8; background:var(--bg-card); border:1px solid var(--border); border-left:3px solid var(--fc); border-radius:12px; overflow:hidden; transition:background .3s ease, border-color .3s ease, box-shadow .3s ease; }
+.faq-item:hover, .faq-item.open { background:var(--bg-card-hover); border-color:var(--fc); }
+.faq-item.open { box-shadow:0 0 0 1px var(--fc), 0 0 26px rgba(74,200,232,0.22); }
+.faq-q { width:100%; display:flex; align-items:center; gap:14px; padding:16px 18px; background:none; border:0; color:var(--text-primary); font-family:var(--font-body); font-size:15px; font-weight:500; line-height:1.5; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.faq-q:active { background:rgba(74,200,232,0.08); }
+.faq-num { font-family:var(--font-mono); font-size:11px; font-weight:500; min-width:34px; height:30px; padding:0 6px; border-radius:8px; display:flex; align-items:center; justify-content:center; flex-shrink:0; background:rgba(74,200,232,0.12); color:var(--fc); transition:background .3s ease, color .3s ease; }
+.faq-item.open .faq-num { background:var(--fc); color:#0a0b0f; }
+.faq-qtext { flex:1; min-width:0; }
+.faq-chev { width:18px; height:18px; flex-shrink:0; color:var(--fc); transition:transform .35s ease; }
+.faq-item.open .faq-chev { transform:rotate(180deg); }
+.faq-a { display:grid; grid-template-rows:0fr; transition:grid-template-rows .4s ease; }
+.faq-item.open .faq-a { grid-template-rows:1fr; }
+.faq-a-inner { overflow:hidden; }
+.faq-a-body { padding:2px 20px 20px 66px; font-size:15px; line-height:1.85; color:var(--text-secondary); }
+.faq-a-body p { margin-bottom:12px; }
+.faq-a-body p:last-child { margin-bottom:0; }
+.faq-a-body ul { margin:0 0 4px 18px; }
+.faq-a-body li { margin-bottom:8px; }
+@media (max-width:700px) { .faq-a-body { padding:2px 18px 18px 18px; } .faq-q { padding:14px 14px; gap:12px; } }
+@media (prefers-reduced-motion: reduce) { .faq-a, .faq-chev { transition:none; } }
+
+/* Drawer — "more below" cue */
+.dr-more { position:absolute; left:50%; bottom:calc(20px + env(safe-area-inset-bottom,0px)); transform:translate(-50%,10px); z-index:5; display:flex; align-items:center; justify-content:center; gap:8px; padding:11px 16px; min-height:44px; border-radius:999px; border:1px solid var(--fc,var(--border-glow)); background:rgba(18,19,26,0.94); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); color:var(--fc-text,var(--text-primary)); font-family:var(--font-mono); font-size:10px; letter-spacing:2px; cursor:pointer; opacity:0; pointer-events:none; transition:opacity .3s ease, transform .3s ease, background .25s ease, color .25s ease; box-shadow:0 8px 28px rgba(0,0,0,.55), 0 0 22px var(--t2,rgba(138,106,232,.3)); -webkit-tap-highlight-color:transparent; }
+.dr-more:not(.has-label) { width:44px; padding:11px; }
+.dr-more.show { opacity:1; transform:translate(-50%,0); pointer-events:auto; }
+.dr-more:active { background:var(--fc,var(--border-glow)); color:#0a0b0f; }
+.dr-more svg { width:16px; height:16px; flex-shrink:0; animation:drBob 1.8s ease-in-out infinite; }
+@keyframes drBob { 0%,100% { transform:translateY(-2px); } 50% { transform:translateY(3px); } }
+@media (prefers-reduced-motion: reduce) { .dr-more svg { animation:none; } }
+
+.md-card a { color:var(--fc-text,var(--accent-warm)); text-decoration:underline; text-decoration-color:color-mix(in srgb, var(--fc,#e8a44a) 45%, transparent); text-underline-offset:3px; -webkit-tap-highlight-color:transparent; }
+.md-card a:hover { text-decoration-color:currentColor; }
+a.tab { text-decoration:none; }
+
+/* Drawer */
+#drawer-backdrop { position:fixed; inset:0; background:rgba(10,11,15,0.72); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); opacity:0; pointer-events:none; transition:opacity .35s ease; z-index:200; }
+#drawer-backdrop.open { opacity:1; pointer-events:auto; }
+#drawer { position:fixed; top:0; right:0; bottom:0; width:min(640px, 94vw); background:var(--bg-deep); border-left:1px solid var(--border-glow); transform:translateX(104%); transition:transform .42s cubic-bezier(.22,1,.36,1); z-index:201; display:flex; flex-direction:column; box-shadow:-30px 0 80px rgba(0,0,0,.6); }
+#drawer.open { transform:translateX(0); }
+#drawer::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,transparent,var(--fc,var(--accent-warm)),transparent); z-index:2; }
+.drawer-head { padding:calc(28px + env(safe-area-inset-top,0px)) 32px 20px; border-bottom:1px solid var(--border); position:relative; flex-shrink:0; }
+.drawer-head::after { content:''; position:absolute; inset:0; pointer-events:none; opacity:.5; background:radial-gradient(120% 90% at 90% -20%, var(--t2,rgba(138,106,232,0.3)) 0%, transparent 70%); }
+.drawer-head > * { position:relative; z-index:1; }
+.drawer-eyebrow { font-family:var(--font-mono); font-size:9.5px; letter-spacing:2.5px; color:var(--fc-text,var(--text-muted)); margin-bottom:10px; }
+.drawer-title { font-family:var(--font-display); font-size:1.7rem; font-weight:400; color:var(--text-primary); line-height:1.2; padding-right:56px; }
+.drawer-meta { font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; color:var(--text-muted); margin-top:10px; }
+.drawer-close { position:absolute; top:calc(20px + env(safe-area-inset-top,0px)); right:18px; z-index:3; width:44px; height:44px; border-radius:12px; border:1px solid var(--border-glow); background:var(--bg-surface); color:var(--text-primary); font-family:var(--font-mono); font-size:20px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all .25s ease; -webkit-tap-highlight-color:transparent; }
+.drawer-close:hover { color:var(--text-primary); border-color:var(--border-glow); }
+.drawer-body { overflow-y:auto; padding:24px 32px calc(56px + env(safe-area-inset-bottom,0px)); flex:1; scrollbar-width:thin; scrollbar-color:var(--border-glow) transparent; }
+.md-notice { font-family:var(--font-body); font-size:13.5px; line-height:1.75; color:var(--text-secondary); background:var(--accent-coral-soft); border:1px solid var(--accent-coral); border-left:3px solid var(--accent-coral); border-radius:10px; padding:16px 20px; margin-bottom:22px; }
+.md-notice strong { color:var(--accent-coral); }
+.md-card { background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:22px 24px; margin-bottom:14px; }
+.md-card h2 { font-family:var(--font-mono); font-size:10px; letter-spacing:2.5px; text-transform:uppercase; color:var(--fc-text,var(--accent-warm)); margin-bottom:12px; font-weight:500; }
+.md-card p { font-size:14px; line-height:1.8; color:var(--text-secondary); margin-bottom:12px; }
+.md-card p:last-child { margin-bottom:0; }
+.md-card ul, .md-card ol { padding-left:20px; margin:4px 0 12px; }
+.md-card li { font-size:13.5px; line-height:1.75; color:var(--text-secondary); margin-bottom:6px; }
+.md-card strong { color:var(--text-primary); font-weight:500; }
+.md-card em { color:var(--text-primary); }
+.md-card code { font-family:var(--font-mono); font-size:12px; background:var(--bg-surface); padding:1px 5px; border-radius:4px; }
+.md-card table { width:100%; border-collapse:collapse; margin:8px 0 14px; font-size:12.5px; }
+.md-card th { font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); text-align:left; padding:8px 10px; border-bottom:1px solid var(--border-glow); }
+.md-card td { padding:9px 10px; border-bottom:1px solid var(--border); color:var(--text-secondary); vertical-align:top; line-height:1.55; }
+.md-card tr:last-child td { border-bottom:none; }
+.read-more { font-family:var(--font-mono); font-size:8.5px; letter-spacing:1.5px; text-transform:uppercase; color:var(--fc-text,var(--text-muted)); margin-top:12px; display:inline-block; cursor:pointer; border-bottom:1px solid transparent; transition:border-color .25s ease; }
+.read-more:hover { border-bottom-color:currentColor; }
+.fp-btn.primary { border-color:var(--fc,var(--accent-green)); background:var(--fc,var(--accent-green)); color:#0a0b0f; cursor:pointer; font-weight:500; }
+.fp-btn.primary:hover { filter:brightness(1.1); }
+@media (max-width:700px){ .drawer-head{padding:calc(22px + env(safe-area-inset-top,0px)) 20px 16px;} .drawer-body{padding:18px 20px calc(48px + env(safe-area-inset-bottom,0px));} .drawer-title{font-size:1.4rem;} .drawer-close{right:12px;} }
+</style>
+</head>
+<body>
+
+<nav class="tab-nav">
+  <div class="tab-scroll">
+    <span class="tab" data-section="s-diamond" style="color:var(--accent-coral)" onclick="jumpToSection('s-diamond')">The Diamond</span>
+    <span class="tab" data-section="s-preamble" style="color:var(--accent-cyan)" onclick="jumpToSection('s-preamble')">Preamble</span>
+    <span class="tab" data-section="s-earn" style="color:var(--accent-green)" onclick="jumpToSection('s-earn')">Movies 01–08</span>
+    <span class="tab" data-section="s-spend" style="color:var(--accent-warm)" onclick="jumpToSection('s-spend')">Drama 09–16</span>
+    <span class="tab" data-section="s-graduate" style="color:var(--accent-violet)" onclick="jumpToSection('s-graduate')">Factual 17–24</span>
+    <span class="tab" data-section="s-appendix" style="color:var(--accent-cyan)" onclick="jumpToSection('s-appendix')">Appendix</span>
+  </div>
+</nav>
+
+<div class="container">
+
+  <header>
+    <div class="header-eyebrow">MALOKA LABS — THE PATCHWORK DIAMOND · ROUGH CUT</div>
+    <h1>The <em>Patchwork</em> Diamond</h1>
+    <p class="header-sub">Twenty-four collaborative GenAI productions — eight movies, eight drama series and eight factual series — each made scene by scene by our community.</p>
+  </header>
+
+  <!-- ════ THE DIAMOND ════ -->
+  <section class="guide-section" id="s-diamond">
+    <div class="diamond-stage">
+      <div class="canvas-wrap" id="canvas-wrap">
+        <div id="tip"></div>
+        <div class="canvas-controls">
+          <span class="ctrl-btn active" data-view="free" onclick="setView('free',this)">All</span>
+          <span class="ctrl-btn" data-view="earn" style="--ctrl:var(--accent-green)" onclick="setView('earn',this)">Movies</span>
+          <span class="ctrl-btn" data-view="spend" style="--ctrl:var(--accent-warm)" onclick="setView('spend',this)">Drama</span>
+          <span class="ctrl-btn" data-view="graduate" style="--ctrl:var(--accent-violet)" onclick="setView('graduate',this)">Factual</span>
+          <span class="ctrl-btn active" id="spin-btn" onclick="toggleSpin(this)">Spin</span>
+        </div>
+        <div class="canvas-hint">DRAG TO ROTATE · TAP A NUMBERED FACET · READ FACET’S CONTENT IN POP-UP PANEL</div>
+      </div>
+      <div class="facet-panel" id="facet-panel">
+        <div id="fp-eyebrow">THE PATCHWORK DIAMOND</div>
+        <div id="fp-title">Choose a facet</div>
+        <div id="fp-sub">24 FACETS · 3 BANDS</div>
+        <div id="fp-desc">Start at 01 and follow the numbers engraved on the stone — or tap any facet to see what it carries, then read it in full in the drawer.</div>
+        <div id="fp-context"></div>
+        <div id="fp-action"></div>
+        <div id="fp-hint"></div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <span><span class="dot" style="background:linear-gradient(135deg,#78f0b8,#2ab868)"></span>MOVIES · CROWN</span>
+      <span><span class="dot" style="background:linear-gradient(135deg,#f0c078,#c8842a)"></span>DRAMA SERIES · BELT</span>
+      <span><span class="dot" style="background:linear-gradient(135deg,#b0a0f0,#5b4abf)"></span>FACTUAL SERIES · PAVILION</span>
+    </div>
+    <div class="section-desc" style="margin-top:20px;">Three bands of eight. Every facet is one patchwork project: a film or series in which every scene is made by a different member of our community, working alone from a shared script and character guide. The crown carries the movies, the belt the drama series and the pavilion the factual series; the placement is visual, not a ranking. This rough cut fills one facet, On His Majesty’s Senior Service, and leaves twenty-three open slots for the concepts still to come.</div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ PREAMBLE ════ -->
+  <section class="guide-section" id="s-preamble">
+    <div class="section-label" style="color:var(--accent-cyan);">Preamble — Before the facets</div>
+    <div class="section-title">A slate made <em style="color:var(--accent-cyan);">scene by scene</em></div>
+    <div class="section-desc">What the Patchwork Diamond maps, the ethos behind it, how its three bands work, and the three rules every facet follows.</div>
+    <div class="facet-item dealt" style="--fc:#4ac8e8;cursor:default;">
+      <div class="facet-num" style="background:var(--accent-cyan-soft);color:var(--accent-cyan)">P</div>
+      <div class="facet-body">
+        <div class="facet-top"><span class="facet-name">A Slate Made Scene by Scene</span></div>
+        <div class="facet-sub">BEFORE THE FACETS</div>
+        <div class="facet-desc">Twenty-four collaborative GenAI productions, each made scene by scene by our community: eight movies, eight drama series and eight factual series.</div>
+        <div class="facet-context">Every contributor credited, every likeness licensed, and every licensing fee returned to the Moonmaker Fund to back the next round.</div>
+        <span class="read-more" style="--fc-text:#4ac8e8" onclick="openDrawer('P')">Read the preamble ↗</span>
+      </div>
+    </div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ EARN ════ -->
+  <section class="guide-section" id="s-earn">
+    <div class="section-label" style="color:var(--accent-green);">01 · Crown — Facets 01–08 · Movies</div>
+    <div class="section-title">The <em style="color:var(--accent-green);">Movies</em></div>
+    <div class="section-desc">Feature-length productions in one version for every age, opening with a family spy comedy.</div>
+    <div class="facet-grid" id="grid-earn"></div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ SPEND ════ -->
+  <section class="guide-section" id="s-spend">
+    <div class="section-label" style="color:var(--accent-warm);">02 · The Belt — Facets 09–16 · Drama Series</div>
+    <div class="section-title">The <em style="color:var(--accent-warm);">Drama Series</em></div>
+    <div class="section-desc">Episodic drama, each episode broken into scenes sized for single contributors.</div>
+    <div class="facet-grid" id="grid-spend"></div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ GRADUATE ════ -->
+  <section class="guide-section" id="s-graduate">
+    <div class="section-label" style="color:var(--accent-violet);">03 · Pavilion — Facets 17–24 · Factual Series</div>
+    <div class="section-title">The <em style="color:var(--accent-violet);">Factual Series</em></div>
+    <div class="section-desc">Factual series about real subjects, made under the same consent architecture as the rest of the stone.</div>
+    <div class="facet-grid" id="grid-graduate"></div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ APPENDIX ════ -->
+  <section class="guide-section" id="s-appendix">
+    <div class="section-label" style="color:var(--accent-cyan);">Appendix — Held off the stone</div>
+    <div class="section-title">Three things that are <em style="color:var(--accent-cyan);">not</em> facets</div>
+    <div class="section-desc">Two rules every facet follows, and the Watch List of tripwires that would change the stone.</div>
+    <div class="facet-item dealt" style="--fc:#4ac8e8;cursor:default;">
+      <div class="facet-num" style="background:var(--accent-cyan-soft);color:var(--accent-cyan)">A</div>
+      <div class="facet-body">
+        <div class="facet-top"><span class="facet-name">The Patchwork Model</span></div>
+        <div class="facet-sub">HOW EVERY PATCHWORK PROJECT IS MADE</div>
+        <div class="facet-desc">One scene per member, made alone from a shared script, character guide and model sheets, then reviewed and stitched into one production.</div>
+        <div class="facet-context">One version for every age, no contact between members, our own characters and music, and every contributor credited.</div>
+        <span class="read-more" style="--fc-text:#4ac8e8" onclick="openDrawer('A')">Read the appendix ↗</span>
+      </div>
+    </div>
+    <div class="facet-item dealt" style="--fc:#e86a5c;cursor:default;">
+      <div class="facet-num" style="background:var(--accent-coral-soft);color:var(--accent-coral)">B</div>
+      <div class="facet-body">
+        <div class="facet-top"><span class="facet-name">Rights, Likeness &amp; Consent</span></div>
+        <div class="facet-sub">LICENSED LIKENESSES ONLY · NO PHYSICAL ACTING</div>
+        <div class="facet-desc">Living actors license their image and voice to union digital-replica standards and approve their final scenes. Late actors appear as avatars only with their estate&#x27;s consent, paid for every synthetic frame.</div>
+        <div class="facet-context">Members never generate a real person&#x27;s likeness. Promotion is optional and paid separately.</div>
+        <span class="read-more" style="--fc-text:#e86a5c" onclick="openDrawer('B')">Read the appendix ↗</span>
+      </div>
+    </div>
+    <div class="facet-item dealt" style="--fc:#8a6ae8;cursor:default;">
+      <div class="facet-num" style="background:var(--accent-violet-soft);color:var(--accent-violet)">C</div>
+      <div class="facet-body">
+        <div class="facet-top"><span class="facet-name">Watch List</span></div>
+        <div class="facet-sub">TRIPWIRES · EACH WITH A WATCHER</div>
+        <div class="facet-desc">Eight tripwires that would change the stone if they fired, each with someone watching for it, so the diamond never becomes a snapshot.</div>
+        <div class="facet-context">Swept at every polish; anything that fires goes to the register and the facets it touches.</div>
+        <span class="read-more" style="--fc-text:#8a6ae8" onclick="openDrawer('C')">Read the appendix ↗</span>
+      </div>
+    </div>
+    <div class="divider"></div>
+  </section>
+
+  <footer>
+    <div class="footer-text">The Patchwork Diamond v0.3 · Maloka Labs · London · 5 November 2026</div>
+    <div class="footer-tagline">The Wellness Intelligence Company</div>
+    <div class="footer-note" style="margin-top:14px;color:var(--text-secondary);">Rough cut by deBrus &amp; Zen Skunkworks Dept.</div>
+  </footer>
+
+</div>
+
+
+<div id="drawer-backdrop" onclick="closeDrawer()"></div>
+<aside id="drawer" aria-hidden="true">
+  <div class="drawer-head">
+    <button class="drawer-close" onclick="closeDrawer()" aria-label="Close">×</button>
+    <div class="drawer-eyebrow" id="dr-eyebrow"></div>
+    <div class="drawer-title" id="dr-title"></div>
+    <div class="drawer-meta" id="dr-meta"></div>
+  </div>
+  <div class="drawer-body" id="dr-body"></div>
+  <button class="dr-more" id="dr-more" type="button" onclick="drawerMore()" aria-label="Scroll down for more"><span class="dr-more-label"></span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
+</aside>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ══ Facet colours — tonal variation within each band ═══════════════
+const FACET_COLOURS = {
+  // Earn — green spectrum (crown)
+  1:"#5af0a0", 2:"#3ec880", 3:"#78f0b8", 4:"#2ab868",
+  5:"#60e8a8", 6:"#48d090", 7:"#88f0c0", 8:"#34c078",
+  // Spend — gold spectrum (belt)
+  9:"#f0c078", 10:"#e2ae52", 11:"#f7d68e", 12:"#caa136",
+  13:"#ecc470", 14:"#dab146", 15:"#f2ce66", 16:"#e8bc5e",
+  // Graduate — violet spectrum (foundation)
+  17:"#9f8fef", 18:"#7660ce", 19:"#b0a0f0", 20:"#6a5acd",
+  21:"#8a78e0", 22:"#9b8af0", 23:"#7050c0", 24:"#a892f0"
+};
+const hexInt = h => parseInt(h.slice(1), 16);
+function textTone(hex, bg) {
+  bg = bg || [0x12,0x13,0x1a];
+  const rgb = [1,3,5].map(i => parseInt(hex.slice(i,i+2),16));
+  const lum = c => { const s = c.map(v => { v/=255; return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4); }); return 0.2126*s[0]+0.7152*s[1]+0.0722*s[2]; };
+  const bgL = lum(bg);
+  const ratio = c => { const a=lum(c), hi=Math.max(a,bgL), lo=Math.min(a,bgL); return (hi+0.05)/(lo+0.05); };
+  let out = rgb;
+  for (let m=0; m<=1.001 && ratio(out)<4.5; m+=0.04) out = rgb.map(v => Math.round(v+(255-v)*m));
+  return "#"+out.map(v=>v.toString(16).padStart(2,"0")).join("");
+}
+
+const TIERS = {
+  earn:     { label:"MOVIES",          css:"var(--accent-green)"  },
+  spend:    { label:"DRAMA SERIES",    css:"var(--accent-warm)"   },
+  graduate: { label:"FACTUAL SERIES",  css:"var(--accent-violet)" }
+};
+
+// ══ Facet data ══════════════════════════════════════════════════════
+const FACETS = [
+ {
+  "n": 1,
+  "tier": "earn",
+  "name": "On His Majesty's Senior Service",
+  "sub": "LICENSED TO CHILL · FAMILY SPY COMEDY",
+  "status": "tbd",
+  "desc": "Four retired agents, licensed from actors who once played Bond, come back to stop S.P.E.C.T.A.C.L.E.S. and its swarm of AI smart glasses. They no longer kill villains; they cryogenically freeze them until they've learned their lesson.",
+  "context": "One family version, made scene by scene by our members, premiering on WellTube."
+ },
+ {
+  "n": 2,
+  "tier": "earn",
+  "name": "Open Slot",
+  "sub": "CONCEPT TO COME",
+  "status": "placeholder",
+  "desc": "The second patchwork movie. The concept is still to come.",
+  "context": "Whatever fills this slot follows the patchwork model and the rights and consent architecture in the Appendix."
+ },
+ {
+  "n": 3,
+  "tier": "earn",
+  "name": "Open Slot",
+  "sub": "CONCEPT TO COME",
+  "status": "placeholder",
+  "desc": "The third patchwork movie. The concept is still to come.",
+  "context": "Whatever fills this slot follows the patchwork model and the rights and consent architecture in the Appendix."
+ },
+ {
+  "n": 4,
+  "tier": "earn",
+  "name": "Open Slot",
+  "sub": "CONCEPT TO COME",
+  "status": "placeholder",
+  "desc": "The fourth patchwork movie. The concept is still to come.",
+  "context": "Whatever fills this slot follows the patchwork model and the rights and consent architecture in the Appendix."
+ },
+ {
+  "n": 5,
+  "tier": "earn",
+  "name": "Open Slot",
+  "sub": "CONCEPT TO COME",
+  "status": "placeholder",
+  "desc": "The fifth patchwork movie. The concept is still to come.",
+  "context": "Whatever fills this slot follows the patchwork model and the rights and consent architecture in the Appendix."
+ },
+ {
+  "n": 6,
+  "tier": "earn",
+  "name": "Open Slot",
+  "sub": "CONCEPT TO COME",
+  "status": "placeholder",
+  "desc": "The sixth patchwork movie. The concept is still to come.",
+  "context": "Whatever fills this slot follows the patchwork model and the rights and consent architecture in the Appendix."
+ },
+ {
+  "n": 7,
+  "tier": "earn",
+  "name": "Open Slot",
+  "sub": "CONCEPT TO COME",
+  "status": "placeholder",
+  "desc": "The seventh patchwork movie. The concept is still to come.",
+  "context": "Whatever fills this slot follows the patchwork model and the rights and consent architecture in the Appendix."
+ },
+ {
+  "n": 8,
+  "tier": "earn",
+  "name": "Open Slot",
+  "sub": "CONCEPT TO COME",
+  "status": "placeholder",
+  "desc": "The eighth patchwork movie. The concept is still to come.",
+  "context": "Whatever fills this slot follows the patchwork model and the rights and consent architecture in the Appendix."
+ },
+ {
+  "n": 9,
+  "tier": "spend",
+  "name": "Open Slot",
+  "sub": "CONCEPT TO COME",
+  "status": "placeholder",
+  "desc": "The first patchwork drama series. The concept is still to come.",
+  "context": "Whatever fills this slot follows the patchwork model and the rights and consent architecture in the Appendix."
+ },
+ {
+  "n": 10,
+  "tier": "spend",
+  "name": "Open Slot",
+  "sub": "CONCEPT TO COME",
+  "status": "placeholder",
+  "desc": "The second patchwork drama series. The concept is still to come.",
+  "context": "Whatever fills this slot follows the patchwork model and the rights and consent architecture in the Appendix."
+ },
+ {
+  "n": 11,
+  "tier": "spend",
+  "name": "Open Slot",
+  "sub": "CONCEPT TO COME",
+  "status": "placeholder",
+  "desc": "The third patchwork drama series. The concept is still to come.",
+  "context": "Whatever fills this slot follows the patchwork model and the rights and consent architecture in the Appendix."
+ },
+ {
+  "n": 12,
+  "tier": "spend",
+  "name": "Open Slot",
+  "sub": "CONCEPT TO COME",
+  "status": "placeholder",
+  "desc": "The fourth patchwork drama series. The concept is still to come.",
+  "context": "Whatever fills this slot follows the patchwork model and the rights and consent architecture in the Appendix."
+ },
+ {
+  "n": 13,
+  "tier": "spend",
+  "name": "Open Slot",
+  "sub": "CONCEPT TO COME",
+  "status": "placeholder",
+  "desc": "The fifth patchwork drama series. The concept is still to come.",
+  "context": "Whatever fills this slot follows the patchwork model and the rights and consent architecture in the Appendix."
+ },
+ {
+  "n": 14,
+  "tier": "spend",
+  "name": "Open Slot",
+  "sub": "CONCEPT TO COME",
+  "status": "placeholder",
+  "desc": "The sixth patchwork drama series. The concept is still to come.",
+  "context": "Whatever fills this slot follows the patchwork model and the rights and consent architecture in the Appendix."
+ },
+ {
+  "n": 15,
+  "tier": "spend",
+  "name": "Open Slot",
+  "sub": "CONCEPT TO COME",
+  "status": "placeholder",
+  "desc": "The seventh patchwork drama series. The concept is still to come.",
+  "context": "Whatever fills this slot follows the patchwork model and the rights and consent architecture in the Appendix."
+ },
+ {
+  "n": 16,
+  "tier": "spend",
+  "name": "Open Slot",
+  "sub": "CONCEPT TO COME",
+  "status": "placeholder",
+  "desc": "The eighth patchwork drama series. The concept is still to come.",
+  "context": "Whatever fills this slot follows the patchwork model and the rights and consent architecture in the Appendix."
+ },
+ {
+  "n": 17,
+  "tier": "graduate",
+  "name": "Open Slot",
+  "sub": "CONCEPT TO COME",
+  "status": "placeholder",
+  "desc": "The first patchwork factual series. The concept is still to come.",
+  "context": "Whatever fills this slot follows the patchwork model and the rights and consent architecture in the Appendix."
+ },
+ {
+  "n": 18,
+  "tier": "graduate",
+  "name": "Open Slot",
+  "sub": "CONCEPT TO COME",
+  "status": "placeholder",
+  "desc": "The second patchwork factual series. The concept is still to come.",
+  "context": "Whatever fills this slot follows the patchwork model and the rights and consent architecture in the Appendix."
+ },
+ {
+  "n": 19,
+  "tier": "graduate",
+  "name": "Open Slot",
+  "sub": "CONCEPT TO COME",
+  "status": "placeholder",
+  "desc": "The third patchwork factual series. The concept is still to come.",
+  "context": "Whatever fills this slot follows the patchwork model and the rights and consent architecture in the Appendix."
+ },
+ {
+  "n": 20,
+  "tier": "graduate",
+  "name": "Open Slot",
+  "sub": "CONCEPT TO COME",
+  "status": "placeholder",
+  "desc": "The fourth patchwork factual series. The concept is still to come.",
+  "context": "Whatever fills this slot follows the patchwork model and the rights and consent architecture in the Appendix."
+ },
+ {
+  "n": 21,
+  "tier": "graduate",
+  "name": "Open Slot",
+  "sub": "CONCEPT TO COME",
+  "status": "placeholder",
+  "desc": "The fifth patchwork factual series. The concept is still to come.",
+  "context": "Whatever fills this slot follows the patchwork model and the rights and consent architecture in the Appendix."
+ },
+ {
+  "n": 22,
+  "tier": "graduate",
+  "name": "Open Slot",
+  "sub": "CONCEPT TO COME",
+  "status": "placeholder",
+  "desc": "The sixth patchwork factual series. The concept is still to come.",
+  "context": "Whatever fills this slot follows the patchwork model and the rights and consent architecture in the Appendix."
+ },
+ {
+  "n": 23,
+  "tier": "graduate",
+  "name": "Open Slot",
+  "sub": "CONCEPT TO COME",
+  "status": "placeholder",
+  "desc": "The seventh patchwork factual series. The concept is still to come.",
+  "context": "Whatever fills this slot follows the patchwork model and the rights and consent architecture in the Appendix."
+ },
+ {
+  "n": 24,
+  "tier": "graduate",
+  "name": "Open Slot",
+  "sub": "CONCEPT TO COME",
+  "status": "placeholder",
+  "desc": "The eighth patchwork factual series. The concept is still to come.",
+  "context": "Whatever fills this slot follows the patchwork model and the rights and consent architecture in the Appendix."
+ }
+];
+
+const STATUS_LABEL = { canon:"CANON", draft:"DRAFT COVENANT", locked:"LOCKED", tbd:"TBD", placeholder:"PLACEHOLDER", flagged:"FLAGGED" };
+const STATUS_HINT = {
+  canon:"CANON — AS IN THE CONCEPT NOTE",
+  draft:"DRAFT COVENANT — FULL TEXT DRAFTED, AWAITING COUNSEL",
+  locked:"LOCKED — FULLY RESOLVED",
+  tbd:"MECHANISM TO BE DEFINED",
+  placeholder:"PLACEHOLDER — NEEDS FULL DEVELOPMENT",
+  flagged:"FLAGGED — SEE NOTE BELOW"
+};
+
+// ══ Active surface — one panel/card lit at a time ═══════════════════
+const SURFACES = ".facet-panel, .facet-item";
+function setActiveSurface(el) {
+  document.querySelectorAll(SURFACES).forEach(s => { if (s !== el) s.classList.remove("active"); });
+  if (el) el.classList.add("active");
+}
+
+function tintVars(hex, el) {
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  const set = (k,a) => el.style.setProperty(k, `rgba(${r},${g},${b},${a})`);
+  set("--t1",0.92); set("--t2",0.46); set("--t3",0.18); set("--t4",0.07);
+}
+function paintCardTints() {
+  document.querySelectorAll(".facet-item[data-n]").forEach(el => {
+    const n = parseInt(el.getAttribute("data-n"),10);
+    const c = FACET_COLOURS[n];
+    if (c) { el.style.setProperty("--fc", c); el.style.setProperty("--fc-text", textTone(c)); tintVars(c, el); }
+  });
+}
+
+// ══ Helpers ══════════════════════════════════════════════════════
+const pad = n => String(n).padStart(2,"0");
+const clampNum = (v,a,b) => Math.max(a, Math.min(b,v));
+
+// ══ Three.js — the 24-facet diamond ══════════════════════════════
+const wrap = document.getElementById("canvas-wrap");
+const tip = document.getElementById("tip");
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+let camZ = 7.9;
+camera.position.set(0, -0.04, camZ);
+
+const renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setClearColor(0x000000, 0);
+wrap.appendChild(renderer.domElement);
+
+scene.add(new THREE.AmbientLight(0x8890aa, 0.42));
+const dl = new THREE.DirectionalLight(0xffffff, 0.55); dl.position.set(5,8,6); scene.add(dl);
+const pv = new THREE.PointLight(0x4ae88a, 0.55, 40); pv.position.set(-7,2,5); scene.add(pv);
+const pw = new THREE.PointLight(0xe8a44a, 0.5, 40); pw.position.set(6,-5,4); scene.add(pw);
+const orbitLight = new THREE.PointLight(0xffffff, 0.22, 30); orbitLight.position.set(5,0,5); scene.add(orbitLight);
+
+const R = 1.72, BH = 0.52, P = 1.55;
+const upper = [], lower = [];
+for (let i=0; i<8; i++){
+  const a = (i/8)*Math.PI*2 + Math.PI/8;
+  upper.push(new THREE.Vector3(Math.cos(a)*R, BH, -Math.sin(a)*R));
+  lower.push(new THREE.Vector3(Math.cos(a)*R, -BH, -Math.sin(a)*R));
+}
+const apexTop = new THREE.Vector3(0, BH+P, 0);
+const apexBot = new THREE.Vector3(0, -BH-P, 0);
+
+const diamond = new THREE.Group();
+const meshByN = {};
+const facetMeshes = [];
+
+function triGeom(points) {
+  const tri = points.length === 3 ? points : [points[0],points[1],points[2],points[0],points[2],points[3]];
+  const pos = new Float32Array(tri.length*3);
+  tri.forEach((p,i) => { pos[i*3]=p.x; pos[i*3+1]=p.y; pos[i*3+2]=p.z; });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(pos,3));
+  g.computeVertexNormals();
+  return g;
+}
+function buildFacet(points, facet) {
+  const geom = triGeom(points);
+  const own = hexInt(FACET_COLOURS[facet.n]);
+  const mat = new THREE.MeshPhongMaterial({
+    color:own, emissive:own, emissiveIntensity:0.12, flatShading:true,
+    transparent:false, opacity:1, side:THREE.DoubleSide, shininess:80, specular:0x333344, depthWrite:true
+  });
+  const mesh = new THREE.Mesh(geom, mat);
+  mesh.userData.facet = facet;
+  diamond.add(mesh);
+  meshByN[facet.n] = mesh;
+  facetMeshes.push(mesh);
+}
+FACETS.forEach(f => {
+  if (f.n <= 8) { const i=f.n-1, j=(i+1)%8; buildFacet([apexTop, upper[i], upper[j]], f); }
+  else if (f.n <= 16) { const i=(f.n-2)%8, j=(i+1)%8; buildFacet([upper[i], upper[j], lower[j], lower[i]], f); }
+  else { const i=(f.n-11)%8, j=(i+1)%8; buildFacet([apexBot, lower[j], lower[i]], f); }
+});
+// ══ Engraved facet numbers — flush on each facet, read upright from the front ══
+function facetPoints(n) {
+  if (n <= 8) { const i=n-1, j=(i+1)%8; return [apexTop, upper[i], upper[j]]; }
+  if (n <= 16) { const i=(n-2)%8, j=(i+1)%8; return [upper[i], upper[j], lower[j], lower[i]]; }
+  const i=(n-11)%8, j=(i+1)%8; return [apexBot, lower[j], lower[i]];
+}
+function drawEngraving(ctx, text, hex) {
+  const S = 256;
+  ctx.clearRect(0,0,S,S);
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.font = '500 124px "JetBrains Mono", monospace';
+  const x = S/2, y = S/2 + 6;
+  const rgb = [1,3,5].map(i => parseInt(hex.slice(i,i+2),16));
+  const deep = rgb.map(v => Math.round(v*0.62));
+  ctx.fillStyle = "rgba(255,255,255,0.16)"; ctx.fillText(text, x+2, y+2);                       // faint lit lip
+  ctx.fillStyle = "rgba("+deep[0]+","+deep[1]+","+deep[2]+",0.55)"; ctx.fillText(text, x, y);   // the cut: a deeper tone of the facet
+}
+const engravings = [];
+facetMeshes.forEach(mesh => {
+  const f = mesh.userData.facet;
+  const pts = facetPoints(f.n);
+  const c = new THREE.Vector3(); pts.forEach(p => c.add(p)); c.divideScalar(pts.length);
+  const nrm = new THREE.Vector3().subVectors(pts[1], pts[0]).cross(new THREE.Vector3().subVectors(pts[2], pts[0])).normalize();
+  if (nrm.dot(c) < 0) nrm.negate();
+  const up = new THREE.Vector3(0,1,0).addScaledVector(nrm, -nrm.y).normalize();
+  const right = new THREE.Vector3().crossVectors(up, nrm).normalize();
+  const cv = document.createElement("canvas"); cv.width = cv.height = 256;
+  const ctx = cv.getContext("2d");
+  const tex = new THREE.CanvasTexture(cv);
+  drawEngraving(ctx, pad(f.n), FACET_COLOURS[f.n]); tex.needsUpdate = true;
+  const size = f.n >= 9 && f.n <= 16 ? 0.74 : 0.62;
+  const mat = new THREE.MeshBasicMaterial({ map:tex, transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2 });
+  const lab = new THREE.Mesh(new THREE.PlaneGeometry(size, size), mat);
+  lab.position.copy(c).addScaledVector(nrm, 0.012);
+  lab.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(right, up, nrm));
+  diamond.add(lab);
+  mesh.userData.label = lab;
+  engravings.push({ ctx, tex, text: pad(f.n), hex: FACET_COLOURS[f.n] });
+});
+if (document.fonts && document.fonts.load) {
+  document.fonts.load('500 124px "JetBrains Mono"').then(() => { engravings.forEach(e => { drawEngraving(e.ctx, e.text, e.hex); e.tex.needsUpdate = true; }); }).catch(() => {});
+}
+
+diamond.rotation.x = 0.28;
+diamond.rotation.y = -Math.PI*3/4;   // opens on facet 01, with 02, 03 running to its right
+scene.add(diamond);
+
+let targetRotX = 0.28, targetRotY = -Math.PI*3/4;
+let autoSpin = !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+const IDLE_BEFORE_SPIN = 2600;
+let tierView = null;
+
+const ray = new THREE.Raycaster();
+const mouse = new THREE.Vector2();
+let hovered = null, selected = null;
+let lastInteract = 0, dragMoved = 0, wasPinch = false, lastPinch = 0;
+const pointers = new Map();
+
+function baseEmissive() { return 0.12; }
+function applyState(mesh) {
+  if (!mesh) return;
+  const f = mesh.userData.facet;
+  let em = baseEmissive();
+  const focus = hovered || selected;
+  if (tierView && f.tier !== tierView) em = 0.02;
+  if (mesh === selected) em = 0.40;
+  else if (mesh === hovered) em = 0.28;
+  else if (focus) em = 0.05;
+  mesh.material.emissiveIntensity = em;
+  if (mesh.userData.label) mesh.userData.label.material.opacity = (tierView && f.tier !== tierView) ? 0.25 : 1;
+}
+function refreshAll() { facetMeshes.forEach(applyState); }
+
+function raycastAt(cx, cy) {
+  const r = renderer.domElement.getBoundingClientRect();
+  mouse.x = ((cx-r.left)/r.width)*2-1;
+  mouse.y = -((cy-r.top)/r.height)*2+1;
+  ray.setFromCamera(mouse, camera);
+  const hits = ray.intersectObjects(facetMeshes, false);
+  return hits.length ? hits[0].object : null;
+}
+function setHover(mesh, cx, cy) {
+  if (hovered !== mesh) { hovered = mesh; refreshAll(); }
+  if (mesh) {
+    const f = mesh.userData.facet;
+    const r = wrap.getBoundingClientRect();
+    tip.textContent = pad(f.n) + " · " + f.name;
+    tip.style.borderColor = FACET_COLOURS[f.n];
+    tip.style.color = textTone(FACET_COLOURS[f.n], [0x0a,0x0b,0x0f]);
+    tip.style.left = clampNum(cx - r.left + 14, 8, r.width - 160) + "px";
+    tip.style.top = clampNum(cy - r.top + 14, 8, r.height - 40) + "px";
+    tip.style.opacity = 1;
+    wrap.style.cursor = "pointer";
+  } else {
+    tip.style.opacity = 0;
+    wrap.style.cursor = "grab";
+  }
+}
+
+function renderPanel(f) {
+  const tier = TIERS[f.tier];
+  const fc = FACET_COLOURS[f.n];
+  const panel = document.getElementById("facet-panel");
+  panel.style.setProperty("--fc", fc);
+  panel.style.setProperty("--fc-text", textTone(fc));
+  tintVars(fc, panel);
+  document.getElementById("fp-eyebrow").innerHTML = '<span style="color:'+textTone(fc)+'">FACET '+pad(f.n)+' · '+tier.label+'</span>';
+  document.getElementById("fp-title").textContent = f.name;
+  document.getElementById("fp-sub").textContent = f.sub;
+  document.getElementById("fp-desc").textContent = f.desc;
+  const ctx = document.getElementById("fp-context");
+  if (f.context) { ctx.innerHTML = f.context; ctx.style.display = "block"; } else { ctx.style.display = "none"; }
+  document.getElementById("fp-action").innerHTML =
+    '<span class="fp-btn primary" id="fp-open">READ THE FACET ↗</span>'
+    
+    + '<span class="fp-btn ghost" id="fp-jump">FIND IN LIST ↓</span>';
+  document.getElementById("fp-hint").textContent = "";
+  document.getElementById("fp-open").onclick = (e) => { e.stopPropagation(); openDrawer(f.n); };
+  document.getElementById("fp-jump").onclick = (e) => { e.stopPropagation(); jumpToCard(f.n); };
+}
+function selectMesh(mesh) {
+  selected = mesh;
+  refreshAll();
+  if (mesh) renderPanel(mesh.userData.facet);
+}
+function handleTap(cx, cy) {
+  const mesh = raycastAt(cx, cy);
+  if (!mesh) return;
+  if (mesh === selected) jumpToCard(mesh.userData.facet.n);
+  else selectMesh(mesh);
+}
+function scrollWithNavOffset(el) {
+  const nav = document.querySelector(".tab-nav");
+  // The nav sticks at env(safe-area-inset-top), so what it covers is that inset plus its own height.
+  const navTop = nav ? (parseFloat(getComputedStyle(nav).top) || 0) : 0;
+  const navCover = nav ? navTop + nav.offsetHeight : 0;
+  // Sections and cards slide up into place as they reveal; measure where the target will END UP, not where it is mid-slide.
+  let slide = 0;
+  try {
+    for (let e = el; e && e !== document.body; e = e.parentElement) {
+      const tr = getComputedStyle(e).transform;
+      if (tr && tr !== "none") slide += new DOMMatrix(tr).m42;
+    }
+  } catch (err) {}
+  const top = el.getBoundingClientRect().top - slide + window.pageYOffset - navCover - 12;
+  window.scrollTo({ top: Math.max(0, top), behavior:"smooth" });
+}
+function focusFacet(n) {
+  const mesh = meshByN[n];
+  if (mesh) { selectMesh(mesh); faceFacet(n); }
+  const card = document.querySelector('.facet-item[data-n="'+n+'"]');
+  if (!card) { scrollWithNavOffset(document.getElementById("s-diamond")); return; }
+  scrollWithNavOffset(card);
+  setActiveSurface(card);
+  card.classList.remove("flash");
+  void card.offsetWidth;
+  card.classList.add("flash");
+}
+function jumpToCard(n) { focusFacet(n); }
+window.jumpToSection = function(id) {
+  const el = document.getElementById(id);
+  if (el) scrollWithNavOffset(el);
+};
+
+const el = renderer.domElement;
+el.addEventListener("pointerdown", e => {
+  el.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, { x:e.clientX, y:e.clientY });
+  dragMoved = 0;
+  lastInteract = performance.now();
+  if (pointers.size === 2) {
+    wasPinch = true;
+    const p = [...pointers.values()];
+    lastPinch = Math.hypot(p[0].x-p[1].x, p[0].y-p[1].y);
+  }
+});
+el.addEventListener("pointermove", e => {
+  if (pointers.has(e.pointerId)) {
+    const p = pointers.get(e.pointerId);
+    const dx = e.clientX - p.x, dy = e.clientY - p.y;
+    p.x = e.clientX; p.y = e.clientY;
+    lastInteract = performance.now();
+    if (pointers.size === 1) {
+      targetRotY += dx*0.0055;
+      targetRotX = clampNum(targetRotX + dy*0.0035, -1.45, 1.45);
+      dragMoved += Math.abs(dx)+Math.abs(dy);
+    } else if (pointers.size === 2) {
+      const pts = [...pointers.values()];
+      const d = Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y);
+      camZ = clampNum(camZ - (d-lastPinch)*0.012, 5.4, 11.5);
+      lastPinch = d;
+    }
+  } else {
+    setHover(raycastAt(e.clientX, e.clientY), e.clientX, e.clientY);
+  }
+});
+function endPointer(e) {
+  if (!pointers.has(e.pointerId)) return;
+  pointers.delete(e.pointerId);
+  if (pointers.size === 0) {
+    if (!wasPinch && dragMoved < 7) handleTap(e.clientX, e.clientY);
+    wasPinch = false;
+  }
+  lastInteract = performance.now();
+}
+el.addEventListener("pointerup", endPointer);
+el.addEventListener("pointercancel", endPointer);
+el.addEventListener("pointerleave", () => { if (pointers.size===0) setHover(null,0,0); });
+wrap.addEventListener("wheel", e => {
+  e.preventDefault();
+  camZ = clampNum(camZ + e.deltaY*0.004, 5.4, 11.5);
+  lastInteract = performance.now();
+}, { passive:false });
+
+window.setView = function(view, btn) {
+  document.querySelectorAll('.ctrl-btn[data-view]').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  lastInteract = performance.now();
+  switch (view) {
+    case 'earn':     tierView='earn';     targetRotX=0.62; camZ=7.1; break;
+    case 'spend':    tierView='spend';    targetRotX=0.02; camZ=8.1; break;
+    case 'graduate': tierView='graduate'; targetRotX=-0.62; camZ=7.1; break;
+    default:          tierView=null;       targetRotX=0.28; camZ=7.9;
+  }
+  refreshAll();
+};
+function faceFacet(n) {
+  const i = n<=8 ? n-1 : n<=16 ? (n-2)%8 : (n-11)%8;
+  const centre = (i/8)*Math.PI*2 + Math.PI/8 + Math.PI/8;
+  let want = -centre - Math.PI/2;
+  const turns = Math.round((targetRotY - want) / (Math.PI*2));
+  targetRotY = want + turns*Math.PI*2;
+  targetRotX = n<=8 ? 0.52 : n<=16 ? 0.06 : -0.52;
+  lastInteract = performance.now();
+}
+window.toggleSpin = function(btn) {
+  autoSpin = !autoSpin;
+  btn.classList.toggle('active', autoSpin);
+  if (autoSpin) lastInteract = performance.now() - IDLE_BEFORE_SPIN;
+};
+
+function fit() {
+  const w = wrap.clientWidth, h = wrap.clientHeight;
+  renderer.setSize(w, h);
+  camera.aspect = w/h;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener("resize", fit);
+fit();
+
+function animate(t) {
+  requestAnimationFrame(animate);
+  if (autoSpin && pointers.size===0 && performance.now()-lastInteract > IDLE_BEFORE_SPIN) targetRotY -= 0.0028;
+  diamond.rotation.x += (targetRotX - diamond.rotation.x)*0.09;
+  diamond.rotation.y += (targetRotY - diamond.rotation.y)*0.09;
+  diamond.position.y = Math.sin(t*0.0006)*0.05;
+  camera.position.z += (camZ - camera.position.z)*0.15;
+  const ot = t*0.0004;
+  orbitLight.position.set(Math.cos(ot)*5, Math.sin(ot*0.6)*3, Math.sin(ot)*5);
+  renderer.render(scene, camera);
+}
+requestAnimationFrame(animate);
+
+
+// ══ Drawer content (parsed from the drawer-content .md) ═══════════
+const DRAWER = {"P": {"title": "A Slate Made Scene by Scene", "meta": "PREAMBLE · BEFORE THE FACETS", "md": "## The Patchwork Diamond\n\nThe Patchwork Diamond maps our slate of collaborative GenAI \"patchwork projects\": films and series in which every scene is made by a different member of our community, working alone from a shared script, character guide and model sheets. Every contributor is credited, every likeness is licensed, and any money a production brings in flows back into the [Moonmaker Fund](https://claude.ai/public/artifacts/7ec30c58-c8d4-4a88-9e12-594b850d593c) to back the next round of collaborations.\n\n## The Patchwork Ethos\n\nOur patchwork projects carry forward the ethos of an earlier concept of ours, the Patchwork Animation Project, which set out to make the first feature-length animation created by an online community. Its mantra is ours too: *\"Don't just dream your dreams, patchwork them!\"*\n\n- **Everyone can create.** Every one of us has the power to create, whatever obstacles stand on our particular path. What most people lack is the right opportunity, not the imagination.\n- **Made by artists, not executives.** A patchwork production is made in the hearts and minds of its community, not by anonymous executives.\n- **Together we understand each other.** We grow as individuals through shared experience. Cooperation breeds understanding, and understanding breeds respect, for ourselves and for others.\n- **The journey counts as much as the film.** Each participant's journey through the making matters as much as the finished production, and everyone leaves with more skill and confidence than they arrived with.\n- **Learning is free and open.** Briefing kits, workshops and tutorials are free to everyone, and the method itself is published openly so others can run patchwork projects of their own.\n- **Nobody is left out.** We go looking for the people circumstance shuts out of creative life, such as those in hospital or in places with no arts provision, and bring the making to them.\n- **A share returns to the cause.** A fixed share of what a production earns goes back into opening the door for the next participants, through the Moonmaker Fund.\n- **Goodwill is the fuel.** A patchwork depends on goodwill, a commodity both rare and fragile, so we protect it with clear rules, honest credit and fair shares for everyone who takes part.\n\n## Three bands of eight\n\nThe stone has three bands of eight: Movies in the crown, Drama Series in the belt and Factual Series in the pavilion. The placement is visual, not a ranking. This rough cut fills one facet, On His Majesty's Senior Service, the first patchwork movie. The other twenty-three are open slots, to be cut as concepts are gathered.\n\n## Three rules on every facet\n\nEach production comes in one version suitable for every age. Members never work together or contact each other; their scenes meet only in the final cut. And no member generates a real person's likeness: real faces and voices appear only as licensed, guide-approved character models. Appendix A sets out the patchwork model, Appendix B the rights and consent architecture, and Appendix C the Watch List of tripwires that would change the stone.\n\n## Why a slate\n\nOne patchwork production is a stunt; a slate of twenty-four is a production model. It shows a community making films and series together, again and again, with consent, credit and the Moonmaker Fund built in from the start."}, "1": {"title": "On His Majesty's Senior Service", "meta": "MOVIES · LICENSED TO CHILL · FACET 01 · IN DEVELOPMENT", "md": "## The Premise\n\nA family spy comedy in one version, for every age, and the first patchwork movie. The government has revoked the licence to kill as too much paperwork, so Britain's oldest agents now carry a licence to chill: they cryogenically freeze villains until they've learned their lesson. When S.P.E.C.T.A.C.L.E.S. — the Society for the Perpetual Enslavement of Citizens Through Algorithms, Clicks, Lies, Engagement & Surveillance — gives away free AI smart glasses to every person on Earth, the only people immune are four pensioners who wear reading glasses. Their age is their superpower.\n\n## The Cast\n\nFour retired agents, licensed from the actors who once played Bond: George Lazenby as Glacier, Timothy Dalton as Permafrost, Pierce Brosnan as Frostbyte and Daniel Craig as Black Ice. Beside them, AI avatars of the late Sean Connery, Roger Moore and David Niven (the Originals, with Niven as the narrator who knows he's in a parody), Desmond Llewelyn as the Quartermaster, and Richard Kiel as Magnet, a reformed giant with fridge-magnet teeth who reminds us of Jaws.\n\nThe villains are a cascade of tech moguls, each unmasked as the puppet of the next. Marcus Zeitgeist, the founder of S.P.E.C.T.A.C.L.E.S., with his tight curly Caesar crop, reminds us of Mark Zuckerberg; the robot is played from Jeremy Strong's licensed likeness, and the real Marcus, found in a storm cellar, from Jesse Eisenberg's. Behind him come the Retail Emperor, evoking Jeff Bezos; the Rocket Man, resembling Elon Musk; and the Oracle, evoking the boyish looks of Sam Altman. At the bottom of the cascade is Ollie, fourteen, in a suburban basement: a mini-me Sam Altman who built the whole thing because nobody listened to him.\n\n## The Story\n\nAct One recalls the agents and arms them from the Quartermaster's shed with analogue gadgets that can't be hacked, and his one piece of advice: \"Always have an escape plan, and never let them see you freeze.\"\n\nAct Two sends them into Zeitgeist's compound, where the swarm turns each man's oldest grief into a targeted deepfake. Each refuses the perfect copy and chooses the real memory, and each gets a payback that is a reunion or a truth revealed, never a punch.\n\nAct Three unmasks Zeitgeist as a robot and the moguls as a Russian doll, and ends with the kid in the basement, the avatars choosing the humans, and the glasses coming off all over the world. The villains go into ice pods for annual hearings. Nobody has passed one yet, except Magnet.\n\n## How It Is Made\n\nThe script is broken into scenes sized for a single contributor. Each member makes one scene, alone, from the shared script, character guide and model sheets, and our team stitches the scenes into one film. No one acts in front of a camera: every performance is generated from licensed image and voice rights.\n\n## Where It Goes\n\nThe film premieres on WellTube, ad-free, with a defined exclusive window. If a streamer licenses it for global distribution afterwards, a share of the fees goes to the estates of the late actors who appear as avatars, and the remainder goes to the Moonmaker Fund. Living actors may choose to join a limited theatrical release or press junket, paid separately; the film never depends on it.\n\n## Worked Example\n\nEmma, fifteen, picks a scene from the breakdown: Magnet's annual hearing in the vault, where he says sorry and means it. She works through the character guide, makes her scene inside TreeHowz, and submits it. Melini, an adult member, separately picks the Quartermaster rising through the floor of his shed. They never meet, message or see each other's work in progress. Both scenes go through assembly review, both land in the final cut, and both names roll in the closing credits, which may be the longest in cinema history. Emma receives her credit and a place on her TreeHowz profile; her contribution licence is held by the TreeHowz Foundation with her guardian's consent. Scene choices here are illustrative.\n\n## Five Fences\n\n- **Solo creation.** Every scene is made alone, with no shared workspace and no contact between members. This catches any contact between adults and teens through the project.\n- **No real likenesses from members.** Members work only from licensed, guide-approved character models. This catches deepfakes of real people.\n- **One version for every age.** The script and guide are family-friendly throughout. This catches content unsuitable for younger members before anyone starts work.\n- **Assembly review.** Our team reviews every scene before it joins the final cut. This catches off-model or unsuitable work that slips past the guide.\n- **The Emma Constraint.** Teen creation sessions run inside TreeHowz, and a young person's data and sessions never leak onto a public network. This catches exposure of teen work and data outside TreeHowz.\n\n## Why It Matters\n\nA single patchwork film shows a community can make something real together; a family Bond spoof makes that proof loud, funny and impossible to ignore. It gives partners a GenAI creator economy with consent and payment built in from day one. It tells our counterculture story in the most entertaining way available: a film about AI agents enslaving humanity, made with AI that pays every estate for every synthetic frame. And it gives early members something to make, not just something to watch. Its theme, the real memory over the perfect copy, is our own thesis told four times.\n\n## NB\n\nThe cast namechecks the real people the villains evoke, for internal development only; they come out before anything leaves the team. The parody line, the teen contribution licence, the likeness and estate licences, and the treatment of mixed-age proceeds are all open in the register, as are the character guide, model sheets and scene breakdown that come next."}, "2": {"title": "Open Slot", "meta": "MOVIES · CONCEPT TO COME · FACET 02 · OPEN", "md": "## Open Slot\n\nThe second patchwork movie. The concept is still to come. A feature-length production in one version for every age, broken into scenes sized for single contributors. Whatever fills this slot follows the patchwork model in Appendix A and the rights and consent architecture in Appendix B."}, "3": {"title": "Open Slot", "meta": "MOVIES · CONCEPT TO COME · FACET 03 · OPEN", "md": "## Open Slot\n\nThe third patchwork movie. The concept is still to come. A feature-length production in one version for every age, broken into scenes sized for single contributors. Whatever fills this slot follows the patchwork model in Appendix A and the rights and consent architecture in Appendix B."}, "4": {"title": "Open Slot", "meta": "MOVIES · CONCEPT TO COME · FACET 04 · OPEN", "md": "## Open Slot\n\nThe fourth patchwork movie. The concept is still to come. A feature-length production in one version for every age, broken into scenes sized for single contributors. Whatever fills this slot follows the patchwork model in Appendix A and the rights and consent architecture in Appendix B."}, "5": {"title": "Open Slot", "meta": "MOVIES · CONCEPT TO COME · FACET 05 · OPEN", "md": "## Open Slot\n\nThe fifth patchwork movie. The concept is still to come. A feature-length production in one version for every age, broken into scenes sized for single contributors. Whatever fills this slot follows the patchwork model in Appendix A and the rights and consent architecture in Appendix B."}, "6": {"title": "Open Slot", "meta": "MOVIES · CONCEPT TO COME · FACET 06 · OPEN", "md": "## Open Slot\n\nThe sixth patchwork movie. The concept is still to come. A feature-length production in one version for every age, broken into scenes sized for single contributors. Whatever fills this slot follows the patchwork model in Appendix A and the rights and consent architecture in Appendix B."}, "7": {"title": "Open Slot", "meta": "MOVIES · CONCEPT TO COME · FACET 07 · OPEN", "md": "## Open Slot\n\nThe seventh patchwork movie. The concept is still to come. A feature-length production in one version for every age, broken into scenes sized for single contributors. Whatever fills this slot follows the patchwork model in Appendix A and the rights and consent architecture in Appendix B."}, "8": {"title": "Open Slot", "meta": "MOVIES · CONCEPT TO COME · FACET 08 · OPEN", "md": "## Open Slot\n\nThe eighth patchwork movie. The concept is still to come. A feature-length production in one version for every age, broken into scenes sized for single contributors. Whatever fills this slot follows the patchwork model in Appendix A and the rights and consent architecture in Appendix B."}, "9": {"title": "Open Slot", "meta": "DRAMA SERIES · CONCEPT TO COME · FACET 09 · OPEN", "md": "## Open Slot\n\nThe first patchwork drama series. The concept is still to come. An episodic series in one version for every age, with each episode broken into scenes sized for single contributors. Whatever fills this slot follows the patchwork model in Appendix A and the rights and consent architecture in Appendix B."}, "10": {"title": "Open Slot", "meta": "DRAMA SERIES · CONCEPT TO COME · FACET 10 · OPEN", "md": "## Open Slot\n\nThe second patchwork drama series. The concept is still to come. An episodic series in one version for every age, with each episode broken into scenes sized for single contributors. Whatever fills this slot follows the patchwork model in Appendix A and the rights and consent architecture in Appendix B."}, "11": {"title": "Open Slot", "meta": "DRAMA SERIES · CONCEPT TO COME · FACET 11 · OPEN", "md": "## Open Slot\n\nThe third patchwork drama series. The concept is still to come. An episodic series in one version for every age, with each episode broken into scenes sized for single contributors. Whatever fills this slot follows the patchwork model in Appendix A and the rights and consent architecture in Appendix B."}, "12": {"title": "Open Slot", "meta": "DRAMA SERIES · CONCEPT TO COME · FACET 12 · OPEN", "md": "## Open Slot\n\nThe fourth patchwork drama series. The concept is still to come. An episodic series in one version for every age, with each episode broken into scenes sized for single contributors. Whatever fills this slot follows the patchwork model in Appendix A and the rights and consent architecture in Appendix B."}, "13": {"title": "Open Slot", "meta": "DRAMA SERIES · CONCEPT TO COME · FACET 13 · OPEN", "md": "## Open Slot\n\nThe fifth patchwork drama series. The concept is still to come. An episodic series in one version for every age, with each episode broken into scenes sized for single contributors. Whatever fills this slot follows the patchwork model in Appendix A and the rights and consent architecture in Appendix B."}, "14": {"title": "Open Slot", "meta": "DRAMA SERIES · CONCEPT TO COME · FACET 14 · OPEN", "md": "## Open Slot\n\nThe sixth patchwork drama series. The concept is still to come. An episodic series in one version for every age, with each episode broken into scenes sized for single contributors. Whatever fills this slot follows the patchwork model in Appendix A and the rights and consent architecture in Appendix B."}, "15": {"title": "Open Slot", "meta": "DRAMA SERIES · CONCEPT TO COME · FACET 15 · OPEN", "md": "## Open Slot\n\nThe seventh patchwork drama series. The concept is still to come. An episodic series in one version for every age, with each episode broken into scenes sized for single contributors. Whatever fills this slot follows the patchwork model in Appendix A and the rights and consent architecture in Appendix B."}, "16": {"title": "Open Slot", "meta": "DRAMA SERIES · CONCEPT TO COME · FACET 16 · OPEN", "md": "## Open Slot\n\nThe eighth patchwork drama series. The concept is still to come. An episodic series in one version for every age, with each episode broken into scenes sized for single contributors. Whatever fills this slot follows the patchwork model in Appendix A and the rights and consent architecture in Appendix B."}, "17": {"title": "Open Slot", "meta": "FACTUAL SERIES · CONCEPT TO COME · FACET 17 · OPEN", "md": "## Open Slot\n\nThe first patchwork factual series. The concept is still to come. A factual series in one version for every age, with each episode broken into scenes sized for single contributors. Whatever fills this slot follows the patchwork model in Appendix A and the rights and consent architecture in Appendix B."}, "18": {"title": "Open Slot", "meta": "FACTUAL SERIES · CONCEPT TO COME · FACET 18 · OPEN", "md": "## Open Slot\n\nThe second patchwork factual series. The concept is still to come. A factual series in one version for every age, with each episode broken into scenes sized for single contributors. Whatever fills this slot follows the patchwork model in Appendix A and the rights and consent architecture in Appendix B."}, "19": {"title": "Open Slot", "meta": "FACTUAL SERIES · CONCEPT TO COME · FACET 19 · OPEN", "md": "## Open Slot\n\nThe third patchwork factual series. The concept is still to come. A factual series in one version for every age, with each episode broken into scenes sized for single contributors. Whatever fills this slot follows the patchwork model in Appendix A and the rights and consent architecture in Appendix B."}, "20": {"title": "Open Slot", "meta": "FACTUAL SERIES · CONCEPT TO COME · FACET 20 · OPEN", "md": "## Open Slot\n\nThe fourth patchwork factual series. The concept is still to come. A factual series in one version for every age, with each episode broken into scenes sized for single contributors. Whatever fills this slot follows the patchwork model in Appendix A and the rights and consent architecture in Appendix B."}, "21": {"title": "Open Slot", "meta": "FACTUAL SERIES · CONCEPT TO COME · FACET 21 · OPEN", "md": "## Open Slot\n\nThe fifth patchwork factual series. The concept is still to come. A factual series in one version for every age, with each episode broken into scenes sized for single contributors. Whatever fills this slot follows the patchwork model in Appendix A and the rights and consent architecture in Appendix B."}, "22": {"title": "Open Slot", "meta": "FACTUAL SERIES · CONCEPT TO COME · FACET 22 · OPEN", "md": "## Open Slot\n\nThe sixth patchwork factual series. The concept is still to come. A factual series in one version for every age, with each episode broken into scenes sized for single contributors. Whatever fills this slot follows the patchwork model in Appendix A and the rights and consent architecture in Appendix B."}, "23": {"title": "Open Slot", "meta": "FACTUAL SERIES · CONCEPT TO COME · FACET 23 · OPEN", "md": "## Open Slot\n\nThe seventh patchwork factual series. The concept is still to come. A factual series in one version for every age, with each episode broken into scenes sized for single contributors. Whatever fills this slot follows the patchwork model in Appendix A and the rights and consent architecture in Appendix B."}, "24": {"title": "Open Slot", "meta": "FACTUAL SERIES · CONCEPT TO COME · FACET 24 · OPEN", "md": "## Open Slot\n\nThe eighth patchwork factual series. The concept is still to come. A factual series in one version for every age, with each episode broken into scenes sized for single contributors. Whatever fills this slot follows the patchwork model in Appendix A and the rights and consent architecture in Appendix B."}, "A": {"title": "The Patchwork Model", "meta": "RULE · HOW EVERY PATCHWORK PROJECT IS MADE · APPLIES TO ALL 24 FACETS", "md": "## How it works\n\nEvery patchwork project is made the same way. The script is broken into a numbered list of scenes, each sized for one contributor. Each participating member makes one scene, alone, from that scene's Digital Briefing Kit: the shared script, character guide and model sheets, so every hand draws the same characters the same way. Our team reviews each scene and stitches them together into one finished production.\n\n## The rules\n\n- **One version, for everyone.** Every production is suitable for every age, so nothing needs splitting by age.\n- **No mixing.** Members never work together or contact each other. Each scene is a solo contribution, and the pieces meet only in the final cut.\n- **Our own world.** No third-party trademarks or characters. Characters, codenames, gadgets and music are original, and any wink at a famous work stays at the level of the type.\n- **Free Patchworkshops.** Free online workshops in storytelling, animation, sound and editing support every participant through their scene, and the method is published openly so others can run patchwork projects of their own.\n- **Capped teen creation.** Teen creation is capped in line with existing limits on compute-heavy use; a single scene suits that scale.\n- **Rewards are credits and fun.** Every contributor is named in the closing credits, and the credit sits on their profile in the estates. Participation is for the joy of making and the credit, not for pay.\n\n## The money loop\n\nEvery production premieres on WellTube, ad-free, with a defined exclusive window. Any licensing fees from a later streaming deal go first to any estates owed a share, then to the [Moonmaker Fund](https://claude.ai/public/artifacts/7ec30c58-c8d4-4a88-9e12-594b850d593c) to back future collaborations. Adult proceeds fund selected teen projects through the TreeHowz Foundation.\n\n## Clean chain of title\n\nEvery contributor agrees a simple contribution licence before creating, stating that they make the scene for credit and that proceeds go to the fund. For teen contributors, we propose the TreeHowz Foundation holds the licence with guardian consent, for a solicitor to test.\n\n## Why it matters\n\nOne patchwork production is a stunt; a slate of twenty-four is a production model. That is the creator economy we want partners to see: GenAI that pays the people whose work and likeness it uses, rather than quietly absorbing them."}, "B": {"title": "Rights, Likeness & Consent", "meta": "RULE · LICENSED LIKENESSES ONLY · NO PHYSICAL ACTING", "md": "## Living actors\n\nEvery key living actor licenses their image and voice, and their performances are generated from those licences; no one acts in front of a camera. Each licence names exactly what may be generated and gives the actor approval of the final scenes featuring their likeness. Digital-replica terms follow the standards set by the actors' unions (SAG-AFTRA in the US, Equity in the UK), which require informed consent and payment.\n\n## Late actors\n\nAI avatars of actors who have died are made only with their estate's consent and paid for every synthetic frame. Where a production is later licensed for global distribution, the estates also share in the licensing fees, through a fixed pool divided by each avatar's screen time.\n\n## Public figures and members\n\nReal public figures may be invited to license their likeness for cameos as their parody selves, and every such part is written so an original stand-in works if they decline. Members never generate a real person's likeness: real faces and voices appear only as licensed, guide-approved character models.\n\n## Promotion and future-proofing\n\nAny living actor may choose to join a limited theatrical release or a press junket, paid separately; no production depends on it. Every talent and estate agreement anticipates a streaming pickup from day one, so an offer never reopens a contract.\n\n## Why it matters\n\nConsent is what turns a GenAI production from an imitation into a tribute. Licensed likenesses, paid estates and union-standard terms make each project something an actor can be proud to join and a streamer's lawyers can sign off."}, "C": {"title": "Watch List", "meta": "TRIPWIRES · WHAT WOULD CHANGE THE STONE · EACH WITH A WATCHER", "md": "## The tripwires\n\n| # | Tripwire | What it would change | Watcher |\n|---|---|---|---|\n| W1 | The Bond franchise announces a parody, a legacy-cast project or new rules on use of its marks | The parody line in Facet 01, and whether to pitch the film as authorised self-parody | Skunkworks |\n| W2 | SAG-AFTRA or Equity change their digital-replica terms | Every licence in Appendix B | Counsel |\n| W3 | New UK, EU or US law on digital replicas of living or late performers | Living-actor and estate licences in Appendix B | Counsel |\n| W4 | A featured actor, estate or public figure takes a public stance on AI likeness | Casting in Facet 01 and any later facet using that likeness | Partnerships |\n| W5 | Streamers publish or change policies on licensing GenAI features and series | The money loop in Appendix A | Partnerships |\n| W6 | GenAI video and voice model providers change their terms on likeness or commercial use | How every production is made | AI Engineering |\n| W7 | WellTube's launch date moves | The premiere plan for every facet | Product |\n| W8 | The C-suite rules on the Moonmaker Fund (teen tithe, mixed-age proceeds, the pilot) | The money loop in Appendix A and the register's proceeds items | Skunkworks |"}};
+
+function mdInline(t){
+  t = t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  t = t.replace(/`([^`]+)`/g,"<code>$1</code>");
+  t = t.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  t = t.replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>");
+  t = t.replace(/\*([^*]+)\*/g,"<em>$1</em>");
+  return t;
+}
+function mdToHtml(md){
+  const lines = md.split("\n");
+  let out = [], card = null, list = null, listType = null, para = [], notice = [], table = [];
+  const flushPara = () => { if (para.length){ (card||out).push("<p>"+mdInline(para.join(" "))+"</p>"); para=[]; } };
+  const flushList = () => { if (list){ (card||out).push("<"+listType+">"+list.map(l=>"<li>"+mdInline(l)+"</li>").join("")+"</"+listType+">"); list=null; listType=null; } };
+  const flushNotice = () => { if (notice.length){ out.push('<div class="md-notice">'+mdInline(notice.join(" "))+'</div>'); notice=[]; } };
+  const flushTable = () => {
+    if (!table.length) return;
+    const rows = table.filter(r => !/^\|\s*-/.test(r)).map(r => r.replace(/^\||\|$/g,"").split("|").map(c=>c.trim()));
+    let html = "<table><thead><tr>"+rows[0].map(c=>"<th>"+mdInline(c)+"</th>").join("")+"</tr></thead><tbody>";
+    rows.slice(1).forEach(r => { html += "<tr>"+r.map(c=>"<td>"+mdInline(c)+"</td>").join("")+"</tr>"; });
+    html += "</tbody></table>";
+    (card||out).push(html); table=[];
+  };
+  const closeCard = () => { flushPara(); flushList(); flushTable(); if (card){ out.push('<div class="md-card">'+card.join("")+'</div>'); card=null; } };
+  for (let raw of lines){
+    const ln = raw.replace(/\s+$/,"");
+    if (/^## /.test(ln)) { closeCard(); flushNotice(); card=["<h2>"+mdInline(ln.slice(3))+"</h2>"]; continue; }
+    if (/^> ?/.test(ln)) { flushPara(); flushList(); notice.push(ln.replace(/^> ?/,"")); continue; }
+    if (/^---+$/.test(ln)) { flushPara(); flushList(); continue; }
+    if (/^\|/.test(ln)) { flushPara(); flushList(); table.push(ln); continue; }
+    if (/^- /.test(ln)) { flushPara(); flushTable(); if (listType!=="ul"){ flushList(); list=[]; listType="ul"; } list.push(ln.slice(2)); continue; }
+    if (/^\d+\. /.test(ln)) { flushPara(); flushTable(); if (listType!=="ol"){ flushList(); list=[]; listType="ol"; } list.push(ln.replace(/^\d+\. /,"")); continue; }
+    if (ln.trim()==="") { flushPara(); flushList(); flushTable(); flushNotice(); continue; }
+    if (/^  /.test(ln) && list) { list[list.length-1] += " "+ln.trim(); continue; }
+    para.push(ln);
+  }
+  closeCard(); flushNotice();
+  return out.join("");
+}
+
+window.openDrawer = function(key){
+  const d = DRAWER[String(key)];
+  if (!d) return;
+  const isFacet = /^\d+$/.test(String(key));
+  const fc = isFacet ? FACET_COLOURS[parseInt(key,10)] : (key==="P" ? "#4ac8e8" : key==="A" ? "#4ac8e8" : key==="B" ? "#e86a5c" : key==="D" ? "#e8a44a" : key==="E" ? "#5cc98a" : "#8a6ae8");
+  const dr = document.getElementById("drawer");
+  dr.style.setProperty("--fc", fc);
+  dr.style.setProperty("--fc-text", textTone(fc, [0x0a,0x0b,0x0f]));
+  tintVars(fc, dr);
+  const eyebrow = isFacet ? ("FACET "+pad(parseInt(key,10))+" · "+TIERS[FACETS[parseInt(key,10)-1].tier].label) : (key==="P" ? "PREAMBLE · BEFORE THE FACETS" : "APPENDIX "+key+" · HELD OFF THE STONE");
+  document.getElementById("dr-eyebrow").textContent = eyebrow;
+  document.getElementById("dr-title").textContent = d.title;
+  document.getElementById("dr-meta").textContent = d.meta;
+  document.getElementById("dr-body").innerHTML = mdToHtml(d.md);
+  document.getElementById("dr-body").scrollTop = 0;
+  dr.classList.add("open"); dr.setAttribute("aria-hidden","false");
+  document.getElementById("drawer-backdrop").classList.add("open");
+  document.body.style.overflow = "hidden";
+};
+window.closeDrawer = function(){
+  const dr = document.getElementById("drawer");
+  dr.classList.remove("open"); dr.setAttribute("aria-hidden","true");
+  document.getElementById("drawer-backdrop").classList.remove("open");
+  document.body.style.overflow = "";
+};
+document.addEventListener("keydown", e => { if (e.key==="Escape") closeDrawer(); });
+
+// ══ Ledger render ════════════════════════════════════════════════
+function chipFor(f) { return ''; }
+function renderTier(tierKey, gridId) {
+  const grid = document.getElementById(gridId);
+  grid.innerHTML = FACETS.filter(f => f.tier===tierKey).map(f =>
+    '<div class="facet-item t-'+tierKey+(f.status==='flagged'?' is-flagged':'')+'" data-n="'+f.n+'" style="--fc:'+FACET_COLOURS[f.n]+'">'+
+      '<div class="facet-num '+(f.status==='flagged'?'coral':(tierKey==='earn'?'green':tierKey==='spend'?'warm':'violet'))+'">'+pad(f.n)+'</div>'+
+      '<div class="facet-body">'+
+        '<div class="facet-top"><span class="facet-name">'+f.name+'</span>'+chipFor(f)+'</div>'+
+        '<div class="facet-sub">'+f.sub+'</div>'+
+        '<div class="facet-desc">'+f.desc+'</div>'+
+        (f.context ? '<div class="facet-context">'+f.context+'</div>' : '')+
+        '<span class="read-more" data-open="'+f.n+'">Read the facet ↗</span>'+
+      '</div>'+
+    '</div>'
+  ).join("");
+  grid.querySelectorAll(".read-more").forEach(rm => {
+    rm.addEventListener("click", e => { e.stopPropagation(); openDrawer(rm.getAttribute("data-open")); });
+  });
+  grid.querySelectorAll(".facet-item").forEach(item => {
+    item.addEventListener("click", () => {
+      const n = parseInt(item.getAttribute("data-n"),10);
+      const mesh = meshByN[n];
+      if (mesh) selectMesh(mesh);
+      faceFacet(n);
+      setActiveSurface(item);
+      scrollWithNavOffset(document.getElementById("s-diamond"));
+    });
+  });
+}
+renderTier("earn", "grid-earn");
+renderTier("spend", "grid-spend");
+renderTier("graduate", "grid-graduate");
+paintCardTints();
+
+// ══ Scroll reveal + nav spy ══════════════════════════════════════
+(function () {
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const sections = Array.from(document.querySelectorAll(".guide-section"));
+  const cards = Array.from(document.querySelectorAll(".facet-item"));
+  if (reduced) { sections.forEach(s=>s.classList.add("revealed")); cards.forEach(c=>c.classList.add("dealt")); return; }
+  const TRIGGER = 0.86;
+  let ticking = false;
+  function inView(elm) { const r=elm.getBoundingClientRect(); const vh=window.innerHeight||document.documentElement.clientHeight; return r.top<vh*TRIGGER && r.bottom>0; }
+  function sweep() {
+    ticking = false;
+    sections.forEach(sec => {
+      if (sec.classList.contains("revealed") || !inView(sec)) return;
+      sec.classList.add("revealed");
+      const own = Array.from(sec.querySelectorAll(".facet-item"));
+      own.forEach((c,i) => setTimeout(()=>c.classList.add("dealt"), 120+i*60));
+    });
+    cards.forEach(c => { if (!c.classList.contains("dealt") && inView(c)) c.classList.add("dealt"); });
+  }
+  function onScroll() { if (ticking) return; ticking=true; requestAnimationFrame(sweep); }
+  let seenScroll = false;
+  const onScrollSeen = () => { seenScroll=true; onScroll(); };
+  window.addEventListener("scroll", onScrollSeen, { passive:true });
+  window.addEventListener("resize", onScroll, { passive:true });
+  if (typeof IntersectionObserver === "function") {
+    const io = new IntersectionObserver(entries => { entries.forEach(en => { if (en.isIntersecting) { seenScroll=true; sweep(); } }); }, { threshold:0.05 });
+    sections.forEach(s => io.observe(s));
+  }
+  setTimeout(() => { if (seenScroll) return; sections.forEach(s=>s.classList.add("revealed")); cards.forEach(c=>c.classList.add("dealt")); }, 3500);
+  requestAnimationFrame(() => requestAnimationFrame(sweep));
+
+  const tabs = Array.from(document.querySelectorAll(".tab[data-section]"));
+  function spy() {
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    let best=null, bestD=Infinity;
+    sections.forEach(sec => { const d=Math.abs(sec.getBoundingClientRect().top - vh*0.25); if (d<bestD) { bestD=d; best=sec; } });
+    if (best) tabs.forEach(t => t.classList.toggle("current", t.getAttribute("data-section")===best.id));
+  }
+  let spyTick = false;
+  function onSpy() { if (spyTick) return; spyTick=true; requestAnimationFrame(()=>{ spyTick=false; spy(); }); }
+  window.addEventListener("scroll", onSpy, { passive:true });
+  spy();
+})();
+
+// ══ Drawer: a down-arrow cue so the NB card is never missed ══════
+(function () {
+  const dr = document.getElementById("drawer"), body = document.getElementById("dr-body");
+  const more = document.getElementById("dr-more"), lab = more.querySelector(".dr-more-label");
+  function nbCard() {
+    return Array.from(body.querySelectorAll(".md-card")).find(c => { const h = c.querySelector("h2"); return h && h.textContent.trim() === "NB"; }) || null;
+  }
+  function update() {
+    const left = body.scrollHeight - body.clientHeight - body.scrollTop;
+    const nb = nbCard();
+    let show = left > 28, text = "";
+    if (nb) {
+      if (nb.getBoundingClientRect().top < body.getBoundingClientRect().bottom - 56) show = false;
+      else text = "NB";
+    }
+    lab.textContent = text;
+    more.classList.toggle("has-label", !!text);
+    more.classList.toggle("show", show && dr.classList.contains("open"));
+  }
+  window.drawerMore = function () {
+    const nb = nbCard();
+    if (nb) body.scrollBy({ top: nb.getBoundingClientRect().top - body.getBoundingClientRect().top - 16, behavior: "smooth" });
+    else body.scrollBy({ top: Math.round(body.clientHeight * 0.8), behavior: "smooth" });
+  };
+  body.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", update);
+  const origOpen = window.openDrawer, origClose = window.closeDrawer;
+  window.openDrawer = function (k) { origOpen(k); setTimeout(update, 60); setTimeout(update, 500); };
+  window.closeDrawer = function () { origClose(); more.classList.remove("show"); };
+})();
+
+// ══ FAQs: one answer open at a time ═══════════════════════════════
+(function () {
+  const items = Array.from(document.querySelectorAll(".faq-item"));
+  items.forEach(item => {
+    const btn = item.querySelector(".faq-q");
+    btn.addEventListener("click", () => {
+      const willOpen = !item.classList.contains("open");
+      items.forEach(o => { o.classList.remove("open"); o.querySelector(".faq-q").setAttribute("aria-expanded", "false"); });
+      if (willOpen) {
+        item.classList.add("open"); btn.setAttribute("aria-expanded", "true");
+        setTimeout(() => { if (item.getBoundingClientRect().top < 90) scrollWithNavOffset(item); }, 420);
+      }
+    });
+  });
+})();
+
+// ══ Touch tone ═══════════════════════════════════════════════════
+// iOS only reports :active when a touch listener exists on the page
+document.addEventListener("touchstart", function(){}, { passive:true });
+// Static cards (preamble, appendix) light up on tap like the ledger cards do
+document.querySelectorAll(".facet-item:not([data-n])").forEach(el => {
+  const c = el.style.getPropertyValue("--fc").trim();
+  if (!c) return;
+  el.style.setProperty("--fc-text", textTone(c)); tintVars(c, el);
+  el.addEventListener("click", e => { if (e.target.closest(".read-more")) return; setActiveSurface(el); });
+});
+// Drawer cards hold a lit tone once touched; touch again to release
+document.getElementById("dr-body").addEventListener("click", e => {
+  const c = e.target.closest(".md-card"); if (!c) return;
+  document.querySelectorAll("#dr-body .md-card.lit").forEach(x => { if (x !== c) x.classList.remove("lit"); });
+  c.classList.toggle("lit");
+});
+
+// Give the panel a starting tint
+(function () {
+  const p = document.getElementById("facet-panel");
+  if (p) { p.style.setProperty("--fc", "#4ae88a"); p.style.setProperty("--fc-text", "#4ae88a"); tintVars("#4ae88a", p); }
+})();
+</script>
+
+</body>
+</html>

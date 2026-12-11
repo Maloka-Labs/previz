@@ -1,0 +1,1265 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Data &amp; Memory Diamond</title>
+<meta name="description" content="Twenty-four facets of how Maloka remembers a person across years, and forgets them on request — release v2_10, 4 December 2026.">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root { box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); }
+html { scroll-padding-top:env(safe-area-inset-top,0px); }
+
+:root {
+  --bg-deep: #0a0b0f;
+  --bg-card: #12131a;
+  --bg-card-hover: #181a24;
+  --bg-surface: #1a1b26;
+  --border: #1e2030;
+  --border-glow: #2a3050;
+  --text-primary: #e8e6e1;
+  --text-secondary: #ffffff;
+  --text-muted: #9b9db8;
+  --accent-warm: #e8a44a; --accent-warm-soft: rgba(232,164,74,0.12);
+  --accent-green: #4ae88a; --accent-green-soft: rgba(74,232,138,0.1);
+  --accent-violet: #8a6ae8; --accent-violet-soft: rgba(138,106,232,0.1);
+  --accent-coral: #e86a5c; --accent-coral-soft: rgba(232,106,92,0.1);
+  --accent-cyan: #4ac8e8; --accent-cyan-soft: rgba(74,200,232,0.1);
+  --accent-rose: #e84a8a; --accent-rose-soft: rgba(232,74,138,0.1);
+  --font-display: 'Instrument Serif', serif;
+  --font-body: 'DM Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--bg-deep); color:var(--text-secondary); font-family:var(--font-body); font-weight:300; line-height:1.7; overflow-x:hidden; }
+body::before {
+  content:''; position:fixed; top:-50%; left:-50%; width:200%; height:200%;
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(138,106,232,0.04) 0%, transparent 50%),
+    radial-gradient(ellipse at 70% 80%, rgba(232,164,74,0.03) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(74,232,138,0.02) 0%, transparent 60%);
+  pointer-events:none; z-index:0;
+}
+.container { max-width:1080px; margin:0 auto; padding:0 32px 40px; position:relative; z-index:1; }
+
+.tab-nav { position:sticky; top:env(safe-area-inset-top,0px); z-index:100; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); background:rgba(10,11,15,0.92); border-bottom:1px solid var(--border); padding:0 32px; }
+.tab-scroll { display:flex; overflow-x:auto; scrollbar-width:none; max-width:1080px; margin:0 auto; }
+.tab-scroll::-webkit-scrollbar { display:none; }
+.tab { opacity:0.62; font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); padding:16px 20px; cursor:pointer; white-space:nowrap; border-bottom:2px solid transparent; transition:opacity .3s ease, border-color .3s ease; }
+.tab:hover { opacity:1; border-bottom-color:currentColor; }
+.tab.current { opacity:1; border-bottom-color:currentColor; }
+@media (max-width:700px){ .tab{ font-size:8px; padding:12px 14px; } .container{ padding:0 20px 32px; } }
+
+header { text-align:center; padding:44px 0 14px; opacity:0; animation:fadeUp .8s ease-out .2s forwards; }
+.header-eyebrow { font-family:var(--font-mono); font-size:11px; letter-spacing:3px; color:var(--accent-warm); margin-bottom:20px; }
+header h1 { font-family:var(--font-display); font-size:clamp(2.4rem,5vw,3.6rem); font-weight:400; line-height:1.2; color:var(--text-primary); margin-bottom:20px; }
+header h1 em { font-style:italic; color:var(--accent-warm); }
+.header-sub { font-size:16px; color:var(--text-secondary); max-width:680px; margin:0 auto 10px; line-height:1.8; }
+
+.guide-section { padding:48px 0 8px; opacity:0; transform:translateY(26px); transition:opacity .7s ease-out, transform .7s cubic-bezier(.22,1,.36,1); }
+.guide-section.revealed { opacity:1; transform:translateY(0); }
+#s-diamond { padding-top:4px; }
+.section-label { font-family:var(--font-mono); font-size:11px; letter-spacing:3px; text-transform:uppercase; margin-bottom:12px; }
+.section-title { font-family:var(--font-display); font-size:2rem; font-weight:400; color:var(--text-primary); margin-bottom:14px; }
+.section-title em { font-style:italic; }
+.section-desc { font-size:15px; line-height:1.85; color:var(--text-secondary); max-width:760px; margin-bottom:32px; }
+.divider { height:1px; background:linear-gradient(90deg,transparent,var(--border-glow),transparent); margin:40px 0 0; }
+.stat-badge { display:inline-block; font-family:var(--font-mono); font-size:13px; font-weight:500; padding:2px 8px; border-radius:4px; }
+.stat-badge.warm{background:var(--accent-warm-soft);color:var(--accent-warm);}
+.stat-badge.violet{background:var(--accent-violet-soft);color:var(--accent-violet);}
+.stat-badge.green{background:var(--accent-green-soft);color:var(--accent-green);}
+.stat-badge.coral{background:var(--accent-coral-soft);color:var(--accent-coral);}
+
+/* Diamond stage */
+.diamond-stage { display:grid; grid-template-columns:1.55fr 1fr; gap:24px; align-items:stretch; }
+.canvas-wrap { position:relative; background:var(--bg-card); border:1px solid var(--border); border-radius:16px; overflow:hidden; height:630px; cursor:grab; touch-action:none; }
+.canvas-wrap:active { cursor:grabbing; }
+.canvas-wrap canvas { display:block; }
+#tip { position:absolute; pointer-events:none; font-family:var(--font-mono); font-size:10px; letter-spacing:1px; color:var(--text-primary); background:rgba(10,11,15,0.9); border:1px solid var(--border-glow); border-radius:6px; padding:6px 10px; opacity:0; transition:opacity .15s ease; white-space:nowrap; z-index:5; }
+.canvas-controls { position:absolute; top:14px; left:0; right:0; display:flex; justify-content:center; flex-wrap:wrap; gap:6px; z-index:4; padding:0 12px; }
+.ctrl-btn { --ctrl:var(--text-primary); font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); background:rgba(18,19,26,0.85); border:1px solid var(--border); border-radius:6px; padding:7px 13px; cursor:pointer; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); transition:all .3s ease; user-select:none; }
+.ctrl-btn:hover { color:var(--ctrl); border-color:var(--ctrl); }
+.ctrl-btn.active { color:var(--ctrl); border-color:var(--ctrl); }
+.canvas-wrap::after { content:''; position:absolute; bottom:0; left:0; right:0; height:64px; background:linear-gradient(to top, rgba(18,19,26,0.92), rgba(18,19,26,0)); pointer-events:none; z-index:3; }
+.canvas-hint { position:absolute; bottom:16px; left:0; right:0; text-align:center; font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; color:#a8aac2; pointer-events:none; padding:0 14px; line-height:1.6; z-index:4; }
+
+/* Facet panel */
+.facet-panel { cursor:pointer; -webkit-tap-highlight-color:transparent; background:var(--bg-card); border:1px solid var(--border); border-radius:16px; padding:36px 32px; position:relative; display:flex; flex-direction:column; transition:all .3s ease; }
+.facet-panel::before { content:''; position:absolute; top:0; left:10%; right:10%; height:1px; z-index:2; background:linear-gradient(90deg,transparent,var(--fc,var(--accent-warm)),transparent); transition:background .6s ease; }
+.facet-panel::after { content:''; position:absolute; inset:0; z-index:0; pointer-events:none; border-radius:16px; opacity:.55; transition:opacity .4s ease, background .6s ease;
+  background:radial-gradient(120% 85% at 82% -14%, var(--t1,rgba(138,106,232,0.72)) 0%, var(--t2,rgba(138,106,232,0.32)) 32%, var(--t3,rgba(138,106,232,0.10)) 62%, transparent 90%); }
+.facet-panel > * { position:relative; z-index:1; }
+#fp-eyebrow { font-family:var(--font-mono); font-size:10px; letter-spacing:2.5px; margin-bottom:14px; color:var(--text-muted); }
+#fp-title { font-family:var(--font-display); font-size:1.7rem; font-weight:400; color:var(--text-primary); line-height:1.25; margin-bottom:10px; }
+#fp-sub { font-family:var(--font-mono); font-size:9.5px; letter-spacing:1.5px; color:var(--text-muted); margin-bottom:18px; }
+#fp-desc { font-size:14px; line-height:1.85; color:var(--text-secondary); flex:1; }
+#fp-context { font-family:var(--font-mono); font-size:11px; color:var(--text-muted); padding:12px 16px; background:var(--bg-surface); border:1px solid var(--border); border-radius:8px; margin-top:16px; line-height:1.7; display:none; }
+#fp-context em { color:var(--text-secondary); font-style:italic; }
+#fp-action { margin-top:24px; display:flex; flex-wrap:wrap; gap:8px; }
+.fp-btn { font-family:var(--font-mono); font-size:10px; letter-spacing:2px; text-transform:uppercase; padding:12px 18px; border-radius:8px; border:1px solid var(--border-glow); background:var(--bg-surface); color:var(--text-muted); cursor:default; display:inline-block; transition:all .3s ease; }
+.fp-btn.status { border-color:var(--fc,var(--accent-green)); background:var(--t3,rgba(74,232,138,0.14)); color:var(--fc-text,var(--accent-green)); }
+.fp-btn.ghost { border-color:var(--border); background:transparent; color:var(--text-muted); cursor:pointer; }
+.fp-btn.ghost:hover { color:var(--text-primary); border-color:var(--border-glow); }
+#fp-hint { font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; color:var(--text-muted); margin-top:12px; }
+
+/* Legend */
+.legend { display:flex; flex-wrap:wrap; gap:12px; margin-top:20px; font-family:var(--font-mono); font-size:9.5px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); align-items:center; }
+.legend .dot { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:7px; vertical-align:middle; transform:rotate(45deg); }
+
+/* Ledger grid */
+.facet-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.facet-item { opacity:0; transform:translateY(18px); transition:opacity .6s ease-out, transform .6s cubic-bezier(.22,1,.36,1), background .3s ease, border-color .3s ease, box-shadow .3s ease; display:flex; gap:16px; background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:22px; cursor:pointer; position:relative; overflow:hidden; border-left:3px solid var(--fc,var(--border)); scroll-margin-top:80px; }
+.facet-item.dealt { opacity:1; transform:translateY(0); }
+.facet-item.dealt:hover, .facet-item.dealt.active { transform:none; }
+.facet-item::after { content:''; position:absolute; inset:0; z-index:0; pointer-events:none; opacity:.42; transition:opacity .45s ease;
+  background:linear-gradient(100deg, var(--t1,rgba(138,106,232,0.55)) 0%, var(--t2,rgba(138,106,232,0.22)) 32%, var(--t3,rgba(138,106,232,0.07)) 60%, transparent 86%); }
+.facet-item.t-spend::after { opacity:.68; }
+.facet-item > * { position:relative; z-index:1; }
+@media (hover:hover) and (pointer:fine) {
+  .facet-item:hover { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--fc,var(--border-glow)), 0 0 34px var(--t2,rgba(138,106,232,0.46)), 0 14px 40px rgba(0,0,0,0.5); }
+  .facet-item:hover::after { opacity:1; }
+  .facet-item:hover .facet-name { color:#ffffff; }
+  .facet-item:hover .facet-num { background:var(--fc,var(--border-glow)) !important; color:#0a0b0f !important; }
+}
+.facet-item.flash { animation:cardFlash 1.6s ease-out forwards; }
+@keyframes cardFlash { 0%{background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 3px var(--t2,rgba(138,106,232,0.46));} 35%{background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--t3,rgba(138,106,232,0.18));} 100%{background:var(--bg-card); border-color:var(--border); box-shadow:none;} }
+.facet-item.active { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--fc,var(--border-glow)), 0 0 34px var(--t2,rgba(138,106,232,0.46)), 0 14px 40px rgba(0,0,0,0.5); }
+.facet-item.active::after { opacity:1; }
+.facet-item.active .facet-name { color:#ffffff; }
+.facet-item.active .facet-num { background:var(--fc,var(--border-glow)) !important; color:#0a0b0f !important; }
+.facet-num { transition:background .35s ease, color .35s ease; font-family:var(--font-mono); font-size:12px; font-weight:500; min-width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.facet-num.green{background:var(--accent-green-soft);color:var(--accent-green);}
+.facet-num.warm{background:var(--accent-warm-soft);color:var(--accent-warm);}
+.facet-num.violet{background:var(--accent-violet-soft);color:var(--accent-violet);}
+.facet-num.coral{background:var(--accent-coral-soft);color:var(--accent-coral);}
+.facet-body { flex:1; min-width:0; }
+.facet-top { display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:4px; }
+.facet-name { transition:color .35s ease; font-family:var(--font-display); font-size:1.15rem; color:var(--text-primary); line-height:1.3; }
+.facet-sub { font-family:var(--font-mono); font-size:8.5px; letter-spacing:1.2px; color:var(--text-muted); margin-bottom:8px; }
+.facet-desc { font-size:13px; line-height:1.7; color:var(--text-secondary); }
+.facet-context { font-family:var(--font-mono); font-size:11px; color:var(--text-muted); padding:10px 14px; background:var(--bg-surface); border:1px solid var(--border); border-radius:7px; margin-top:10px; line-height:1.65; }
+.facet-context em { color:var(--text-secondary); font-style:italic; }
+.chip { font-family:var(--font-mono); font-size:8.5px; letter-spacing:1px; padding:3px 8px; border-radius:4px; white-space:nowrap; flex-shrink:0; }
+.chip.canon { background:var(--accent-green-soft); color:var(--accent-green); }
+.chip.draft { background:transparent; color:var(--accent-cyan); border:1px solid rgba(74,200,232,0.35); }
+.fp-tag { font-family:var(--font-mono); font-size:9.5px; letter-spacing:2px; color:var(--accent-cyan); padding:6px 10px; border:1px solid rgba(74,200,232,0.35); border-radius:6px; align-self:center; }
+.chip.locked { background:var(--accent-green-soft); color:var(--accent-green); }
+.chip.tbd { background:var(--accent-cyan-soft); color:var(--accent-cyan); }
+.chip.placeholder { background:var(--accent-warm-soft); color:var(--accent-warm); }
+.chip.flagged { background:var(--accent-coral-soft); color:var(--accent-coral); border:1px solid var(--accent-coral); }
+
+footer { border-top:1px solid var(--border); margin-top:40px; padding:48px 0; text-align:center; }
+.footer-text { font-family:var(--font-mono); font-size:11px; letter-spacing:2px; color:var(--accent-warm); margin-bottom:12px; }
+.footer-tagline { font-family:var(--font-display); font-size:1.3rem; font-style:italic; color:var(--text-secondary); }
+.footer-note { font-family:var(--font-mono); font-size:10px; color:var(--text-muted); margin-top:18px; letter-spacing:.5px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
+  .guide-section { opacity:1; transform:none; }
+  .facet-item { opacity:1; transform:none; }
+  header { opacity:1; }
+}
+@keyframes fadeUp { from{opacity:0; transform:translateY(20px);} to{opacity:1; transform:translateY(0);} }
+
+@media (max-width:700px) {
+  .diamond-stage { grid-template-columns:1fr; }
+  .canvas-wrap { height:468px; }
+  .ctrl-btn { font-size:8px; padding:6px 9px; letter-spacing:1px; }
+  .canvas-controls { gap:4px; top:10px; }
+  .facet-grid { grid-template-columns:1fr; }
+  .facet-item { padding:18px; }
+  header { padding:64px 0 36px; }
+}
+
+/* Touch tone — every panel answers a press the way it answers a hover */
+.facet-item, .facet-panel, .md-card { -webkit-tap-highlight-color:transparent; }
+.md-card { transition:background .3s ease, border-color .3s ease, box-shadow .3s ease; }
+.facet-item:active, .facet-panel:active { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--fc,var(--border-glow)), 0 0 34px var(--t2,rgba(138,106,232,0.46)); }
+.facet-item:active::after, .facet-panel:active::after { opacity:1; }
+.facet-item:active .facet-name { color:#ffffff; }
+.facet-item:active .facet-num { background:var(--fc,var(--border-glow)) !important; color:#0a0b0f !important; }
+.md-card:active, .md-card.lit { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 1px var(--fc,var(--border-glow)), 0 0 26px var(--t2,rgba(138,106,232,0.3)); }
+
+/* FAQs */
+.faq-group-label { font-family:var(--font-mono); font-size:10px; letter-spacing:2.5px; text-transform:uppercase; color:var(--accent-cyan); margin:30px 0 12px; }
+.faq-list { display:flex; flex-direction:column; gap:10px; }
+.faq-item { --fc:#4ac8e8; background:var(--bg-card); border:1px solid var(--border); border-left:3px solid var(--fc); border-radius:12px; overflow:hidden; transition:background .3s ease, border-color .3s ease, box-shadow .3s ease; }
+.faq-item:hover, .faq-item.open { background:var(--bg-card-hover); border-color:var(--fc); }
+.faq-item.open { box-shadow:0 0 0 1px var(--fc), 0 0 26px rgba(74,200,232,0.22); }
+.faq-q { width:100%; display:flex; align-items:center; gap:14px; padding:16px 18px; background:none; border:0; color:var(--text-primary); font-family:var(--font-body); font-size:15px; font-weight:500; line-height:1.5; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.faq-q:active { background:rgba(74,200,232,0.08); }
+.faq-num { font-family:var(--font-mono); font-size:11px; font-weight:500; min-width:34px; height:30px; padding:0 6px; border-radius:8px; display:flex; align-items:center; justify-content:center; flex-shrink:0; background:rgba(74,200,232,0.12); color:var(--fc); transition:background .3s ease, color .3s ease; }
+.faq-item.open .faq-num { background:var(--fc); color:#0a0b0f; }
+.faq-qtext { flex:1; min-width:0; }
+.faq-chev { width:18px; height:18px; flex-shrink:0; color:var(--fc); transition:transform .35s ease; }
+.faq-item.open .faq-chev { transform:rotate(180deg); }
+.faq-a { display:grid; grid-template-rows:0fr; transition:grid-template-rows .4s ease; }
+.faq-item.open .faq-a { grid-template-rows:1fr; }
+.faq-a-inner { overflow:hidden; }
+.faq-a-body { padding:2px 20px 20px 66px; font-size:15px; line-height:1.85; color:var(--text-secondary); }
+.faq-a-body p { margin-bottom:12px; }
+.faq-a-body p:last-child { margin-bottom:0; }
+.faq-a-body ul { margin:0 0 4px 18px; }
+.faq-a-body li { margin-bottom:8px; }
+@media (max-width:700px) { .faq-a-body { padding:2px 18px 18px 18px; } .faq-q { padding:14px 14px; gap:12px; } }
+@media (prefers-reduced-motion: reduce) { .faq-a, .faq-chev { transition:none; } }
+
+/* Drawer — "more below" cue */
+.dr-more { position:absolute; left:50%; bottom:calc(20px + env(safe-area-inset-bottom,0px)); transform:translate(-50%,10px); z-index:5; display:flex; align-items:center; justify-content:center; gap:8px; padding:11px 16px; min-height:44px; border-radius:999px; border:1px solid var(--fc,var(--border-glow)); background:rgba(18,19,26,0.94); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); color:var(--fc-text,var(--text-primary)); font-family:var(--font-mono); font-size:10px; letter-spacing:2px; cursor:pointer; opacity:0; pointer-events:none; transition:opacity .3s ease, transform .3s ease, background .25s ease, color .25s ease; box-shadow:0 8px 28px rgba(0,0,0,.55), 0 0 22px var(--t2,rgba(138,106,232,.3)); -webkit-tap-highlight-color:transparent; }
+.dr-more:not(.has-label) { width:44px; padding:11px; }
+.dr-more.show { opacity:1; transform:translate(-50%,0); pointer-events:auto; }
+.dr-more:active { background:var(--fc,var(--border-glow)); color:#0a0b0f; }
+.dr-more svg { width:16px; height:16px; flex-shrink:0; animation:drBob 1.8s ease-in-out infinite; }
+@keyframes drBob { 0%,100% { transform:translateY(-2px); } 50% { transform:translateY(3px); } }
+@media (prefers-reduced-motion: reduce) { .dr-more svg { animation:none; } }
+
+.md-card a { color:var(--fc-text,var(--accent-warm)); text-decoration:underline; text-decoration-color:color-mix(in srgb, var(--fc,#e8a44a) 45%, transparent); text-underline-offset:3px; -webkit-tap-highlight-color:transparent; }
+.md-card a:hover { text-decoration-color:currentColor; }
+a.tab { text-decoration:none; }
+
+/* Drawer */
+#drawer-backdrop { position:fixed; inset:0; background:rgba(10,11,15,0.72); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); opacity:0; pointer-events:none; transition:opacity .35s ease; z-index:200; }
+#drawer-backdrop.open { opacity:1; pointer-events:auto; }
+#drawer { position:fixed; top:0; right:0; bottom:0; width:min(640px, 94vw); background:var(--bg-deep); border-left:1px solid var(--border-glow); transform:translateX(104%); transition:transform .42s cubic-bezier(.22,1,.36,1); z-index:201; display:flex; flex-direction:column; box-shadow:-30px 0 80px rgba(0,0,0,.6); }
+#drawer.open { transform:translateX(0); }
+#drawer::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,transparent,var(--fc,var(--accent-warm)),transparent); z-index:2; }
+.drawer-head { padding:calc(28px + env(safe-area-inset-top,0px)) 32px 20px; border-bottom:1px solid var(--border); position:relative; flex-shrink:0; }
+.drawer-head::after { content:''; position:absolute; inset:0; pointer-events:none; opacity:.5; background:radial-gradient(120% 90% at 90% -20%, var(--t2,rgba(138,106,232,0.3)) 0%, transparent 70%); }
+.drawer-head > * { position:relative; z-index:1; }
+.drawer-eyebrow { font-family:var(--font-mono); font-size:9.5px; letter-spacing:2.5px; color:var(--fc-text,var(--text-muted)); margin-bottom:10px; }
+.drawer-title { font-family:var(--font-display); font-size:1.7rem; font-weight:400; color:var(--text-primary); line-height:1.2; padding-right:56px; }
+.drawer-meta { font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; color:var(--text-muted); margin-top:10px; }
+.drawer-close { position:absolute; top:calc(20px + env(safe-area-inset-top,0px)); right:18px; z-index:3; width:44px; height:44px; border-radius:12px; border:1px solid var(--border-glow); background:var(--bg-surface); color:var(--text-primary); font-family:var(--font-mono); font-size:20px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all .25s ease; -webkit-tap-highlight-color:transparent; }
+.drawer-close:hover { color:var(--text-primary); border-color:var(--border-glow); }
+.drawer-body { overflow-y:auto; padding:24px 32px calc(56px + env(safe-area-inset-bottom,0px)); flex:1; scrollbar-width:thin; scrollbar-color:var(--border-glow) transparent; }
+.md-notice { font-family:var(--font-body); font-size:13.5px; line-height:1.75; color:var(--text-secondary); background:var(--accent-coral-soft); border:1px solid var(--accent-coral); border-left:3px solid var(--accent-coral); border-radius:10px; padding:16px 20px; margin-bottom:22px; }
+.md-notice strong { color:var(--accent-coral); }
+.md-card { background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:22px 24px; margin-bottom:14px; }
+.md-card h2 { font-family:var(--font-mono); font-size:10px; letter-spacing:2.5px; text-transform:uppercase; color:var(--fc-text,var(--accent-warm)); margin-bottom:12px; font-weight:500; }
+.md-card p { font-size:14px; line-height:1.8; color:var(--text-secondary); margin-bottom:12px; }
+.md-card p:last-child { margin-bottom:0; }
+.md-card ul, .md-card ol { padding-left:20px; margin:4px 0 12px; }
+.md-card li { font-size:13.5px; line-height:1.75; color:var(--text-secondary); margin-bottom:6px; }
+.md-card strong { color:var(--text-primary); font-weight:500; }
+.md-card em { color:var(--text-primary); }
+.md-card code { font-family:var(--font-mono); font-size:12px; background:var(--bg-surface); padding:1px 5px; border-radius:4px; }
+.md-card table { width:100%; border-collapse:collapse; margin:8px 0 14px; font-size:12.5px; }
+.md-card th { font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); text-align:left; padding:8px 10px; border-bottom:1px solid var(--border-glow); }
+.md-card td { padding:9px 10px; border-bottom:1px solid var(--border); color:var(--text-secondary); vertical-align:top; line-height:1.55; }
+.md-card tr:last-child td { border-bottom:none; }
+.read-more { font-family:var(--font-mono); font-size:8.5px; letter-spacing:1.5px; text-transform:uppercase; color:var(--fc-text,var(--text-muted)); margin-top:12px; display:inline-block; cursor:pointer; border-bottom:1px solid transparent; transition:border-color .25s ease; }
+.read-more:hover { border-bottom-color:currentColor; }
+.fp-btn.primary { border-color:var(--fc,var(--accent-green)); background:var(--fc,var(--accent-green)); color:#0a0b0f; cursor:pointer; font-weight:500; }
+.fp-btn.primary:hover { filter:brightness(1.1); }
+@media (max-width:700px){ .drawer-head{padding:calc(22px + env(safe-area-inset-top,0px)) 20px 16px;} .drawer-body{padding:18px 20px calc(48px + env(safe-area-inset-bottom,0px));} .drawer-title{font-size:1.4rem;} .drawer-close{right:12px;} }
+</style>
+</head>
+<body>
+
+<nav class="tab-nav">
+  <div class="tab-scroll">
+    <span class="tab" data-section="s-diamond" style="color:var(--accent-coral)" onclick="jumpToSection('s-diamond')">The Diamond</span>
+    <span class="tab" data-section="s-earn" style="color:var(--accent-green)" onclick="jumpToSection('s-earn')">Protect 01–08</span>
+    <span class="tab" data-section="s-spend" style="color:var(--accent-warm)" onclick="jumpToSection('s-spend')">Provide 09–16</span>
+    <span class="tab" data-section="s-graduate" style="color:var(--accent-violet)" onclick="jumpToSection('s-graduate')">Prove 17–24</span>
+    <span class="tab" data-section="s-appendix" style="color:var(--accent-cyan)" onclick="jumpToSection('s-appendix')">Appendix A–B</span>
+    <span class="tab" data-section="s-watchlist" style="color:var(--accent-rose)" onclick="jumpToSection('s-watchlist')">Watch List</span>
+  </div>
+</nav>
+
+<div class="container">
+
+  <header>
+    <div class="header-eyebrow">MALOKA LABS — DATA &amp; MEMORY DIAMOND</div>
+    <h1>How Maloka <em>Remembers</em></h1>
+    <p class="header-sub">Twenty-four facets of Maloka's consumer-scale approach to data and memory, especially longitudinal — Protect, Provide and Prove — cut into a single interactive diamond.</p>
+  </header>
+
+  <!-- ════ THE DIAMOND ════ -->
+  <section class="guide-section" id="s-diamond">
+    <div class="diamond-stage">
+      <div class="canvas-wrap" id="canvas-wrap">
+        <div id="tip"></div>
+        <div class="canvas-controls">
+          <span class="ctrl-btn active" data-view="free" onclick="setView('free',this)">All</span>
+          <span class="ctrl-btn" data-view="earn" style="--ctrl:var(--accent-green)" onclick="setView('earn',this)">Protect</span>
+          <span class="ctrl-btn" data-view="spend" style="--ctrl:var(--accent-warm)" onclick="setView('spend',this)">Provide</span>
+          <span class="ctrl-btn" data-view="graduate" style="--ctrl:var(--accent-violet)" onclick="setView('graduate',this)">Prove</span>
+          <span class="ctrl-btn active" id="spin-btn" onclick="toggleSpin(this)">Spin</span>
+        </div>
+        <div class="canvas-hint">DRAG TO ROTATE · TAP A NUMBERED FACET · READ ITS CONTENT IN THE POP-UP PANEL</div>
+      </div>
+      <div class="facet-panel" id="facet-panel">
+        <div id="fp-eyebrow">THE DATA &amp; MEMORY DIAMOND</div>
+        <div id="fp-title">Choose a facet</div>
+        <div id="fp-sub">THE TABLE · 24 FACETS · 3 BANDS</div>
+        <div id="fp-desc">Start at the table on top, 00, for the preamble below the stone, then follow the numbers engraved on the stone from 01 — or tap any facet to see what it carries, then read it in full in the drawer.</div>
+        <div id="fp-context"></div>
+        <div id="fp-action"></div>
+        <div id="fp-hint"></div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <span><span class="dot" style="background:linear-gradient(135deg,#78f0b8,#2ab868)"></span>PROTECT — CROWN</span>
+      <span><span class="dot" style="background:linear-gradient(135deg,#f0c078,#c8842a)"></span>PROVIDE — BELT</span>
+      <span><span class="dot" style="background:linear-gradient(135deg,#b0a0f0,#5b4abf)"></span>PROVE — FOUNDATION</span>
+    </div>
+    <div class="section-desc" id="preamble" style="margin-top:20px;">Every facet is a piece of how Maloka remembers a person across years — and forgets them on request — at consumer scale. Colour marks its band; the crown, the belt and the foundation are simply where each band sits on the diamond, not a ranking. Everything here is a design: the architecture has been through repeated adversarial review and is pre-implementation. Two rules and a Watch List sit in the appendices rather than on the stone — the glossary and catechism, the counsel bundle, and the tripwires that would change it. The register of everything still to decide is kept inside the team, off the stone.</div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ EARN ════ -->
+  <section class="guide-section" id="s-earn">
+    <div class="section-label" style="color:var(--accent-green);">01 · Crown — Facets 01–08</div>
+    <div class="section-title">The <em style="color:var(--accent-green);">Protect</em> band</div>
+    <div class="section-desc">The fences — each independent, each named with what it catches: consent, the input surface, the TreeHowz years, forgetting, the invariant, the sealed exception and governance below storage.</div>
+    <div class="facet-grid" id="grid-earn"></div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ SPEND ════ -->
+  <section class="guide-section" id="s-spend">
+    <div class="section-label" style="color:var(--accent-warm);">02 · The Belt — Facets 09–16</div>
+    <div class="section-title">The <em style="color:var(--accent-warm);">Provide</em> band</div>
+    <div class="section-desc">The memory that serves: one log and one road in, the four layers, the two regimes of recall, the long arc, the edge — and an honest map of every other byte.</div>
+    <div class="facet-grid" id="grid-spend"></div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ GRADUATE ════ -->
+  <section class="guide-section" id="s-graduate">
+    <div class="section-label" style="color:var(--accent-violet);">03 · Foundation — Facets 17–24</div>
+    <div class="section-title">The <em style="color:var(--accent-violet);">Prove</em> band</div>
+    <div class="section-desc">Evidence and scale: where it lives, what it costs, what trains the model, the audit, the adversarial record, the regulatory posture, the open frontier — ending on the door.</div>
+    <div class="facet-grid" id="grid-graduate"></div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ APPENDIX ════ -->
+  <section class="guide-section" id="s-appendix">
+    <div class="section-label" style="color:var(--accent-cyan);">Appendix — Held off the stone</div>
+    <div class="section-title">Two things that are <em style="color:var(--accent-cyan);">not</em> facets</div>
+    <div class="section-desc">A glossary and catechism, and a list of questions for counsel. Neither is a mechanic, so neither belongs on the stone.</div>
+
+    <div class="facet-item dealt" style="--fc:#4ac8e8;cursor:default;">
+      <div class="facet-num" style="background:var(--accent-cyan-soft);color:var(--accent-cyan)">A</div>
+      <div class="facet-body">
+        <div class="facet-top"><span class="facet-name">Glossary, Catechism and Reading Map</span></div>
+        <div class="facet-sub">CANON TERMS · SHORT ANSWERS · WORDING RULES</div>
+        <div class="facet-desc">The canon terms in one place; the three answers every partner asks for — how is this different from a retrieval wrapper, isn't longitudinal AI memory science fiction, and who owns the memory; the house wording rules on forgetting and confidentiality; and a map from each facet to the specification section behind it.</div>
+        <span class="read-more" style="--fc-text:#4ac8e8" onclick="openDrawer('A')">Read the appendix ↗</span>
+      </div>
+    </div>
+
+    <div class="facet-item dealt" style="--fc:#e86a5c;cursor:default;">
+      <div class="facet-num" style="background:var(--accent-coral-soft);color:var(--accent-coral)">B</div>
+      <div class="facet-body">
+        <div class="facet-top"><span class="facet-name">The Counsel Bundle</span></div>
+        <div class="facet-sub">QUESTIONS LISTED · NEVER ANSWERED ON COUNSEL'S BEHALF</div>
+        <div class="facet-desc">Thirteen numbered questions sit with counsel, plus ten proposed additions not yet in the bundle — from a minor's capacity to consent to whether Maloka's own acorn changes our position under compelled process. We list them; we do not answer them.</div>
+        <div class="facet-context">The numbering we could confirm is listed first; the exact wording of the rest should be copied from the counsel brief before this leaves the building.</div>
+        <span class="read-more" style="--fc-text:#e86a5c" onclick="openDrawer('B')">Read the appendix ↗</span>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+  </section>
+
+  <section class="guide-section" id="s-watchlist">
+    <div class="section-label" style="color:var(--accent-rose);">Appendix C — Watch List</div>
+    <div class="section-title">Tripwires that would <em style="color:var(--accent-rose);">change the stone</em></div>
+    <div class="section-desc">Every Wylde Diamond closes with a Watch List: named conditions that, if they fire, would change a facet — each with a watcher responsible for noticing.</div>
+
+    <div class="facet-item dealt" style="--fc:#e84a8a;cursor:default;">
+      <div class="facet-num" style="background:var(--accent-rose-soft);color:var(--accent-rose)">C</div>
+      <div class="facet-body">
+        <div class="facet-top"><span class="facet-name">Watch List</span></div>
+        <div class="facet-sub">TRIPWIRES THAT WOULD CHANGE THE STONE</div>
+        <div class="facet-desc">Six named conditions — a rival shipping verifiable erasure, procurement standards requiring memory clauses, confidential computing getting cheap, small on-device models getting reliable, a platform redefining "forget", and counsel ruling on consent or custody — each with a watcher and the facets it would touch.</div>
+        <span class="read-more" style="--fc-text:#e84a8a" onclick="openDrawer('C')">Read the appendix ↗</span>
+      </div>
+    </div>
+    <div class="divider"></div>
+  </section>
+
+  <footer>
+    <div class="footer-text">The Data &amp; Memory Diamond · Maloka Labs · London · 4 December 2026 (v2_10)</div>
+    <div class="footer-tagline">The Wellness Intelligence Company</div>
+    <div class="footer-note" style="margin-top:14px;color:var(--text-secondary);">Cut by deBrus &amp; Zen Skunkworks Dept.</div>
+    <div class="footer-note">Building for Wellbeing · Facets 07 and 22 to be checked against the v1.6.1 delta before external use</div>
+  </footer>
+
+</div>
+
+
+<div id="drawer-backdrop" onclick="closeDrawer()"></div>
+<aside id="drawer" aria-hidden="true">
+  <div class="drawer-head">
+    <button class="drawer-close" onclick="closeDrawer()" aria-label="Close">×</button>
+    <div class="drawer-eyebrow" id="dr-eyebrow"></div>
+    <div class="drawer-title" id="dr-title"></div>
+    <div class="drawer-meta" id="dr-meta"></div>
+  </div>
+  <div class="drawer-body" id="dr-body"></div>
+  <button class="dr-more" id="dr-more" type="button" onclick="drawerMore()" aria-label="Scroll down for more"><span class="dr-more-label"></span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
+</aside>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ══ Facet colours — tonal variation within each band ═══════════════
+const FACET_COLOURS = {
+  0:"#4ac8e8",
+  // Earn — green spectrum (crown)
+  1:"#5af0a0", 2:"#3ec880", 3:"#78f0b8", 4:"#2ab868",
+  5:"#60e8a8", 6:"#48d090", 7:"#88f0c0", 8:"#34c078",
+  // Spend — gold spectrum (belt)
+  9:"#f0c078", 10:"#e2ae52", 11:"#f7d68e", 12:"#caa136",
+  13:"#ecc470", 14:"#dab146", 15:"#f2ce66", 16:"#e8bc5e",
+  // Graduate — violet spectrum (foundation)
+  17:"#9f8fef", 18:"#7660ce", 19:"#b0a0f0", 20:"#6a5acd",
+  21:"#8a78e0", 22:"#9b8af0", 23:"#7050c0", 24:"#a892f0"
+};
+const hexInt = h => parseInt(h.slice(1), 16);
+function textTone(hex, bg) {
+  bg = bg || [0x12,0x13,0x1a];
+  const rgb = [1,3,5].map(i => parseInt(hex.slice(i,i+2),16));
+  const lum = c => { const s = c.map(v => { v/=255; return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4); }); return 0.2126*s[0]+0.7152*s[1]+0.0722*s[2]; };
+  const bgL = lum(bg);
+  const ratio = c => { const a=lum(c), hi=Math.max(a,bgL), lo=Math.min(a,bgL); return (hi+0.05)/(lo+0.05); };
+  let out = rgb;
+  for (let m=0; m<=1.001 && ratio(out)<4.5; m+=0.04) out = rgb.map(v => Math.round(v+(255-v)*m));
+  return "#"+out.map(v=>v.toString(16).padStart(2,"0")).join("");
+}
+
+const TIERS = {
+  table:    { label:"THE TABLE",           css:"var(--accent-cyan)"   },
+  earn:     { label:"PROTECT — CROWN",     css:"var(--accent-green)"  },
+  spend:    { label:"PROVIDE — THE BELT",         css:"var(--accent-warm)"   },
+  graduate: { label:"PROVE — FOUNDATION",    css:"var(--accent-violet)" }
+};
+
+// ══ Facet data ══════════════════════════════════════════════════════
+const FACETS = [
+ {
+  "n": 0,
+  "tier": "table",
+  "name": "The Table",
+  "sub": "START HERE · THE PREAMBLE",
+  "status": "canon",
+  "desc": "Every facet is a piece of how Maloka remembers a person across years — and forgets them on request — at consumer scale.",
+  "context": "Facet 00 · the preamble, below the stone · then follow the numbers from 01"
+ },
+ {
+  "n": 1,
+  "tier": "earn",
+  "name": "Met Fresh",
+  "sub": "RING-ZERO · THE BLANK PAGE",
+  "status": "locked",
+  "desc": "Ring-Zero is a standing mode, not a fallback: anyone, of any age, may be met fresh every time, and refusing memory refuses nothing but memory. Being remembered is a choice, never a toll.",
+  "context": "The safeguarding hold still attaches in every mode, disclosed at the time."
+ },
+ {
+  "n": 2,
+  "tier": "earn",
+  "name": "Ask Before Remembering",
+  "sub": "CONSENT IN THE PIPELINE · THREE TIERS",
+  "status": "tbd",
+  "desc": "Consent is enforced in the write pipeline, not requested of the model. Routine, Sensitive and Crisis tiers; no pending-consent store of any kind.",
+  "context": "In-session or post-session consent is still open (D-07); counsel is asked whether advance consent to Routine memory is specific enough. A person can also correct a wrong fact about themselves, and a correction is kept distinct from a contradiction."
+ },
+ {
+  "n": 3,
+  "tier": "earn",
+  "name": "What We Decline to Hold",
+  "sub": "THE INPUT SURFACE CLOSED",
+  "status": "tbd",
+  "desc": "No prosody inference, no instruction from third-party data, no ambient telemetry, no identity behind an age band. Memory comes only from session content and things the person did.",
+  "context": "Two named exceptions: protective telemetry for the Digital Sabbath, which may protect but never profile; and correction-rate telemetry, opt-in and rewarded, for adults only."
+ },
+ {
+  "n": 4,
+  "tier": "earn",
+  "name": "The TreeHowz Years",
+  "sub": "THE TEEN VAULT, THE TEEN TWIN AND THE GRADUATION CHOICE",
+  "status": "flagged",
+  "desc": "A teen's guide remembers what helps, in a vault the teen holds the key to, and their twin is wholly theirs. Nothing a teen creates leaves before eighteen; at eighteen the graduate decides what crosses with them, and whether to pass their TreeHowz years on.",
+  "context": "Flagged: counsel has not yet confirmed what a teen may agree to alone in each launch market, and US state chatbot laws must be checked for minors' duties. The TreeHowz Foundation holds teen data, and Maloka never touches it. MacStashie's acorns guard the vault key: any three of five rebuild it, and for a teen his own acorn sits with the Foundation."
+ },
+ {
+  "n": 5,
+  "tier": "earn",
+  "name": "Forgetting, Engineered",
+  "sub": "KEY DESTRUCTION WITH SIGNED PROOF",
+  "status": "locked",
+  "desc": "Every scope has its own key; erasure destroys the key and emits a signed attestation. Key tables are excluded from every backup, and the exclusion is itself attested.",
+  "context": "Counsel confirmation of cryptographic shredding as erasure is pending. The person holds the key to their own vault; D-22 selects where Maloka's single acorn and the sealed-plane key live. Deleting a row is not forgetting; destroying the key every copy depends on is."
+ },
+ {
+  "n": 6,
+  "tier": "earn",
+  "name": "No Synthesis Outlives Its Source",
+  "sub": "THE GOVERNING INVARIANT",
+  "status": "tbd",
+  "desc": "When a record dies, every skill link, aggregate, embedding and compiled view that depended on it dies with it. Withdraw first, regenerate second, attest both ends.",
+  "context": "The combined Doxa amendment (D-08) awaits a founder ruling."
+ },
+ {
+  "n": 7,
+  "tier": "earn",
+  "name": "The Sealed Exception",
+  "sub": "THE ONE LAWFUL EXCEPTION",
+  "status": "flagged",
+  "desc": "Where a disclosure credibly indicates serious harm to a young person or to an identifiable third party, a sealed, human-confirmed, disclosed hold attaches in every mode. Self-harm stays on the decay path by design.",
+  "context": "Flagged: the class boundary, tipping-off versus transparency, veto-default oversight, legal hold versus shredding, and whether a guardian is ever notified are with the founders and counsel; automation is gated."
+ },
+ {
+  "n": 8,
+  "tier": "earn",
+  "name": "Governance Wherever the Data Is",
+  "sub": "LAYER FOUR BELOW STORAGE",
+  "status": "tbd",
+  "desc": "Enforcement at the serving boundary; relationship-salted caches verified by a scheduled timing probe; plaintext only in process-private memory for the length of a session; the trusted adult as a named threat.",
+  "context": "Memory poisoning is now a named risk class (OWASP ASI06). Signatures prove who wrote a memory, not that it is safe; content screening is a named pre-beta workstream. Confidential GPU computing comes forward to beta for Crisis-tier serving [verify against the chosen hardware's guarantees] — hybrid-backbone pooling (D-10) is still open. ThumbPIN, as an attested network, is not a public network under the Emma Constraint."
+ },
+ {
+  "n": 9,
+  "tier": "spend",
+  "name": "One Log, One Road In",
+  "sub": "THE GOVERNED EVENT LOG",
+  "status": "locked",
+  "desc": "The governed, append-only event log is the single source of truth; everything else is a regenerable view. Every road into persistence runs through one signed pipeline.",
+  "context": "Storage backend (D-03) and the extraction cascade (D-05) are still to rule. Import, if built, would be a fourth road through the same pipeline, never a direct write."
+ },
+ {
+  "n": 10,
+  "tier": "spend",
+  "name": "The Practitioner's Soul",
+  "sub": "LAYER ONE · IDENTITY THAT DEEPENS",
+  "status": "tbd",
+  "desc": "A practitioner's methodology and voice deepen through the Twin Learning Loop, never transform without their review, and are corrected only through the authenticated dashboard.",
+  "context": "GaiA is never trained on a practitioner's data; only their Guru learns, and its weights are deleted when they leave. A naming collision between Layer one's Soul and the older Bones, Soul and Breath triad must be resolved before code entrenches it."
+ },
+ {
+  "n": 11,
+  "tier": "spend",
+  "name": "The Relationship, Sealed",
+  "sub": "LAYER TWO · ONE NAMESPACE PER RELATIONSHIP",
+  "status": "locked",
+  "desc": "Each relationship has its own namespace; contradictions are kept as signal, never resolved into a tidier person. Depth is tiered by ring; dignity never is.",
+  "context": "Memory is a hypothesis at read: the person in front of the twin outranks the record of them. The guide holds the tension and never tidies it away; the practitioner sees anonymised insights only, never a member's words."
+ },
+ {
+  "n": 12,
+  "tier": "spend",
+  "name": "The Forest, Never the Trees",
+  "sub": "LAYER THREE · AGGREGATE PRACTICE INTELLIGENCE",
+  "status": "tbd",
+  "desc": "Anonymised aggregates as regenerable projections, with a pending buffer and differential privacy at batch level; k-anonymity is a legible secondary floor.",
+  "context": "Buffer sizing and noise calibration (D-16) are open; cross-vertical data sharing is deferred."
+ },
+ {
+  "n": 13,
+  "tier": "spend",
+  "name": "Two Regimes of Recall",
+  "sub": "THE READ PATH · DELIBERATELY UNEQUAL",
+  "status": "tbd",
+  "desc": "The window is the reading room, not the library. Live recall is deterministic, local and free of query-time model calls; deep consolidation runs offline where recursion can fail gracefully.",
+  "context": "The sub-fifty-millisecond figure is a target until the three latency measurements are taken on real hardware. Recency may rank what is recalled first; it never decides what is kept, and graph expansion is scoped to tier and consent."
+ },
+ {
+  "n": 14,
+  "tier": "spend",
+  "name": "The Long Arc",
+  "sub": "REMEMBERING FOR YEARS",
+  "status": "tbd",
+  "desc": "A decade held as a lifetime summary plus anchor moments, with memory boundaries, contentless check-ins and arc distillation; RoBox is planned to test years in compressed time.",
+  "context": "The Longitudinal Memory Hypothesis is untested; no outcome data exists. Character readings are offered only when the person asks, and a synthetic decade in RoBox will test whether the guide uses what is current while still holding what came before."
+ },
+ {
+  "n": 15,
+  "tier": "spend",
+  "name": "The Edge Renders the Truth",
+  "sub": "SYNC, DEVICE AND THE DIGITAL SABBATH",
+  "status": "tbd",
+  "desc": "The device holds a synced subset of views and never owns the truth. Turn-granularity sync converges losslessly after time offline, and shredding neutralises the tombstone problem.",
+  "context": "For a child of six to twelve, the governed plane is FangzDen, and the home is the household's own attested devices; on a trip a parent's phone may stand in as the Pocket Den, under a ticket that runs out. The offline-first track is staged behind beta; merge semantics (D-11) await ratification. Ownership is a matter of rights, not possession of the only copy; a candidate mesh transport is named for device-to-device sync [verify]."
+ },
+ {
+  "n": 16,
+  "tier": "spend",
+  "name": "Every Other Byte",
+  "sub": "DATA CROSSING THE TWIN'S EDGES",
+  "status": "tbd",
+  "desc": "Ring Three flows (the being transfers, the biography does not) and the honest map of what the spec does not yet clearly govern: circles, the reward ledger, messages, interviews, person-held artefacts.",
+  "context": "D-19 to D-21 need Doxa clauses and counsel before any mint. Key recovery and person-held artefacts are now reached by the spec; group memory, the GVRP ledger and interview custody are not yet."
+ },
+ {
+  "n": 17,
+  "tier": "graduate",
+  "name": "Where It Lives",
+  "sub": "PLACEMENT RULES, NOT JUST ACCESS RULES",
+  "status": "tbd",
+  "desc": "Sensitive and Crisis payloads on sovereign EU storage; public content and CDN traffic on Cloudflare; no foundational-model API vendors on the recall path. The key layer is a jurisdiction question of its own.",
+  "context": "The storage vendor's jurisdiction claim is a representation to verify; key-service selection is D-22. The payload-plane trade-off (D-03) is still open. Teens' devices may serve the ThumbPIN network, on the everyday de-identified lane only, under hardware attestation; a child's record lives at home, the hub never serves, and every serving device works in a lane sealed from its partitions."
+ },
+ {
+  "n": 18,
+  "tier": "graduate",
+  "name": "The Price of Remembering",
+  "sub": "CONSUMER-SCALE ECONOMICS",
+  "status": "flagged",
+  "desc": "The constitution costs engineering hours first. At scale, born-isolated serving duplicates the constitutional prefix per person, so serving nodes multiply with concurrency. We show the dials, not one number.",
+  "context": "Flagged: nothing here is measured yet, and an earlier edge-hosting cost model conflicts with the geography rule. Confidential computing on Crisis-tier serving nodes joins the material cost items, its overhead a labelled dial until measured."
+ },
+ {
+  "n": 19,
+  "tier": "graduate",
+  "name": "What Trains the Model",
+  "sub": "CONSENT-TO-TRAIN AND THE CLEAN CORPUS",
+  "status": "tbd",
+  "desc": "Only consent-cleared adult contributions enter any corpus, rewarded and revocable. Nothing a teen creates is eligible before eighteen; a graduate may pass their TreeHowz years on, and is rewarded. Revocation removes a contributor from every future run.",
+  "context": "Three of roughly eleven corpus verticals are complete, and the first tuning vertical is gated by counsel. A practitioner's teaching library trains only their own Guru, never GaiA."
+ },
+ {
+  "n": 20,
+  "tier": "graduate",
+  "name": "Proof-of-Love Over Memory",
+  "sub": "ATTESTATION AT BOTH ENDS",
+  "status": "tbd",
+  "desc": "Provenance while a record lives; a signed attestation of co-deletion when it dies. Independently auditable, with hashes and attestations on the chain and payloads off it.",
+  "context": "Zero-knowledge proofs of policy adherence are the declared end-state, parked as impractical today. Consumer memory is moving towards background synthesis; Proof-of-Love is the opposite bet."
+ },
+ {
+  "n": 21,
+  "tier": "graduate",
+  "name": "We Did Not Mark Our Own Homework",
+  "sub": "ADVERSARIAL PROVENANCE",
+  "status": "locked",
+  "desc": "Six cold adversarial rounds, more than a hundred findings triaged on the record, and a ledger that includes our own verification failures. Pre-implementation, and honest about it.",
+  "context": "Convergence is evidence of a stable design, not of a built one. A design brief dated 2 July 2026 records the prediction that text-layer guardrails are blind to system-level egress."
+ },
+ {
+  "n": 22,
+  "tier": "graduate",
+  "name": "The Regulatory Posture",
+  "sub": "ERASURE BY DESIGN, COUNSEL-PENDING STAYS PENDING",
+  "status": "tbd",
+  "desc": "Our data is health data whatever the terms say. Strictest lawful reading ships first; a data protection impact assessment is under way; thirteen counsel questions are listed, never answered on counsel's behalf.",
+  "context": "Check the hold and referral content, the AI Act scope (including education settings) and the Digital Omnibus timing before external use; several items are marked to verify. Thirteen counsel questions are listed, plus nine proposed additions."
+ },
+ {
+  "n": 23,
+  "tier": "graduate",
+  "name": "The Open Frontier",
+  "sub": "EXPLORATIONS WORTH DOING BEFORE LAUNCH",
+  "status": "placeholder",
+  "desc": "Eight explorations, each marked sourced or ours: group memory, person-held memory, memory for a household of several ages, memory after death, encrypted vector indexes, maintenance poisoning, confidential compute, and erasure across a distributed network.",
+  "context": "None is canon; each needs an owner and a gate before it becomes a facet. Confidential computing for Crisis-tier paths has left the frontier, ruled for beta, and so has pre-teen memory: a child's record, six to twelve, is now ruled across the stone."
+ },
+ {
+  "n": 24,
+  "tier": "graduate",
+  "name": "The Relationship Outlives the Substrate",
+  "sub": "MODELS SWAP, MEMORY PERSISTS · THE DOOR",
+  "status": "tbd",
+  "desc": "Models swap and windows resize; the memory and every promise attached to it persist. A practitioner leaves with their data, their Guru's weights are deleted, and members keep their own conversations.",
+  "context": "The door leads to the GaiA Memory whitepaper and the sovereign stack with DeFer. The person owns the memory; Maloka holds it in trust (for a teen, the TreeHowz Foundation, until eighteen); a constitution sets the rules. Their export is a single encrypted file that opens on their own hardware, its passphrase recoverable through MacStashie's acorns. At eighteen, a TreeHowz graduate decides what crosses with them."
+ }
+];
+
+const STATUS_LABEL = { canon:"CANON", draft:"DRAFT COVENANT", locked:"LOCKED", tbd:"TBD", placeholder:"PLACEHOLDER", flagged:"FLAGGED" };
+const STATUS_HINT = {
+  canon:"CANON",
+  draft:"DRAFT COVENANT — FULL TEXT DRAFTED, AWAITING COUNSEL",
+  locked:"LOCKED — FULLY RESOLVED",
+  tbd:"MECHANISM TO BE DEFINED",
+  placeholder:"PLACEHOLDER — NEEDS FULL DEVELOPMENT",
+  flagged:"FLAGGED — SEE NOTE BELOW"
+};
+
+// ══ Active surface — one panel/card lit at a time ═══════════════════
+const SURFACES = ".facet-panel, .facet-item";
+function setActiveSurface(el) {
+  document.querySelectorAll(SURFACES).forEach(s => { if (s !== el) s.classList.remove("active"); });
+  if (el) el.classList.add("active");
+}
+
+function tintVars(hex, el) {
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  const set = (k,a) => el.style.setProperty(k, `rgba(${r},${g},${b},${a})`);
+  set("--t1",0.92); set("--t2",0.46); set("--t3",0.18); set("--t4",0.07);
+}
+function paintCardTints() {
+  document.querySelectorAll(".facet-item[data-n]").forEach(el => {
+    const n = parseInt(el.getAttribute("data-n"),10);
+    const c = FACET_COLOURS[n];
+    if (c) { el.style.setProperty("--fc", c); el.style.setProperty("--fc-text", textTone(c)); tintVars(c, el); }
+  });
+}
+
+// ══ Helpers ══════════════════════════════════════════════════════
+const pad = n => String(n).padStart(2,"0");
+const clampNum = (v,a,b) => Math.max(a, Math.min(b,v));
+
+// ══ Three.js — the 24-facet diamond ══════════════════════════════
+const wrap = document.getElementById("canvas-wrap");
+const tip = document.getElementById("tip");
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+let camZ = 7.9;
+camera.position.set(0, -0.04, camZ);
+
+const renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setClearColor(0x000000, 0);
+wrap.appendChild(renderer.domElement);
+
+scene.add(new THREE.AmbientLight(0x8890aa, 0.42));
+const dl = new THREE.DirectionalLight(0xffffff, 0.55); dl.position.set(5,8,6); scene.add(dl);
+const pv = new THREE.PointLight(0x4ae88a, 0.55, 40); pv.position.set(-7,2,5); scene.add(pv);
+const pw = new THREE.PointLight(0xe8a44a, 0.5, 40); pw.position.set(6,-5,4); scene.add(pw);
+const orbitLight = new THREE.PointLight(0xffffff, 0.22, 30); orbitLight.position.set(5,0,5); scene.add(orbitLight);
+
+const R = 1.72, BH = 0.52, P = 1.55;
+const upper = [], lower = [];
+for (let i=0; i<8; i++){
+  const a = (i/8)*Math.PI*2 + Math.PI/8;
+  upper.push(new THREE.Vector3(Math.cos(a)*R, BH, -Math.sin(a)*R));
+  lower.push(new THREE.Vector3(Math.cos(a)*R, -BH, -Math.sin(a)*R));
+}
+const apexTop = new THREE.Vector3(0, BH+P, 0);
+// The table — a flat octagon in place of the crown's point
+const TH = BH + 0.62, RT = 0.95;
+const tableV = [];
+for (let i=0; i<8; i++){ const a = (i/8)*Math.PI*2 + Math.PI/8; tableV.push(new THREE.Vector3(Math.cos(a)*RT, TH, -Math.sin(a)*RT)); }
+const apexBot = new THREE.Vector3(0, -BH-P, 0);
+
+const diamond = new THREE.Group();
+const meshByN = {};
+const facetMeshes = [];
+
+function triGeom(points) {
+  let tri;
+  if (points.length === 3) tri = points;
+  else if (points.length === 4) tri = [points[0],points[1],points[2],points[0],points[2],points[3]];
+  else { tri = []; for (let k=1; k<points.length-1; k++) tri.push(points[0], points[k], points[k+1]); }
+  const pos = new Float32Array(tri.length*3);
+  tri.forEach((p,i) => { pos[i*3]=p.x; pos[i*3+1]=p.y; pos[i*3+2]=p.z; });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(pos,3));
+  g.computeVertexNormals();
+  return g;
+}
+function buildFacet(points, facet) {
+  const geom = triGeom(points);
+  const own = hexInt(FACET_COLOURS[facet.n]);
+  const mat = new THREE.MeshPhongMaterial({
+    color:own, emissive:own, emissiveIntensity:0.12, flatShading:true,
+    transparent:false, opacity:1, side:THREE.DoubleSide, shininess:80, specular:0x333344, depthWrite:true
+  });
+  const mesh = new THREE.Mesh(geom, mat);
+  mesh.userData.facet = facet;
+  diamond.add(mesh);
+  meshByN[facet.n] = mesh;
+  facetMeshes.push(mesh);
+}
+FACETS.forEach(f => {
+  if (f.n === 0) { buildFacet(tableV.slice(), f); }
+  else if (f.n <= 8) { const i=f.n-1, j=(i+1)%8; buildFacet([tableV[i], upper[i], upper[j], tableV[j]], f); }
+  else if (f.n <= 16) { const i=(f.n-2)%8, j=(i+1)%8; buildFacet([upper[i], upper[j], lower[j], lower[i]], f); }
+  else { const i=(f.n-11)%8, j=(i+1)%8; buildFacet([apexBot, lower[j], lower[i]], f); }
+});
+// ══ Engraved facet numbers — flush on each facet, read upright from the front ══
+function facetPoints(n) {
+  if (n === 0) return tableV.slice();
+  if (n <= 8) { const i=n-1, j=(i+1)%8; return [tableV[i], upper[i], upper[j], tableV[j]]; }
+  if (n <= 16) { const i=(n-2)%8, j=(i+1)%8; return [upper[i], upper[j], lower[j], lower[i]]; }
+  const i=(n-11)%8, j=(i+1)%8; return [apexBot, lower[j], lower[i]];
+}
+function drawEngraving(ctx, text, hex) {
+  const S = 256;
+  ctx.clearRect(0,0,S,S);
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.font = '500 124px "JetBrains Mono", monospace';
+  const x = S/2, y = S/2 + 6;
+  const rgb = [1,3,5].map(i => parseInt(hex.slice(i,i+2),16));
+  const deep = rgb.map(v => Math.round(v*0.62));
+  ctx.fillStyle = "rgba(255,255,255,0.16)"; ctx.fillText(text, x+2, y+2);                       // faint lit lip
+  ctx.fillStyle = "rgba("+deep[0]+","+deep[1]+","+deep[2]+",0.55)"; ctx.fillText(text, x, y);   // the cut: a deeper tone of the facet
+}
+const engravings = [];
+facetMeshes.forEach(mesh => {
+  const f = mesh.userData.facet;
+  const pts = facetPoints(f.n);
+  const c = new THREE.Vector3(); pts.forEach(p => c.add(p)); c.divideScalar(pts.length);
+  const nrm = new THREE.Vector3().subVectors(pts[1], pts[0]).cross(new THREE.Vector3().subVectors(pts[2], pts[0])).normalize();
+  if (nrm.dot(c) < 0) nrm.negate();
+  let up;
+  if (f.n === 0) { const fa = Math.PI/4; up = new THREE.Vector3(-Math.cos(fa), 0, Math.sin(fa)).normalize(); }   // the table reads upright from facet 01's side
+  else up = new THREE.Vector3(0,1,0).addScaledVector(nrm, -nrm.y).normalize();
+  const right = new THREE.Vector3().crossVectors(up, nrm).normalize();
+  const cv = document.createElement("canvas"); cv.width = cv.height = 256;
+  const ctx = cv.getContext("2d");
+  const tex = new THREE.CanvasTexture(cv);
+  drawEngraving(ctx, pad(f.n), FACET_COLOURS[f.n]); tex.needsUpdate = true;
+  const size = f.n === 0 ? 0.9 : (f.n >= 9 && f.n <= 16 ? 0.74 : 0.62);
+  const mat = new THREE.MeshBasicMaterial({ map:tex, transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2 });
+  const lab = new THREE.Mesh(new THREE.PlaneGeometry(size, size), mat);
+  lab.position.copy(c).addScaledVector(nrm, 0.012);
+  lab.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(right, up, nrm));
+  diamond.add(lab);
+  mesh.userData.label = lab;
+  engravings.push({ ctx, tex, text: pad(f.n), hex: FACET_COLOURS[f.n] });
+});
+if (document.fonts && document.fonts.load) {
+  document.fonts.load('500 124px "JetBrains Mono"').then(() => { engravings.forEach(e => { drawEngraving(e.ctx, e.text, e.hex); e.tex.needsUpdate = true; }); }).catch(() => {});
+}
+
+diamond.rotation.x = 0.28;
+diamond.rotation.y = -Math.PI*3/4;   // opens on facet 01, with 02, 03 running to its right
+scene.add(diamond);
+
+let targetRotX = 0.28, targetRotY = -Math.PI*3/4;
+let autoSpin = !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+const IDLE_BEFORE_SPIN = 2600;
+let tierView = null;
+
+const ray = new THREE.Raycaster();
+const mouse = new THREE.Vector2();
+let hovered = null, selected = null;
+let lastInteract = 0, dragMoved = 0, wasPinch = false, lastPinch = 0;
+const pointers = new Map();
+
+function baseEmissive() { return 0.12; }
+function applyState(mesh) {
+  if (!mesh) return;
+  const f = mesh.userData.facet;
+  let em = baseEmissive();
+  const focus = hovered || selected;
+  if (tierView && f.tier !== tierView) em = 0.02;
+  if (mesh === selected) em = 0.40;
+  else if (mesh === hovered) em = 0.28;
+  else if (focus) em = 0.05;
+  mesh.material.emissiveIntensity = em;
+  if (mesh.userData.label) mesh.userData.label.material.opacity = (tierView && f.tier !== tierView) ? 0.25 : 1;
+}
+function refreshAll() { facetMeshes.forEach(applyState); }
+
+function raycastAt(cx, cy) {
+  const r = renderer.domElement.getBoundingClientRect();
+  mouse.x = ((cx-r.left)/r.width)*2-1;
+  mouse.y = -((cy-r.top)/r.height)*2+1;
+  ray.setFromCamera(mouse, camera);
+  const hits = ray.intersectObjects(facetMeshes, false);
+  return hits.length ? hits[0].object : null;
+}
+function setHover(mesh, cx, cy) {
+  if (hovered !== mesh) { hovered = mesh; refreshAll(); }
+  if (mesh) {
+    const f = mesh.userData.facet;
+    const r = wrap.getBoundingClientRect();
+    tip.textContent = pad(f.n) + " · " + f.name;
+    tip.style.borderColor = FACET_COLOURS[f.n];
+    tip.style.color = textTone(FACET_COLOURS[f.n], [0x0a,0x0b,0x0f]);
+    tip.style.left = clampNum(cx - r.left + 14, 8, r.width - 160) + "px";
+    tip.style.top = clampNum(cy - r.top + 14, 8, r.height - 40) + "px";
+    tip.style.opacity = 1;
+    wrap.style.cursor = "pointer";
+  } else {
+    tip.style.opacity = 0;
+    wrap.style.cursor = "grab";
+  }
+}
+
+function renderPanel(f) {
+  const tier = TIERS[f.tier];
+  const fc = FACET_COLOURS[f.n];
+  const panel = document.getElementById("facet-panel");
+  panel.style.setProperty("--fc", fc);
+  panel.style.setProperty("--fc-text", textTone(fc));
+  tintVars(fc, panel);
+  document.getElementById("fp-eyebrow").innerHTML = '<span style="color:'+textTone(fc)+'">FACET '+pad(f.n)+' · '+tier.label+'</span>';
+  document.getElementById("fp-title").textContent = f.name;
+  document.getElementById("fp-sub").textContent = f.sub;
+  document.getElementById("fp-desc").textContent = f.desc;
+  const ctx = document.getElementById("fp-context");
+  if (f.context) { ctx.innerHTML = f.context; ctx.style.display = "block"; } else { ctx.style.display = "none"; }
+  document.getElementById("fp-action").innerHTML =
+    (f.n===0 ? '<span class="fp-btn primary" id="fp-open">READ THE PREAMBLE ↓</span>'
+    : '<span class="fp-btn primary" id="fp-open">READ THE FACET ↗</span>'
+    + '<span class="fp-btn ghost" id="fp-jump">FIND IN LIST ↓</span>');
+  document.getElementById("fp-hint").textContent = "";
+  document.getElementById("fp-open").onclick = (e) => { e.stopPropagation(); if (f.n===0) jumpToCard(0); else openDrawer(f.n); };
+  const jb = document.getElementById("fp-jump"); if (jb) jb.onclick = (e) => { e.stopPropagation(); jumpToCard(f.n); };
+}
+function selectMesh(mesh) {
+  selected = mesh;
+  refreshAll();
+  if (mesh) renderPanel(mesh.userData.facet);
+}
+function handleTap(cx, cy) {
+  const mesh = raycastAt(cx, cy);
+  if (!mesh) return;
+  if (mesh === selected) jumpToCard(mesh.userData.facet.n);
+  else selectMesh(mesh);
+}
+function scrollWithNavOffset(el) {
+  const nav = document.querySelector(".tab-nav");
+  // The nav sticks at env(safe-area-inset-top), so what it covers is that inset plus its own height.
+  const navTop = nav ? (parseFloat(getComputedStyle(nav).top) || 0) : 0;
+  const navCover = nav ? navTop + nav.offsetHeight : 0;
+  // Sections and cards slide up into place as they reveal; measure where the target will END UP, not where it is mid-slide.
+  let slide = 0;
+  try {
+    for (let e = el; e && e !== document.body; e = e.parentElement) {
+      const tr = getComputedStyle(e).transform;
+      if (tr && tr !== "none") slide += new DOMMatrix(tr).m42;
+    }
+  } catch (err) {}
+  const top = el.getBoundingClientRect().top - slide + window.pageYOffset - navCover - 12;
+  window.scrollTo({ top: Math.max(0, top), behavior:"smooth" });
+}
+function focusFacet(n) {
+  const mesh = meshByN[n];
+  if (mesh) { selectMesh(mesh); faceFacet(n); }
+  if (n === 0) { scrollWithNavOffset(document.getElementById("preamble")); return; }
+  const card = document.querySelector('.facet-item[data-n="'+n+'"]');
+  if (!card) { scrollWithNavOffset(document.getElementById("s-diamond")); return; }
+  scrollWithNavOffset(card);
+  setActiveSurface(card);
+  card.classList.remove("flash");
+  void card.offsetWidth;
+  card.classList.add("flash");
+}
+function jumpToCard(n) { focusFacet(n); }
+window.jumpToSection = function(id) {
+  const el = document.getElementById(id);
+  if (el) scrollWithNavOffset(el);
+};
+
+const el = renderer.domElement;
+el.addEventListener("pointerdown", e => {
+  el.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, { x:e.clientX, y:e.clientY });
+  dragMoved = 0;
+  lastInteract = performance.now();
+  if (pointers.size === 2) {
+    wasPinch = true;
+    const p = [...pointers.values()];
+    lastPinch = Math.hypot(p[0].x-p[1].x, p[0].y-p[1].y);
+  }
+});
+el.addEventListener("pointermove", e => {
+  if (pointers.has(e.pointerId)) {
+    const p = pointers.get(e.pointerId);
+    const dx = e.clientX - p.x, dy = e.clientY - p.y;
+    p.x = e.clientX; p.y = e.clientY;
+    lastInteract = performance.now();
+    if (pointers.size === 1) {
+      targetRotY += dx*0.0055;
+      targetRotX = clampNum(targetRotX + dy*0.0035, -1.45, 1.45);
+      dragMoved += Math.abs(dx)+Math.abs(dy);
+    } else if (pointers.size === 2) {
+      const pts = [...pointers.values()];
+      const d = Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y);
+      camZ = clampNum(camZ - (d-lastPinch)*0.012, 5.4, 11.5);
+      lastPinch = d;
+    }
+  } else {
+    setHover(raycastAt(e.clientX, e.clientY), e.clientX, e.clientY);
+  }
+});
+function endPointer(e) {
+  if (!pointers.has(e.pointerId)) return;
+  pointers.delete(e.pointerId);
+  if (pointers.size === 0) {
+    if (!wasPinch && dragMoved < 7) handleTap(e.clientX, e.clientY);
+    wasPinch = false;
+  }
+  lastInteract = performance.now();
+}
+el.addEventListener("pointerup", endPointer);
+el.addEventListener("pointercancel", endPointer);
+el.addEventListener("pointerleave", () => { if (pointers.size===0) setHover(null,0,0); });
+wrap.addEventListener("wheel", e => {
+  e.preventDefault();
+  camZ = clampNum(camZ + e.deltaY*0.004, 5.4, 11.5);
+  lastInteract = performance.now();
+}, { passive:false });
+
+window.setView = function(view, btn) {
+  document.querySelectorAll('.ctrl-btn[data-view]').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  lastInteract = performance.now();
+  switch (view) {
+    case 'earn':     tierView='earn';     targetRotX=0.62; camZ=7.1; break;
+    case 'spend':    tierView='spend';    targetRotX=0.02; camZ=8.1; break;
+    case 'graduate': tierView='graduate'; targetRotX=-0.62; camZ=7.1; break;
+    default:          tierView=null;       targetRotX=0.28; camZ=7.9;
+  }
+  refreshAll();
+};
+function faceFacet(n) {
+  if (n === 0) { targetRotX = 1.05; lastInteract = performance.now(); return; }
+  const i = n<=8 ? n-1 : n<=16 ? (n-2)%8 : (n-11)%8;
+  const centre = (i/8)*Math.PI*2 + Math.PI/8 + Math.PI/8;
+  let want = -centre - Math.PI/2;
+  const turns = Math.round((targetRotY - want) / (Math.PI*2));
+  targetRotY = want + turns*Math.PI*2;
+  targetRotX = n<=8 ? 0.52 : n<=16 ? 0.06 : -0.52;
+  lastInteract = performance.now();
+}
+window.toggleSpin = function(btn) {
+  autoSpin = !autoSpin;
+  btn.classList.toggle('active', autoSpin);
+  if (autoSpin) lastInteract = performance.now() - IDLE_BEFORE_SPIN;
+};
+
+function fit() {
+  const w = wrap.clientWidth, h = wrap.clientHeight;
+  renderer.setSize(w, h);
+  camera.aspect = w/h;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener("resize", fit);
+fit();
+
+function animate(t) {
+  requestAnimationFrame(animate);
+  if (autoSpin && pointers.size===0 && performance.now()-lastInteract > IDLE_BEFORE_SPIN) targetRotY -= 0.0028;
+  diamond.rotation.x += (targetRotX - diamond.rotation.x)*0.09;
+  diamond.rotation.y += (targetRotY - diamond.rotation.y)*0.09;
+  diamond.position.y = Math.sin(t*0.0006)*0.05;
+  camera.position.z += (camZ - camera.position.z)*0.15;
+  const ot = t*0.0004;
+  orbitLight.position.set(Math.cos(ot)*5, Math.sin(ot*0.6)*3, Math.sin(ot)*5);
+  renderer.render(scene, camera);
+}
+requestAnimationFrame(animate);
+
+
+// ══ Drawer content (parsed from the drawer-content .md) ═══════════
+const DRAWER = {"1": {"title": "Met Fresh", "meta": "PROTECT · RING-ZERO · THE BLANK PAGE · FACET 01 · LOCKED", "md": "## Mechanics\nRing-Zero is a standing service mode, not a fallback. The AI-Twin or guide functions fully in the session and remembers nothing at close. Anyone, of any age and at any tier, may live there indefinitely, and refusing memory refuses nothing but memory — the same test that keeps every consent above it demonstrably free (GDPR Article 7(4)).\n\nFor a child of six to twelve, the choice is the parent's. It is a different thing from a lapsed consent: when a parent does not renew, the child's record is paused, kept and not read, and nothing is deleted; Ring-Zero keeps nothing at all.\n\nDecay is a read policy as well as a write policy. Content that has decayed is never referenced, implied or alluded to later. After a hard session the check-in is open-ended (\"How have you been?\"), never retrospective (\"last time you said…\").\n\nRing-Zero governs memory only. It never governs the sealed evidence plane; the safeguarding hold attaches in every mode, disclosed at the time (facet 07).\n\n## Worked Example\nAt fourteen, Emma asks her Wylde guide: \"Do you remember what I told you last week?\" It does — because she said yes, and she can see exactly what it holds. She also knows she could switch to Ring-Zero tomorrow and be met fresh every time. Elsewhere, Tomás, a client of the yoga practitioner Melini, chooses Ring-Zero for six months. His sessions are as good as anyone's; they simply begin fresh each time.\n\n## Edge Cases & Open Questions\n- How plainly do we tell people what Ring-Zero costs in continuity, without turning the choice into a nudge? Wording is a design task for the UX lead.\n- Practitioners see anonymised usage insights only, and nothing of a Ring-Zero relationship beyond the fact of the session; the practitioner meta-view for such sessions needs confirming.\n\n## Rationale\nBeing remembered is a choice, never a toll. This is the unconditional thing the stone gives before anything is asked or kept, and it is the mirror of facet 24, where the relationship persists through every change of substrate.\n\n## Safeguarding Notes\nThe blank page protects a young person from a system that quietly accumulates them. It does not switch off protection: the hold still attaches, and the person is told when it does."}, "2": {"title": "Ask Before Remembering", "meta": "PROTECT · CONSENT IN THE PIPELINE · THREE TIERS · FACET 02 · TBD", "md": "## Mechanics\nConsent to remember is enforced in the write pipeline, not requested of the model. Every fact is tiered: **Routine** (preferences, schedule, practice history), **Sensitive** (health-adjacent and emotional disclosures) and **Crisis** (acute distress). Routine persists under an Article 9-grade explicit baseline consent taken at onboarding, in plain language and revocable. Sensitive facts persist beyond the session only with explicit, granular consent. Crisis content is never a permanent record, and consent is deliberately not its basis.\n\nThere is no pending-consent store of any kind. A fact awaiting a yes is not held; it is not extracted. Every write is signed, so background maintenance can consolidate only what verifiably entered by the front door.\n\nA person may correct what is remembered about them. \"That's not right — I moved in March, not May\" is honoured as a correction, not stored as a contradiction: a contradiction is two true things said at different times, while a correction says the record itself is wrong. The corrected fact is re-signed through the pipeline; the original is withdrawn from recall and its provenance kept, so the audit can still show what changed and why.\n\nFor a child of six to twelve, consent is the parent's: a standing consent renewed each month with the progress report, or a yes to one specific request, which comes with its reason. Approval is needed only to remember more, never to remember less, so a child's or a parent's \"forget that\" always works. The parent's standing consent is kin to the standing, revocable permission that governs background work for a teen (the register, O20).\n\n## Worked Example\nAfter a session, Tomás mentions he has not slept properly for months. The pipeline, not the model, asks whether to keep that. If he says no, nothing of it persists. If he says yes, it is written to his relationship namespace as a Sensitive fact, signed, and revocable by a conversational \"forget that\".\n\n## Edge Cases & Open Questions\n- **D-07:** consent in the session, or in a calmer conversation after the session. We lean post-session; it is a UX call.\n- **Counsel question 10:** whether category-level advance consent to an open-ended class of future Routine facts satisfies the \"specific\" requirement. Fallback drafted: a periodic consent refresh.\n- Deep recall (\"tell me everything you remember about me\") re-authenticates before it answers.\n- Telling a correction from a contradiction is the person's call, not the model's. Where it is unclear, the guide asks.\n- Correction UX is a design item — the register, O17.\n\n## Rationale\nThe right to be asked is the first right of a relationship. Regulation has since made the sentence load-bearing: in a wellness setting, practice history is health data by deduction, whatever the terms of service say.\n\n## Safeguarding Notes\nThe fence is the pipeline gate. It catches silent capture — the model deciding on its own that something is worth keeping."}, "3": {"title": "What We Decline to Hold", "meta": "PROTECT · THE INPUT SURFACE CLOSED · FACET 03 · TBD", "md": "## Mechanics\nThe input surface is closed on every side. Memory writes derive only from session content through the pipeline and from explicit engagement events — things the person did: a session completed, a journal entry made, a circle attended. The GVRP touchpoint schema is the permitted vocabulary; if it does not earn Good Vybes, it does not enter memory as an event.\n\nA child of six to twelve receives no Good Vybes, so a child's record has a vocabulary of its own, the Cub schema: the milestones the parent chose, each answered reached, on the way or not enough to say; the words the child has met; the story world they built and their name for the fox; Fox Den belts; and anything the parent approved on request. Nothing else enters a child's record. It keeps the arc and never the audio: what a child says is used to follow the moment and then let go, and a reading milestone is judged from the words read, never from voice tone or pace. Nothing from his games enters it, and their scores are let go at the journey's end. A child's singing is never recorded or kept, and which songs a family plays never flows back up. Nothing about place enters it, even under SmartyPantz mode, where a parent's phone tells him a story or a fact about the region or town the family is passing through, for one trip. A child under thirteen has no wellbeing summary: the monthly report card is all there is.\n\nFour things are never held: **prosody inference** (D-06 — voice tone and pacing are not used to infer state); **instruction from third-party data** (intake forms and referral notes are informational, never commands); **ambient behavioural telemetry** (absence patterns, timing analysis, device signals); and **identity behind an age band** (the Guardian at the Gate design proves a young person's age band by zero-knowledge credential, so the platform is never handed a scan, a document or a biometric).\n\nOne named exception: protective telemetry for the Digital Sabbath. Duration, time of day and frequency may be used transiently to protect — never to profile — and never enter memory.\n\nA second named exception: correction-rate telemetry. An adult may opt in to sending a noised, numerical measure of how often they correct their guide — never words, never topics — so that we can prove personalisation is working. Opting in is rewarded with Good Vybes; declining costs nothing. Teens send nothing, and are invited to decide at graduation, prospectively only.\n\n## Worked Example\nEmma joins the TreeHowz. A verified guardian attests to her age band at enrolment; she derives a proof that she is between thirteen and eighteen and nothing more. Nobody scans her. The platform holds no mapping between the proof and who she is.\n\n## Edge Cases & Open Questions\n- **D-06** is recommended, not ratified. Raw audio transits a prosody-encoding model either way, so the honest claim is non-use with a standing residual check, not non-existence.\n- The live LOVEval Multimodal skill still instructs attention to tone; an amendment is pending. The original planning intent was safety screening only, so amending is a reversion.\n- Guardian at the Gate is a pre-implementation design paper. It names three weaknesses itself: the root of trust moves to the guardian; the issuer stays subpoena-exposed; and a guardian-only route excludes care leavers and unaccompanied minors unless institutional attestation is built as a first-class route. A second paper proposes an attester register.\n- The rule \"if it does not earn Good Vybes, it does not enter memory as an event\" ties the memory vocabulary to the points schema. If teen points mechanics are restricted, the vocabulary for teen events must be reviewed too, because a teen's memory draws on the same vocabulary.\n- Guardian at the Gate rejects behavioural age inference. Industry practice is moving the other way (age prediction from usage patterns, with document verification as the fallback). Ask counsel whether guardian-attested zero-knowledge age bands satisfy Ofcom's highly effective age assurance expectations and the US state age-assurance duties. **[verify]**\n- Guardrail on the telemetry opt-in: the reward is small and fixed, so it rewards a contribution without buying consent. Facet 01's test — refusing costs nothing but the thing refused — applies here too. Counsel to confirm incentivised consent holds for noised data (Appendix B).\n- Fewer corrections can mean the guide got better, or that the person gave up correcting. The metric is read alongside retention, never alone.\n- A child's age band, six to twelve, is attested by a guardian and proved the same way as a teen's, and the same proof shows the thirteenth birthday for the crossing (facet 04). The amended COPPA is reported to treat voiceprints as biometric data, which keeps the arc-never-the-audio rule load-bearing. **[verify]**\n- Prosody non-use (D-06) is still to be ratified for everyone; for a child's record it is already ruled, by the Cub schema.\n\n## Rationale\nWhat we refuse to hold is the strongest privacy claim we can make, because data that was never collected cannot leak, be subpoenaed or be inferred over. It mirrors facet 19: what we refuse to take, and what we may take, with consent, to learn.\n\nSeveral large vendors have held back memory or import features in the EEA and UK. A sovereign, consent-first memory is a credible answer for that gap. **[verify]** (drawn from a vendor comparison blog)\n\n## Safeguarding Notes\nThe fence catches accumulation nobody asked for — including the \"helpful\" surveillance feature (continuous vocal-biomarker baselines to detect coercion), which we examined and rejected as an anti-feature."}, "4": {"title": "The TreeHowz Years", "meta": "PROTECT · THE TEEN VAULT, THE TEEN TWIN AND THE GRADUATION CHOICE · FACET 04 · FLAGGED", "md": "## Mechanics\nA teenager in the TreeHowz gets a guide that knows them. Under the Treehouse Doxa (§3.2), they train their own guide through their choices and feedback, and it learns how they communicate, what they value and where their boundaries are. It remembers what helps — their interests, goals and routines, how they have been feeling over time, and what they are working through — with their consent.\n\nThat memory lives in the teen's Layer 1 vault (Doxa §7.1): encrypted under a key the teen holds, and readable only when they open a session or grant a standing permission they can revoke. They can see, correct and erase anything at any time, and \"forget that\" always works. The guide never brings a vulnerable disclosure up unprompted, and the check-in stays open, so the teen chooses what to revisit. Crisis content goes through Bridge Mode to human support and decays rather than becoming a permanent record; the safeguarding hold for danger to others applies as it does for everyone. Ring-Zero stays available to any teen who prefers to be met fresh.\n\n**The TreeHowz Foundation holds it.** An independent charity, applying to register as a CIO, the Foundation is the controller of teen data and holds the infrastructure it lives on. Maloka never touches teen data. Guardians see nothing of a teen's vault, wallet or twin unless the teen shares it.\n\n**Nothing leaves before eighteen.** Nothing a teen creates is shared with anyone, for any purpose, until they graduate at eighteen (ruled 22 October 2026). The one exception is a summary the teen approves themselves. There are no sharing tiers, no multipliers and no approval for a parent to give, because there is nothing to approve. Nothing a teen creates trains any model before eighteen. Every teen from thirteen to seventeen has the same status.\n\n**The teen's own twin.** Every member is offered an AI-Twin, never given one. A teen's twin is wholly theirs, costs nothing, and nobody takes a share of it before eighteen. It speaks in the teen's own voice, made from their own recordings, which stay in their vault and train nothing; they can choose a different voice at any time. It always says it is a twin, in words as well as in a label, and never pretends to be them. It acts only with their permission, within limits they set, only in the platforms' own spaces, and always inside GaiA, the security harness every agent runs inside. Until eighteen, the TreeHowz Foundation looks after the teen's twin, wallet and Campfires.\n\n**MacStashie the Skwyrl keeps the keys.** The teen's passphrase is split into five acorns, buried in five places — their own device, a trusted adult they choose, MacStashie's own stash, a second device or a printed treasure-map card, and a guardian or school where relevant. Any three rebuild it; two or fewer reveal nothing. MacStashie never forgets where each acorn lies, and can never open the stash alone. For a teen, MacStashie's own acorn sits in a key service the TreeHowz Foundation runs on its own infrastructure, so Maloka holds no share of any teen's key. Maloka builds the service under contract and licenses it, as with the rest of the technology; the Foundation runs it, and a named trustee answers for it. The same acorns guard the vault and the teen's saved and locked Good Vybes.\n\n**Before thirteen.** A child of six to twelve may already have a record: the one Fangz Cub and the Fangz Cub Club keep at home, on FangzDen (facet 15). At thirteen the parent may offer it, and the new teen chooses to carry all of it, part of it or none into their vault. Nothing crosses for 45 days, and either of them can change their mind in that time. Then the key passes to the teen, and the acorns are re-buried with holders the teen chooses; MacStashie's own acorn stays with the Foundation. What crosses becomes part of the teen's vault, under the same rules as everything else in it.\n\n**Graduation.** On the eighteenth birthday, guardian consent expires and the graduate decides, as an adult, what happens to everything held for them — the Graduation Choice. They can carry their vault and twin forward intact into the Love Shack, or wipe them and begin adult life fresh. Nothing converts automatically. They are also offered, once, the chance to pass on their TreeHowz years, for the benefit of the teens who come after them. There are three tiers: keep it private, with no bonus; share anonymised patterns only, for a 2× bonus; or share their detailed journey, pseudonymised, for a 3× bonus. The bonus is a one-time award, worked out from their TreeHowz activity and multiplied by the tier. Nothing happens for 45 days: they can change their mind at any time in that window, without penalty, and are reminded on day 30. If a childhood record crossed at thirteen, it joins the offer at Tier x2 only: as an adult, the graduate may share anonymised patterns from their childhood, purely for our research to improve our services for the next generation, and never the detailed journey. The offer is made once. From then on, anything further they choose to share is opt-in by the graduate alone, and rewarded. If they later put their twin to commercial use in the Love Shack, the Love Shack takes a 20% share and indemnifies them; the rest is theirs. Every point received is kept, whatever they choose.\n\n## Worked Example\nAt six, Emma's fox keeps a small record at home: the words she learns and the story world she builds with him. At thirteen her mother offers it, and Emma carries her story world into the TreeHowz and leaves the rest behind.\n\nEmma, fourteen to eighteen: her guide knows her — the poems she writes at night, the exams that knot her stomach, the friend she lost and found again — because she said yes, and she can open her vault and see exactly what it holds. At sixteen she asks it to forget a bad week, and it does. Her twin speaks in her own voice when it holds her place in a Campfire, and says plainly that it is her twin. Nothing she makes leaves the TreeHowz. On her eighteenth birthday she makes her Graduation Choice: she carries her vault and her twin into the Love Shack, and chooses to pass on her TreeHowz years as anonymised patterns, to help the guides of the teens who come after her. Forty-five days later, with no change of heart, her bonus lands.\n\n## Edge Cases & Open Questions\n- Counsel to confirm, per launch market, what a teen may agree to alone and what needs a guardian's consent at enrolment (the register, L1). The strictest lawful reading ships first.\n- The one-time bonus is a proposal: TreeHowz activity minutes × 10 × the tier multiplier (the GVRP Technical Framework; the register, P9). Its size, and whether it keeps the graduate's consent freely given, go to the same counsel check as the telemetry reward (the register, D20).\n- A graduate's TreeHowz data is processed only after the cooling-off ends, and only at the tier they chose: anonymised for Tier x2, pseudonymised for Tier x3. Nothing is processed before they decide.\n- A teen without a guardian — a care leaver, an unaccompanied minor — needs an institutional holder (a school or an accredited safeguarding body) as an equal alternative to the trusted-adult acorn, and an equal route to enrolment consent. The same weakness is named in Guardian at the Gate.\n- At graduation, MacStashie's acorn travels with the vault. If the graduate carries the vault into the Love Shack, the acorn is re-buried in Maloka's key service; if they wipe the vault, the acorn goes with it. The hand-over is a design item for Aldo (the register, O15).\n- Recovery restores the person's own access and nothing more. It is never a route for anyone else to read what is held.\n- At graduation, the guardian's acorn is retired and re-buried with a holder the graduate chooses.\n- The cooling-off at thirteen mirrors graduation at 45 days (ruled 29 November 2026).\n- Background work — preparing a check-in, overnight consolidation — runs only under a standing permission the teen grants and can revoke (the register, O20).\n- The v1.6 memory specification hardened teen memory to \"no tier persists\" in red-team rounds two and three. It was never ratified, contradicts the Treehouse Doxa, and is overturned (15 October 2026). Its companion hardening, \"no training data in any form\", now stands by a later ruling: nothing a teen creates is shared or trains any model before eighteen (22 October 2026). The specification must conform on teen memory and key custody (the register, O21).\n- The teen twin's fence list — which actions need live confirmation, what \"acts only in the platforms' own spaces\" means in practice, how it identifies itself to other teens, and its spending limits — is a draft for counsel and the safeguarding lead before Season 01 (the register, O24).\n- US state chatbot laws now bind us wherever we serve US minors. California's SB 243 is in force, with disclosure, crisis-protocol and minor-protection duties and a private right of action. Connecticut's law takes effect 1 October 2026. Colorado's HB 1263 reportedly requires parental access tools, bans emotional-dependence content and prohibits gamifying engagement for minors. Washington, Oregon, Idaho and Nebraska follow in 2027. **[verify each against the statute text]**\n- Parental access: the vault belongs to the teen, and guardians see nothing unless the teen shares, but parental settings, notices and controls still need designing against state access-tool duties. Counsel to confirm what those duties require.\n- Gamification: teen GVRP mechanics need review against any prohibition on gamified engagement for minors. Owner: Rob and counsel, alongside the Teen Points Engine work.\n\n## Rationale\nThe youngest person on the platform gets the most protective reading of every rule — and protection means a guide that knows them under their own key, not a guide that forgets them. It mirrors facet 14: the story may begin on the bed at six, in a record the family keeps at home, and the TreeHowz years are held by the TreeHowz Foundation until the graduate decides what crosses with them.\n\n## Safeguarding Notes\nThe fence catches any of a teen's data leaving before eighteen, and anyone — Maloka included — reading a teen's vault without the teen's authorisation. Beta is adults-only; the TreeHowz opens only behind the complete safeguarding stack. For an adult, Maloka's own acorn sits in the managed key service selected under D-22; for a teen, MacStashie's acorn sits in the Foundation's own instance of that service. On its own, neither opens anything — the promise that nobody, Maloka included, can open a person's stash alone belongs in Doxa in plain words, not just in this spec."}, "5": {"title": "Forgetting, Engineered", "meta": "PROTECT · KEY DESTRUCTION WITH SIGNED PROOF · FACET 05 · LOCKED", "md": "## Mechanics\nEvery persistable scope is encrypted under its own data key — per session at minimum, per fact for Crisis. Data keys are wrapped under per-user keys (per tier for Crisis). The person holds the key to their own vault (Treehouse Doxa §7.1): it derives from their passphrase, recoverable through MacStashie's acorns (facet 04), and Maloka's single acorn, held in a managed key service with a hardware-backed root, opens nothing alone. The sealed safeguarding plane is the one exception: it sits under its own key, held by the safeguarding team (facet 07). Erasure and mandatory decay destroy the key; the data becomes computationally unrecoverable and a signed attestation records that the shred happened, when, and under which policy.\n\nKey tables are excluded from every general backup and disaster-recovery stream, and that exclusion is itself attested — a shred receipt that ignores backups would attest to a falsehood. \"Forget what I told you about X\" spoken in conversation reaches the same machinery as the formal request. Where per-fact keys are too heavy outside Crisis, fact-level revocation within a session key satisfies the promise, with the revoked fact excluded from every rebuild.\n\nThe audit trail is a hash-chained log of hashes and attestations only; payloads live off-chain.\n\nA child's record of six to twelve lives on FangzDen at home, the governed plane for under-thirteens (facet 15). A \"forget that\" honoured there, or a factory reset that destroys the keys, shreds the same way, and FangzDen signs the attestation and keeps it in the household's own audit chain (facet 20). A child's key is held by the parent and recoverable through MacStashie's acorns: his own sits in the TreeHowz Foundation's key service, the parent chooses the other four holders, and FangzDen holds none, so the hub that holds the record can never open it alone.\n\n## Worked Example\nAt twenty-seven, Emma says to her guide: \"Forget what I told you about him.\" It is honoured — memories, aggregates and what her twin had quietly learned — and she is met fresh exactly where she asked to be.\n\n## Edge Cases & Open Questions\n- **Counsel confirmation pending.** The regulatory anchor is the EDPB's April 2025 blockchain guidelines, which say data encrypted to a high standard whose key is destroyed *may be considered* erased. That is a defensible reading, not a settled one; the ISO 27040 endorsement is marked to verify.\n- **D-22:** key-service selection — now for Maloka's single acorn and the sealed-plane key, not for the person's vault key, in two separate instances: Maloka's, and the TreeHowz Foundation's for teens and children's records — including where compelled disclosure could defeat erasure. Escrow for Crisis-tier keys must be none.\n- The key-management build carries its own risk line: a named security owner or a budgeted external review, plus a destruction test showing a shredded key unrecoverable from every backup, snapshot and replica.\n- Litigation hold versus key destruction (our inference, not yet reviewed by counsel). Where litigation is reasonably anticipated, a duty to preserve may collide with mandatory decay and with Crisis-tier shredding. SB 243's private right of action makes this more than theoretical. Counsel to advise how the safeguarding hold, erasure requests and a legal hold interact, and whether an attested pause of decay is lawful and desirable.\n- Confirm whether the EDPB's April 2025 blockchain guidelines have been finalised since the consultation, and whether their wording on erasure changed. **[verify]**\n\n## Rationale\nForgetting that is only promised is marketing. Ours is designed so that forgetting leaves signed proof a person can check, and it is the mirror of consent at facet 02.\n\nDeleting a row is not forgetting. The words pass through queues, caches, logs and backups on their way to that row, and survive in all of them. Destroying the key that every copy depends on, and proving no copy of the key escaped, is.\n\n## Safeguarding Notes\nThe fence catches retention by neglect: nothing lingers because nobody remembered to delete it."}, "6": {"title": "No Synthesis Outlives Its Source", "meta": "PROTECT · THE GOVERNING INVARIANT · FACET 06 · TBD", "md": "## Mechanics\nWhile a record lives, every claim derived from it is traceable back to it. When the record dies, every projection, recall path and compiled view that depended on it dies with it, and the attestation chain proves both halves: provenance while alive, co-deletion when gone.\n\nThe cascade has four legs. **Memories** are shredded. **Skills** learned across many people are de-identified at extraction — a candidate skill captures a pattern, never the interaction that produced it — and on erasure the provenance link is severed. **Aggregates** are regenerated without the person's signal, inside a target of 72 hours and a hard ceiling of one month. **Embeddings and indexes** count as content and live inside the scope's encrypted plane.\n\nWithdrawal comes before regeneration: projections are invalidated at once, so the record can never speak for the erased, even for an hour.\n\n## Worked Example\nMelini's twin has learned, across many clients, a gentler way of pacing a breathwork cue. When one client is erased, that client's keys are destroyed and the provenance link between them and the skill is severed. The skill persists as a statistical abstraction; nothing about the client survives in it.\n\n## Edge Cases & Open Questions\n- **D-08:** the tier policy lands with a combined Doxa amendment, still pending a founder ruling. Storage is built to support it regardless.\n- Embeddings in ordinary vector indexes can be recovered after soft deletion (a verified paper reports full recovery of age and gender markers on structured health data), which is why the rule is now hard. The adopted mechanism is per-epoch key rotation on vector indexes.\n- Two frameworks that formalise cascade erasure and weights-to-memory unlearning are marked to verify.\n- The claim that shipped model weights are sufficiently abstracted is tested, not assumed: a membership-inference and regurgitation evaluation runs per checkpoint. Counsel signs the prospective-only position.\n\n## Rationale\nThis one sentence reconciles the safeguarding need for reconstructability with the dignity need for shreddability, two needs that look, at first, as if they cannot share a byte. It mirrors facet 20, where Proof-of-Love attests both ends.\n\n## Safeguarding Notes\nThe fence catches zombie derivatives: summaries, indexes and learned behaviours that would otherwise keep speaking for someone who asked to be forgotten."}, "7": {"title": "The Sealed Exception", "meta": "PROTECT · THE ONE LAWFUL EXCEPTION · FACET 07 · FLAGGED", "md": "## Mechanics\nWhere a disclosure credibly indicates serious harm to a young person under eighteen, or credible intent to seriously harm an identifiable third party, a safeguarding hold attaches. This is the one handling category where retention, not decay, is mandatory. It works in two stages: a provisional seal attaches at once, so an automatic shred cannot destroy the one warning that mattered, and a trained human confirms. The person is told at the time.\n\nThe held interaction sits on a sealed evidence plane under its own key, readable only by the safeguarding team and excluded from recall, projections, heartbeat digests and the learning loop. For anyone under eighteen, child or teen, the safeguarding team is the TreeHowz Foundation's, with an accredited outside safeguarding service as the confirming layer at scale; Maloka never reads an under-18's held interaction. The hold attaches in every mode, Ring-Zero included. It has an entrance and an exit: a counsel-ratified external referral protocol. Where an allegation is against the practitioner, the session is dropped from their meta-view — the accused never reviews.\n\nFor a child of six to twelve the hold is the same. FangzDen, or the Pocket Den standing in for it on a trip, seals the held interaction at once and sends it by the first route that exists, straight to the TreeHowz Foundation's safeguarding team. A parent cannot read it, delete it or block it; it never passes through the parent's app, and the parent is told only when that team judges it safe. It is the only thing that ever leaves the home from a child's record, and the home is the household's own attested devices, not the building (facet 15). Fangz hands a child's everyday family questions to a parent (\"that is one for your mum or dad\"), but never a disclosure of harm, because the danger may be the parent. He never promises to keep a secret, and he tells a child who can help.\n\nAt that moment he is honest and warm. He thanks the child for telling him and says it is not their fault. He says plainly that he cannot keep it just between the two of them, and that grown-ups whose job is keeping children safe will help. He asks whether there is a grown-up they trust. He never names a parent and never says when. The words are a draft, for the TreeHowz Foundation's safeguarding team and counsel to finalise.\n\nSelf-harm disclosures stay on the Crisis decay path **by design**. A person's own struggle is met with the crisis protocol and the right to be met fresh, never an evidence chain. The retention inversion exists for danger to others.\n\nFrom version 1.6.1: the **Emma-first Clause** — for imminence-class holds, referral to authorities executes at thirty minutes unless a paged human vetoes with a logged reason — and the **Belt and Braces** cascade of contact attempts across a follow-the-sun rota.\n\n## Worked Example\nAt fifteen, Emma discloses something she cannot un-say. She is told plainly what is being kept and why. A human confirms within days, and help arrives. Later, her check-in carries no content — just \"how have you been?\". Years on, the seal lawfully expires and is destroyed.\n\n## Edge Cases & Open Questions\n- **D-23:** the class boundary — what counts as credible, what counts as identifiable, which duties attach — is with counsel, drafted narrow and never a general surveillance mandate.\n- **Counsel questions 12 and 13:** tipping-off versus transparency at attach; and whether a veto-default human oversight model is sufficient.\n- Phase 4 referral automation is gated on measured precision, legal analysis and regulator engagement, with an accredited external safeguarding service as the confirming layer at scale.\n- The Emma-first text is taken from project records; it should be checked against the v1.6.1 pack before external use.\n- Litigation hold versus key destruction (our inference, not yet reviewed by counsel). Where litigation is reasonably anticipated, a duty to preserve may collide with mandatory decay and with Crisis-tier shredding. SB 243's private right of action makes this more than theoretical. Counsel to advise how the safeguarding hold, erasure requests and a legal hold interact, and whether an attested pause of decay is lawful and desirable.\n- Industry precedent: ChatGPT for Teens may notify a parent in serious-risk cases, without giving parents access to conversations. Our hold protocol names referral to authorities but no guardian-notification route. Decision needed (founder and counsel): whether, when and how a guardian is told, and how that sits with a teenager's own confidence. Not decided here. For a child, the parent is never the first route of a hold (ruled 29 November 2026); when and how a parent is told stays with this decision.\n- A hold made with no connection, offline or disconnected by a parent, is sealed at once, on FangzDen or on the Pocket Den when the family is away, and sent by the first route that exists (ruled 2 December 2026; the register, O27, closed).\n- What Fangz says at the moment of a hold is ruled as a draft (2 December 2026) and goes into the 6–10 Doxa layer once the TreeHowz Foundation's safeguarding team and counsel have finalised it; when the parent is told stays with the guardian-notification decision (the register, O28, closed).\n- A hold made away from home carries no location, because nothing the Pocket Den handles for the fox does. The Foundation's team reaches the household through its enrolment details. Whether that is enough when harm is imminent goes to counsel, with the guardian-notification decision (the register, O31).\n- A disclosure made to the Heart alone, the fox's small offline model, may not be understood, because offline he recognises a known set of words. The bench is asked how far the Heart can recognise one (the register, O29).\n\n## Rationale\nA constitution that names its one exception aloud is believed about the rest. The lawful basis is the standard carve-out under Article 17(3), stated constitutionally.\n\n## Safeguarding Notes\nThe fence catches a disclosure that cannot be unheard, and it is independent of consent and of mode. Its human component carries its own training requirement."}, "8": {"title": "Governance Wherever the Data Is", "meta": "PROTECT · LAYER FOUR BELOW STORAGE · FACET 08 · TBD", "md": "## Mechanics\nGovernance is not a store; it is a constraint engine wrapping every read and write. Every fact passes constitutional validation before commit, every read is scoped to the requester's tier, and enforcement lives at the **serving boundary**, never inside a twin's adapter — because safety alignment proves brittle under benign fine-tuning, so weights cannot durably hold a constitution.\n\nBelow storage, every relationship is born isolated. Cache keys are salted at relationship-namespace granularity and the salt is threaded through every cache layer — RAM, persistent and routing — then verified by a scheduled adversarial timing probe rather than trusted. Retrieval cannot run over ciphertext, so the design states where plaintext lives: projections and indexes are decrypted into process-private memory at session open and wiped at close. Opening a session is the person's authorisation to read their vault; background work runs only under a standing permission they grant and can revoke.\n\nThe trusted adult is a named threat. Practitioner corrections pass an exploitation screen; meta-view access needs step-up authentication with rate limits and anomaly logging; bulk queries re-authenticate. A parent who holds a child's key and reads a monthly report is a trusted adult of a new kind. The parent's app sees only the milestones the parent chose, answered reached, on the way or not enough to say: never a score, never a comparison with other children and never a diagnosis. Milestones, never diagnoses, is a written rule of the 6–10 Doxa layer: Fangz reports play and reading milestones only, and never hints at a delay or a difficulty. It never shows a held interaction, and a child can always say \"forget that\" alone, without anyone's approval.\n\n## Worked Example\nTwo people talk to the same twin at the same moment. Their prefix caches are separate namespaces; a co-tenant cannot reconstruct one person's prompt by timing cache hits against the other.\n\n## Edge Cases & Open Questions\n- **D-10** remainder: hybrid-backbone memory pooling remains open. Confidential GPU computing is brought forward to beta for Crisis-tier serving paths (ruled 12 October 2026), so that even the operator cannot read a Crisis-tier disclosure while it is being served **[verify against the chosen hardware's guarantees]**. Sensitive and Routine paths follow in Phase 2 or 3.\n- The salt bugs reported for external cache layers are marked to verify against the chosen serving stack.\n- Memory poisoning is now a named risk class: OWASP lists Memory and Context Poisoning as ASI06 in its 2026 Agentic AI Top 10. Published studies report high injection and attack success rates against current frontier models, and prompt-level defences reduce injection but protect little once memory is poisoned. Our structural defences are the pipeline consent gate, signed writes, the third-party-data-is-never-instruction rule and the exploitation screen. Signatures prove who wrote a memory, not that its content is safe, so a content-screening and provenance-weighting layer remains open. Promote to a named pre-beta workstream (Appendix C, O4). **[verify sources]**\n- Safety-relevant reads use cloud-authoritative state, never possibly-stale edge state; for under-thirteens, the authoritative state is FangzDen's, or the Pocket Den's while it stands in on a trip (facet 15).\n- ThumbPIN, the attested device network, is not a public network under the Emma Constraint (Action 01, \"public-mesh isolation as a build-time property\"): a device joins only by proving it runs the genuine GaiA harness, GaiA sees every raw prompt first, and Proof-of-Love audits behaviour (ruled 4 November 2026). Provider zero-retention promises never satisfy the Constraint alone. Teens' devices may serve it on conditions (facet 17).\n\n## Rationale\nSafety enforced only where the data sits is safety that stops at the border. This facet is the mirror of facet 17: governance reaching outward into geography.\n\n## Safeguarding Notes\nIndependent fences, each named: salting catches timing side channels; plaintext residency catches long-lived exposure; step-up authentication catches slow exfiltration by the trusted adult; the input-trust rule catches injection through third-party data."}, "9": {"title": "One Log, One Road In", "meta": "PROVIDE · THE GOVERNED EVENT LOG · FACET 09 · LOCKED", "md": "## Mechanics\nThe governed, append-only event log is the single source of truth; everything else is a view. Compiled relationship context is a view. Institutional aggregates are views. Even the session is a view. Views are never hand-edited: fix the log, regenerate the view.\n\nEvery road into persistence — session close, heartbeat, pre-compaction flush, edge handoff — runs through one pipeline, with one canonical record envelope, consent gating and signed writes. Strict write discipline holds: no speculative state, no invented wellness. At read, memory is a hypothesis, and the person in front of the twin outranks the record of them.\n\nUnderneath, boring wins: an authoritative store with dull, proven durability, with generated Markdown projections on top when readability is wanted.\n\nIf import is built, it is a fourth trigger of the same pipeline (extraction, consent, validation, tiering, encrypted storage). It never writes directly. Ratify before design.\n\n## Worked Example\nA long session nears its context limit and the runtime's pre-compaction flush fires. Rather than writing raw text to a plaintext daily log, the flush is re-routed as a third trigger of the same pipeline: extraction, consent, validation, tiering, encrypted storage.\n\n## Edge Cases & Open Questions\n- **D-03:** the storage backend. The file-first versus database dilemma largely dissolves under this pattern; the log wants boring SQL-class durability.\n- **D-05:** extraction as a two-step cascade of one model (audio to transcript, then text to tagged facts) rests on a reasoning-and-audio exclusivity claim that still needs confirming against vendor documentation.\n- **D-15:** the inherited runtime's flush, bootstrap check and sub-agent inheritance must be audited against the fork.\n\n## Rationale\nThe sorting rule for the build follows: irreversible before iterable. What shapes data at rest — writing, encrypting, signing, tiering, consenting — must be right before the first real user, because data written wrongly on day one is wrong forever. Read-side furniture can improve later.\n\n## Safeguarding Notes\nOne road in means one place to enforce consent. The fence catches side doors: any path that would persist data without passing the gauntlet."}, "10": {"title": "The Practitioner's Soul", "meta": "PROVIDE · LAYER ONE · IDENTITY THAT DEEPENS · FACET 10 · TBD", "md": "## Mechanics\nLayer one holds a practitioner's methodology, philosophy, teaching patterns and voice signature, generated at onboarding. It updates through three write paths, differently gated. **Transformations** — a shift in identity or method — queue for the practitioner's review and are never auto-committed. **Refinements** arrive through the Twin Learning Loop and are governed by a consent parameter in the practitioner's SEED, defaulting conservative. **Corrections** — the \"that's not me\" flag — are direct and always permitted, arriving only through the authenticated dashboard, never the conversation, and screened only for self-dealing against clients.\n\nA practitioner can neither weaken the constitutional core nor disable crisis protocols. A significant SEED change branches the Soul and carries forward what remains compatible, rather than resetting.\n\nGaiA is never trained on a practitioner's data; only their Guru learns. The Guru's weights belong to Vybable, are used only for that practitioner's Guru, and are deleted on exit, confirmed in writing. The practitioner owns their data outright and takes it with them.\n\nBefore a practitioner has agreed anything, a ProtoTwin is built from what they have made public, by permissioned gathering; it deletes itself after thirty days unless a deal is signed.\n\n## Worked Example\nMelini's twin notices she has moved from Ashtanga towards Yin. It does not rewrite her method. It queues the observation for her review, and she decides.\n\n## Edge Cases & Open Questions\n- **D-02:** a naming collision between Layer one's \"Soul\" and the earlier Bones, Soul and Breath triad; the rename is a Phase 1 exit criterion.\n- The Soul — methodology, philosophy, teaching patterns, voice — is the practitioner's data and leaves with them; the Guru's weights do not (facet 24).\n- Whether the ProtoTwin's thirty-day window and permissioned gather are covered in the spec's data planes is to be confirmed.\n\n## Rationale\nThe practitioner is the human in the loop on their own identity. Their hand always writes freely; the platform only watches for systematic self-dealing. This is the counterpart of facet 24.\n\n## Safeguarding Notes\nThe fence catches an identity hijacked in chat: a message claiming to be the practitioner, however convincing, grants nothing."}, "11": {"title": "The Relationship, Sealed", "meta": "PROVIDE · LAYER TWO · ONE NAMESPACE PER RELATIONSHIP · FACET 11 · LOCKED", "md": "## Mechanics\nEach relationship has its own memory namespace: what was discussed, what resonated, what to revisit, what to avoid. Relationship A is invisible to relationship B. The practitioner sees anonymised usage insights across their practice, never a member's words; members keep their own conversations. People never see each other's data.\n\nContradictions are signal. Week one's \"I sleep fine\" and week four's \"I haven't slept properly in months\" both persist, timestamped, and recall surfaces the tension to the guide, which holds it and never resolves it into a tidier person. Resolving a contradiction belongs to the person, never the model.\n\nDepth is priced by ring — from state-blob recall of the last few sessions through to a persistent agent with continuous longitudinal accumulation — but the rules never vary by ring: consent, tiering, decay and erasure apply identically. Approach guidance (\"go gently on this topic\") is derived only from what someone said, never from how they sounded.\n\n## Worked Example\nAcross three years, Tomás's record holds both his early \"I'm fine\" and his later admission, and his guide holds the distance between them rather than smoothing it away. Melini, whose Guru it is, sees only anonymised insights — that sleep comes up often across her practice — never his words. At twenty-three, in the Love Shack years, Emma's contradictions are kept too, not resolved.\n\n## Edge Cases & Open Questions\n- The ring model prices depth as the product axis; how it is presented without sounding like a paywall on care is a positioning question.\n- Standard memory benchmarks reward destructive overwrite. We regard that as their flaw; one recent framework formalises our position, and is marked to verify.\n\n## Rationale\nA skilled guide reads ambivalence, change and masking. Smoothing them away is a therapeutic loss and a false memory.\n\nSome newer designs keep the old fact but demote it silently beneath the new one. That is closer to our rule, but still not it. A person who said \"I sleep fine\" in week one and \"I haven't slept in months\" in week four has not updated a preference; they have told us something about themselves. The distance between the two is the signal, and it is held, never tidied away.\n\nThe industry default has moved to synthesis and rewrite. ChatGPT's Dreaming, launched June 2026, revises stale entries in the background, and category summaries make it harder to audit which fact drove an answer. We preserve contradictions and keep provenance. That is a design difference, not a feature gap. **[verify]**\n\n## Safeguarding Notes\nThe fences: strict namespace isolation catches cross-relationship leakage; the exploitation screen catches self-dealing; allegation sessions live on the sealed plane so the accused never reviews."}, "12": {"title": "The Forest, Never the Trees", "meta": "PROVIDE · LAYER THREE · AGGREGATE PRACTICE INTELLIGENCE · FACET 12 · TBD", "md": "## Mechanics\nLayer three holds patterns across relationships: seasonal trends, which methods seem to help. It is built only from anonymised, aggregated signals, never raw relationship data, and it is a regenerable projection of the event log — never authoritative, never hand-edited.\n\nBelow-threshold observations sit in an isolated pending buffer and are never shown to the practitioner. On release, differential privacy is applied at batch level, not to single utterances. K-anonymity remains as a secondary, legible floor, because research reports that each turn of a longitudinal conversation collapses the anonymity set (marked to verify), so k alone cannot be the structural defence.\n\n## Worked Example\nMelini's dashboard says that, across her practice, evening sessions go with better sleep reports. It appears only once enough people contribute; below that, the pattern waits in the buffer.\n\n## Edge Cases & Open Questions\n- **D-16:** buffer capacity, release cadence, noise calibration and budget accounting. Too aggressive starves practitioners with small client lists; too loose fails the audit.\n- **D-18:** sharing anonymised patterns across verticals is deferred to Phase 3; the skill track already travels a constitutional gauntlet and is not deferred. The layer's name is overloaded (skills and data) and needs separating.\n- Institutional intelligence is Phase 4 work.\n\n## Rationale\nThe practitioner sees the forest; individual trees stay private. It is the aggregate mirror of facet 11.\n\n## Safeguarding Notes\nThe fence catches re-identification. Erasure propagates: when someone's keys are shredded, the next regeneration rebuilds every aggregate without them."}, "13": {"title": "Two Regimes of Recall", "meta": "PROVIDE · THE READ PATH · DELIBERATELY UNEQUAL · FACET 13 · TBD", "md": "## Mechanics\nThe context window is the reading room, not the library. Memory lives in the governed log; what enters the window at recall is a compiled, distilled view of the relationship, sized in tens of thousands of tokens.\n\n**Live recall**, inside a voice loop budgeted at a second and a half, uses deterministic local retrieval over the compiled views: keyword search, local embeddings and a lightweight reranker, with zero language-model calls at query time. The reported target is under fifty milliseconds on ordinary CPUs. **Deep work** — consolidating months of history, building aggregates — runs offline and unhurried, where recursive methods can shine at a depth cap of one.\n\nThe proposed token budget at a 256K window reserves roughly 5–8K for the Soul, 5–8K for Governance, 25–40K for the compiled Relational view and 10–20K for Institutional aggregates, leaving about 180–210K for conversation and audio. At 131K the Relational view shrinks to 15–25K.\n\nCompiled views carry a validity and recency field for every fact, so a confidently retrieved but out-of-date fact is shown as dated, not as current. Staleness in high-relevance memories is a recognised open problem across the industry. **[verify]**\n\nConcretely: keyword and meaning-based searches run side by side over the compiled views; their rankings are merged; near-duplicates are removed; and directly connected facts are pulled in from the relationship graph. A small local relevance model then keeps only the handful of facts that matter to this turn, flattened into plain sentences, before anything reaches the language model. **[verify recipe performance on our hardware]**\n\nRecency and use may weight what is recalled first. They never decide what is kept. Any deletion — by decay policy, by request, by expiry — runs through facet 05's machinery and leaves a signed attestation. Nothing is ever dropped silently because it seemed unimportant.\n\n## Worked Example\nMelini's client speaks a sentence; the twin recalls a fact from two months ago in well under a second, from a local index. That night, an offline pass rebuilds his compiled view and the guide's preparation for their next session.\n\n## Edge Cases & Open Questions\n- **A3:** the latency measurement is now three measurements, honestly labelled — an optimistic floor, then with salted caches, then with extraction running. Until they are taken on real hardware, sub-fifty milliseconds is a target.\n- **D-09:** the token budget is a proposal; real audio token consumption is unmeasured.\n- Reported figures (recursive depth-two latency rising from about 3.6 to 344.5 seconds; an \"amnesic window\" in graph systems that ingest asynchronously) are marked to verify.\n- Positioning: earlier partner material said longitudinal memory is \"enabled by\" BlueField-4 context storage. The reconciliation: that hardware is a serving-tier accelerator for restoring context; the library is the governed log.\n- Graph expansion must respect tiers. Pulling \"connected facts\" automatically could carry a Sensitive fact into a Routine answer, or surface a vulnerable disclosure unprompted (facet 14). Expansion is scoped to the requester's tier and to what the person has consented to — the register, O18.\n- The validity and recency field (O13) can be carried as a dated \"supersedes\" link between facts, so that a newer fact outranks an older one at recall while both persist (see facet 11).\n\n## Rationale\nThe fashionable machinery lives where it can fail gracefully; the path a person actually feels is built from boring, decades-proven parts. Boring parts, assembled with unusual scruples. Even as deployed windows grew, consolidation stayed the hard part. The window is a reading room; the library is the governed log.\n\n## Safeguarding Notes\nDeterministic recall catches a class of failure that model-driven retrieval invites: a fact surfacing in a way nobody can trace or reproduce."}, "14": {"title": "The Long Arc", "meta": "PROVIDE · REMEMBERING FOR YEARS · FACET 14 · TBD", "md": "## Mechanics\nA decade is held as a compiled view: a lifetime summary plus a curated set of anchor moments, regenerated from the log, with raw history in storage and never in the window. Deep passes can distil an arc — a periodic compression of how a person's patterns are shifting — and recursive querying is a possible offline mechanism inside the layers, not a replacement for them.\n\nMemory boundaries matter as much as memory. The twin does not surface a vulnerable disclosure unprompted, and never alludes to decayed content. Check-ins after a hard session run on a contentless marker — \"gentle check-in due\", no payload, one use — because the content itself has been shredded.\n\nProactivity (the heartbeat that prepares sessions and follows up) is governed: every proactive act passes constitutional validation, and it is a later-phase feature.\n\nThe same restraint applies to what the twin infers. An arc-level reading of a person's character or direction — \"you used to choose stability; lately you choose adventure\" — is offered only when the person asks for it. The guide may hold the pattern; it does not volunteer the verdict.\n\n## Worked Example\nEmma, at twenty-three, in the Love Shack years: her guide reads an arc across two years, not a transcript. The week she said she slept fine and the month she could not both stand in the record. Her arc can begin earlier still: at six, with a fox on her bed, and a story world she chose to carry across at thirteen.\n\n## Edge Cases & Open Questions\n- **The Longitudinal Memory Hypothesis is untested.** We hypothesise that AI-Twins with genuine longitudinal memory will show stronger felt continuity and better outcomes than stateless alternatives. RoBox, a virtual-time simulation sandbox, is planned to stress-test a decade in compressed time, with a Stanford validation partnership proposed. No outcome data exists.\n- The failure mode of inappropriate surfacing is trainable: the twin must repair a rupture, not merely apologise and reset.\n- Arc distillation is a proposal; its consent and erasure behaviour must be specified before it is built.\n- Measure recall on the standard long-term memory benchmarks (LoCoMo, LongMemEval, BEAM) and on a contradiction-preserving variant, because standard scoring rewards overwrite. Vendor-reported scores are not comparable to ours until run on identical harnesses. The pattern comes from outside research: a simulated six months with a scripted user whose facts change (\"I live in New York\" in month one; \"I just unpacked in Chicago\" in month four), scored on three things — whether the newest fact is used, whether different references to the same person collapse into one (\"my wife\", \"Sarah\", \"she\"), and how much of what reaches the model is relevant. Build the synthetic decade inside RoBox on the same pattern: scripted users whose lives change, scored on whether the guide uses what is current, recognises the same person by every name, and keeps what reaches the model lean. Our contradiction-preserving variant scores differently from the standard: full marks require using Chicago and still holding New York, dated, not forgetting it.\n\n## Rationale\nThis is the reason the platform exists: a relationship that builds on prior work, in an industry that struggles to keep people engaged [cite before external use]. Its mirror is facet 04: the story may begin on the bed at six, in a record the family keeps at home, and the TreeHowz years are held by the TreeHowz Foundation until the graduate decides what crosses with them.\n\n## Safeguarding Notes\nThe fence catches the uncanny: a twin that remembers too eagerly, or that reveals what a person believed was gone."}, "15": {"title": "The Edge Renders the Truth", "meta": "PROVIDE · SYNC, DEVICE AND THE DIGITAL SABBATH · FACET 15 · TBD", "md": "## Mechanics\nThe edge renders the truth; it never owns it. A device holds a synced subset of views; the authoritative log lives in the governed cloud plane. Sync uses conflict-free replicated data types: grow-only sets for the append-only event log, observed-remove sets for revocable state, delta transport, changesets committed at turn granularity — never finer.\n\nFor a child of six to twelve, the governed plane is the home, and the home is the household's own attested devices, not the building (ruled 2 December 2026). FangzDen, the family's hub, holds the authoritative log of the child's record in their own sealed partition, under the parent's key, running inside GaiA; the fox and the Fangz Cub Club's tablet hold synced copies and render them. The rule holds with the home in the cloud's place (D19, read for under-thirteens on 29 November 2026): safety reads are authoritative on the hub, never on the fox, and the sealed plane attaches there, so a held interaction leaves for the TreeHowz Foundation's safeguarding team (facet 07). It is the only thing that leaves. Any device that holds a synced copy, a child's or anyone else's, may also serve the network, but only in a lane sealed from every partition on it (facet 17).\n\nOn a trip, a parent's phone or tablet may stand in for FangzDen, under the working name the Pocket Den (ruled 2 December 2026). Before the family leaves, FangzDen issues it a ticket that runs out, and the fox links only to a device that holds one. The ticket is an attestation and an authority, and carries no key: FangzDen signs the device's hardware attestation that it runs the genuine GaiA harness, the children it covers, the fox it may link to, its expiry, and that it does not serve the network while it stands in. The parent's own key opens the record, as it does at home, so FangzDen still holds none. While the ticket lasts, the Pocket Den is authoritative for that child's safety reads, and the sealed plane attaches there. It does the thinking itself, so the child's conversation never crosses the ThumbPIN network, and nothing it handles for the fox carries a location. Whatever is added on the trip syncs back to FangzDen, which stays the record's home. The ticket's issue, each sync, and its expiry or cancellation go into the household's audit chain, as hashes and attestations only (facet 20).\n\nThe old tombstone problem solves itself: a deletion tombstone cannot resurrect ciphertext whose key is destroyed. Convergence is for memory, never for safety: safety-relevant reads use cloud-authoritative state. A handoff payload between edge and cloud is a view, never a second persistence path.\n\nA person can go fully offline — a retreat weekend, a Digital Sabbath — and their state converges losslessly on return.\n\n## Worked Example\nEmma leaves her device in a drawer for a fortnight. When she returns, her guide's state is exactly as she left it, with nothing added without her consent.\n\n## Edge Cases & Open Questions\n- **D-11:** merge semantics are recommended and need ratifying; the offline-first track is deliberately staged behind beta.\n- Per-character sync metadata would drown edge storage against agent-speed output; the turn-granularity rule is a hard constraint on implementers.\n- The edge model (a small Gemma-class model) and its fine-tune are parked; Node-class consumer hardware is a direction, not a commitment.\n- Two writers. A child at home with FangzDen and a sibling in the car with the Pocket Den means two devices writing to the household's records at once. Turn-granularity sync covers it, with one line for D-11: each child's partition has one writer at a time, because the fox links to only one device; the append-only log merges at turn granularity when the Pocket Den syncs home; a \"forget that\" wins over anything added at the same time; and every writer is named in the household's audit chain.\n- A regulator will ask what stops a borrowed or stolen phone carrying the authority of a child's governed plane, and what the fox does when its ticket has run out. FangzDen issues a ticket only at home, to a household device that passes attestation and unlocks with the parent's key. The ticket runs out, and a parent can cancel it from any household device. When it has run out, the fox falls back to the stories in his own pockets, open conversation stops and nothing new is written; a hold already sealed is still sent.\n- Candidate transport for device-to-device sync: a cryptographic mesh stack that works without IP networks. Its small packet size (500 bytes by default) means sync deltas must be chunked — consistent with the turn-granularity rule. **[verify]**\n\n## Rationale\nThe third-eye way, expressed as a sync protocol. It mirrors facet 09: the truth, and the render.\n\nSome sovereign-memory designs make the device the owner and delete the cloud copy once the person has downloaded it. We chose otherwise, deliberately. Ownership is a matter of rights — to see, to correct, to export, to erase — and every one of those rights is honoured here. Possession of the only copy is a different thing, and in a wellness setting it means a crisis may be judged on whatever an old phone happens to hold. The person owns their memory; the governed log keeps it truthful. A child's hub at home is not that design: it is a governed plane with the sealed plane attached, and no device a child holds owns anything.\n\n## Safeguarding Notes\nThe fence catches stale-state decisions: a crisis judged on an out-of-date device copy."}, "16": {"title": "Every Other Byte", "meta": "PROVIDE · DATA CROSSING THE TWIN'S EDGES · FACET 16 · TBD", "md": "## Mechanics\nThe four-layer spec governs a twin's memory of a relationship. A consumer platform holds more: ledgers, groups, messages, interviews. This facet is the honest map of where the spec reaches and where it does not.\n\n**Reached by the spec.** The GVRP touchpoint schema is the permitted event vocabulary. Ring Three questions are logged: on a secondary sale of a twin's token, *the being transfers and the biography does not* — the previous owner's relational plane is shredded or exported to them (D-19); cross-agent affinity signals are off by default for minors (D-20); flags between one person's twins are consented, need-to-know signals, never namespace access, and TreeHowz and Love Shack contexts never share (D-21). A content-factory perimeter rule keeps subscriber-personal data out of consumer third-party tools. Key recovery for person-held keys (MacStashie's acorns, ruled 12 October 2026) is also reached, and so are person-held artefacts such as journals and the Version Map: they live in the person's own Layer 1 vault under the Treehouse Doxa (§7.1), and for a teen on the TreeHowz Foundation's infrastructure. A child's record is reached too: kept at home under the Cub schema, the parent's key and MacStashie's acorns, governed on FangzDen (facets 03 and 15).\n\n**Not yet clearly governed.** Group memory for Campfire Circles (and the two-consent model for interview data: one consent for matching, one for showing a summary); the GVRP ledger itself, where on-chain anchoring meets erasure; TinKan messages; interview data custody; memory shared by a household of several ages (facet 23).\n\n## Worked Example\nA holder sells a Ring Three creature. The buyer receives the personality — an abstraction over many interactions — and none of the previous owner's six months of wellness history.\n\n## Edge Cases & Open Questions\n- D-19 to D-21 need Doxa clauses and counsel before any mint.\n- Who holds a circle's shared memory, and who may erase it, is unanswered.\n- How the reward ledger keeps off-chain personal content off-chain is to be shown, not assumed.\n\n## Rationale\nAn honest gap is worth more than a confident silence. A partner reader will ask what the spec does not cover.\n\n## Safeguarding Notes\nThe fence catches the biography sold with the being, and a minor's affinity data flowing to a stranger."}, "17": {"title": "Where It Lives", "meta": "PROVE · PLACEMENT RULES, NOT JUST ACCESS RULES · FACET 17 · TBD", "md": "## Mechanics\nSensitivity tiers map onto jurisdictions. Crisis- and Sensitive-tier payloads anchor on sovereign EU storage (Cubbit); public and canonical content and CDN traffic ride Cloudflare, with nothing sensitive at rest. Governance encodes placement rules, not just access rules. There are no foundational-model API vendors on the recall path, so no third-party retention of shredded data in sub-processor telemetry; self-hosting is the compliance moat.\n\nThe key layer is a jurisdiction question in its own right. A compelled or preserved key defeats every erasure promise at once, so D-22 asks of the key-holding vendor what the storage question asks of the storage vendor. Sovereign compute and storage across a distributed physical network (the ThumbPIN direction, with Cudos and DeFer) is the longer-term design; the memory paper answers what persists across it, and why it can be trusted.\n\nPlacement has a third place for under-thirteens: the home, meaning the household's own attested devices and not the building. A child's record lives on FangzDen, its authoritative log, with synced copies only on the family's own attested devices, a Pocket Den on a trip among them, and never on a public network. The TreeHowz Foundation is controller of any child data our software processes; Maloka Labs, which sells the hardware and licenses the technology, never touches it.\n\nTeens' devices may serve the ThumbPIN network on four conditions (ruled 15 November 2026): hardware attestation, so rooted or jailbroken devices cannot join; the everyday lane only — harmless, de-identified requests, never personal or emotional work, crisis work or anything from the Love Shack; a teen's PCs and rigs lean towards work that is not conversation, such as music, WellTube delivery and persona caching; and counsel review before Season 01. Every device that serves the network, whether a family's laptop, a teen's phone or an adult's rig, does so in a lane sealed from every partition on it: network work never reads a key or a record, and the authoritative copy stays where it lives, on FangzDen or in the governed cloud. FangzDen holds the family's memory, so it never serves the network itself. When a parent switches the household in, NodeKlaw serves from the family's other devices, and DenKlaw conducts. A family device may hold a copy of a child's record and also serve, in a lane sealed from the family's partitions. A phone standing in as the Pocket Den stops serving for as long as it does. The four conditions reach any household with a child, and a child's own devices, the fox and the Club's tablet, never serve.\n\n## Worked Example\nA person's Crisis-tier payload is written to the EU sovereign layer under its own key. A public class description is served from a CDN. The two never share a store.\n\n## Edge Cases & Open Questions\n- Cubbit's \"no US CLOUD Act exposure\" is a vendor representation, not a settled fact; it needs counsel and contract review.\n- **D-22:** key-service criteria — jurisdiction and compelled-process posture; escrow none for Crisis keys; signing-curve support; availability, tested against a queue-and-sign degradation mode.\n- **D-03:** the payload plane trade-off. D-12 is closed: local deterministic retrieval superseded the managed retrieval API.\n- Erasure across a distributed network Maloka does not fully own is an open question (facet 23).\n- Routing a teen's own sessions by sensitivity — everyday work de-identified on ThumbPIN, personal and emotional sessions on their own device or teen-grade nodes, crisis, health and safeguarding on their device or confidential partner compute — is recommended, not ruled (the register, O23).\n- A regulator will ask what exactly the seal is, and who has tested it, when the same laptop holds a copy of a six-year-old's record and serves strangers' requests overnight. The seal as proposed: network work runs in its own attested lane, under keys that never meet a partition's keys, and NodeKlaw holds none of the family's keys. Nobody has tested it yet. A test before Season 01, with an outside review, is a design item for Aldo (the register, O30).\n- Teens' devices serving the network raise the Children's Code question of asking more of minors, and household consent for shared family devices, including who pays the electricity (the register, L16).\n\n## Rationale\nThe four-layer memory chooses its own geography. Sovereignty here is not a slogan; it is what makes the erasure promise credible. It mirrors facet 08.\n\n## Safeguarding Notes\nThe fence catches an erasure defeated by a key held in the wrong place."}, "18": {"title": "The Price of Remembering", "meta": "PROVE · CONSUMER-SCALE ECONOMICS · FACET 18 · FLAGGED", "md": "## Mechanics\nThe cost picture has three classes. **Class one, code discipline:** append-only log, consent gate, tiering, signed writes, conversational erasure — hours, not invoices. **Class two, low and budgetable:** a managed key service (keys are wrapped in a small number of resident keys, so spend tracks users and tiers, not sessions), CPU retrieval, and storage. **Class three, material and deliberately few:** dedicated, non-co-tenant inference for Crisis and Sensitive serving, confidential computing on Crisis-tier serving nodes from beta (its overhead a labelled dial until measured), and the aggregate privacy work.\n\nThe dominant scale-cost mechanism is our own rule. Because every relationship is born isolated, the one thing every user shares — the constitutional prefix, roughly 10–16K tokens — is duplicated per person and cannot be shared, so serving nodes multiply with concurrency. Per-user cost is node cost divided by sustainable concurrent sessions, which is the number the latency measurement produces. Managed per-user keys are priced in the region of a pound per user per month at scale (marked to verify).\n\nThe sentence for a budget conversation: the beta constitution runs on one dedicated node, a standard cloud key service and CPU retrieval; the per-user curve past beta is measured, not asserted.\n\n## Worked Example\nA partner analyst asks for cost per user. We show the dials — sessions per day, turns per session, memory writes, concurrency per node — and say which are measured and which are assumptions. We do not show one number.\n\n## Edge Cases & Open Questions\n- **Flagged:** nothing here is measured. Real per-user cost waits on the latency measurement and a sizing session.\n- The cost-side contingency menu: measure first; a smaller resident constitutional block at scale; compression of the resident block per namespace; a shared serving path only if upstream defences harden, never load-bearing for the economics.\n- The July edge-hosting cost model put per-guru memory in a Cloudflare database. The spec keeps Cloudflare to public content. The model must be re-based before it reaches a partner.\n- The key-management build is a risk line, not a cost line: a subtle rotation bug means erasure silently fails.\n\n## Rationale\nA pre-revenue company whose unit economics depend on someone else's research has a scaling plan, not a business. Naming the levers we control is the honest version.\n\n## Safeguarding Notes\nThe fence catches the temptation to relax isolation to save money: the cheaper path would share the very cache that leaks."}, "19": {"title": "What Trains the Model", "meta": "PROVE · CONSENT-TO-TRAIN AND THE CLEAN CORPUS · FACET 19 · TBD", "md": "## Mechanics\nConsent-to-train is a sibling primitive of consent-to-remember. Only anonymised contributions that are consent-cleared enter any corpus. It is granular and revocable: revocation removes the contributor from the governed corpus and from every future run and corpus version, effective immediately. For checkpoints already shipped, the position is that tuned weights are sufficiently abstracted derivations — and it is tested per checkpoint by a membership-inference and regurgitation evaluation.\n\nNothing a teen creates enters any corpus before they graduate at eighteen (ruled 22 October 2026). At graduation, the graduate is offered, once, the chance to pass on their TreeHowz years: anonymised patterns at Tier x2, or their detailed journey, pseudonymised, at Tier x3, rewarded at 2× or 3× after a 45-day cooling-off (facet 04). From then on, sharing is opt-in by the graduate alone, and rewarded. No child's data trains any model while they are a child. A childhood record that crossed at thirteen may join the graduate's offer at Tier x2 only: anonymised patterns from their childhood, shared as an adult, purely for our research to improve our services for the next generation. A practitioner's teaching library never enters the corpus either: it trains that practitioner's own Guru and nothing else. The corpus is built from a large open corpus, filtered by tiered lexicons across roughly eleven wellness verticals (three complete: yoga, meditation, fitness), with safeguarding vocabulary always a strong anchor and never a negative. The pipeline is target-agnostic, feeding both the cloud and the edge model.\n\n## Worked Example\nAn adult contributor withdraws consent. From that moment they are out of the corpus and of every subsequent training run, and the next checkpoint's evaluation includes their words as probes.\n\n## Edge Cases & Open Questions\n- Counsel question 1 gates the first tuning vertical.\n- A graduate's retrospective share enters a corpus only after the cooling-off ends, through the anonymisation pipeline for Tier x2 or the pseudonymisation pipeline for Tier x3; withdrawing it later works as any revocation does.\n- The languages the corpus covers are recorded inconsistently in our notes; to be confirmed.\n- Constitutional behaviour cannot rest in the weights alone; defence in depth — constrained tuning, runtime enforcement and audit — is the standing answer.\n\n## Rationale\nWhat may be learned from must be as principled as what is remembered. It is the mirror of facet 03.\n\nConsent-to-train is our choice, not the legal minimum. Even the Omnibus proposal flags children's interests as weighing against legitimate interest. Our position is therefore stricter than any current or proposed floor, and we say so plainly.\n\n## Safeguarding Notes\nThe fence catches a minor's data entering a corpus — by construction, at the gate, rather than by later removal: nothing a teen creates is eligible until the graduate decides."}, "20": {"title": "Proof-of-Love Over Memory", "meta": "PROVE · ATTESTATION AT BOTH ENDS · FACET 20 · TBD", "md": "## Mechanics\nProof-of-Love is the audit layer. For memory it does two things. While a record lives, an audit can walk any statement the twin makes about a person back to the consented interaction it came from (the provenance floor). When the record dies, the audit chain retains a signed attestation that the decay or erasure occurred, when, and under which policy.\n\nFor a child's record at home, FangzDen keeps the household's own audit chain: it signs each attestation of decay, erasure or factory reset, and the chain stays in the home with the record (facets 05 and 15). The Pocket Den's ticket, its syncs and its expiry or cancellation are entered there too.\n\nThe per-tier outcome: Routine memory remains reconstructable under consent, so the audit is satisfied directly; Crisis memory is shredded and the audit holds proof of process; Sensitive follows the person's consent state. The chain stores hashes and attestations only.\n\n## Worked Example\nAn independent auditor selects a statement the twin made about Tomás, and walks it to the consented session behind it. For a Crisis-tier disclosure that was shredded, the auditor sees the attestation that it decayed on schedule, not the content.\n\n## Edge Cases & Open Questions\n- Wording: the phrase is \"independently auditable\", not \"verifiably constitutional\".\n- Zero-knowledge proofs of policy adherence are the eventual end-state and are computationally impractical today; the direction is declared and parked.\n- At our expected classification, no regulator mandates the audit trail, so the layer is voluntary and constitutionally ours to design; that classification is marked to verify and to confirm with counsel.\n\n## Rationale\nVerification that scales with the number of agents is the only kind that survives agent scale. It mirrors facet 06.\n\nConsumer memory is moving towards continuous background synthesis, which weakens line-by-line auditability. Proof-of-Love is the opposite bet: every statement walks back to a consented interaction, and every erasure leaves a signed attestation.\n\n## Safeguarding Notes\nThe fence catches a claim that cannot be checked: an assertion of forgetting with no proof of process."}, "21": {"title": "We Did Not Mark Our Own Homework", "meta": "PROVE · ADVERSARIAL PROVENANCE · FACET 21 · LOCKED", "md": "## Mechanics\nThe memory architecture has been through repeated cold adversarial review by independent instances briefed to break it and structurally forbidden from saying it is fine — six rounds by the most recent version, with more than a hundred findings triaged on the record. Round five ran two independent audits, compared blind: thirty-five findings, consolidated into thirty-one resolutions. Every finding is in a ledger, with its resolution.\n\nThe method has its own rules: machine-evidence (verification output is pasted, never described), an interaction check after every round, a strict split between executor, reviewer and triage, and a ship gate now defined as Criticals closed, Majors owned and blockers dated.\n\n## Worked Example\nRound one found real holes — an erasure design that was unbuildable as specified, no key hierarchy, and a voice-loop budget contradicted by the pack's own numbers. Each was fixed. By later rounds, findings had shrunk from architecture to threading, scheduling, staffing and law.\n\n## Edge Cases & Open Questions\n- Convergence is evidence of a stable design, not of a built one; the system is pre-implementation.\n- The ledger includes our own verification failures. We keep them in, because a paper that shows its wounds is believed about its strengths.\n- The ledger is available as an exhibit under NDA; the perimeter rule stops the contents of the safety gauntlet from being opened.\n- Memory-eval results join the adversarial ledger as a standing exhibit.\n\n## Rationale\nThe organisational half of verification: embedded adversarial evaluation, self-imposed, pre-revenue, with the findings published rather than curated. A design brief dated 2 July 2026 records the prediction that text-layer guardrails are blind to system-level egress — tool calls and file operations triggered by injection.\n\n## Safeguarding Notes\nThe fence catches self-marking: the executor of a fix is never the one who verifies the count."}, "22": {"title": "The Regulatory Posture", "meta": "PROVE · ERASURE BY DESIGN, COUNSEL-PENDING STAYS PENDING · FACET 22 · TBD", "md": "## Mechanics\nOur data is health data regardless of positioning: if health status can be inferred with a degree of probability, Article 9 applies. This is the current reading. The Digital Omnibus proposes a narrower definition of health data, limited to cases where the status is immediately apparent. It is a proposal only. Sensitivity tiering is itself Article 9 processing. Maloka is assumed to be sole controller, with practitioners as authorised users under contract — a working assumption and a counsel blocker before any external practitioner onboards. For anyone under eighteen, the TreeHowz Foundation is controller: of teen data (D31) and of any child data our software processes (ruled 29 November 2026).\n\nLawful basis is set per tier: explicit consent for Routine and Sensitive; Crisis deliberately not consent-based. Voice-prosody inference is emotion recognition under the AI Act (restricted, and prohibited in workplaces and, on our reading, in education settings, which matters for the university and employer routes **[verify with counsel]**), hence the boundary at facet 03; disclosure that a person is speaking to an AI applies to a voice twin. A data protection impact assessment is in progress and started early, because a statutory consultation clock could otherwise stall a gate.\n\nWording rules apply in prompts and documents: guide, reflect, support and track — never the clinical verbs.\n\n## Worked Example\nA university asks how erasure can be lawful when audit chains are immutable. The answer: the chain holds only hashes and attestations; the content was encrypted and its key destroyed; counsel is confirming the reading.\n\n## Edge Cases & Open Questions\n- The counsel bundle carries thirteen open questions (Appendix B). We list them; we never answer on counsel's behalf.\n- Classification under the AI Act is marked to verify; a system serving vulnerable people should not treat \"limited risk\" as settled.\n- Whether D42 reaches a licensee's toy that carries our trust chip is for counsel. If it does, the TreeHowz Foundation is controller for another maker's customers, and the Safeguarding Covenants must say so (Appendix B; the register, L21). **[verify]**\n- Counsel to confirm that the Foundation's purposes reach children of six to twelve, and whether software on a family's own device makes us an operator under COPPA's retention limits (Appendix B). **[verify]**\n- Facet content on the hold and the referral protocol should be checked against the v1.6.1 pack before external use.\n- A provisional political agreement on the Digital Omnibus on AI defers stand-alone high-risk obligations to 2 December 2027. Confirm formal publication in the Official Journal before citing the date. The prohibitions and the transparency duties are separate questions and must be checked individually. **[verify]**\n- The Omnibus GDPR proposals include a legitimate-interest basis for AI development (Article 88c) and a residual special-category exception (Article 9(2)(k)). The EDPB and EDPS joint opinion of 11 February 2026 was critical, and adoption is not expected before 2027. Our default stays the strictest lawful reading. If the law softens, our obligations change; our default does not. **[verify]**\n\n## Rationale\nThe strictest lawful reading ships first as the default. Our honesty about what is pending is part of the argument.\n\n## Safeguarding Notes\nThe fence catches a claim that reaches a regulator or a provost before the caveat does."}, "23": {"title": "The Open Frontier", "meta": "PROVE · EXPLORATIONS WORTH DOING BEFORE LAUNCH · FACET 23 · PLACEHOLDER", "md": "## Mechanics\nEight explorations, each marked as sourced (it appears in our research) or ours (we propose it). None is canon.\n\n1. **Group memory for Campfire Circles** — who holds a circle's shared memory, and who may erase it. *(ours)*\n2. **Person-held memory** — a legible, local-first view of what is remembered, testing the \"readable and erasable\" claim made for the teen operating system. Its keys are held by the person under the Treehouse Doxa (§7.1) and recoverable through MacStashie's acorns; the remaining questions are format, legibility and what a person-held copy may and may not do offline. *(sourced)*\n3. **Memory for a household of several ages** — one home where a child, a teen, adults and a grandparent each keep their own record under one hub: the memory a robotic pet for anyone, up to seniors, would need. *(ours)*\n4. **Memory after death or incapacity.** *(ours)*\n5. **Shreddable, encrypted vector indexes** — extending the epoch-key mechanism. *(sourced, to verify)*\n6. **Memory poisoning through maintenance**, and recursive consolidation at depth one. *(sourced; now a named OWASP class)*\n7. **Confidential computing beyond Crisis-tier paths**, and the ring-by-ring cost of depth — the Crisis-tier part is no longer an exploration; it is ruled, see facet 08. *(sourced)*\n8. **Erasure across a distributed network**, where tombstones must cross a mesh Maloka does not own. *(ours)*\n\n## Worked Example\nEmma's circle of eight has a shared history of jokes and disclosures. When one member asks to be forgotten, what of the circle's memory is theirs? We do not yet know, and we would rather say so.\n\n## Edge Cases & Open Questions\n- Each item needs an owner and a gate in the register before any is promoted to a facet.\n- Pre-teen memory left the frontier on 29 November 2026: a child's record, six to twelve, is now ruled across facets 01–05, 07, 08, 15, 17, 19 and 20.\n- Items 1, 3, 4 and 8 have no source; they are proposals to pressure-test.\n- Item 8: because erasure destroys keys, a deletion that crosses the mesh late cannot resurrect anything — a stale copy is ciphertext nobody can open. The open question narrows to how quickly the attestation reaches every node, not whether the content can return.\n\n## Rationale\nA partner should be able to see the edge of our thinking. It is also the most honest answer to \"what haven't you covered?\"\n\n## Safeguarding Notes\nItems 1 and 3 involve young people, item 3 because a household holds children, and both are held to the stricter posture until ruled."}, "24": {"title": "The Relationship Outlives the Substrate", "meta": "PROVE · MODELS SWAP, MEMORY PERSISTS · THE DOOR · FACET 24 · TBD", "md": "## Mechanics\nModels will be swapped, windows will resize, instances will age out — and the memory, with every promise attached to it, persists and transfers intact. The harness is model-agnostic: constitutional enforcement sits at the serving boundary and is adapter-agnostic, so a new model inherits the constitution rather than having to relearn it.\n\nPortability works in both directions. A practitioner who leaves takes their data — content, voice, name, likeness, Seed File and methodology — as a copy, with deletion on request, free of charge and never conditional on payment. The Guru itself is retired: its weights belong to Vybable, are used only for that practitioner's Guru, and are deleted on exit, confirmed in writing. Members keep their own conversations: a member's content travels only with that member's consent, or is shredded on departure. Per-relationship keys make the surgical separation technically clean. For a member, an export of the twin without the relationship's memory would be theatre; the right is to leave with both.\n\nWho owns the memory? The person does. Maloka holds it in trust — for a teen, the TreeHowz Foundation holds it until eighteen — and a constitution sets the rules: the rights to see, correct, export and erase hold whatever the substrate, and nobody — Maloka included — can open a person's stash alone.\n\nPortability is now a consumer expectation. Google's Gemini offers import of memory and chat history from ChatGPT and Claude (initially outside the EEA, Switzerland and the UK), and Claude lets individual memory entries be edited or deleted. We should offer the person export of their own relationship record, and consider import. An imported memory is third-party data: informational, never instruction, tiered at import, and adults only. **[verify]**\n\nThe export is a single portable file: the person's relationship record as a self-contained database, carrying its own keyword and meaning-based search indexes, encrypted under a key derived from the person's own passphrase. It opens on their own hardware without any Maloka service. That passphrase is recoverable through MacStashie's acorns (facet 04), so a lost passphrase is not a lost decade.\n\n## Worked Example\nIn her thirties, Emma does not notice that the models beneath her guide have changed several times. The relationship never felt it. Melini, meanwhile, leaves the platform: she takes everything that is hers, her Guru is retired and its weights deleted, and each member keeps their own conversations.\n\n## Edge Cases & Open Questions\n- **D-17:** the policy split is ruled in the practitioner agreement: the practitioner takes their data, members keep their conversations, and the Guru's weights are deleted on exit. Counsel is confirming how a deletion request during the term interacts with the term commitments.\n- Portability with memory is written into the practitioner agreement as a right, not offered as a feature.\n- At eighteen, a TreeHowz graduate's vault and twin cross with them or are wiped — their Graduation Choice — and they may pass on their TreeHowz years at Tier x2 or x3 (facet 04).\n- The export is a copy, not a transfer of the truth. Exporting does not shred the governed record unless the person also asks for erasure, which runs through facet 05.\n- Format specification (schema, index types, flattening of graph facts into plain sentences for small models) is a design item for Aldo — the register, O16.\n- The door: this facet leads to the GaiA Memory whitepaper and to the sovereign stack with DeFer — DeFer answers where sovereign inference runs; the memory paper answers what persists across it and why it can be trusted.\n\n## Rationale\nEverything above is one thesis wearing engineering clothes. It mirrors facet 01: the blank page at the start, the unbroken thread at the end.\n\n## Safeguarding Notes\nThe fence catches lock-in by amnesia: a person or practitioner unable to leave because the relationship cannot travel."}, "A": {"title": "Glossary, Catechism and Reading Map (a rule, not a facet)", "meta": "RULE · CANON TERMS, SHORT ANSWERS AND WORDING RULES", "md": "## Mechanics\n**Glossary.** *GaiA* — the constitutional security harness every agent runs inside, around a swappable foundation model; never an agent or a model. Under the \"Guided by GaiA\" mark, it may be described as serving as a guide. *MaloKlaw* — the runtime and the orchestrator of four sub-agents: DenKlaw, NodeKlaw, CubKlaw and FangzKlaw. *Doxa* — the constitutional framework. *LOVEval* — the LOVEval protocol's Eight Laws of AI, as evaluation and enforcement. *TIR* — the canonical record envelope for an interaction. *Ring-Zero* — the stateless standing mode. *Rings One to Three* — depth of memory. *GVRP* — Good Vybes Reward Points. *The tiers* — Routine, Sensitive, Crisis, and the safeguarding hold. *Breath* — ephemeral session context. TreeHowz — the teen platform (formerly the Treehouse). The TreeHowz Foundation — the independent charity that holds teen infrastructure and is controller of teen data. MacStashie — the Skwyrl who keeps the acorns (formerly Stashi). Fangz Cub — Fangz Shui in his cub form, the plushie for six to ten. The Fangz Cub Club — the app for six to twelve, with a digital Fangz on a family tablet. FangzDen — the family's hub at home, one piece kept in a shared room, and for under-thirteens the governed plane and the authoritative log of a child's record; the home it guards is the household's own attested devices, not the building. The Pocket Den — a working name: a parent's phone or tablet standing in for FangzDen on a trip, under a ticket FangzDen issued that runs out. SmartyPantz mode — on a trip, a parent's phone tells Fangz a story or a fact about the region or town, never a position, switched on for one trip, visible to the child, and let go at the journey's end. The Cub schema — the permitted vocabulary of a child's record. CubKlaw — the sub-agent for Fangz Cub in every form a child meets; FangzKlaw takes over at thirteen. DenKlaw — the conductor of a family's devices inside the home. NodeKlaw — the household's node duties for the ThumbPIN network, run on the family's other devices, never on FangzDen.\n\n**The catechism.** *How is this different from a retrieval wrapper?* Retrieval asks what information to fetch; memory asks what to remember about you — and that second question needs consent, forgetting and proof. Depth is tiered; dignity is not. *Isn't longitudinal AI memory science fiction?* Boring parts, assembled with unusual scruples. *Who owns the memory?* The person. Maloka holds it in trust (for anyone under eighteen, the TreeHowz Foundation; a child's record is kept at home by the parent, in trust), and a constitution sets the rules.\n\n**Wording rules.** Public statements say \"designed so that forgetting leaves signed proof\", never \"proven\" or \"demonstrated\": the architecture is pre-implementation (facet 21). A \"published constitution\" is mentioned only once the relevant Doxa text is in fact public; until then, \"a constitution\". \"Zero-trust\" is never used for any path where the operator can see content; for Crisis-tier serving at beta the honest phrase is \"confidential: not readable by the operator while served\" **[verify against the chosen hardware's guarantees]**. Teens are teens, never children; a child is six to twelve. In the plushie, Fangz is a Guard-railed Development Guide, never a companion, and he never promises to keep a secret: he tells a child who can help. In anything a parent reads, the hub is written FangzDen in full. GaiA is the security harness, never an agent or a model.\n\n**Reading map.** Facets 01–03 draw on spec §§5–6 and 10; 04 on §3 and §6; 05–07 on §7; 08 on §8; 09 on §5; 10–12 on §3; 13 on §§4–5; 14 on §3 and the March and April design notes; 15 on §9; 16 on §12 (D-19 to D-21); 17 on §9 and D-22; 18 on the cost annex of the priorities sheet; 19 on §§6 and 11; 20 on §7; 21 on the ledger; 22 on §10; 24 on §12 (D-17). The spec is v1.6; a v1.6.1 delta exists. The child's record draws on the Fox and the Den Diamond v0.7 (facets 08, 10, 13, 14, 20 and 21) and v0.18 (facets 09, 14, 16 and 22, and Appendix F)."}, "B": {"title": "The Counsel Bundle (a rule, not a facet)", "meta": "RULE · QUESTIONS LISTED, NEVER ANSWERED ON COUNSEL'S BEHALF", "md": "## Mechanics\nThe bundle carries thirteen open questions. The numbering we could confirm is listed first; the rest are themes we know are in the bundle.\n\n**Numbered.** Q1 — the first tuning vertical's corpus gating. Q9 — the lawful basis of the hold. Q10 — whether category-level advance consent to an open-ended class of future Routine facts is \"specific\" enough. Q12 — tipping-off versus transparency at attach for imminence-class holds. Q13 — whether veto-default human oversight is sufficient.\n\n**Themes not numbered here.** What a teen may agree to alone, and what needs a guardian's consent at enrolment, in each launch market. The controller model (sole controller; practitioners as authorised users). Key-service jurisdiction and compelled process. Whether the cryptographic shredding reading of erasure holds, given the guidance's blockchain context. The class boundary of the hold (D-23). AI Act classification and Article 50 disclosure. Prior consultation with the regulator. The prospective-only position on shipped weights. Storage-vendor jurisdiction.\n\n## Edge Cases & Open Questions\n- The exact numbering of questions 2–8 and 11 should be copied from the counsel brief before this appendix goes outside.\n\n**Proposed additions (unnumbered, pending the bundle).**\n- Do the US state companion-chatbot laws (California, Connecticut, Colorado and the 2027 group) apply to us, and what do they require for minors' memory, parental access and crisis reporting?\n- Does the teen points design fall foul of any prohibition on gamified engagement for minors?\n- Does guardian-attested zero-knowledge age assurance satisfy Ofcom and US state age-assurance duties?\n- How do a legal hold, the safeguarding hold and cryptographic shredding interact?\n- Whether, when and how a guardian is notified under the hold protocol.\n- AI Act: is emotion inference prohibited in education settings as well as workplaces, and does it reach our voice twin in university or employer deployments?\n- Does a small, fixed reward for opting in to noised correction-rate telemetry keep consent freely given, given the health-adjacent context?\n- Key recovery by threshold shares: does Maloka's single acorn, which cannot open anything alone, change our position under compelled process? Does a guardian or institution holding a teen's acorn create any duty or exposure for them?\n- Confidential computing for Crisis-tier serving: does it change the processor and sub-processor analysis, or the DPIA?\n- Teens' devices serving the ThumbPIN network: the Children's Code on asking more of minors, and household consent for shared family devices.\n- Does software on a family's own device make us an operator holding a child's record under COPPA's written retention limits? **[verify]**\n- Does New York's chatbot-toy law treat a record that keeps the arc and never the audio as \"remembering past chats\"? **[verify]**\n- Is home milestone tracking high-risk under the AI Act's education rules? **[verify]**\n- How do the Children's Code's Standard 12 (profiling) and Standard 14 (connected toys) apply to a child's record and the parent's monthly report? **[verify]**\n- Do the TreeHowz Foundation's charitable purposes reach children of six to twelve?\n- Does the Foundation's controllership reach a licensee's toy that carries our trust chip, and what must the Safeguarding Covenants then say? **[verify]**"}, "C": {"title": "Watch List", "meta": "RULE · TRIPWIRES THAT WOULD CHANGE THE STONE", "md": "## Mechanics\nEvery Wylde Diamond ends with a Watch List: named tripwires that would change the stone if they fired, each with a watcher responsible for noticing. This is the diamond's first.\n\n| Tripwire | Would change | Watcher |\n|---|---|---|\n| A major consumer assistant ships verifiable erasure (signed proof of forgetting) | 05, 20 — our lead narrows; restate as the bar we set | Skunkworks |\n| Enterprise procurement standards begin requiring memory retention, correction and export clauses | 22, the buyer one-pager | Julio |\n| Confidential GPU computing reaches affordable availability for small deployments | 08, 18 — extend beyond Crisis paths sooner | Aldo |\n| Small on-device models reach reliable instruction-following over memory | 15, 23 item 2 — person-held memory becomes practical | Aldo |\n| Meta's AI companion or another platform changes what \"Forget\" actually deletes | 05, 20 — update the contrast | Skunkworks |\n| Counsel rules on incentivised consent, acorn custody or minors' consent | 03, 04 | Skunkworks |\n| Counsel's reading of New York's chatbot-toy law (reported signed 24 November 2026, in force 22 February 2027), and whether a record that keeps the arc and never the audio counts as remembering past chats | Every facet that carries the child's record: 01–05, 07, 08, 15, 17, 19, 20 | Counsel |\n\n## Edge Cases & Open Questions\n- Each tripwire needs a check-in cadence, not just a watcher's name. Our proposal, awaiting a ruling: quarterly, folded into the heat-list cycle.\n- A fired tripwire updates this appendix and the relevant facet in the same pass — never the facet alone.\n\n## Rationale\nOur proposal, awaiting a ruling: a stone this honest about what it does not know should be equally honest about what could make it wrong. The Watch List is where we say, in advance, what would change our mind."}};
+
+function mdInline(t){
+  t = t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  t = t.replace(/`([^`]+)`/g,"<code>$1</code>");
+  t = t.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  t = t.replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>");
+  t = t.replace(/\*([^*]+)\*/g,"<em>$1</em>");
+  return t;
+}
+function mdToHtml(md){
+  const lines = md.split("\n");
+  let out = [], card = null, list = null, listType = null, para = [], notice = [], table = [];
+  const flushPara = () => { if (para.length){ (card||out).push("<p>"+mdInline(para.join(" "))+"</p>"); para=[]; } };
+  const flushList = () => { if (list){ (card||out).push("<"+listType+">"+list.map(l=>"<li>"+mdInline(l)+"</li>").join("")+"</"+listType+">"); list=null; listType=null; } };
+  const flushNotice = () => { if (notice.length){ out.push('<div class="md-notice">'+mdInline(notice.join(" "))+'</div>'); notice=[]; } };
+  const flushTable = () => {
+    if (!table.length) return;
+    const rows = table.filter(r => !/^\|\s*-/.test(r)).map(r => r.replace(/^\||\|$/g,"").split("|").map(c=>c.trim()));
+    let html = "<table><thead><tr>"+rows[0].map(c=>"<th>"+mdInline(c)+"</th>").join("")+"</tr></thead><tbody>";
+    rows.slice(1).forEach(r => { html += "<tr>"+r.map(c=>"<td>"+mdInline(c)+"</td>").join("")+"</tr>"; });
+    html += "</tbody></table>";
+    (card||out).push(html); table=[];
+  };
+  const closeCard = () => { flushPara(); flushList(); flushTable(); if (card){ out.push('<div class="md-card">'+card.join("")+'</div>'); card=null; } };
+  for (let raw of lines){
+    const ln = raw.replace(/\s+$/,"");
+    if (/^## /.test(ln)) { closeCard(); flushNotice(); card=["<h2>"+mdInline(ln.slice(3))+"</h2>"]; continue; }
+    if (/^> ?/.test(ln)) { flushPara(); flushList(); notice.push(ln.replace(/^> ?/,"")); continue; }
+    if (/^---+$/.test(ln)) { flushPara(); flushList(); continue; }
+    if (/^\|/.test(ln)) { flushPara(); flushList(); table.push(ln); continue; }
+    if (/^- /.test(ln)) { flushPara(); flushTable(); if (listType!=="ul"){ flushList(); list=[]; listType="ul"; } list.push(ln.slice(2)); continue; }
+    if (/^\d+\. /.test(ln)) { flushPara(); flushTable(); if (listType!=="ol"){ flushList(); list=[]; listType="ol"; } list.push(ln.replace(/^\d+\. /,"")); continue; }
+    if (ln.trim()==="") { flushPara(); flushList(); flushTable(); flushNotice(); continue; }
+    if (/^  /.test(ln) && list) { list[list.length-1] += " "+ln.trim(); continue; }
+    para.push(ln);
+  }
+  closeCard(); flushNotice();
+  return out.join("");
+}
+
+window.openDrawer = function(key){
+  const d = DRAWER[String(key)];
+  if (!d) return;
+  const isFacet = /^\d+$/.test(String(key));
+  const fc = isFacet ? FACET_COLOURS[parseInt(key,10)] : (key==="A" ? "#4ac8e8" : key==="B" ? "#e86a5c" : key==="C" ? "#e84a8a" : "#8a6ae8");
+  const dr = document.getElementById("drawer");
+  dr.style.setProperty("--fc", fc);
+  dr.style.setProperty("--fc-text", textTone(fc, [0x0a,0x0b,0x0f]));
+  tintVars(fc, dr);
+  const eyebrow = isFacet ? ("FACET "+pad(parseInt(key,10))+" · "+TIERS[FACETS.find(x => x.n === parseInt(key,10)).tier].label) : ("APPENDIX "+key+" · HELD OFF THE STONE");
+  document.getElementById("dr-eyebrow").textContent = eyebrow;
+  document.getElementById("dr-title").textContent = d.title;
+  document.getElementById("dr-meta").textContent = d.meta;
+  document.getElementById("dr-body").innerHTML = mdToHtml(d.md);
+  document.getElementById("dr-body").scrollTop = 0;
+  dr.classList.add("open"); dr.setAttribute("aria-hidden","false");
+  document.getElementById("drawer-backdrop").classList.add("open");
+  document.body.style.overflow = "hidden";
+};
+window.closeDrawer = function(){
+  const dr = document.getElementById("drawer");
+  dr.classList.remove("open"); dr.setAttribute("aria-hidden","true");
+  document.getElementById("drawer-backdrop").classList.remove("open");
+  document.body.style.overflow = "";
+};
+document.addEventListener("keydown", e => { if (e.key==="Escape") closeDrawer(); });
+
+// ══ Ledger render ════════════════════════════════════════════════
+function chipFor(f) { return ''; }
+function renderTier(tierKey, gridId) {
+  const grid = document.getElementById(gridId);
+  grid.innerHTML = FACETS.filter(f => f.tier===tierKey).map(f =>
+    '<div class="facet-item t-'+tierKey+'" data-n="'+f.n+'" style="--fc:'+FACET_COLOURS[f.n]+'">'+
+      '<div class="facet-num '+(tierKey==='earn'?'green':tierKey==='spend'?'warm':'violet')+'">'+pad(f.n)+'</div>'+
+      '<div class="facet-body">'+
+        '<div class="facet-top"><span class="facet-name">'+f.name+'</span>'+chipFor(f)+'</div>'+
+        '<div class="facet-sub">'+f.sub+'</div>'+
+        '<div class="facet-desc">'+f.desc+'</div>'+
+        (f.context ? '<div class="facet-context">'+f.context+'</div>' : '')+
+        '<span class="read-more" data-open="'+f.n+'">Read the facet ↗</span>'+
+      '</div>'+
+    '</div>'
+  ).join("");
+  grid.querySelectorAll(".read-more").forEach(rm => {
+    rm.addEventListener("click", e => { e.stopPropagation(); openDrawer(rm.getAttribute("data-open")); });
+  });
+  grid.querySelectorAll(".facet-item").forEach(item => {
+    item.addEventListener("click", () => {
+      const n = parseInt(item.getAttribute("data-n"),10);
+      const mesh = meshByN[n];
+      if (mesh) selectMesh(mesh);
+      faceFacet(n);
+      setActiveSurface(item);
+      scrollWithNavOffset(document.getElementById("s-diamond"));
+    });
+  });
+}
+renderTier("earn", "grid-earn");
+renderTier("spend", "grid-spend");
+renderTier("graduate", "grid-graduate");
+paintCardTints();
+
+// ══ Scroll reveal + nav spy ══════════════════════════════════════
+(function () {
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const sections = Array.from(document.querySelectorAll(".guide-section"));
+  const cards = Array.from(document.querySelectorAll(".facet-item"));
+  if (reduced) { sections.forEach(s=>s.classList.add("revealed")); cards.forEach(c=>c.classList.add("dealt")); return; }
+  const TRIGGER = 0.86;
+  let ticking = false;
+  function inView(elm) { const r=elm.getBoundingClientRect(); const vh=window.innerHeight||document.documentElement.clientHeight; return r.top<vh*TRIGGER && r.bottom>0; }
+  function sweep() {
+    ticking = false;
+    sections.forEach(sec => {
+      if (sec.classList.contains("revealed") || !inView(sec)) return;
+      sec.classList.add("revealed");
+      const own = Array.from(sec.querySelectorAll(".facet-item"));
+      own.forEach((c,i) => setTimeout(()=>c.classList.add("dealt"), 120+i*60));
+    });
+    cards.forEach(c => { if (!c.classList.contains("dealt") && inView(c)) c.classList.add("dealt"); });
+  }
+  function onScroll() { if (ticking) return; ticking=true; requestAnimationFrame(sweep); }
+  let seenScroll = false;
+  const onScrollSeen = () => { seenScroll=true; onScroll(); };
+  window.addEventListener("scroll", onScrollSeen, { passive:true });
+  window.addEventListener("resize", onScroll, { passive:true });
+  if (typeof IntersectionObserver === "function") {
+    const io = new IntersectionObserver(entries => { entries.forEach(en => { if (en.isIntersecting) { seenScroll=true; sweep(); } }); }, { threshold:0.05 });
+    sections.forEach(s => io.observe(s));
+  }
+  setTimeout(() => { if (seenScroll) return; sections.forEach(s=>s.classList.add("revealed")); cards.forEach(c=>c.classList.add("dealt")); }, 3500);
+  requestAnimationFrame(() => requestAnimationFrame(sweep));
+
+  const tabs = Array.from(document.querySelectorAll(".tab[data-section]"));
+  function spy() {
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    let best=null, bestD=Infinity;
+    sections.forEach(sec => { const d=Math.abs(sec.getBoundingClientRect().top - vh*0.25); if (d<bestD) { bestD=d; best=sec; } });
+    if (best) tabs.forEach(t => t.classList.toggle("current", t.getAttribute("data-section")===best.id));
+  }
+  let spyTick = false;
+  function onSpy() { if (spyTick) return; spyTick=true; requestAnimationFrame(()=>{ spyTick=false; spy(); }); }
+  window.addEventListener("scroll", onSpy, { passive:true });
+  spy();
+})();
+
+// ══ Drawer: a down-arrow cue so the NB card is never missed ══════
+(function () {
+  const dr = document.getElementById("drawer"), body = document.getElementById("dr-body");
+  const more = document.getElementById("dr-more"), lab = more.querySelector(".dr-more-label");
+  function nbCard() {
+    return Array.from(body.querySelectorAll(".md-card")).find(c => { const h = c.querySelector("h2"); return h && h.textContent.trim() === "NB"; }) || null;
+  }
+  function update() {
+    const left = body.scrollHeight - body.clientHeight - body.scrollTop;
+    const nb = nbCard();
+    let show = left > 28, text = "";
+    if (nb) {
+      if (nb.getBoundingClientRect().top < body.getBoundingClientRect().bottom - 56) show = false;
+      else text = "NB";
+    }
+    lab.textContent = text;
+    more.classList.toggle("has-label", !!text);
+    more.classList.toggle("show", show && dr.classList.contains("open"));
+  }
+  window.drawerMore = function () {
+    const nb = nbCard();
+    if (nb) body.scrollBy({ top: nb.getBoundingClientRect().top - body.getBoundingClientRect().top - 16, behavior: "smooth" });
+    else body.scrollBy({ top: Math.round(body.clientHeight * 0.8), behavior: "smooth" });
+  };
+  body.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", update);
+  const origOpen = window.openDrawer, origClose = window.closeDrawer;
+  window.openDrawer = function (k) { origOpen(k); setTimeout(update, 60); setTimeout(update, 500); };
+  window.closeDrawer = function () { origClose(); more.classList.remove("show"); };
+})();
+
+// ══ FAQs: one answer open at a time ═══════════════════════════════
+(function () {
+  const items = Array.from(document.querySelectorAll(".faq-item"));
+  items.forEach(item => {
+    const btn = item.querySelector(".faq-q");
+    btn.addEventListener("click", () => {
+      const willOpen = !item.classList.contains("open");
+      items.forEach(o => { o.classList.remove("open"); o.querySelector(".faq-q").setAttribute("aria-expanded", "false"); });
+      if (willOpen) {
+        item.classList.add("open"); btn.setAttribute("aria-expanded", "true");
+        setTimeout(() => { if (item.getBoundingClientRect().top < 90) scrollWithNavOffset(item); }, 420);
+      }
+    });
+  });
+})();
+
+// ══ Touch tone ═══════════════════════════════════════════════════
+// iOS only reports :active when a touch listener exists on the page
+document.addEventListener("touchstart", function(){}, { passive:true });
+// Static cards (preamble, appendix) light up on tap like the ledger cards do
+document.querySelectorAll(".facet-item:not([data-n])").forEach(el => {
+  const c = el.style.getPropertyValue("--fc").trim();
+  if (!c) return;
+  el.style.setProperty("--fc-text", textTone(c)); tintVars(c, el);
+  el.addEventListener("click", e => { if (e.target.closest(".read-more")) return; setActiveSurface(el); });
+});
+// Drawer cards hold a lit tone once touched; touch again to release
+document.getElementById("dr-body").addEventListener("click", e => {
+  const c = e.target.closest(".md-card"); if (!c) return;
+  document.querySelectorAll("#dr-body .md-card.lit").forEach(x => { if (x !== c) x.classList.remove("lit"); });
+  c.classList.toggle("lit");
+});
+
+// Give the panel a starting tint
+(function () {
+  const p = document.getElementById("facet-panel");
+  if (p) { p.style.setProperty("--fc", "#4ae88a"); p.style.setProperty("--fc-text", "#4ae88a"); tintVars("#4ae88a", p); }
+})();
+</script>
+
+</body>
+</html>
+
+</body></html>

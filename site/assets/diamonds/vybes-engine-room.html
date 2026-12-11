@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Vybes Engine Room &amp; Ledger for Teens · Maloka Labs</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root { box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); }
+html { scroll-padding-top:env(safe-area-inset-top,0px); }
+
+:root {
+  --bg-deep: #0a0b0f;
+  --bg-card: #12131a;
+  --bg-card-hover: #181a24;
+  --bg-surface: #1a1b26;
+  --border: #1e2030;
+  --border-glow: #2a3050;
+  --text-primary: #e8e6e1;
+  --text-secondary: #ffffff;
+  --text-muted: #9b9db8;
+  --accent-warm: #e8a44a; --accent-warm-soft: rgba(232,164,74,0.12);
+  --accent-green: #4ae88a; --accent-green-soft: rgba(74,232,138,0.1);
+  --accent-violet: #8a6ae8; --accent-violet-soft: rgba(138,106,232,0.1);
+  --accent-coral: #e86a5c; --accent-coral-soft: rgba(232,106,92,0.1);
+  --accent-cyan: #4ac8e8; --accent-cyan-soft: rgba(74,200,232,0.1);
+  --accent-rose: #e84a8a; --accent-rose-soft: rgba(232,74,138,0.1);
+  --font-display: 'Instrument Serif', serif;
+  --font-body: 'DM Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--bg-deep); color:var(--text-secondary); font-family:var(--font-body); font-weight:300; line-height:1.7; overflow-x:hidden; }
+body::before {
+  content:''; position:fixed; top:-50%; left:-50%; width:200%; height:200%;
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(138,106,232,0.04) 0%, transparent 50%),
+    radial-gradient(ellipse at 70% 80%, rgba(232,164,74,0.03) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(74,232,138,0.02) 0%, transparent 60%);
+  pointer-events:none; z-index:0;
+}
+.container { max-width:1080px; margin:0 auto; padding:0 32px 40px; position:relative; z-index:1; }
+
+.tab-nav { position:sticky; top:env(safe-area-inset-top,0px); z-index:100; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); background:rgba(10,11,15,0.92); border-bottom:1px solid var(--border); padding:0 32px; }
+.tab-scroll { display:flex; overflow-x:auto; scrollbar-width:none; max-width:1080px; margin:0 auto; }
+.tab-scroll::-webkit-scrollbar { display:none; }
+.tab { opacity:0.62; font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); padding:16px 20px; cursor:pointer; white-space:nowrap; border-bottom:2px solid transparent; transition:opacity .3s ease, border-color .3s ease; }
+.tab:hover { opacity:1; border-bottom-color:currentColor; }
+.tab.current { opacity:1; border-bottom-color:currentColor; }
+@media (max-width:700px){ .tab{ font-size:8px; padding:12px 14px; } .container{ padding:0 20px 32px; } }
+
+header { text-align:center; padding:44px 0 14px; opacity:0; animation:fadeUp .8s ease-out .2s forwards; }
+.header-eyebrow { font-family:var(--font-mono); font-size:11px; letter-spacing:3px; color:var(--accent-warm); margin-bottom:20px; }
+header h1 { font-family:var(--font-display); font-size:clamp(2.4rem,5vw,3.6rem); font-weight:400; line-height:1.2; color:var(--text-primary); margin-bottom:20px; }
+header h1 em { font-style:italic; color:var(--accent-warm); }
+.header-sub { font-size:16px; color:var(--text-secondary); max-width:680px; margin:0 auto 10px; line-height:1.8; }
+
+.guide-section { padding:48px 0 8px; opacity:0; transform:translateY(26px); transition:opacity .7s ease-out, transform .7s cubic-bezier(.22,1,.36,1); }
+.guide-section.revealed { opacity:1; transform:translateY(0); }
+#s-diamond { padding-top:4px; }
+.section-label { font-family:var(--font-mono); font-size:11px; letter-spacing:3px; text-transform:uppercase; margin-bottom:12px; }
+.section-title { font-family:var(--font-display); font-size:2rem; font-weight:400; color:var(--text-primary); margin-bottom:14px; }
+.section-title em { font-style:italic; }
+.section-desc { font-size:15px; line-height:1.85; color:var(--text-secondary); max-width:760px; margin-bottom:32px; }
+.divider { height:1px; background:linear-gradient(90deg,transparent,var(--border-glow),transparent); margin:40px 0 0; }
+
+/* Diamond stage */
+.diamond-stage { display:grid; grid-template-columns:1.55fr 1fr; gap:24px; align-items:stretch; }
+.canvas-wrap { position:relative; background:var(--bg-card); border:1px solid var(--border); border-radius:16px; overflow:hidden; height:630px; cursor:grab; touch-action:none; }
+.canvas-wrap:active { cursor:grabbing; }
+.canvas-wrap canvas { display:block; }
+#tip { position:absolute; pointer-events:none; font-family:var(--font-mono); font-size:10px; letter-spacing:1px; color:var(--text-primary); background:rgba(10,11,15,0.9); border:1px solid var(--border-glow); border-radius:6px; padding:6px 10px; opacity:0; transition:opacity .15s ease; white-space:nowrap; z-index:5; }
+.canvas-controls { position:absolute; top:14px; left:0; right:0; display:flex; justify-content:center; flex-wrap:wrap; gap:6px; z-index:4; padding:0 12px; }
+.ctrl-btn { --ctrl:var(--text-primary); font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); background:rgba(18,19,26,0.85); border:1px solid var(--border); border-radius:6px; padding:7px 13px; cursor:pointer; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); transition:all .3s ease; user-select:none; }
+.ctrl-btn:hover { color:var(--ctrl); border-color:var(--ctrl); }
+.ctrl-btn.active { color:var(--ctrl); border-color:var(--ctrl); }
+.canvas-wrap::after { content:''; position:absolute; bottom:0; left:0; right:0; height:64px; background:linear-gradient(to top, rgba(18,19,26,0.92), rgba(18,19,26,0)); pointer-events:none; z-index:3; }
+.canvas-hint { position:absolute; bottom:16px; left:0; right:0; text-align:center; font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; color:#a8aac2; pointer-events:none; padding:0 14px; line-height:1.6; z-index:4; }
+
+/* Facet panel */
+.facet-panel { cursor:pointer; -webkit-tap-highlight-color:transparent; background:var(--bg-card); border:1px solid var(--border); border-radius:16px; padding:36px 32px; position:relative; display:flex; flex-direction:column; transition:all .3s ease; }
+.facet-panel::before { content:''; position:absolute; top:0; left:10%; right:10%; height:1px; z-index:2; background:linear-gradient(90deg,transparent,var(--fc,var(--accent-warm)),transparent); transition:background .6s ease; }
+.facet-panel::after { content:''; position:absolute; inset:0; z-index:0; pointer-events:none; border-radius:16px; opacity:.55; transition:opacity .4s ease, background .6s ease;
+  background:radial-gradient(120% 85% at 82% -14%, var(--t1,rgba(138,106,232,0.72)) 0%, var(--t2,rgba(138,106,232,0.32)) 32%, var(--t3,rgba(138,106,232,0.10)) 62%, transparent 90%); }
+.facet-panel > * { position:relative; z-index:1; }
+#fp-eyebrow { font-family:var(--font-mono); font-size:10px; letter-spacing:2.5px; margin-bottom:14px; color:var(--text-muted); }
+#fp-title { font-family:var(--font-display); font-size:1.7rem; font-weight:400; color:var(--text-primary); line-height:1.25; margin-bottom:10px; }
+#fp-sub { font-family:var(--font-mono); font-size:9.5px; letter-spacing:1.5px; color:var(--text-muted); margin-bottom:18px; }
+#fp-desc { font-size:14px; line-height:1.85; color:var(--text-secondary); flex:1; }
+#fp-context { font-family:var(--font-mono); font-size:11px; color:var(--text-muted); padding:12px 16px; background:var(--bg-surface); border:1px solid var(--border); border-radius:8px; margin-top:16px; line-height:1.7; display:none; }
+#fp-context em { color:var(--text-secondary); font-style:italic; }
+#fp-action { margin-top:24px; display:flex; flex-wrap:wrap; gap:8px; }
+.fp-btn { font-family:var(--font-mono); font-size:10px; letter-spacing:2px; text-transform:uppercase; padding:12px 18px; border-radius:8px; border:1px solid var(--border-glow); background:var(--bg-surface); color:var(--text-muted); cursor:default; display:inline-block; transition:all .3s ease; }
+.fp-btn.ghost { border-color:var(--border); background:transparent; color:var(--text-muted); cursor:pointer; }
+.fp-btn.ghost:hover { color:var(--text-primary); border-color:var(--border-glow); }
+.fp-btn.primary { border-color:var(--fc,var(--accent-green)); background:var(--fc,var(--accent-green)); color:#0a0b0f; cursor:pointer; font-weight:500; }
+.fp-btn.primary:hover { filter:brightness(1.1); }
+#fp-hint { font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; color:var(--text-muted); margin-top:12px; }
+
+/* Legend */
+.legend { display:flex; flex-wrap:wrap; gap:12px; margin-top:20px; font-family:var(--font-mono); font-size:9.5px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); align-items:center; }
+.legend .dot { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:7px; vertical-align:middle; transform:rotate(45deg); }
+
+/* Ledger grid */
+.facet-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.facet-item { opacity:0; transform:translateY(18px); transition:opacity .6s ease-out, transform .6s cubic-bezier(.22,1,.36,1), background .3s ease, border-color .3s ease, box-shadow .3s ease; display:flex; gap:16px; background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:22px; cursor:pointer; position:relative; overflow:hidden; border-left:3px solid var(--fc,var(--border)); scroll-margin-top:80px; }
+.facet-item.dealt { opacity:1; transform:translateY(0); }
+.facet-item.dealt:hover, .facet-item.dealt.active { transform:none; }
+.facet-item::after { content:''; position:absolute; inset:0; z-index:0; pointer-events:none; opacity:.42; transition:opacity .45s ease;
+  background:linear-gradient(100deg, var(--t1,rgba(138,106,232,0.55)) 0%, var(--t2,rgba(138,106,232,0.22)) 32%, var(--t3,rgba(138,106,232,0.07)) 60%, transparent 86%); }
+.facet-item.t-spend::after { opacity:.68; }
+.facet-item > * { position:relative; z-index:1; }
+@media (hover:hover) and (pointer:fine) {
+  .facet-item:hover { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--fc,var(--border-glow)), 0 0 34px var(--t2,rgba(138,106,232,0.46)), 0 14px 40px rgba(0,0,0,0.5); }
+  .facet-item:hover::after { opacity:1; }
+  .facet-item:hover .facet-name { color:#ffffff; }
+  .facet-item:hover .facet-num { background:var(--fc,var(--border-glow)) !important; color:#0a0b0f !important; }
+}
+.facet-item.flash { animation:cardFlash 1.6s ease-out forwards; }
+@keyframes cardFlash { 0%{background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 3px var(--t2,rgba(138,106,232,0.46));} 35%{background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--t3,rgba(138,106,232,0.18));} 100%{background:var(--bg-card); border-color:var(--border); box-shadow:none;} }
+.facet-item.active { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--fc,var(--border-glow)), 0 0 34px var(--t2,rgba(138,106,232,0.46)), 0 14px 40px rgba(0,0,0,0.5); }
+.facet-item.active::after { opacity:1; }
+.facet-item.active .facet-name { color:#ffffff; }
+.facet-item.active .facet-num { background:var(--fc,var(--border-glow)) !important; color:#0a0b0f !important; }
+.facet-num { transition:background .35s ease, color .35s ease; font-family:var(--font-mono); font-size:12px; font-weight:500; min-width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.facet-num.green{background:var(--accent-green-soft);color:var(--accent-green);}
+.facet-num.warm{background:var(--accent-warm-soft);color:var(--accent-warm);}
+.facet-num.violet{background:var(--accent-violet-soft);color:var(--accent-violet);}
+.facet-body { flex:1; min-width:0; }
+.facet-top { display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:4px; }
+.facet-name { transition:color .35s ease; font-family:var(--font-display); font-size:1.15rem; color:var(--text-primary); line-height:1.3; }
+.facet-sub { font-family:var(--font-mono); font-size:8.5px; letter-spacing:1.2px; color:var(--text-muted); margin-bottom:8px; }
+.facet-desc { font-size:13px; line-height:1.7; color:var(--text-secondary); }
+.facet-context { font-family:var(--font-mono); font-size:11px; color:var(--text-muted); padding:10px 14px; background:var(--bg-surface); border:1px solid var(--border); border-radius:7px; margin-top:10px; line-height:1.65; }
+.facet-context em { color:var(--text-secondary); font-style:italic; }
+
+footer { border-top:1px solid var(--border); margin-top:40px; padding:48px 0; text-align:center; }
+.footer-text { font-family:var(--font-mono); font-size:11px; letter-spacing:2px; color:var(--accent-warm); margin-bottom:12px; }
+.footer-tagline { font-family:var(--font-display); font-size:1.3rem; font-style:italic; color:var(--text-secondary); }
+.footer-note { font-family:var(--font-mono); font-size:10px; color:var(--text-muted); margin-top:18px; letter-spacing:.5px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
+  .guide-section { opacity:1; transform:none; }
+  .facet-item { opacity:1; transform:none; }
+  header { opacity:1; }
+}
+@keyframes fadeUp { from{opacity:0; transform:translateY(20px);} to{opacity:1; transform:translateY(0);} }
+
+@media (max-width:700px) {
+  .diamond-stage { grid-template-columns:1fr; }
+  .canvas-wrap { height:468px; }
+  .ctrl-btn { font-size:8px; padding:6px 9px; letter-spacing:1px; }
+  .canvas-controls { gap:4px; top:10px; }
+  .facet-grid { grid-template-columns:1fr; }
+  .facet-item { padding:18px; }
+  header { padding:64px 0 36px; }
+}
+
+/* Touch tone — every panel answers a press the way it answers a hover */
+.facet-item, .facet-panel, .md-card { -webkit-tap-highlight-color:transparent; }
+.md-card { transition:background .3s ease, border-color .3s ease, box-shadow .3s ease; }
+.facet-item:active, .facet-panel:active { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--fc,var(--border-glow)), 0 0 34px var(--t2,rgba(138,106,232,0.46)); }
+.facet-item:active::after, .facet-panel:active::after { opacity:1; }
+.facet-item:active .facet-name { color:#ffffff; }
+.facet-item:active .facet-num { background:var(--fc,var(--border-glow)) !important; color:#0a0b0f !important; }
+.md-card:active, .md-card.lit { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 1px var(--fc,var(--border-glow)), 0 0 26px var(--t2,rgba(138,106,232,0.3)); }
+
+/* FAQs */
+.faq-group-label { font-family:var(--font-mono); font-size:10px; letter-spacing:2.5px; text-transform:uppercase; color:var(--accent-cyan); margin:30px 0 12px; }
+.faq-list { display:flex; flex-direction:column; gap:10px; }
+.faq-item { --fc:#4ac8e8; background:var(--bg-card); border:1px solid var(--border); border-left:3px solid var(--fc); border-radius:12px; overflow:hidden; transition:background .3s ease, border-color .3s ease, box-shadow .3s ease; }
+.faq-item:hover, .faq-item.open { background:var(--bg-card-hover); border-color:var(--fc); }
+.faq-item.open { box-shadow:0 0 0 1px var(--fc), 0 0 26px rgba(74,200,232,0.22); }
+.faq-q { width:100%; display:flex; align-items:center; gap:14px; padding:16px 18px; background:none; border:0; color:var(--text-primary); font-family:var(--font-body); font-size:15px; font-weight:500; line-height:1.5; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.faq-q:active { background:rgba(74,200,232,0.08); }
+.faq-num { font-family:var(--font-mono); font-size:11px; font-weight:500; min-width:34px; height:30px; padding:0 6px; border-radius:8px; display:flex; align-items:center; justify-content:center; flex-shrink:0; background:rgba(74,200,232,0.12); color:var(--fc); transition:background .3s ease, color .3s ease; }
+.faq-item.open .faq-num { background:var(--fc); color:#0a0b0f; }
+.faq-qtext { flex:1; min-width:0; }
+.faq-chev { width:18px; height:18px; flex-shrink:0; color:var(--fc); transition:transform .35s ease; }
+.faq-item.open .faq-chev { transform:rotate(180deg); }
+.faq-a { display:grid; grid-template-rows:0fr; transition:grid-template-rows .4s ease; }
+.faq-item.open .faq-a { grid-template-rows:1fr; }
+.faq-a-inner { overflow:hidden; }
+.faq-a-body { padding:2px 20px 20px 66px; font-size:15px; line-height:1.85; color:var(--text-secondary); }
+.faq-a-body p { margin-bottom:12px; }
+.faq-a-body p:last-child { margin-bottom:0; }
+@media (max-width:700px) { .faq-a-body { padding:2px 18px 18px 18px; } .faq-q { padding:14px 14px; gap:12px; } }
+@media (prefers-reduced-motion: reduce) { .faq-a, .faq-chev { transition:none; } }
+
+/* Drawer — "more below" cue */
+.dr-more { position:absolute; left:50%; bottom:calc(20px + env(safe-area-inset-bottom,0px)); transform:translate(-50%,10px); z-index:5; display:flex; align-items:center; justify-content:center; gap:8px; padding:11px 16px; min-height:44px; border-radius:999px; border:1px solid var(--fc,var(--border-glow)); background:rgba(18,19,26,0.94); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); color:var(--fc-text,var(--text-primary)); font-family:var(--font-mono); font-size:10px; letter-spacing:2px; cursor:pointer; opacity:0; pointer-events:none; transition:opacity .3s ease, transform .3s ease, background .25s ease, color .25s ease; box-shadow:0 8px 28px rgba(0,0,0,.55), 0 0 22px var(--t2,rgba(138,106,232,.3)); -webkit-tap-highlight-color:transparent; }
+.dr-more:not(.has-label) { width:44px; padding:11px; }
+.dr-more.show { opacity:1; transform:translate(-50%,0); pointer-events:auto; }
+.dr-more:active { background:var(--fc,var(--border-glow)); color:#0a0b0f; }
+.dr-more svg { width:16px; height:16px; flex-shrink:0; animation:drBob 1.8s ease-in-out infinite; }
+@keyframes drBob { 0%,100% { transform:translateY(-2px); } 50% { transform:translateY(3px); } }
+@media (prefers-reduced-motion: reduce) { .dr-more svg { animation:none; } }
+
+.md-card a { color:var(--fc-text,var(--accent-warm)); text-decoration:underline; text-decoration-color:color-mix(in srgb, var(--fc,#e8a44a) 45%, transparent); text-underline-offset:3px; -webkit-tap-highlight-color:transparent; }
+.md-card a:hover { text-decoration-color:currentColor; }
+a.tab { text-decoration:none; }
+
+/* Drawer */
+#drawer-backdrop { position:fixed; inset:0; background:rgba(10,11,15,0.72); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); opacity:0; pointer-events:none; transition:opacity .35s ease; z-index:200; }
+#drawer-backdrop.open { opacity:1; pointer-events:auto; }
+#drawer { position:fixed; top:0; right:0; bottom:0; width:min(640px, 94vw); background:var(--bg-deep); border-left:1px solid var(--border-glow); transform:translateX(104%); transition:transform .42s cubic-bezier(.22,1,.36,1); z-index:201; display:flex; flex-direction:column; box-shadow:-30px 0 80px rgba(0,0,0,.6); }
+#drawer.open { transform:translateX(0); }
+#drawer::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,transparent,var(--fc,var(--accent-warm)),transparent); z-index:2; }
+.drawer-head { padding:calc(28px + env(safe-area-inset-top,0px)) 32px 20px; border-bottom:1px solid var(--border); position:relative; flex-shrink:0; }
+.drawer-head::after { content:''; position:absolute; inset:0; pointer-events:none; opacity:.5; background:radial-gradient(120% 90% at 90% -20%, var(--t2,rgba(138,106,232,0.3)) 0%, transparent 70%); }
+.drawer-head > * { position:relative; z-index:1; }
+.drawer-eyebrow { font-family:var(--font-mono); font-size:9.5px; letter-spacing:2.5px; color:var(--fc-text,var(--text-muted)); margin-bottom:10px; }
+.drawer-title { font-family:var(--font-display); font-size:1.7rem; font-weight:400; color:var(--text-primary); line-height:1.2; padding-right:56px; }
+.drawer-meta { font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; color:var(--text-muted); margin-top:10px; }
+.drawer-close { position:absolute; top:calc(20px + env(safe-area-inset-top,0px)); right:18px; z-index:3; width:44px; height:44px; border-radius:12px; border:1px solid var(--border-glow); background:var(--bg-surface); color:var(--text-primary); font-family:var(--font-mono); font-size:20px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all .25s ease; -webkit-tap-highlight-color:transparent; }
+.drawer-close:hover { color:var(--text-primary); border-color:var(--border-glow); }
+.drawer-body { overflow-y:auto; padding:24px 32px calc(56px + env(safe-area-inset-bottom,0px)); flex:1; scrollbar-width:thin; scrollbar-color:var(--border-glow) transparent; }
+.md-notice { font-family:var(--font-body); font-size:13.5px; line-height:1.75; color:var(--text-secondary); background:var(--accent-coral-soft); border:1px solid var(--accent-coral); border-left:3px solid var(--accent-coral); border-radius:10px; padding:16px 20px; margin-bottom:22px; }
+.md-notice strong { color:var(--accent-coral); }
+.md-card { background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:22px 24px; margin-bottom:14px; }
+.md-card h2 { font-family:var(--font-mono); font-size:10px; letter-spacing:2.5px; text-transform:uppercase; color:var(--fc-text,var(--accent-warm)); margin-bottom:12px; font-weight:500; }
+.md-card p { font-size:14px; line-height:1.8; color:var(--text-secondary); margin-bottom:12px; }
+.md-card p:last-child { margin-bottom:0; }
+.md-card ul, .md-card ol { padding-left:20px; margin:4px 0 12px; }
+.md-card li { font-size:13.5px; line-height:1.75; color:var(--text-secondary); margin-bottom:6px; }
+.md-card strong { color:var(--text-primary); font-weight:500; }
+.md-card em { color:var(--text-primary); }
+.md-card code { font-family:var(--font-mono); font-size:12px; background:var(--bg-surface); padding:1px 5px; border-radius:4px; }
+.md-card table { width:100%; border-collapse:collapse; margin:8px 0 14px; font-size:12.5px; }
+.md-card th { font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); text-align:left; padding:8px 10px; border-bottom:1px solid var(--border-glow); }
+.md-card td { padding:9px 10px; border-bottom:1px solid var(--border); color:var(--text-secondary); vertical-align:top; line-height:1.55; }
+.md-card tr:last-child td { border-bottom:none; }
+.read-more { font-family:var(--font-mono); font-size:8.5px; letter-spacing:1.5px; text-transform:uppercase; color:var(--fc-text,var(--text-muted)); margin-top:12px; display:inline-block; cursor:pointer; border-bottom:1px solid transparent; transition:border-color .25s ease; }
+.read-more:hover { border-bottom-color:currentColor; }
+@media (max-width:700px){ .drawer-head{padding:calc(22px + env(safe-area-inset-top,0px)) 20px 16px;} .drawer-body{padding:18px 20px calc(48px + env(safe-area-inset-bottom,0px));} .drawer-title{font-size:1.4rem;} .drawer-close{right:12px;} }
+</style>
+</head>
+<body>
+
+<nav class="tab-nav">
+  <div class="tab-scroll">
+    <span class="tab" data-section="s-diamond" style="color:var(--accent-coral)" onclick="jumpToSection('s-diamond')">The Diamond</span>
+    <span class="tab" data-section="s-preamble" style="color:var(--accent-cyan)" onclick="jumpToSection('s-preamble')">Preamble</span>
+    <span class="tab" data-section="s-earn" style="color:var(--accent-green)" onclick="jumpToSection('s-earn')">Record 01–08</span>
+    <span class="tab" data-section="s-spend" style="color:var(--accent-warm)" onclick="jumpToSection('s-spend')">Reckon 09–16</span>
+    <span class="tab" data-section="s-graduate" style="color:var(--accent-violet)" onclick="jumpToSection('s-graduate')">Release 17–24</span>
+    <span class="tab" data-section="s-appendix" style="color:var(--accent-cyan)" onclick="jumpToSection('s-appendix')">Appendix</span>
+    <span class="tab" data-section="s-watch" style="color:var(--accent-coral)" onclick="jumpToSection('s-watch')">Watch List</span>
+  </div>
+</nav>
+
+<div class="container">
+
+  <header>
+    <div class="header-eyebrow">MALOKA LABS — TEEN VYBES ENGINE &amp; LEDGER · INTERNAL</div>
+    <h1>The Vybes Engine Room &amp; Ledger <em>for Teens</em></h1>
+    <p class="header-sub">Twenty-four facets of the machinery behind the Treehouse economy — Record, Reckon and Release — following a single Vybe from the act that brings it to the moment it leaves.</p>
+  </header>
+
+  <!-- ════ THE DIAMOND ════ -->
+  <section class="guide-section" id="s-diamond">
+    <div class="diamond-stage">
+      <div class="canvas-wrap" id="canvas-wrap">
+        <div id="tip"></div>
+        <div class="canvas-controls">
+          <span class="ctrl-btn active" data-view="free" onclick="setView('free',this)">All</span>
+          <span class="ctrl-btn" data-view="earn" style="--ctrl:var(--accent-green)" onclick="setView('earn',this)">Record</span>
+          <span class="ctrl-btn" data-view="spend" style="--ctrl:var(--accent-warm)" onclick="setView('spend',this)">Reckon</span>
+          <span class="ctrl-btn" data-view="graduate" style="--ctrl:var(--accent-violet)" onclick="setView('graduate',this)">Release</span>
+          <span class="ctrl-btn active" id="spin-btn" onclick="toggleSpin(this)">Spin</span>
+        </div>
+        <div class="canvas-hint">DRAG TO ROTATE · TAP A NUMBERED FACET · READ FACET'S CONTENT IN POP-UP PANEL</div>
+      </div>
+      <div class="facet-panel" id="facet-panel">
+        <div id="fp-eyebrow">THE VYBES ENGINE ROOM &amp; LEDGER</div>
+        <div id="fp-title">Choose a facet</div>
+        <div id="fp-sub">THE TABLE · 24 FACETS · 3 BANDS</div>
+        <div id="fp-desc">Start at the table on top, 00, for the preamble, then follow the numbers engraved on the stone from 01 — or tap any facet to see what it carries, then read it in full in the drawer.</div>
+        <div id="fp-context"></div>
+        <div id="fp-action"></div>
+        <div id="fp-hint"></div>
+      </div>
+    </div>
+
+    <div class="legend"><span><span class="dot" style="background:linear-gradient(135deg,#78f0b8,#2ab868)"></span>RECORD — CROWN</span><span><span class="dot" style="background:linear-gradient(135deg,#f0c078,#c8842a)"></span>RECKON — BELT</span><span><span class="dot" style="background:linear-gradient(135deg,#b0a0f0,#5b4abf)"></span>RELEASE — FOUNDATION</span></div>
+    <div class="section-desc" style="margin-top:20px;">Every facet is a piece of the machinery that runs the Treehouse economy. Colour marks its band — the crown, the belt and the foundation are simply where each band sits on the diamond, not a ranking. <strong style="color:var(--text-primary);">Eleven facets are locked, ten are TBD, and three are placeholders.</strong> Record and Reckon are designed and largely settled; Release has its shape but not its numbers, and says so facet by facet.</div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ PREAMBLE ════ -->
+  <section class="guide-section" id="s-preamble">
+    <div class="section-label" style="color:var(--accent-cyan);">Preamble — Before facet 01</div>
+    <div class="section-title">A note <em style="color:var(--accent-cyan);">before the facets</em></div>
+    <div class="section-desc">The table on top of the stone, facet 00, opens the preamble: the note before the facets and the six house rules.</div>
+    <div class="facet-item dealt" style="--fc:#4ac8e8;cursor:default;"><div class="facet-num" style="background:var(--accent-cyan-soft);color:#4ac8e8">00</div><div class="facet-body"><div class="facet-top"><span class="facet-name">The Table</span></div><div class="facet-sub">START HERE · THE PREAMBLE</div><div class="facet-desc">The flat top of the stone, and the place to start: the note before the facets and the six house rules that run through the machinery.</div><div class="facet-context">Facet 00 · the preamble · then follow the numbers from 01</div><span class="read-more" style="--fc-text:#4ac8e8" onclick="openDrawer('0')">Read the preamble ↗</span></div></div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ EARN ════ -->
+  <section class="guide-section" id="s-earn">
+    <div class="section-label" style="color:var(--accent-green);">01 · Crown Pyramid — Facets 01–08</div>
+    <div class="section-title">The <em style="color:var(--accent-green);">Record</em> band</div>
+    <div class="section-desc">How an act becomes an event, and an event becomes a Vybe — with no clock, no content and nothing paid twice.</div>
+    <div class="facet-grid" id="grid-earn"></div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ SPEND ════ -->
+  <section class="guide-section" id="s-spend">
+    <div class="section-label" style="color:var(--accent-warm);">02 · The Belt — Facets 09–16</div>
+    <div class="section-title">The <em style="color:var(--accent-warm);">Reckon</em> band</div>
+    <div class="section-desc">The ledger that holds every Vybe: balanced, append-only, never burned, and able to forget a person without breaking the books.</div>
+    <div class="facet-grid" id="grid-spend"></div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ GRADUATE ════ -->
+  <section class="guide-section" id="s-graduate">
+    <div class="section-label" style="color:var(--accent-violet);">03 · Foundation — Facets 17–24</div>
+    <div class="section-title">The <em style="color:var(--accent-violet);">Release</em> band</div>
+    <div class="section-desc">Where a Vybe leaves the engine: the seam at eighteen, the pots, the vesting and the books. Marked open throughout.</div>
+    <div class="facet-grid" id="grid-graduate"></div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ APPENDIX ════ -->
+  <section class="guide-section" id="s-appendix">
+    <div class="section-label" style="color:var(--accent-cyan);">Appendix — Held off the stone</div>
+    <div class="section-title">Two references that are <em style="color:var(--accent-cyan);">not</em> facets</div>
+    <div class="section-desc">The schema and the rates sit beside the diamond rather than on it. Neither is a mechanic, so neither belongs on the stone. The register of everything still to decide is kept off the stone, in its own Decisions &amp; Rulings Register.</div>
+    <div class="facet-item dealt" style="--fc:#4ac8e8;cursor:default;"><div class="facet-num" style="background:var(--accent-cyan-soft);color:#4ac8e8">A</div><div class="facet-body"><div class="facet-top"><span class="facet-name">The Schema and the Pipeline</span></div><div class="facet-sub">TABLES AND EIGHT PIPELINE STEPS · REFERENCE</div><div class="facet-desc">The tables that matter to this stone, from the pseudonymous denizen and the identity vault to the double-entry ledger, and the eight steps from source system to graduation job.</div><div class="facet-context">Full DDL in the points engine spec v0_2, section 5.</div><span class="read-more" style="--fc-text:#4ac8e8" onclick="openDrawer('A')">Read the appendix ↗</span></div></div>
+    <div style="height:16px"></div>
+    <div class="facet-item dealt" style="--fc:#e86a5c;cursor:default;"><div class="facet-num" style="background:var(--accent-coral-soft);color:#e86a5c">B</div><div class="facet-body"><div class="facet-top"><span class="facet-name">The Rate Table</span></div><div class="facet-sub">LOCKED 16 OCTOBER 2026 · LOCKED</div><div class="facet-desc">Every event code with its proposed rate, cap and register key, plus the weekly ceiling and the Goal Vault boost. The figured rates are locked; the rest are marked open or proposed.</div><span class="read-more" style="--fc-text:#e86a5c" onclick="openDrawer('B')">Read the appendix ↗</span></div></div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ WATCH LIST ════ -->
+  <section class="guide-section" id="s-watch">
+    <div class="section-label" style="color:var(--accent-coral);">Appendix — Watch List</div>
+    <div class="section-title">What would <em style="color:var(--accent-coral);">change the stone</em></div>
+    <div class="section-desc">The tripwires that would change this diamond, each with a watcher, so the stone never becomes a snapshot.</div>
+    <div class="facet-item dealt" style="--fc:#e86a5c;cursor:default;"><div class="facet-num" style="background:var(--accent-coral-soft);color:#e86a5c">W</div><div class="facet-body"><div class="facet-top"><span class="facet-name">Watch List</span></div><div class="facet-sub">TRIPWIRES THAT WOULD CHANGE THE STONE</div><div class="facet-desc">The things that would change this diamond, each with someone watching for it, so the stone never becomes a snapshot.</div><div class="facet-context">Reviewed at every polish.</div><span class="read-more" style="--fc-text:#e86a5c" onclick="openDrawer('W')">Read the Watch List ↗</span></div></div>
+    <div class="divider"></div>
+  </section>
+
+  <footer>
+    <div class="footer-text">The Vybes Engine Room &amp; Ledger for Teens Diamond v2.0 · Maloka Labs · London · 4 December 2026</div>
+    <div class="footer-tagline">The Wellness Intelligence Company</div>
+    <div class="footer-note" style="margin-top:14px;color:var(--text-secondary);">Rough cut by deBrus &amp; Zen Skunkworks Dept.</div>
+    <div class="footer-note">Internal only · Sources: Teen Points Engine Spec v0_2 · The GVRP Economy For Teens v0_2 · WellFi Approach v1</div>
+  </footer>
+
+</div>
+
+
+<div id="drawer-backdrop" onclick="closeDrawer()"></div>
+<aside id="drawer" aria-hidden="true">
+  <div class="drawer-head">
+    <button class="drawer-close" onclick="closeDrawer()" aria-label="Close">×</button>
+    <div class="drawer-eyebrow" id="dr-eyebrow"></div>
+    <div class="drawer-title" id="dr-title"></div>
+    <div class="drawer-meta" id="dr-meta"></div>
+  </div>
+  <div class="drawer-body" id="dr-body"></div>
+  <button class="dr-more" id="dr-more" type="button" onclick="drawerMore()" aria-label="Scroll down for more"><span class="dr-more-label"></span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
+</aside>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ══ Facet colours — tonal variation within each band ═══════════════
+const FACET_COLOURS = {
+  0:"#4ac8e8",
+  1:"#5af0a0", 2:"#3ec880", 3:"#78f0b8", 4:"#2ab868",
+  5:"#60e8a8", 6:"#48d090", 7:"#88f0c0", 8:"#34c078",
+  9:"#f0c078", 10:"#e2ae52", 11:"#f7d68e", 12:"#caa136",
+  13:"#ecc470", 14:"#dab146", 15:"#f2ce66", 16:"#e8bc5e",
+  17:"#9f8fef", 18:"#7660ce", 19:"#b0a0f0", 20:"#6a5acd",
+  21:"#8a78e0", 22:"#9b8af0", 23:"#7050c0", 24:"#a892f0"
+};
+const hexInt = h => parseInt(h.slice(1), 16);
+function textTone(hex, bg) {
+  bg = bg || [0x12,0x13,0x1a];
+  const rgb = [1,3,5].map(i => parseInt(hex.slice(i,i+2),16));
+  const lum = c => { const s = c.map(v => { v/=255; return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4); }); return 0.2126*s[0]+0.7152*s[1]+0.0722*s[2]; };
+  const bgL = lum(bg);
+  const ratio = c => { const a=lum(c), hi=Math.max(a,bgL), lo=Math.min(a,bgL); return (hi+0.05)/(lo+0.05); };
+  let out = rgb;
+  for (let m=0; m<=1.001 && ratio(out)<4.5; m+=0.04) out = rgb.map(v => Math.round(v+(255-v)*m));
+  return "#"+out.map(v=>v.toString(16).padStart(2,"0")).join("");
+}
+
+const TIERS = {
+  table:    { label:"THE TABLE",               css:"var(--accent-cyan)"   },
+  earn:     { label:"RECORD",     css:"var(--accent-green)"  },
+  spend:    { label:"RECKON",     css:"var(--accent-warm)"   },
+  graduate: { label:"RELEASE",    css:"var(--accent-violet)" }
+};
+
+// ══ Facet data ══════════════════════════════════════════════════════
+const FACETS = [
+ {
+  "n": 0,
+  "tier": "table",
+  "name": "The Table",
+  "sub": "START HERE · THE PREAMBLE",
+  "desc": "The flat top of the stone, and the place to start: the note before the facets and the six house rules that run through the machinery.",
+  "context": "Facet 00 · the preamble · then follow the numbers from 01"
+ },
+ {
+  "n": 1,
+  "tier": "earn",
+  "name": "The Floor Comes First",
+  "sub": "THE UNCONDITIONAL CORE",
+  "desc": "A monthly core allowance paid to every enrolled denizen for simply being here. No act triggers it, nothing reduces it, and mid-month joiners are prorated. Dignity before effort.",
+  "context": "Core amount and proration rule to set (R1, R16)."
+ },
+ {
+  "n": 2,
+  "tier": "earn",
+  "name": "The Act, Not the Hour",
+  "sub": "THE EVENT CATALOGUE",
+  "desc": "Thirteen event codes, each a discrete act a source system can prove. Just as deliberate is what's missing: no code for logins, streaks, minutes, messages, invitations, AI-Twin time or voting, so none can ever be paid for.",
+  "context": "Six candidate moments await a ruling before they could join the catalogue."
+ },
+ {
+  "n": 3,
+  "tier": "earn",
+  "name": "Bookends",
+  "sub": "PRESENCE WITHOUT A CLOCK",
+  "desc": "Presence is two facts: a check-in on arrival and a check-out at the closing round. Sessions are booked a day ahead with two members present, hosting pays the same as attending, and no duration is ever stored.",
+  "context": "Whether arrival-to-close defines active (D10)."
+ },
+ {
+  "n": 4,
+  "tier": "earn",
+  "name": "The Event, Never the Content",
+  "sub": "MINIMAL PAYLOADS",
+  "desc": "Payloads carry IDs and flags only. Each event code registers its payload shape, and the database rejects free text outright. Screening for harm runs separately and can neither pay nor withhold Vybes."
+ },
+ {
+  "n": 5,
+  "tier": "earn",
+  "name": "The Phone Down",
+  "sub": "ON-DEVICE REDUCTION",
+  "desc": "Screen-time reduction is worked out on the teen's own device for apps they choose. Only the reduction band leaves the device, with the app hashed, and it pays a flat amount per band, never per minute.",
+  "context": "Bands, minimum baseline and the maintained band (R13, D7, D12)."
+ },
+ {
+  "n": 6,
+  "tier": "earn",
+  "name": "Once, and Only Once",
+  "sub": "QUEUE, VERIFIER, IDEMPOTENCY",
+  "desc": "A message queue absorbs events, the verifier checks each against its source record, and idempotency keys make every retry safe. Nothing is ever awarded twice.",
+  "context": "The queue came from Talha's Campfire Circles draft."
+ },
+ {
+  "n": 7,
+  "tier": "earn",
+  "name": "The Honest Limit",
+  "sub": "CAPS, TAPER AND CEILING",
+  "desc": "Caps per activity, diminishing returns within each cap, eight enrolment slots with milestones outpaying enrolment, and a global weekly ceiling on everything a denizen receives. Proposed: 400 Vybes a week.",
+  "context": "Ceiling and taper to rule (T16, R18)."
+ },
+ {
+  "n": 8,
+  "tier": "earn",
+  "name": "Reading What Happened",
+  "sub": "ANTI-GAMING ON METADATA",
+  "desc": "Anti-gaming reads timing, counts and patterns only, never content or sentiment. Structural rules catch most gaming; a human reviews the rest, presuming innocence."
+ },
+ {
+  "n": 9,
+  "tier": "spend",
+  "name": "Every Vybe Has Two Sides",
+  "sub": "DOUBLE-ENTRY, APPEND-ONLY",
+  "desc": "Every movement is a balanced transaction that sums to zero, checked before it commits. Nothing is edited or deleted, and Rob's monthly roll-forward proves the whole ledger to the Vybe."
+ },
+ {
+  "n": 10,
+  "tier": "spend",
+  "name": "Rates as Versioned Law",
+  "sub": "CONFIG, NOT CODE",
+  "desc": "Every rate is a versioned config value tagged to the register, approved before use and stored against every award, so any balance can be replayed and explained. Changes apply forward, never backwards.",
+  "context": "Figured rates locked 16 October 2026; caps and thresholds still to set."
+ },
+ {
+  "n": 11,
+  "tier": "spend",
+  "name": "Issuance, Transfer, Exchange",
+  "sub": "THE LEDGER CLASSES",
+  "desc": "Issuance, funded issuance, transfer, exchange, grant, reversal and export. Exchanges with a Good Vybe Guru split 80% to the practitioner, 10% to the Treehouse and 10% to Maloka. Nothing is ever burned.",
+  "context": "Platform share on creator sales (R3)."
+ },
+ {
+  "n": 12,
+  "tier": "spend",
+  "name": "The Wallet Speaks Vybes",
+  "sub": "WHAT A TEEN SEES",
+  "desc": "The wallet shows Vybes only, from one reviewed string table where banned words fail the build. There is no guardian endpoint: a teen may choose to share, and nothing else can open it."
+ },
+ {
+  "n": 13,
+  "tier": "spend",
+  "name": "The Lock",
+  "sub": "THE GOAL VAULT",
+  "desc": "Vybes move into and out of the Goal Vault at will, and creators can route sales straight in. Vaulted savings receive a slightly higher match at eighteen, never shown as a number before.",
+  "context": "Boost size (R7)."
+ },
+ {
+  "n": 14,
+  "tier": "spend",
+  "name": "Nothing Expires, Nothing Is Burned",
+  "sub": "NO LOSS WITHOUT A REASON",
+  "desc": "No balance decays and nothing is deducted as punishment. The only debits are exchanges a teen chooses, reversals and grant recoveries, each with a reason the teen can see."
+ },
+ {
+  "n": 15,
+  "tier": "spend",
+  "name": "The Holding Ledger",
+  "sub": "COHORT ZERO",
+  "desc": "S01 teen balances are held, never forfeited, in a ledger outside the adult season. A patience uplift and a midnight floor are recorded as claims, settled only at eighteen.",
+  "context": "Window, sizing, graduation script and naming (T4, T8, L2, L5)."
+ },
+ {
+  "n": 16,
+  "tier": "spend",
+  "name": "Forgetting, Without Breaking the Books",
+  "sub": "ERASURE BY KEY",
+  "desc": "Entries sit under pseudonymous IDs; identity lives in a separate vault. Erasure destroys the vault record, so the books still balance and nobody can tell whose entries they were.",
+  "context": "Legal read pending (L9)."
+ },
+ {
+  "n": 17,
+  "tier": "graduate",
+  "name": "The Seam",
+  "sub": "THE GRADUATION EXPORT",
+  "desc": "At eighteen, one job snapshots a denizen's saved and vaulted balances and exports them to the Graduate Reserve. The engine's work ends there; every token calculation happens on the other side.",
+  "context": "Specified, not yet built."
+ },
+ {
+  "n": 18,
+  "tier": "graduate",
+  "name": "The Formula",
+  "sub": "CONVERSION AT EIGHTEEN",
+  "desc": "A cohort's graduates share its pot of native token pro rata, by a formula published before the cohort enrols. Cohort zero converts at the greater of the formula and its floor.",
+  "context": "Formula to publish (T10); denominator ruled (T17)."
+ },
+ {
+  "n": 19,
+  "tier": "graduate",
+  "name": "The Reserve",
+  "sub": "ONE POT PER COHORT",
+  "desc": "Each cohort's pot of native token is locked on chain before it enrols and pays both halves at eighteen. Charter Partners can add to a pot, with Maloka's treasury as a capped fallback. Proposed: a Treehouse Graduation Fund of 1% of supply at genesis.",
+  "context": "Funding route, horizon and floor (T6, T7, R8)."
+ },
+ {
+  "n": 20,
+  "tier": "graduate",
+  "name": "Twelve Quarters",
+  "sub": "VESTING",
+  "desc": "Tokens vest over three years, a twelfth each quarter, gating only what leaves the ecosystem. Once cohorts overlap, their releases stack.",
+  "context": "Overlap and supply effect (T18)."
+ },
+ {
+  "n": 21,
+  "tier": "graduate",
+  "name": "Emma, Times the Cohort",
+  "sub": "SCALE",
+  "desc": "Scaling the single-denizen model to a cohort, and watching value per Vybe as cohorts grow.",
+  "context": "Awaits Rob's cohort model."
+ },
+ {
+  "n": 22,
+  "tier": "graduate",
+  "name": "Two Pots",
+  "sub": "GRADUATION POTS AND THE TREEHOUSE FUND",
+  "desc": "The graduation pots, funded by the proposed Graduation Fund, and a separate Treehouse fund minted one for one with every adult transaction, granted by merit: screening, a final pass, an anonymised vote with Campfire credits, release by milestone.",
+  "context": "Pool size, credits and the final-pass engine (D17)."
+ },
+ {
+  "n": 23,
+  "tier": "graduate",
+  "name": "From Ledger to Books",
+  "sub": "ACCOUNTING",
+  "desc": "The Vybes ledger as a subledger feeding month-end control and the general ledger, with common IDs throughout.",
+  "context": "Accounting basis (T19)."
+ },
+ {
+  "n": 24,
+  "tier": "graduate",
+  "name": "The Door to the Adult Ledger",
+  "sub": "WHAT CROSSES AT EIGHTEEN",
+  "desc": "What a graduate steps into at eighteen: the adult GVRP, data tiers, staking and the native token. The stone ends on a door.",
+  "context": "Awaits the adult edition (D6)."
+ }
+];
+
+// ══ Active surface — one panel/card lit at a time ═══════════════════
+const SURFACES = ".facet-panel, .facet-item";
+function setActiveSurface(el) {
+  document.querySelectorAll(SURFACES).forEach(s => { if (s !== el) s.classList.remove("active"); });
+  if (el) el.classList.add("active");
+}
+
+function tintVars(hex, el) {
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  const set = (k,a) => el.style.setProperty(k, `rgba(${r},${g},${b},${a})`);
+  set("--t1",0.92); set("--t2",0.46); set("--t3",0.18); set("--t4",0.07);
+}
+function paintCardTints() {
+  document.querySelectorAll(".facet-item[data-n]").forEach(el => {
+    const n = parseInt(el.getAttribute("data-n"),10);
+    const c = FACET_COLOURS[n];
+    if (c) { el.style.setProperty("--fc", c); el.style.setProperty("--fc-text", textTone(c)); tintVars(c, el); }
+  });
+}
+
+// ══ Helpers ══════════════════════════════════════════════════════
+const pad = n => String(n).padStart(2,"0");
+const clampNum = (v,a,b) => Math.max(a, Math.min(b,v));
+
+// ══ Three.js — the 24-facet diamond ══════════════════════════════
+const wrap = document.getElementById("canvas-wrap");
+const tip = document.getElementById("tip");
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+let camZ = 7.9;
+camera.position.set(0, -0.04, camZ);
+
+const renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setClearColor(0x000000, 0);
+wrap.appendChild(renderer.domElement);
+
+scene.add(new THREE.AmbientLight(0x8890aa, 0.42));
+const dl = new THREE.DirectionalLight(0xffffff, 0.55); dl.position.set(5,8,6); scene.add(dl);
+const pv = new THREE.PointLight(0x4ae88a, 0.55, 40); pv.position.set(-7,2,5); scene.add(pv);
+const pw = new THREE.PointLight(0xe8a44a, 0.5, 40); pw.position.set(6,-5,4); scene.add(pw);
+const orbitLight = new THREE.PointLight(0xffffff, 0.22, 30); orbitLight.position.set(5,0,5); scene.add(orbitLight);
+
+const R = 1.72, BH = 0.52, P = 1.55;
+const upper = [], lower = [];
+for (let i=0; i<8; i++){
+  const a = (i/8)*Math.PI*2 + Math.PI/8;
+  upper.push(new THREE.Vector3(Math.cos(a)*R, BH, -Math.sin(a)*R));
+  lower.push(new THREE.Vector3(Math.cos(a)*R, -BH, -Math.sin(a)*R));
+}
+const apexTop = new THREE.Vector3(0, BH+P, 0);
+// The table — a flat octagon in place of the crown's point
+const TH = BH + 0.62, RT = 0.95;
+const tableV = [];
+for (let i=0; i<8; i++){ const a = (i/8)*Math.PI*2 + Math.PI/8; tableV.push(new THREE.Vector3(Math.cos(a)*RT, TH, -Math.sin(a)*RT)); }
+const apexBot = new THREE.Vector3(0, -BH-P, 0);
+
+const diamond = new THREE.Group();
+const meshByN = {};
+const facetMeshes = [];
+
+function triGeom(points) {
+  let tri;
+  if (points.length === 3) tri = points;
+  else if (points.length === 4) tri = [points[0],points[1],points[2],points[0],points[2],points[3]];
+  else { tri = []; for (let k=1; k<points.length-1; k++) tri.push(points[0], points[k], points[k+1]); }
+  const pos = new Float32Array(tri.length*3);
+  tri.forEach((p,i) => { pos[i*3]=p.x; pos[i*3+1]=p.y; pos[i*3+2]=p.z; });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(pos,3));
+  g.computeVertexNormals();
+  return g;
+}
+function buildFacet(points, facet) {
+  const geom = triGeom(points);
+  const own = hexInt(FACET_COLOURS[facet.n]);
+  const mat = new THREE.MeshPhongMaterial({
+    color:own, emissive:own, emissiveIntensity:0.12, flatShading:true,
+    transparent:false, opacity:1, side:THREE.DoubleSide, shininess:80, specular:0x333344, depthWrite:true
+  });
+  const mesh = new THREE.Mesh(geom, mat);
+  mesh.userData.facet = facet;
+  diamond.add(mesh);
+  meshByN[facet.n] = mesh;
+  facetMeshes.push(mesh);
+}
+FACETS.forEach(f => {
+  if (f.n === 0) { buildFacet(tableV.slice(), f); }
+  else if (f.n <= 8) { const i=f.n-1, j=(i+1)%8; buildFacet([tableV[i], upper[i], upper[j], tableV[j]], f); }
+  else if (f.n <= 16) { const i=(f.n-2)%8, j=(i+1)%8; buildFacet([upper[i], upper[j], lower[j], lower[i]], f); }
+  else { const i=(f.n-11)%8, j=(i+1)%8; buildFacet([apexBot, lower[j], lower[i]], f); }
+});
+// ══ Engraved facet numbers — flush on each facet, read upright from the front ══
+function facetPoints(n) {
+  if (n === 0) return tableV.slice();
+  if (n <= 8) { const i=n-1, j=(i+1)%8; return [tableV[i], upper[i], upper[j], tableV[j]]; }
+  if (n <= 16) { const i=(n-2)%8, j=(i+1)%8; return [upper[i], upper[j], lower[j], lower[i]]; }
+  const i=(n-11)%8, j=(i+1)%8; return [apexBot, lower[j], lower[i]];
+}
+function drawEngraving(ctx, text, hex) {
+  const S = 256;
+  ctx.clearRect(0,0,S,S);
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.font = '500 124px "JetBrains Mono", monospace';
+  const x = S/2, y = S/2 + 6;
+  const rgb = [1,3,5].map(i => parseInt(hex.slice(i,i+2),16));
+  const deep = rgb.map(v => Math.round(v*0.62));
+  ctx.fillStyle = "rgba(255,255,255,0.16)"; ctx.fillText(text, x+2, y+2);
+  ctx.fillStyle = "rgba("+deep[0]+","+deep[1]+","+deep[2]+",0.55)"; ctx.fillText(text, x, y);
+}
+const engravings = [];
+facetMeshes.forEach(mesh => {
+  const f = mesh.userData.facet;
+  const pts = facetPoints(f.n);
+  const c = new THREE.Vector3(); pts.forEach(p => c.add(p)); c.divideScalar(pts.length);
+  const nrm = new THREE.Vector3().subVectors(pts[1], pts[0]).cross(new THREE.Vector3().subVectors(pts[2], pts[0])).normalize();
+  if (nrm.dot(c) < 0) nrm.negate();
+  let up;
+  if (f.n === 0) { const fa = Math.PI/4; up = new THREE.Vector3(-Math.cos(fa), 0, Math.sin(fa)).normalize(); }   // table reads upright from facet 01's side
+  else up = new THREE.Vector3(0,1,0).addScaledVector(nrm, -nrm.y).normalize();
+  const right = new THREE.Vector3().crossVectors(up, nrm).normalize();
+  const cv = document.createElement("canvas"); cv.width = cv.height = 256;
+  const ctx = cv.getContext("2d");
+  const tex = new THREE.CanvasTexture(cv);
+  drawEngraving(ctx, pad(f.n), FACET_COLOURS[f.n]); tex.needsUpdate = true;
+  const size = f.n === 0 ? 0.9 : (f.n >= 9 && f.n <= 16 ? 0.74 : 0.62);
+  const mat = new THREE.MeshBasicMaterial({ map:tex, transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2 });
+  const lab = new THREE.Mesh(new THREE.PlaneGeometry(size, size), mat);
+  lab.position.copy(c).addScaledVector(nrm, 0.012);
+  lab.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(right, up, nrm));
+  diamond.add(lab);
+  mesh.userData.label = lab;
+  engravings.push({ ctx, tex, text: pad(f.n), hex: FACET_COLOURS[f.n] });
+});
+if (document.fonts && document.fonts.load) {
+  document.fonts.load('500 124px "JetBrains Mono"').then(() => { engravings.forEach(e => { drawEngraving(e.ctx, e.text, e.hex); e.tex.needsUpdate = true; }); }).catch(() => {});
+}
+
+diamond.rotation.x = 0.28;
+diamond.rotation.y = -Math.PI*3/4;   // opens on facet 01, with 02, 03 running to its right
+scene.add(diamond);
+
+let targetRotX = 0.28, targetRotY = -Math.PI*3/4;
+let autoSpin = !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+const IDLE_BEFORE_SPIN = 2600;
+let tierView = null;
+
+const ray = new THREE.Raycaster();
+const mouse = new THREE.Vector2();
+let hovered = null, selected = null;
+let lastInteract = 0, dragMoved = 0, wasPinch = false, lastPinch = 0;
+const pointers = new Map();
+
+function baseEmissive() { return 0.12; }
+function applyState(mesh) {
+  if (!mesh) return;
+  const f = mesh.userData.facet;
+  let em = baseEmissive();
+  const focus = hovered || selected;
+  if (tierView && f.tier !== tierView) em = 0.02;
+  if (mesh === selected) em = 0.40;
+  else if (mesh === hovered) em = 0.28;
+  else if (focus) em = 0.05;
+  mesh.material.emissiveIntensity = em;
+  if (mesh.userData.label) mesh.userData.label.material.opacity = (tierView && f.tier !== tierView) ? 0.25 : 1;
+}
+function refreshAll() { facetMeshes.forEach(applyState); }
+
+function raycastAt(cx, cy) {
+  const r = renderer.domElement.getBoundingClientRect();
+  mouse.x = ((cx-r.left)/r.width)*2-1;
+  mouse.y = -((cy-r.top)/r.height)*2+1;
+  ray.setFromCamera(mouse, camera);
+  const hits = ray.intersectObjects(facetMeshes, false);
+  return hits.length ? hits[0].object : null;
+}
+function setHover(mesh, cx, cy) {
+  if (hovered !== mesh) { hovered = mesh; refreshAll(); }
+  if (mesh) {
+    const f = mesh.userData.facet;
+    const r = wrap.getBoundingClientRect();
+    tip.textContent = pad(f.n) + " · " + f.name;
+    tip.style.borderColor = FACET_COLOURS[f.n];
+    tip.style.color = textTone(FACET_COLOURS[f.n], [0x0a,0x0b,0x0f]);
+    tip.style.left = clampNum(cx - r.left + 14, 8, r.width - 160) + "px";
+    tip.style.top = clampNum(cy - r.top + 14, 8, r.height - 40) + "px";
+    tip.style.opacity = 1;
+    wrap.style.cursor = "pointer";
+  } else {
+    tip.style.opacity = 0;
+    wrap.style.cursor = "grab";
+  }
+}
+
+function esc(s) { return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function ctxHtml(s) { return esc(s).replace(/\*([^*]+)\*/g,"<em>$1</em>"); }
+function renderPanel(f) {
+  const tier = TIERS[f.tier];
+  const fc = FACET_COLOURS[f.n];
+  const panel = document.getElementById("facet-panel");
+  panel.style.setProperty("--fc", fc);
+  panel.style.setProperty("--fc-text", textTone(fc));
+  tintVars(fc, panel);
+  document.getElementById("fp-eyebrow").innerHTML = '<span style="color:'+textTone(fc)+'">FACET '+pad(f.n)+' · '+tier.label+'</span>';
+  document.getElementById("fp-title").textContent = f.name;
+  document.getElementById("fp-sub").textContent = f.sub;
+  document.getElementById("fp-desc").textContent = f.desc;
+  const ctx = document.getElementById("fp-context");
+  if (f.context) { ctx.innerHTML = ctxHtml(f.context); ctx.style.display = "block"; } else { ctx.style.display = "none"; }
+  document.getElementById("fp-action").innerHTML =
+    '<span class="fp-btn primary" id="fp-open">'+(f.n===0?'READ THE PREAMBLE ↗':'READ THE FACET ↗')+'</span>'
+    + (f.n===0 ? '' : '<span class="fp-btn ghost" id="fp-jump">FIND IN LIST ↓</span>');
+  document.getElementById("fp-hint").textContent = "";
+  document.getElementById("fp-open").onclick = (e) => { e.stopPropagation(); openDrawer(f.n); };
+  const jb = document.getElementById("fp-jump"); if (jb) jb.onclick = (e) => { e.stopPropagation(); jumpToCard(f.n); };
+}
+function selectMesh(mesh) {
+  selected = mesh;
+  refreshAll();
+  if (mesh) renderPanel(mesh.userData.facet);
+}
+function handleTap(cx, cy) {
+  const mesh = raycastAt(cx, cy);
+  if (!mesh) return;
+  if (mesh === selected) jumpToCard(mesh.userData.facet.n);
+  else selectMesh(mesh);
+}
+function scrollWithNavOffset(el) {
+  const nav = document.querySelector(".tab-nav");
+  const navTop = nav ? (parseFloat(getComputedStyle(nav).top) || 0) : 0;
+  const navCover = nav ? navTop + nav.offsetHeight : 0;
+  let slide = 0;
+  try {
+    for (let e = el; e && e !== document.body; e = e.parentElement) {
+      const tr = getComputedStyle(e).transform;
+      if (tr && tr !== "none") slide += new DOMMatrix(tr).m42;
+    }
+  } catch (err) {}
+  const top = el.getBoundingClientRect().top - slide + window.pageYOffset - navCover - 12;
+  window.scrollTo({ top: Math.max(0, top), behavior:"smooth" });
+}
+function focusFacet(n) {
+  const mesh = meshByN[n];
+  if (mesh) { selectMesh(mesh); faceFacet(n); }
+  const card = document.querySelector('.facet-item[data-n="'+n+'"]');
+  if (!card) { scrollWithNavOffset(document.getElementById("s-diamond")); return; }
+  scrollWithNavOffset(card);
+  setActiveSurface(card);
+  card.classList.remove("flash");
+  void card.offsetWidth;
+  card.classList.add("flash");
+}
+function jumpToCard(n) { focusFacet(n); }
+window.jumpToSection = function(id) {
+  const el = document.getElementById(id);
+  if (el) scrollWithNavOffset(el);
+};
+
+const el = renderer.domElement;
+el.addEventListener("pointerdown", e => {
+  el.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, { x:e.clientX, y:e.clientY });
+  dragMoved = 0;
+  lastInteract = performance.now();
+  if (pointers.size === 2) {
+    wasPinch = true;
+    const p = [...pointers.values()];
+    lastPinch = Math.hypot(p[0].x-p[1].x, p[0].y-p[1].y);
+  }
+});
+el.addEventListener("pointermove", e => {
+  if (pointers.has(e.pointerId)) {
+    const p = pointers.get(e.pointerId);
+    const dx = e.clientX - p.x, dy = e.clientY - p.y;
+    p.x = e.clientX; p.y = e.clientY;
+    lastInteract = performance.now();
+    if (pointers.size === 1) {
+      targetRotY += dx*0.0055;
+      targetRotX = clampNum(targetRotX + dy*0.0035, -1.45, 1.45);
+      dragMoved += Math.abs(dx)+Math.abs(dy);
+    } else if (pointers.size === 2) {
+      const pts = [...pointers.values()];
+      const d = Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y);
+      camZ = clampNum(camZ - (d-lastPinch)*0.012, 5.4, 11.5);
+      lastPinch = d;
+    }
+  } else {
+    setHover(raycastAt(e.clientX, e.clientY), e.clientX, e.clientY);
+  }
+});
+function endPointer(e) {
+  if (!pointers.has(e.pointerId)) return;
+  pointers.delete(e.pointerId);
+  if (pointers.size === 0) {
+    if (!wasPinch && dragMoved < 7) handleTap(e.clientX, e.clientY);
+    wasPinch = false;
+  }
+  lastInteract = performance.now();
+}
+el.addEventListener("pointerup", endPointer);
+el.addEventListener("pointercancel", endPointer);
+el.addEventListener("pointerleave", () => { if (pointers.size===0) setHover(null,0,0); });
+wrap.addEventListener("wheel", e => {
+  e.preventDefault();
+  camZ = clampNum(camZ + e.deltaY*0.004, 5.4, 11.5);
+  lastInteract = performance.now();
+}, { passive:false });
+
+window.setView = function(view, btn) {
+  document.querySelectorAll('.ctrl-btn[data-view]').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  lastInteract = performance.now();
+  switch (view) {
+    case 'earn':     tierView='earn';     targetRotX=0.62; camZ=7.1; break;
+    case 'spend':    tierView='spend';    targetRotX=0.02; camZ=8.1; break;
+    case 'graduate': tierView='graduate'; targetRotX=-0.62; camZ=7.1; break;
+    default:          tierView=null;       targetRotX=0.28; camZ=7.9;
+  }
+  refreshAll();
+};
+function faceFacet(n) {
+  if (n === 0) { targetRotX = 1.05; lastInteract = performance.now(); return; }
+  const i = n<=8 ? n-1 : n<=16 ? (n-2)%8 : (n-11)%8;
+  const centre = (i/8)*Math.PI*2 + Math.PI/8 + Math.PI/8;
+  let want = -centre - Math.PI/2;
+  const turns = Math.round((targetRotY - want) / (Math.PI*2));
+  targetRotY = want + turns*Math.PI*2;
+  targetRotX = n<=8 ? 0.52 : n<=16 ? 0.06 : -0.52;
+  lastInteract = performance.now();
+}
+window.toggleSpin = function(btn) {
+  autoSpin = !autoSpin;
+  btn.classList.toggle('active', autoSpin);
+  if (autoSpin) lastInteract = performance.now() - IDLE_BEFORE_SPIN;
+};
+
+function fit() {
+  const w = wrap.clientWidth, h = wrap.clientHeight;
+  renderer.setSize(w, h);
+  camera.aspect = w/h;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener("resize", fit);
+fit();
+
+function animate(t) {
+  requestAnimationFrame(animate);
+  if (autoSpin && pointers.size===0 && performance.now()-lastInteract > IDLE_BEFORE_SPIN) targetRotY -= 0.0028;
+  diamond.rotation.x += (targetRotX - diamond.rotation.x)*0.09;
+  diamond.rotation.y += (targetRotY - diamond.rotation.y)*0.09;
+  diamond.position.y = Math.sin(t*0.0006)*0.05;
+  camera.position.z += (camZ - camera.position.z)*0.15;
+  const ot = t*0.0004;
+  orbitLight.position.set(Math.cos(ot)*5, Math.sin(ot*0.6)*3, Math.sin(ot)*5);
+  renderer.render(scene, camera);
+}
+requestAnimationFrame(animate);
+
+
+// ══ Drawer content (built from the diamond mine, v2_0) ═══════════
+const DRAWER = {"0": {"title": "The Table", "meta": "THE TABLE · THE PREAMBLE · FACET 00", "md": "## A note before the facets\nThe GVRP teen diamond says what the Treehouse economy *is*. This one says how it *runs*: the machinery that notices a teenager's good acts, turns them into Vybes, keeps an honest record of every one, and hands the balance on at eighteen. It is internal, for the people who will build and run it: Rob and Talha, who share the Treehouse's GVRP economy, Maksim and Diego on the build, and Charlie as the non-executive director consulted on it.\n\nThe stone follows a single Vybe through its life, in three bands. **Record** is how an act becomes an event and an event becomes a Vybe. **Reckon** is the ledger that holds it. **Release** is where it leaves: the seam at eighteen, the pots, the vesting and the books. Record and Reckon are designed and largely settled. Release has its shape but not its numbers, and says so facet by facet.\n\n## Six house rules\nSix house rules run through the machinery. Teens *receive* Vybes and *exchange* them; the engine's own names, like `earn_event`, never reach a teen's screen. Nothing measures time, and nothing reads what a teen says. Nothing is burned and nothing expires. The wallet is the teen's, and no guardian can open it. Every rate is a versioned proposal until the rate review settles it. And the engine never calculates a token figure: that happens once, at eighteen, outside it."}, "1": {"title": "The Floor Comes First", "meta": "RECORD · THE UNCONDITIONAL CORE · FACET 01 · TBD", "md": "## Mechanics\nA scheduled job pays every enrolled denizen a monthly core allowance, `UBWI_CORE`, on the first of the month. No act triggers it and nothing can reduce it. A denizen who joins mid-month receives a prorated first payment. The job reads only one fact, enrolment status, and writes one balanced transaction per denizen from treasury issuance to their spendable balance.\n\n## Worked Example\nEmma has a quiet month: exams, no Circles, no practice. On the first of the month her core allowance arrives exactly as it did the month before. Locked at 85 Vybes.\n\n## Edge Cases & Open Questions\n- The core amount and the proration rule (R1, R16).\n- What happens to the core while a denizen's account is paused.\n\n## Rationale\nDignity before effort. Every other facet pays for an act; this one pays for being here. It means no teen ever starts a month at zero, and no teen is punished by the machine for a hard month."}, "2": {"title": "The Act, Not the Hour", "meta": "RECORD · THE EVENT CATALOGUE · FACET 02 · LOCKED", "md": "## Mechanics\nThe engine recognises thirteen event codes and nothing else:\n- `UBWI_CORE`, the monthly core (facet 01)\n- `COURSE_ENROL` and `MILESTONE_DONE`, for BRaiNERY\n- `CIRCLE_SESSION` and `CIRCLE_SEASON`, for Campfire Circles\n- `PRACTICE_SESSION`, for the wellness verticals\n- `SCREEN_REDUCTION`, for the phone-down bands\n- `REFLECTION_CYCLE`, for the Dharma Den\n- `COUNCIL_SESSION`, for governance\n- `CREATOR_SALE_TH` and `CREATOR_SALE_LS`, for creator sales through each door\n- `GRANT_TRANCHE` and `GRANT_RECOVERY`, for the Treehouse fund\n\nEach is a discrete act with a source system that can prove it happened.\n\nJust as deliberate is what the catalogue leaves out. No code exists for logins, streaks, minutes in the app, messages, reactions, invitations, joining or creating Circles, time with an AI-Twin, or voting. A behaviour with no event code cannot be paid for, however a future rule is written.\n\n## Worked Example\nEmma finishes a BRaiNERY milestone, attends a Circle and sells a sticker set. That's three acts and three events. The forty minutes she spent chatting in the Circle beforehand produce nothing, because nothing in the catalogue can see them.\n\n## Edge Cases & Open Questions\n- Six candidate moments await a ruling before they could join the catalogue: Dojo belts, peer study support, hands-on bodywork for under-18s, in-person partner sessions, term intentions and volunteering (reward-moments sheet, F15).\n\n## Rationale\nThe catalogue is the economy's constitution in miniature. Its gaps are its values: less time online, more Vybes."}, "3": {"title": "Bookends", "meta": "RECORD · PRESENCE WITHOUT A CLOCK · FACET 03 · LOCKED", "md": "## Mechanics\nPresence at a Circle session, a practice session or a Council session is two facts: a check-in on arrival and a check-out at the closing round, both inside the session window. The engine stores two booleans, never timestamps from which a duration could be worked out. A Circle session counts only if it was scheduled at least a day ahead and at least two members were present. Hosting pays the same as attending, and no award grows with the number of people in the room.\n\n## Worked Example\nEmma checks in as her Circle opens and checks out at the closing round. Both bookends land in the window and `CIRCLE_SESSION` is written. Her friend arrives late but stays for the close; he's inside the window too, so he's paid the same. Nobody's minutes are counted, because nobody's minutes exist in the system.\n\n## Edge Cases & Open Questions\n- Whether \"present from arrival to close\" is the right definition of active (D10).\n- A member who loses connection mid-session and rejoins before the close.\n\n## Rationale\nPaying by the minute buys screen time; paying for the closing round pays for showing up for each other. The closing round is a shared moment, so being present means taking part in it.\n\n## Safeguarding Notes\nBookends are recorded by the session service, never by reading chat. Screening for harm runs separately (facet 04) and has no path into presence."}, "4": {"title": "The Event, Never the Content", "meta": "RECORD · MINIMAL PAYLOADS · FACET 04 · LOCKED", "md": "## Mechanics\nEvery event carries IDs and flags only. Each event code registers the shape of its payload, the verifier checks every event against it, and a database constraint rejects any field that could carry free text. New event types need no schema change, but content can never enter. Screening for bullying, threats and grooming runs in its own service, produces a flag rather than a transcript, and has no connection to the engine: it can neither pay nor withhold Vybes.\n\n## Worked Example\nA Circle session event arrives as a session ID, a denizen's pseudonymous ID and two booleans. If a well-meaning engineer adds a `note` field, the build fails at the database before the change can ship.\n\n## Edge Cases & Open Questions\n- Who approves a new payload shape, and how the approval is recorded.\n\n## Rationale\nThe privacy promise is only as strong as the narrowest pipe. Keeping the pipe narrow by construction means no future rule, however well meant, can start reading what teens say.\n\n## Safeguarding Notes\nTwo independent fences: the payload registry catches content at the verifier, and the database constraint catches it again if the registry is bypassed."}, "5": {"title": "The Phone Down", "meta": "RECORD · ON-DEVICE REDUCTION · FACET 05 · TBD", "md": "## Mechanics\nA teen chooses which apps they want to cut down on. The on-device utility reads time for those apps only, compares each week against a baseline locked for the term, and works out which reduction band the teen reached. Only the band leaves the device, with the app identified by a salted hash. The engine pays `SCREEN_REDUCTION` as a flat amount per band per app per week, up to eight apps, never in proportion to minutes saved. A smaller \"maintained\" band stops a lower baseline from punishing success.\n\n## Worked Example\nEmma toggles in one social app. Her baseline is four hours a day; this week she manages two and a half, more than a third less. Her phone reports one fact, the band, and the engine pays that band's flat amount. Locked at 58 Vybes per band.\n\n## Edge Cases & Open Questions\n- Band thresholds and amounts (R13), the minimum baseline (D7), and the maintained band once a baseline resets (D12).\n\n## Rationale\nThe only duration anywhere in the economy is the one that shrinks: time given back to life, measured where it happens and never uploaded.\n\n## Safeguarding Notes\nOnly the band crosses the network. The engine never learns which app, how long, or when."}, "6": {"title": "Once, and Only Once", "meta": "RECORD · QUEUE, VERIFIER, IDEMPOTENCY · FACET 06 · LOCKED", "md": "## Mechanics\nSource systems send events to a message queue, which keeps the apps responsive under load and loses nothing in a spike. The verifier takes each event from the queue, checks it against the source record (the roster, the milestone, the order) and writes it as pending. Every event carries an idempotency key; a duplicate key is ignored, so any retry is safe. Only then does the rules engine decide the award.\n\n## Worked Example\nThe Circle service times out while reporting Emma's session and sends the event again. The queue holds both copies; the verifier accepts the first and ignores the second. Emma receives her Vybes once.\n\n## Edge Cases & Open Questions\n- Queue retention, and replay after an outage.\n\n## Rationale\nAn economy that sometimes pays twice teaches that the rules are soft. The queue came from Talha's Campfire Circles draft, and it improved the design."}, "7": {"title": "The Honest Limit", "meta": "RECORD · CAPS, TAPER AND CEILING · FACET 07 · TBD", "md": "## Mechanics\nLimits sit at four levels:\n- **Per activity:** each capped event has daily or weekly caps, such as paid Circle sessions per Circle and across all Circles.\n- **Within the cap:** diminishing returns. The first sessions in a week pay in full and later ones at a reduced rate, which softens the cliff and removes the incentive to cram. Locked: sessions four and five of the all-Circle cap at half.\n- **Across the curriculum:** eight live enrolment slots, and a completion ratio so milestones always outpay enrolment.\n- **Across everything:** a global weekly ceiling on what a denizen receives from recurring activities. *Proposed:* on at launch, at 400 Vybes a week, just above what the busiest honest scenario averages.\n\n## Worked Example\nIn a week of five Circle sessions, Emma is paid in full for three and at half for two. A sixth session that week pays nothing, and she knows that before she books it.\n\n## Edge Cases & Open Questions\n- The weekly ceiling's figure and switch (T16), and the taper's shape (R18).\n- Whether the governance cap should sit below facets 02 and 03 by rule or by rate.\n\n## Rationale\nLimits protect two things: the treasury, and the lesson. A teen should never find that doing more of one thing is the way to win. The taper and the daily ceiling both came from Talha's draft; DeBrus's early comment asked for the same global limit."}, "8": {"title": "Reading What Happened", "meta": "RECORD · ANTI-GAMING ON METADATA · FACET 08 · LOCKED", "md": "## Mechanics\nAnti-gaming reads event metadata only: timing, counts, and the pattern of who attends with whom. It never reads content or sentiment. Known patterns have structural answers: sessions booked a day ahead with two members present, self-purchase blocked, one purchase per buyer per item, and accounts made costly by guardian-enrolled, harness-attested sign-up. Anything suspicious goes to a human, who presumes innocence; the tolerance for false accusation is set lower than the tolerance for a missed cheat.\n\n## Worked Example\nTwo accounts attend every session together, alone, at three in the morning. The pattern raises a flag, a reviewer looks at the metadata, and it turns out to be twin sisters in another time zone. The flag is closed and nothing is reversed.\n\n## Edge Cases & Open Questions\n- The thresholds that raise a flag, and how often they are reviewed.\n\n## Rationale\nA system that treats every teen as a suspect has already lost what it was built to protect. Structure catches most gaming; people catch the rest, kindly."}, "9": {"title": "Every Vybe Has Two Sides", "meta": "RECKON · DOUBLE-ENTRY, APPEND-ONLY · FACET 09 · LOCKED", "md": "## Mechanics\nEvery movement of Vybes is a transaction of two or more entries that sum to zero, checked by the database before it commits. Entries are never edited or deleted; corrections are new entries that point to the ones they correct. Each month, Rob's roll-forward proves the whole: opening balance, plus issued, plus or minus adjustments, minus redeemed, minus exported, equals the closing balance. Because exchanges are transfers inside a double-entry ledger, \"redeemed\" needs a definition here (for example, an exit that turns Vybes into money) or should be dropped. The adult economy runs its own equation, *beginning plus issued, plus or minus adjustments, minus converted*, and the two meet at the graduation export.\n\n## Worked Example\nEmma's Circle session writes two lines: 15 Vybes out of treasury issuance and 15 into her spendable balance. At month end the roll-forward reconciles every such line against the closing total, to the Vybe.\n\n## Edge Cases & Open Questions\n- None open. The design is settled; the accounting treatment belongs to facet 23.\n\n## Rationale\nA ledger that can't prove its own balance can't be trusted by a teen, a parent, a partner or an auditor. Double entry is how honesty becomes checkable."}, "10": {"title": "Rates as Versioned Law", "meta": "RECKON · CONFIG, NOT CODE · FACET 10 · LOCKED", "md": "## Mechanics\nEvery rate, cap and threshold is a config value tagged to its register ID, approved before use and versioned. Each award stores the rate version that paid it, so any balance can be replayed and explained. A rate change applies from its effective date forward, never backwards. The tuned proposals from the Emma model are loaded as the first version, marked as proposals.\n\n## Worked Example\nIn the second term, the rate review lowers the reflection rate. Emma's earlier reflections still show the old rate version; her new ones show the new. Nothing she already received changes.\n\n## Edge Cases & Open Questions\n- The figured rates were locked on 16 October 2026 (the core, milestones, the Treehouse-door sale, R11–R15, R17 and R18). Any later change applies forward only, through a review Talha owns with Rob.\n- Still to set, with a proposed route for each: the enrolment credit (Talha, set below the milestone total for any course, k ratio), the Love Shack royalty (Talha and Rob, at the creator-sale rate plus the funded share), the screen-time band thresholds (Talha, proposed 10%, 25% and 40%), the per-Circle and all-Circle caps (Talha, proposed 2 and 5 sessions a week), the core's proration (Rob, by days enrolled), the Goal Vault boost (question 7), the match floor (Rob, with the cohort model) and the shelf cost ceiling (Talha and Rob, from the first shelf costings).\n- A cost ceiling on the curated shelf: every premium item carries an internal cost per exchange and is priced in Vybes to cover it (R19).\n\n## Rationale\nWhen the rules are data, they can be argued about, audited and changed openly, never quietly in code."}, "11": {"title": "Issuance, Transfer, Exchange", "meta": "RECKON · THE LEDGER CLASSES · FACET 11 · LOCKED", "md": "## Mechanics\nEvery transaction is one of a small set of kinds:\n- **Issuance:** new Vybes from the treasury, for acts in the catalogue.\n- **Funded issuance:** a Love Shack sale of a teen's creation creates new Vybes, backed by the adult's payment.\n- **Transfer:** a Treehouse-door sale or a gift moves Vybes between denizens, minus the platform share (R3).\n- **Exchange:** when a teen exchanges Vybes with a Good Vybe Guru, 80% goes to the practitioner and the platform's 20% is split equally, 10% to the Treehouse and 10% to Maloka. Exchanges for goods Maloka makes move Vybes to Maloka's platform account.\n- **Grant and recovery:** see facet 22.\n- **Reversal:** see facet 14.\n- **Export:** see facet 17.\n\nThere is no burn. Three places turn Vybes into money before eighteen, each paying a real adult: the Eight Notes, commissioned services, and partner compute at tier two.\n\n## Worked Example\nEmma exchanges 50 Vybes for extra time with her Guru. One transaction writes four lines: 50 out of her balance, 40 to the practitioner, 5 to the Treehouse and 5 to Maloka.\n\n## Edge Cases & Open Questions\n- The platform share on creator sales, and whether it follows the Treehouse's 10% (R3).\n- **Money never earns Vybes for the payer.** Three payment-to-points links exist, each a mapping and none a reward: the co-price at an adult's premium checkout, funded issuance for a teen creator's Love Shack sale, and the mint trigger on every adult transaction (facet 22). The mint needs a unit (T21).\n- **Where Vybes meet money.** What funds the practitioner's 80% and the other two exits; whether cash held against backed Vybes is an obligation or restricted funds; and whether teen-origin points in an adult practitioner's wallet convert at adult season close.\n\n## Rationale\nKnowing which kind a transaction is tells you whether it adds to supply, and that tells Rob whether the treasury can carry it."}, "12": {"title": "The Wallet Speaks Vybes", "meta": "RECKON · WHAT A TEEN SEES · FACET 12 · LOCKED", "md": "## Mechanics\nThe wallet API returns Vybes only: a spendable balance and a Goal Vault balance, with history. It never returns a token figure or a pound figure. Every string it can show comes from one reviewed string table; banned words (\"staking\", \"yield\", \"earn\", \"spend\" and the rest) fail the build. There is no guardian endpoint. A denizen may choose to share a view of their wallet, and nothing else can open it. Every guardian receives a plain explanation of how the economy works when their child enrols.\n\n## Worked Example\nEmma's mother asks to see her balance. Emma shows her the total and keeps the history to herself. The Treehouse can't show her mother anything more, because the API has no door for it.\n\n## Edge Cases & Open Questions\n- None open. D13 is closed.\n\n## Rationale\nThe wallet is where the economy meets the teen, so it's where the language rules are enforced mechanically rather than hoped for."}, "13": {"title": "The Lock", "meta": "RECKON · THE GOAL VAULT · FACET 13 · TBD", "md": "## Mechanics\nA denizen can move Vybes from their spendable balance into their Goal Vault, and back again, at any time, with no penalty. A creator can route a sale straight into the vault at the moment it's credited. Vaulted Vybes are recorded as such, and at eighteen they receive a slightly higher match than loose savings. The boost is calculated in the graduation export, never shown as a number before eighteen.\n\n## Worked Example\nEmma routes every sticker sale into her vault. By eighteen, 18,000 of her 24,000 saved Vybes are vaulted, and those 18,000 are matched at the boosted rate.\n\n## Edge Cases & Open Questions\n- The size of the boost (R7). *Proposals range from 10% to 15%.*\n\n## Rationale\nLocking teaches waiting without taking anything away: nothing is ever trapped, and patience is rewarded rather than enforced."}, "14": {"title": "Nothing Expires, Nothing Is Burned", "meta": "RECKON · NO LOSS WITHOUT A REASON · FACET 14 · LOCKED", "md": "## Mechanics\nNo balance decays, no Vybe expires, and no transaction destroys Vybes. Nothing is ever deducted as a punishment. The only debits are exchanges the teen chooses, reversals of awards later found invalid, and recoveries of grant Vybes left unused or exchanged outside a project's purpose. Every reversal and recovery carries a stated reason, visible to the teen.\n\n## Worked Example\nA practice session is found to have been logged twice by a venue. The duplicate award is reversed with the reason \"duplicate roster entry\". Emma sees the line and the reason, and her other Vybes are untouched.\n\n## Edge Cases & Open Questions\n- How long after an award a reversal is still allowed.\n\n## Rationale\nA teen should never lose what they received without being able to see exactly why. It is also the GVRP Doxa's constitutional floor: points never expire."}, "15": {"title": "The Holding Ledger", "meta": "RECKON · COHORT ZERO · FACET 15 · TBD", "md": "## Mechanics\nTeens who received GVRP in the THUMB Rebellion's first season but couldn't prove their age at the wallet are held, never forfeited. Their balances sit in a separate holding ledger, outside the adult season's pro-rata sums, until they enrol in the Treehouse or turn eighteen as cohort zero. Two claims are recorded against each balance at sign-up and settled only at eighteen: a patience uplift fixed by months-to-eighteen, and a floor, snapshotted at season midnight, at what the adult rate would have paid.\n\n## Worked Example\nA fifteen-year-old player's season balance moves to the holding ledger. At eighteen, having proved the birth date they declared, they convert at whichever is greater: their uplifted balance at the teen formula, or the midnight floor.\n\n## Edge Cases & Open Questions\n- The holding window (T4), cohort zero's sizing (T8), the script for teens at graduation (L10), and the uplift's name (L5).\n\n## Rationale\nThe honest path must never cost an honest teen. Holding, rather than forfeiting, is what makes the age gate fair.\n\n## Safeguarding Notes\nAge is proved only at the wallet, preferably by zero-knowledge proof. The holding ledger stores no date of birth."}, "16": {"title": "Forgetting, Without Breaking the Books", "meta": "RECKON · ERASURE BY KEY · FACET 16 · TBD", "md": "## Mechanics\nEvery ledger entry is recorded under a pseudonymous denizen ID. The only link from that ID to a person lives in a separate, encrypted identity vault. Erasure on request destroys the vault record. The ledger keeps every entry, so the books still balance, but nobody, Maloka included, can tell whose entries they were.\n\n## Worked Example\nEmma withdraws from the Treehouse at sixteen and asks to be forgotten. Her identity record is destroyed that day. Her Vybes' history stays in the roll-forward as an anonymous line of numbers.\n\n## Edge Cases & Open Questions\n- The legal read across UK, EU and US rules (L9).\n- Re-identification: in a small cohort, a pattern of entries can give someone away even without a name.\n- An erased teen's balance and cohort-zero claim become unclaimable, which collides with \"nothing expires, nothing is burned\": extinguish, return to the Graduation Fund, or sit indefinitely (D20, with L9 and the accounting basis).\n\n## Rationale\nTwo promises seemed to collide: a ledger nobody can edit, and a right to be forgotten. Separating identity from the record keeps both.\n\n## Safeguarding Notes\nThe vault is held apart, encrypted, and never copied into the ledger or analytics."}, "17": {"title": "The Seam", "meta": "RELEASE · THE GRADUATION EXPORT · FACET 17 · LOCKED", "md": "## Mechanics\nOn a denizen's eighteenth birthday, a graduation job snapshots their spendable and vaulted balances and exports them to the Graduate Reserve as a single entry. The engine's work ends there. Every token calculation happens on the other side of the seam, never in the engine. Grant Vybes are never exported: they belong to projects, not people.\n\n## Worked Example\nEmma turns eighteen. The job exports 24,000 Vybes, 18,000 of them vaulted, and her Treehouse wallet closes with a zero balance and a line reading \"graduated\".\n\n## Edge Cases & Open Questions\n- The export is specified but not yet built.\n\n## Rationale\nOne narrow seam keeps the teen engine free of anything that looks like a financial product, and gives the lawyers one place to look."}, "18": {"title": "The Formula", "meta": "RELEASE · CONVERSION AT EIGHTEEN · FACET 18 · TBD", "md": "## Mechanics\nA cohort's graduates share their cohort's pot of native token pro rata, by the formula published before the cohort enrols. The amount can't be published in advance, because it depends on what the cohort saves. Cohort zero converts at the greater of the formula and its floor.\n\n## Worked Example\n*Illustration only:* at 100 Vybes per token, Emma's saved balance and match would come to about 480 tokens. Internal illustration; never in partner material. The real figure is known only when her cohort graduates.\n\n## Edge Cases & Open Questions\n- The formula (T10). Its denominator is ruled: all the Vybes issued to the cohort, grant Vybes excluded, so each graduate's share depends only on what they saved; the share belonging to Vybes exchanged along the way is unclaimed and rolls into the next cohort's pot (T17, closed 12 October 2026).\n- Whether allowance Vybes and Vybes received for acts convert on the same terms. Lean: a Vybe is a Vybe (T22). *(Proposed, pending ratification.)*\n\n## Rationale\nPublishing the formula rather than a rate is how the promise stays honest when the future is unknown."}, "19": {"title": "The Reserve", "meta": "RELEASE · ONE POT PER COHORT · FACET 19 · TBD", "md": "## Mechanics\nEach cohort has its own graduation pot of native token ($THUMB, subject to the naming decision), locked on chain before the cohort enrols. The pot pays both halves at eighteen: the saved balance and the match, up to one-for-one with a published floor. Charter Partners can add native token to a cohort's pot, and Maloka's treasury is the only other permitted contributor, as a capped fallback. Vybes can't be bought, and no Vybe is burned to make a pot grow.\n\n**The Treehouse Graduation Fund.** *(Proposed, pending ratification.)* The proposed answer to T6: 1% of total native-token supply at genesis, locked on chain in cohort tranches before each cohort enrols, as a new allocation disclosed at genesis rather than a trim across seasonal tranches. Charter Partners top up first; Maloka's treasury guarantees the published floor only, and above it the match scales down evenly. The 1-for-1 adult mint never tops up a pot. Graduation takes nothing from adult season conversion pools.\n\n## Worked Example\nA Charter Partner adds to the pot of the cohort enrolling next September. That cohort's floor is set, locked and published before its first denizen arrives.\n\n## Edge Cases & Open Questions\n- The funding route and the horizon for the Reserve (T6, T7), and the match floor (R8). The 1% is a hypothesis until the cohort model (D18) and horizon are run against it.\n- A Maloka guarantee of a charity's promise is an independence point for counsel.\n- **The gate chain.** Each pot is locked on chain before its cohort enrols, so the token contract, HB-3/TGE-1, T6 and T11 precede Treehouse launch.\n- The token's name (T11).\n\n## Rationale\nLocking each pot before a cohort enrols means no later cohort, and no later decision, can take from an earlier one."}, "20": {"title": "Twelve Quarters", "meta": "RELEASE · VESTING · FACET 20 · TBD", "md": "## Mechanics\nA graduate's tokens vest over three years, a twelfth each quarter, enforced by the Reserve contract. Vesting gates only leaving the ecosystem: from the day of graduation, the whole balance can be used inside the grown-up Wylde world. From a cohort's third year, several cohorts' releases overlap and stack.\n\n## Worked Example\nEmma graduates in September. Her first twelfth becomes free to leave the ecosystem in December, in time for January's rent; the last arrives when she is twenty and three-quarters.\n\n## Edge Cases & Open Questions\n- The combined quarterly release once cohorts overlap, and its effect on circulating supply (T18).\n- How vesting interacts with staking after eighteen.\n\n## Rationale\nPaced release turns what could be a wall of September sell pressure into a steady flow, and meets a graduate across the years they most need it."}, "21": {"title": "Emma, Times the Cohort", "meta": "RELEASE · SCALE · FACET 21 · PLACEHOLDER", "md": "## Mechanics\nThe Emma model follows one denizen through three behavioural scenarios. Scaling it means multiplying by a cohort's mix, and watching one number: value per Vybe as cohorts grow. *Illustration:* about 496,000 tokens of claim per 1,000 medium graduates, at 100 Vybes per token. Internal illustration; never in partner material.\n\n## Worked Example\nTo follow once Rob's cohort model exists.\n\n## Edge Cases & Open Questions\n- The cohort model itself, owned by Rob.\n- The ceiling, taper and season award, which the next run of the Emma model should now include, since the rates are locked.\n\n## Rationale\nA single life persuades; a cohort proves. The diamond needs both before any partner sees a figure."}, "22": {"title": "Two Pots", "meta": "RELEASE · GRADUATION POTS AND THE TREEHOUSE FUND · FACET 22 · TBD", "md": "## Mechanics\nTwo separate flows of native token serve the Treehouse:\n- **The graduation pots** (facet 19): the Treehouse Graduation Fund's locked tranche per cohort (proposed: 1% of supply at genesis), plus Charter Partner contributions, with Maloka's treasury as a capped fallback.\n- **The Treehouse fund:** native token minted one for one with every adult transaction in the Wylde ecosystem, granted unevenly, by merit, to denizens' personal projects and Campfire Circles' group projects.\n\nThe fund runs without a committee:\n1. **Screening.** Proposals are checked automatically against criteria drawn from the Treehouse Doxa, audited by Proof-of-Love consensus and GaiA's LOVEval protocol.\n2. **A final pass.** A typed-decision model returns one of three answers: to the vote, back for revision, or flagged to Maloka. Anything it can't decide goes to a human. *Proposed engine:* Laya, the open model already adopted as the default Judge backend, acting alone only once Aldo has calibrated it on Maloka data.\n3. **An anonymised vote.** Every denizen receives an equal allocation of free Campfire credits each season, for backing projects only. Breadth of backing counts for more than weight.\n4. **Release by milestone.** Winning projects receive `GRANT_TRANCHE` payments into a ring-fenced project account as they hit milestones. Unused or misused Vybes return to the fund through `GRANT_RECOVERY`.\n\nThe Foundation's 2% floor and the endowment scenarios sit beside both pots.\n\n## Worked Example\nEmma's Village wins a season's vote for a breathwork garden at the library. The grant arrives in three stages. Forty Vybes are left at the end, and they go back to the fund.\n\n## Edge Cases & Open Questions\n- Pool size per season, credits per denizen, and the final pass's confidence threshold.\n- The unit of the mint: per adult transaction, or per pound or dollar (T21).\n- The Reserve's funding route and the Foundation floor (T6, T9).\n\n## Rationale\nAn even spread of the adult inflow would change nothing for anyone. Concentrated on projects teens choose, it builds things.\n\n## Safeguarding Notes\nNo human reads a proposal unless screening or the final pass flags it. Ballots are anonymous, and results are published by project, never by person."}, "23": {"title": "From Ledger to Books", "meta": "RELEASE · ACCOUNTING · FACET 23 · PLACEHOLDER", "md": "## Mechanics\nThe Vybes ledger is a subledger. Its monthly roll-forward feeds month-end control, and only summarised events enter the general ledger, with common IDs running from the app through the processor and bank to the books. The accounting treatment of a Vybe is still open: whether a Vybe received is an obligation or an expense, and whether conversion at eighteen extinguishes it.\n\n**Two exposures, one source.** Every allowance Vybe creates two costs: a near-term cost when it is exchanged (compute, licensed content, delivery), and a deferred claim on the graduation pot when it is saved. Neither has a line in the WellFi model yet, and nor do the other teen-side costs: cohort floors, the staking reward, grants and bursaries, and practitioner cash (D19).\n\n## Worked Example\nTo follow once the accounting basis is settled.\n\n## Edge Cases & Open Questions\n- The accounting basis (T19, placeholder pending Rob's register row, proposed WF-A5; FM-6.1 in the gate register is Aldo's token-workload item), and the S01 issuance ramp, which hasn't been located yet (D16).\n\n## Rationale\nThe Treehouse will be audited. Designing the path from ledger to books now is cheaper than rebuilding it later."}, "24": {"title": "The Door to the Adult Ledger", "meta": "RELEASE · WHAT CROSSES AT EIGHTEEN · FACET 24 · PLACEHOLDER", "md": "## Mechanics\nAt eighteen, a graduate steps into the adult GVRP: data-sharing tiers, staking, the native token and the Love Shack. The adult ledger's rules differ from the teen engine's, and the adult edition of the GVRP diamond will describe them. This facet marks the door, and stops there.\n\n## Worked Example\nTo follow with the adult edition.\n\n## Edge Cases & Open Questions\n- The adult edition (D6) and the token's name (T11).\n\n## Rationale\nThe stone ends on a door on purpose. The teen engine's job is to get a young person safely to it."}, "A": {"title": "The Schema and the Pipeline (a reference, not a facet)", "meta": "APPENDIX A · TECHNICAL REFERENCE", "md": "## Mechanics\nThe full DDL lives in the points engine spec v0_2, section 5. The tables that matter to this stone:\n- `denizen`, pseudonymous, with only the date graduation falls due.\n- `identity_vault`, held apart; destroying a record is erasure.\n- `payload_schema`, one registered shape per event code.\n- `earn_event`, with idempotency keys, rate versions and a free-text ban.\n- `ledger_txn` and `ledger_entry`, double-entry and zero-sum.\n- `session_presence`, two booleans.\n- `campfire_credit`, never Vybes.\n- `cap_counter`.\n\nThe pipeline runs in eight steps: source systems, the message queue, the verifier, the rules engine, the ledger writer, scheduled jobs (the core, weekly screen-time bands, season awards), the wallet API with no guardian endpoint, and the graduation job."}, "B": {"title": "The Rate Table (a reference, not a facet)", "meta": "APPENDIX B · LOCKED 16 OCTOBER 2026, WITH THE REMAINDER MARKED", "md": "## Mechanics\nThe figured rates from the Emma model (v0_2) and the 27 September rulings were locked on 16 October 2026. Rows marked *open* are still to set; the weekly ceiling and the Goal Vault boost await their own rulings.\n\n| Event code | Facet | Rate | Cap or rule | Key |\n|---|---|---|---|---|\n| `UBWI_CORE` | 01 | 85 a month | Once a month, prorated | R1, R16 |\n| `COURSE_ENROL` | 02 | *open* | Once per course; 8 live slots | R1 |\n| `MILESTONE_DONE` | 02 | 50 | Once per milestone | R2 |\n| `CIRCLE_SESSION` | 03 | 15 | Weekly caps; taper within | R11, R18 |\n| `CIRCLE_SEASON` | 03 | 60 | Once per Circle per term | R17 |\n| `PRACTICE_SESSION` | 03 | 12 | Daily and weekly caps; taper | R12, R18 |\n| `SCREEN_REDUCTION` | 05 | 58 per band | Up to 8 apps a week | R13 |\n| `REFLECTION_CYCLE` | 02 | 16 | One per octant per period | R14 |\n| `COUNCIL_SESSION` | 03 | 30 | Below facets 02 and 03 | R15 |\n| `CREATOR_SALE_TH` | 11 | 22 | Transfer; self-purchase blocked | R3 |\n| `CREATOR_SALE_LS` | 11 | Royalty, *open* | Funded issuance | R3 |\n| Weekly ceiling | 07 | 400 a week, *proposed* | All recurring activities | T16 |\n| Goal Vault boost | 13 | 10–15%, *proposed* | At eighteen only | R7 |\n| Shelf cost ceiling | 10 | Cost per exchange, covered by the Vybes price, *open* | Premium items only | R19 |"}, "W": {"title": "Watch List", "meta": "APPENDIX · TRIPWIRES THAT WOULD CHANGE THE STONE", "md": "## Watch List\n\n| Tripwire | What it would change | Watcher |\n|---|---|---|\n| Rob's cohort model (D18) lands, with value per Vybe as cohorts grow; the Release band stays open until it does | Facets 17–24, above all 21; register D18, T7 and T18 | Rob |\n| The queued polish is made: the message queue, the weekly ceiling and the seasonal award | Facets 02, 03, 06 and 07, and Appendix B; register T16 and R17 | Talha, with Skunkworks |\n| The teen rewards rules of 22 October 2026 are folded in: no taper, no cap on practice sessions, rolling seven-day caps, a Circle season that holds at six of eight sessions with two rest marks, the weekly ceiling held unseen at 400, the allowance paid to paused accounts, reversals written off, and grant recovery from the project account only | Facets 01, 03, 05, 07, 14 and 22, and Appendix B; register R11–R13, R18 and T16 | Talha, with Skunkworks |\n| The ruling of 20 November 2026 on the split of teen exchanges with a Good Vybe Guru is folded in | Facet 11; register D21 | Skunkworks |\n| The age gate goes live at S01 launch, as ruled on 8 November 2026 | Facet 15; register T4, T8, L2 and L5 | Skunkworks |\n| Counsel answers the legal rulings on this stone (L2, L5, L9 and L10) | Facets 15, 16 and 17 | Skunkworks, briefing counsel |\n| The remaining parameters are set: the enrolment credit, the Love Shack royalty, the screen-time band thresholds, the session caps, the core's proration, the Goal Vault boost, the match floor and the shelf cost ceiling | Facets 01, 05, 07, 10, 13 and 19, and Appendix B | Talha and Rob |\n| The native token is named (T11), the Graduation Fund (T6) is ratified and the conversion formula (T10) is published | Facets 18, 19, 22 and 24 | Rob, with Skunkworks |\n| The accounting basis (T19) is settled and the S01 issuance ramp (D16) is found | Facet 23 | Rob |\n| The fund's final-pass engine (D17) is calibrated | Facet 22 | Aldo |\n| The six candidate reward moments (F15) are ruled | Facet 02 and Appendix B | Talha |\n| *The GVRP Economy For Adults* is cut (D6) | Facet 24 | Skunkworks |\n| *The Good Vybes Economy For Teens*, whose register stays canonical for shared items, changes a ruling this stone carries | Any facet that carries the item; this stone's register | Skunkworks |"}};
+
+function mdInline(t){
+  t = t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  t = t.replace(/`([^`]+)`/g,"<code>$1</code>");
+  t = t.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  t = t.replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>");
+  t = t.replace(/\*([^*]+)\*/g,"<em>$1</em>");
+  return t;
+}
+function mdToHtml(md){
+  const lines = md.split("\n");
+  let out = [], card = null, list = null, listType = null, para = [], notice = [], table = [];
+  const flushPara = () => { if (para.length){ (card||out).push("<p>"+mdInline(para.join(" "))+"</p>"); para=[]; } };
+  const flushList = () => { if (list){ (card||out).push("<"+listType+">"+list.map(l=>"<li>"+mdInline(l)+"</li>").join("")+"</"+listType+">"); list=null; listType=null; } };
+  const flushNotice = () => { if (notice.length){ out.push('<div class="md-notice">'+mdInline(notice.join(" "))+'</div>'); notice=[]; } };
+  const flushTable = () => {
+    if (!table.length) return;
+    const rows = table.filter(r => !/^\|\s*-/.test(r)).map(r => r.replace(/^\||\|$/g,"").split("|").map(c=>c.trim()));
+    let html = "<table><thead><tr>"+rows[0].map(c=>"<th>"+mdInline(c)+"</th>").join("")+"</tr></thead><tbody>";
+    rows.slice(1).forEach(r => { html += "<tr>"+r.map(c=>"<td>"+mdInline(c)+"</td>").join("")+"</tr>"; });
+    html += "</tbody></table>";
+    (card||out).push(html); table=[];
+  };
+  const closeCard = () => { flushPara(); flushList(); flushTable(); if (card){ out.push('<div class="md-card">'+card.join("")+'</div>'); card=null; } };
+  for (let raw of lines){
+    const ln = raw.replace(/\s+$/,"");
+    if (/^## /.test(ln)) { closeCard(); flushNotice(); card=["<h2>"+mdInline(ln.slice(3))+"</h2>"]; continue; }
+    if (/^> ?/.test(ln)) { flushPara(); flushList(); notice.push(ln.replace(/^> ?/,"")); continue; }
+    if (/^---+$/.test(ln)) { flushPara(); flushList(); continue; }
+    if (/^\|/.test(ln)) { flushPara(); flushList(); table.push(ln); continue; }
+    if (/^- /.test(ln)) { flushPara(); flushTable(); if (listType!=="ul"){ flushList(); list=[]; listType="ul"; } list.push(ln.slice(2)); continue; }
+    if (/^\d+\. /.test(ln)) { flushPara(); flushTable(); if (listType!=="ol"){ flushList(); list=[]; listType="ol"; } list.push(ln.replace(/^\d+\. /,"")); continue; }
+    if (ln.trim()==="") { flushPara(); flushList(); flushTable(); flushNotice(); continue; }
+    if (/^  /.test(ln) && list) { list[list.length-1] += " "+ln.trim(); continue; }
+    para.push(ln);
+  }
+  closeCard(); flushNotice();
+  return out.join("");
+}
+
+const SPECIAL = {
+  A: { colour:"#4ac8e8", eyebrow:"APPENDIX A · HELD OFF THE STONE" },
+  B: { colour:"#e86a5c", eyebrow:"APPENDIX B · HELD OFF THE STONE" },
+  W: { colour:"#e86a5c", eyebrow:"APPENDIX · WATCH LIST" }
+};
+window.openDrawer = function(key){
+  const d = DRAWER[String(key)];
+  if (!d) return;
+  const isFacet = /^\d+$/.test(String(key));
+  const sp = SPECIAL[String(key)];
+  const fc = isFacet ? FACET_COLOURS[parseInt(key,10)] : (sp ? sp.colour : "#8a6ae8");
+  const dr = document.getElementById("drawer");
+  dr.style.setProperty("--fc", fc);
+  dr.style.setProperty("--fc-text", textTone(fc, [0x0a,0x0b,0x0f]));
+  tintVars(fc, dr);
+  const fk = isFacet ? FACETS.find(x => x.n===parseInt(key,10)) : null;
+  const eyebrow = isFacet ? ("FACET "+pad(parseInt(key,10))+" · "+TIERS[fk.tier].label) : (sp ? sp.eyebrow : "APPENDIX");
+  document.getElementById("dr-eyebrow").textContent = eyebrow;
+  document.getElementById("dr-title").textContent = d.title;
+  document.getElementById("dr-meta").textContent = d.meta;
+  document.getElementById("dr-body").innerHTML = mdToHtml(d.md);
+  document.getElementById("dr-body").scrollTop = 0;
+  dr.classList.add("open"); dr.setAttribute("aria-hidden","false");
+  document.getElementById("drawer-backdrop").classList.add("open");
+  document.body.style.overflow = "hidden";
+};
+window.closeDrawer = function(){
+  const dr = document.getElementById("drawer");
+  dr.classList.remove("open"); dr.setAttribute("aria-hidden","true");
+  document.getElementById("drawer-backdrop").classList.remove("open");
+  document.body.style.overflow = "";
+};
+document.addEventListener("keydown", e => { if (e.key==="Escape") closeDrawer(); });
+
+// ══ Ledger render ════════════════════════════════════════════════
+function renderTier(tierKey, gridId) {
+  const grid = document.getElementById(gridId);
+  grid.innerHTML = FACETS.filter(f => f.tier===tierKey && f.n>0).map(f =>
+    '<div class="facet-item t-'+tierKey+'" data-n="'+f.n+'" style="--fc:'+FACET_COLOURS[f.n]+'">'+
+      '<div class="facet-num '+(tierKey==='earn'?'green':tierKey==='spend'?'warm':'violet')+'">'+pad(f.n)+'</div>'+
+      '<div class="facet-body">'+
+        '<div class="facet-top"><span class="facet-name">'+esc(f.name)+'</span></div>'+
+        '<div class="facet-sub">'+esc(f.sub)+'</div>'+
+        '<div class="facet-desc">'+esc(f.desc)+'</div>'+
+        (f.context ? '<div class="facet-context">'+ctxHtml(f.context)+'</div>' : '')+
+        '<span class="read-more" data-open="'+f.n+'">Read the facet ↗</span>'+
+      '</div>'+
+    '</div>'
+  ).join("");
+  grid.querySelectorAll(".read-more").forEach(rm => {
+    rm.addEventListener("click", e => { e.stopPropagation(); openDrawer(rm.getAttribute("data-open")); });
+  });
+  grid.querySelectorAll(".facet-item").forEach(item => {
+    item.addEventListener("click", () => {
+      const n = parseInt(item.getAttribute("data-n"),10);
+      const mesh = meshByN[n];
+      if (mesh) selectMesh(mesh);
+      faceFacet(n);
+      setActiveSurface(item);
+      scrollWithNavOffset(document.getElementById("s-diamond"));
+    });
+  });
+}
+const LEDGER_FACETS = FACETS.filter(f => f.n > 0);
+renderTier("earn", "grid-earn");
+renderTier("spend", "grid-spend");
+renderTier("graduate", "grid-graduate");
+paintCardTints();
+
+// ══ Scroll reveal + nav spy ══════════════════════════════════════
+(function () {
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const sections = Array.from(document.querySelectorAll(".guide-section"));
+  const cards = Array.from(document.querySelectorAll(".facet-item"));
+  if (reduced) { sections.forEach(s=>s.classList.add("revealed")); cards.forEach(c=>c.classList.add("dealt")); return; }
+  const TRIGGER = 0.86;
+  let ticking = false;
+  function inView(elm) { const r=elm.getBoundingClientRect(); const vh=window.innerHeight||document.documentElement.clientHeight; return r.top<vh*TRIGGER && r.bottom>0; }
+  function sweep() {
+    ticking = false;
+    sections.forEach(sec => {
+      if (sec.classList.contains("revealed") || !inView(sec)) return;
+      sec.classList.add("revealed");
+      const own = Array.from(sec.querySelectorAll(".facet-item"));
+      own.forEach((c,i) => setTimeout(()=>c.classList.add("dealt"), 120+i*60));
+    });
+    cards.forEach(c => { if (!c.classList.contains("dealt") && inView(c)) c.classList.add("dealt"); });
+  }
+  function onScroll() { if (ticking) return; ticking=true; requestAnimationFrame(sweep); }
+  let seenScroll = false;
+  const onScrollSeen = () => { seenScroll=true; onScroll(); };
+  window.addEventListener("scroll", onScrollSeen, { passive:true });
+  window.addEventListener("resize", onScroll, { passive:true });
+  if (typeof IntersectionObserver === "function") {
+    const io = new IntersectionObserver(entries => { entries.forEach(en => { if (en.isIntersecting) { seenScroll=true; sweep(); } }); }, { threshold:0.05 });
+    sections.forEach(s => io.observe(s));
+  }
+  setTimeout(() => { if (seenScroll) return; sections.forEach(s=>s.classList.add("revealed")); cards.forEach(c=>c.classList.add("dealt")); }, 3500);
+  requestAnimationFrame(() => requestAnimationFrame(sweep));
+
+  const tabs = Array.from(document.querySelectorAll(".tab[data-section]"));
+  function spy() {
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    let best=null, bestD=Infinity;
+    sections.forEach(sec => { const d=Math.abs(sec.getBoundingClientRect().top - vh*0.25); if (d<bestD) { bestD=d; best=sec; } });
+    if (best) tabs.forEach(t => t.classList.toggle("current", t.getAttribute("data-section")===best.id));
+  }
+  let spyTick = false;
+  function onSpy() { if (spyTick) return; spyTick=true; requestAnimationFrame(()=>{ spyTick=false; spy(); }); }
+  window.addEventListener("scroll", onSpy, { passive:true });
+  spy();
+})();
+
+// ══ Drawer: a down-arrow cue so the NB card is never missed ══════
+(function () {
+  const dr = document.getElementById("drawer"), body = document.getElementById("dr-body");
+  const more = document.getElementById("dr-more"), lab = more.querySelector(".dr-more-label");
+  function nbCard() {
+    return Array.from(body.querySelectorAll(".md-card")).find(c => { const h = c.querySelector("h2"); return h && h.textContent.trim() === "NB"; }) || null;
+  }
+  function update() {
+    const left = body.scrollHeight - body.clientHeight - body.scrollTop;
+    const nb = nbCard();
+    let show = left > 28, text = "";
+    if (nb) {
+      if (nb.getBoundingClientRect().top < body.getBoundingClientRect().bottom - 56) show = false;
+      else text = "NB";
+    }
+    lab.textContent = text;
+    more.classList.toggle("has-label", !!text);
+    more.classList.toggle("show", show && dr.classList.contains("open"));
+  }
+  window.drawerMore = function () {
+    const nb = nbCard();
+    if (nb) body.scrollBy({ top: nb.getBoundingClientRect().top - body.getBoundingClientRect().top - 16, behavior: "smooth" });
+    else body.scrollBy({ top: Math.round(body.clientHeight * 0.8), behavior: "smooth" });
+  };
+  body.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", update);
+  const origOpen = window.openDrawer, origClose = window.closeDrawer;
+  window.openDrawer = function (k) { origOpen(k); setTimeout(update, 60); setTimeout(update, 500); };
+  window.closeDrawer = function () { origClose(); more.classList.remove("show"); };
+})();
+
+// ══ FAQs: one answer open at a time ═══════════════════════════════
+(function () {
+  const items = Array.from(document.querySelectorAll(".faq-item"));
+  items.forEach(item => {
+    const btn = item.querySelector(".faq-q");
+    btn.addEventListener("click", () => {
+      const willOpen = !item.classList.contains("open");
+      items.forEach(o => { o.classList.remove("open"); o.querySelector(".faq-q").setAttribute("aria-expanded", "false"); });
+      if (willOpen) {
+        item.classList.add("open"); btn.setAttribute("aria-expanded", "true");
+        setTimeout(() => { if (item.getBoundingClientRect().top < 90) scrollWithNavOffset(item); }, 420);
+      }
+    });
+  });
+})();
+
+// ══ Touch tone ═══════════════════════════════════════════════════
+document.addEventListener("touchstart", function(){}, { passive:true });
+document.querySelectorAll(".facet-item:not([data-n])").forEach(el => {
+  const c = el.style.getPropertyValue("--fc").trim();
+  if (!c) return;
+  el.style.setProperty("--fc-text", textTone(c)); tintVars(c, el);
+  el.addEventListener("click", e => { if (e.target.closest(".read-more")) return; setActiveSurface(el); });
+});
+document.getElementById("dr-body").addEventListener("click", e => {
+  const c = e.target.closest(".md-card"); if (!c) return;
+  document.querySelectorAll("#dr-body .md-card.lit").forEach(x => { if (x !== c) x.classList.remove("lit"); });
+  c.classList.toggle("lit");
+});
+
+(function () {
+  const p = document.getElementById("facet-panel");
+  if (p) { p.style.setProperty("--fc", "#4ae88a"); p.style.setProperty("--fc-text", "#4ae88a"); tintVars("#4ae88a", p); }
+})();
+</script>
+
+</body>
+</html>
