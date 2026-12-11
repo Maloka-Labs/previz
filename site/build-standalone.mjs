@@ -17,6 +17,7 @@ const stripPreloads = (html) => html.replace(/^\s*<link rel="preload"[^>]*as="fo
 const PAGES = [
   { html: "index.html", css: "styles/main.css", js: "dist/maloka.bundle.js", jsRef: "./dist/maloka.bundle.js", cssRef: "./styles/main.css", out: "Maloka-Dome.html" },
   { html: "camper.html", css: "styles/camper.css", js: "dist/camper.bundle.js", jsRef: "./dist/camper.bundle.js", cssRef: "./styles/camper.css", out: "Magical-Mystery-Tour.html", fragment: "artifact-camper.html" },
+  { html: "camper-diamond.html", css: "styles/camper.css", js: "dist/camper.bundle.js", jsRef: "./dist/camper.bundle.js", cssRef: "./styles/camper.css", out: "Magical-Mystery-Tour-Diamond.html", fragment: "artifact-camper-diamond.html" },
 ];
 
 for (const p of PAGES) {

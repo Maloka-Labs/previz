@@ -19,6 +19,7 @@ import { PALETTE, FACETS } from "./config.js";
 import { SKY, POLLEN } from "./shaders.js";
 import { makeTerrain } from "./terrain.js";
 import { buildDome, skyReflections } from "./dome.js";
+import { buildDiamondDome } from "./diamond-dome.js";
 import { buildMeadow } from "./meadow.js";
 import { buildParticles } from "./particles.js";
 import { buildVan, VAN } from "./van.js";
@@ -105,11 +106,12 @@ export function createWorld(container, opts = {}) {
   const meadow = buildMeadow(THREE, uniforms, Q, terrain, { laneEndU: portalU, sunYaw, clearings });
   scene.add(meadow.group);
 
-  const dome = buildDome(THREE, PALETTE, { gems: !opts.withVan, lantern: !!opts.golden });
+  const dome = opts.domeStyle === "diamond"
+    ? buildDiamondDome()                                            // the Wylde Ecosystem Diamond Dome
+    : buildDome(THREE, PALETTE, { gems: !opts.withVan, lantern: !!opts.golden });
   {
     const env = skyReflections(renderer);
-    dome.userData.shell.material.envMap = env;
-    dome.userData.frameMat.envMap = env;
+    for (const m of dome.userData.envMats || [dome.userData.shell.material, dome.userData.frameMat]) m.envMap = env;
   }
   scene.add(dome);
   const gems = dome.userData.gems;
@@ -309,6 +311,8 @@ export function createWorld(container, opts = {}) {
     amb.intensity = lerp(0.22, 0.5, cosmic);
     scene.fog.color.copy(fogDay).lerp(fogNight, cosmic);
     scene.fog.density = lerp(golden ? 0.0029 : 0.0034, 0.0016, cosmic);
+    if (dome.userData.update) dome.userData.update(cosmic, smooth(0.3, 0.75, cosmic));
+    else {
     dome.userData.winMat.emissiveIntensity = lerp(0.15, 1.5, cosmic);
     if (dome.userData.lamp) {                                  // the dome becomes a lantern after dusk
       const dusk = smooth(0.3, 0.75, cosmic);
@@ -317,6 +321,7 @@ export function createWorld(container, opts = {}) {
     }
     dome.userData.shell.material.envMapIntensity = lerp(0.32, 0.08, cosmic);
     dome.userData.frameMat.envMapIntensity = lerp(0.9, 0.2, cosmic);
+    }
     bloom.strength = lerp(golden ? 0.45 : 0.3, golden ? 0.7 : 0.85, cosmic);
     bloom.threshold = lerp(golden ? 0.8 : 0.88, golden ? 0.7 : 0.62, cosmic);   // no milky daytime veil
     bloom.radius = golden ? 0.5 : lerp(0.45, 0.7, cosmic);

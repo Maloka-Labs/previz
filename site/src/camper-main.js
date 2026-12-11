@@ -49,6 +49,7 @@ async function boot() {
   try {
     world = createWorld(document.getElementById("webgl"), {
       withVan: true, golden: true, rainbow: true, portal: true, particles: false, cameraPath: camperPath,
+      domeStyle: document.getElementById("webgl").dataset.dome || "geodesic",
       cosmicBand: [0.55, 0.92], facetBand: [0.42, 0.62], onFacet: () => {}, onLost: showFallback,
       governor: !/[?&]debug\b/.test(location.search),
     });
