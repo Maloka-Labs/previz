@@ -2447,7 +2447,8 @@ const LAND = [
   { sp:.46,  per:1250, day:hex('#1e1538'), night:hex('#0b081e'), kind:'hedge', base:.958 },
   { sp:.85,  per:1040, day:hex('#161029'), night:hex('#070517'), kind:'poles' }
 ];
-let FLIES = [];
+let FLIES = null, FLY_N = 0, FLY_PER = 2500;
+const FLY_X = new Float32Array(68), FLY_Y = new Float32Array(68), FLY_B = new Float32Array(68);
 
 function seedLand(){
   const rnd = mulberry(1967);
@@ -2479,11 +2480,20 @@ function seedLand(){
     }
     if(L.kind === 'poles'){ L.xs = [140, 660]; }
   }
-  /* fireflies live in the hedge layer's world, so they stream past with it */
-  FLIES = [];
-  for(let i = 0; i < 26; i++) FLIES.push({
-    wx: rnd() * 3750, yf: .88 + rnd() * .09,
-    ph: rnd() * 6.28, ph2: rnd() * 6.28, sp: .6 + rnd() * .9 });
+  /* fireflies live in the hedge layer's world, so they stream past with it.
+     Six numbers each: world x, height, two phases, pace, and a rank — the
+     low ranks are out at dusk, the high ranks only join as camp nears,
+     and the latecomers fly higher, up among the trees. */
+  const frnd = mulberry(1971), few = VW <= 720;
+  FLY_N = few ? 34 : 68; FLY_PER = few ? 1250 : 2500;
+  if(!FLIES) FLIES = new Float32Array(68 * 6);
+  for(let i = 0, o = 0; i < FLY_N; i++, o += 6){
+    const rank = frnd();
+    FLIES[o] = frnd() * FLY_PER;
+    FLIES[o+1] = .953 - Math.pow(frnd(), 1.7) * (.075 + .105 * rank);
+    FLIES[o+2] = frnd() * 6.2832; FLIES[o+3] = frnd() * 6.2832;
+    FLIES[o+4] = .6 + frnd() * .9; FLIES[o+5] = rank;
+  }
 }
 
 function drawProp(sl, sx, y0, col, t, aHouse, aBarn, aPine, aTent){
@@ -2566,21 +2576,53 @@ function drawProp(sl, sx, y0, col, t, aHouse, aBarn, aPine, aTent){
 }
 
 function drawFlies(t, prog, travel, H, W){
-  const win = smooth(.30,.44,prog) * (1 - smooth(.80,.92,prog));
+  /* out with the dusk, never in the rain, and thicker with every mile
+     toward camp. They do not blink alone: a wave of light travels the
+     hedge, loosely kept, and nearer the fire they find one rhythm. */
+  const win = smooth(.33,.46,prog) * (1 - E.rain) * (1 - E.wet * .85);
   if(win < .02) return;
-  for(const f of FLIES){
-    const sx = wrap(f.wx - travel, 3750);
-    if(sx > W + 20) continue;
-    const x = sx + Math.sin(t * .0006 * f.sp + f.ph) * 14;
-    const y = H * f.yf + Math.sin(t * .0009 * f.sp + f.ph2) * 9;
-    const a = win * (0.3 + 0.7 * Math.max(0, Math.sin(t * .0023 * f.sp + f.ph)));
-    fc.fillStyle = 'rgba(240,169,29,' + (a * .28).toFixed(3) + ')';
-    fc.beginPath(); fc.arc(x, y, 4.5, 0, 6.2832); fc.fill();
-    fc.fillStyle = 'rgba(255,214,120,' + a.toFixed(3) + ')';
-    fc.beginPath(); fc.arc(x, y, 1.5, 0, 6.2832); fc.fill();
+  const dens = .24 + .76 * smooth(.48,.96,prog);
+  const loose = .42 * (1 - .55 * E.camp);
+  const lean = clamp(E.wind, -1.3, 1.3) * 9;
+  let k = 0;
+  for(let i = 0, o = 0; i < FLY_N; i++, o += 6){
+    if(FLIES[o+5] > dens) continue;
+    const wx = FLIES[o], sp = FLIES[o+4], ph = FLIES[o+2];
+    const sx = wrap(wx - travel + 24, FLY_PER) - 24;
+    if(sx > W + 24) continue;
+    const beat = Math.sin(t * .0013 - wx * .0046 + (ph - 3.1416) * loose);
+    FLY_X[k] = sx + Math.sin(t * .0006 * sp + ph) * 14 + lean;
+    FLY_Y[k] = H * FLIES[o+1] + Math.sin(t * .0009 * sp + FLIES[o+3]) * 9;
+    FLY_B[k] = beat > 0 ? .14 + .86 * beat * beat * (3 - 2 * beat) : .14;
+    k++;
   }
+  if(!k) return;
+  /* light printed as three flat rings — brightness is told by size */
+  fc.fillStyle = '#f0a91d';
+  fc.globalAlpha = win * .13;
+  fc.beginPath();
+  for(let i = 0; i < k; i++){
+    const r = 2.4 + FLY_B[i] * 5.6;
+    fc.moveTo(FLY_X[i] + r, FLY_Y[i]); fc.arc(FLY_X[i], FLY_Y[i], r, 0, 6.2832);
+  }
+  fc.fill();
+  fc.globalAlpha = win * .32;
+  fc.beginPath();
+  for(let i = 0; i < k; i++){
+    const r = 1.1 + FLY_B[i] * 2.7;
+    fc.moveTo(FLY_X[i] + r, FLY_Y[i]); fc.arc(FLY_X[i], FLY_Y[i], r, 0, 6.2832);
+  }
+  fc.fill();
+  fc.fillStyle = '#fdf4dd';
+  fc.globalAlpha = win;
+  fc.beginPath();
+  for(let i = 0; i < k; i++){
+    const r = .55 + FLY_B[i] * 1.15;
+    fc.moveTo(FLY_X[i] + r, FLY_Y[i]); fc.arc(FLY_X[i], FLY_Y[i], r, 0, 6.2832);
+  }
+  fc.fill();
+  fc.globalAlpha = 1;
 }
-
 /* what a land layer is told about the band it follows: ridge/hills
    { base }, scene { y0 }, hedge { yb }, poles { xs, topY, armY, armY2 } */
 const LINFO = { base:0, y0:0, yb:0, xs:null, topY:0, armY:0, armY2:0 };
@@ -2757,41 +2799,38 @@ function drawLand(t, prog, night){
    Small lives: birds at golden hour, exhaust from the van,
    embers off the campfire.
    --------------------------------------------------------------- */
-const FLOCKS = [];
-let nextFlock = 3500;
+const FLOCKS = { on:false, n:0, x:0, y:0, vx:0, ph:0 };
+let nextFlock = 7000;
 function updateBirds(dt, prog, t){
-  nextFlock -= dt * 1000;
-  if(nextFlock <= 0 && prog < .34 && FLOCKS.length < 1 && !REDUCED){
-    const n = 5 + Math.floor(Math.random() * 4), off = [];
-    for(let i = 0; i < n; i++){
-      const k = Math.ceil(i / 2), side = i % 2 ? 1 : -1;
-      off.push({ x: k * 16, y: side * k * 9 + k * 2 });
-    }
-    FLOCKS.push({ x: innerWidth + 60, y: innerHeight * (.14 + Math.random() * .16),
-                  vx: -(46 + Math.random() * 26), off, ph: Math.random() * 6.28 });
-    nextFlock = 9000 + Math.random() * 8000;
+  /* the starlings have the golden hour now (they live with the country,
+     in the life layer). What is left up here is the odd skein of geese:
+     high, far, and in no hurry — they lose ground when you drive. */
+  const G = FLOCKS;
+  const fade = (1 - smooth(.28,.38,prog)) * (1 - E.storm);
+  if(!G.on){
+    nextFlock -= dt * 1000;
+    if(nextFlock > 0 || fade < .6 || REDUCED) return;
+    G.on = true; G.n = 5 + ((Math.random() * 5) | 0); G.ph = Math.random() * 6.28;
+    G.x = VW + 40; G.y = VH * (.07 + Math.random() * .11); G.vx = -(19 + Math.random() * 11);
   }
-  for(let i = FLOCKS.length - 1; i >= 0; i--){
-    const fl = FLOCKS[i];
-    fl.x += fl.vx * dt; fl.y += Math.sin(t * .0006 + fl.ph) * 3 * dt;
-    if(fl.x < -220) FLOCKS.splice(i, 1);
+  G.x += (G.vx - S.rate * .014) * dt;
+  G.y += Math.sin(t * .0005 + G.ph) * 2 * dt;
+  if(G.x < -130 || G.x > VW + 160 || fade < .02){
+    G.on = false; nextFlock = 15000 + Math.random() * 17000; return;
   }
-  const fade = 1 - smooth(.30,.40,prog);   // they roost as the light goes
-  if(fade < .02){ FLOCKS.length = 0; return; }
-  fc.strokeStyle = 'rgba(20,14,40,' + (0.8 * fade).toFixed(2) + ')';
-  fc.lineWidth = 1.7; fc.lineCap = 'round';
-  for(const fl of FLOCKS){
-    for(let i = 0; i < fl.off.length; i++){
-      const o = fl.off[i];
-      const bx = fl.x + o.x, by = fl.y + o.y;
-      const flap = Math.sin(t * .012 + fl.ph + i * .7) * 3.4;
-      fc.beginPath();
-      fc.moveTo(bx - 6, by);
-      fc.quadraticCurveTo(bx - 2.5, by - 3 - flap, bx, by);
-      fc.quadraticCurveTo(bx + 2.5, by - 3 - flap, bx + 6, by);
-      fc.stroke();
-    }
+  fc.strokeStyle = '#14102b'; fc.lineWidth = 1.15; fc.lineCap = 'round';
+  fc.globalAlpha = .72 * fade;
+  fc.beginPath();
+  for(let i = 0; i < G.n; i++){
+    const k = Math.ceil(i / 2), side = i % 2 ? 1 : -1;
+    const bx = G.x + k * 10, by = G.y + side * k * 5.4 + k * 1.2;
+    const flap = Math.sin(t * .0085 + G.ph + i * .7) * 1.9;
+    fc.moveTo(bx - 3.7, by);
+    fc.quadraticCurveTo(bx - 1.5, by - 1.9 - flap, bx, by);
+    fc.quadraticCurveTo(bx + 1.5, by - 1.9 - flap, bx + 3.7, by);
   }
+  fc.stroke();
+  fc.globalAlpha = 1;
 }
 
 const PUFFS = [];
@@ -4099,6 +4138,594 @@ on('fore', (g, E) => {
 /* ---- [/wonder:weather] ---- */
 
 /* ---- [wonder:life] murmuration, fireflies, eyes at the tree-line ---- */
+/* The country is not empty. Starlings keep company with the drive
+   through the golden hour and go to roost as the light fails; bats
+   take the dusk; something watches from the pines; an owl has a pole
+   to herself. (The fireflies and the high geese are older residents:
+   see drawFlies and updateBirds.) All of it reads E — how far, how
+   fast, how wet — and nothing here loops for its own sake. */
+const LIFE = {
+  birds:70, birdsNarrow:36,     // starlings in the murmuration
+  dart:4.9, dartNarrow:4.3,     // the size of one, px
+  travel:.0011, idle:.0004,     // how their home wanders: rad per px driven, rad per ms at rest
+  see:58, apart:20,             // a starling minds neighbours within `see`, and keeps `apart`
+  cohere:.3, align:1.6, push:9, // the three rules
+  along:.55, across:2.0, deep:1.4,   // home is a soft well, slack along its heading, firm across it
+  whim:22,
+  vmin:62, vmax:175,            // px/s
+  scatter:300,                  // how hard your speed throws them about
+  shy:170, shyPush:1500,        // the hand's reach over the flock (px), and its force
+  roost0:.30, roost1:.42,       // the stretch of journey over which they go to roost
+  depth:520,                    // perspective: larger is flatter
+  eyes0:.50, eyes1:.85,         // where on the journey something watches from the trees
+  eyeShy:140,                   // px — bring the hand nearer and they wink out
+  eyeFast:.11,                  // E.speed above which they wink out
+  bats:3, batsNarrow:2,
+  owlAt:.665, owlAtNarrow:.70,  // the journey point where her pole stands mid-screen
+  fore:7, foreNarrow:4, foreAlpha:.42   // fireflies on the near side of the copy
+};
+
+/* where the visitor's hand actually is, in px. E.px is eased and has
+   no notion of absence; shyness needs to know both. */
+const HAND = { x:-9999, y:-9999, on:false, wired:false };
+
+/* the copy, as page-space boxes, so the shy things can keep off it */
+let COPY = null, COPY_G = null, COPY_N = 0;
+function overCopy(sx, sy, pad, glassOnly){
+  const py = sy + E.scroll;
+  for(let i = 0, o = 0; i < COPY_N; i++, o += 4){
+    if(glassOnly && !COPY_G[i]) continue;
+    if(py > COPY[o+1] - pad && py < COPY[o+3] + pad && sx > COPY[o] - pad && sx < COPY[o+2] + pad) return true;
+  }
+  return false;
+}
+
+/* --- the murmuration ---------------------------------------------
+   Boids with depth: each bird minds its near neighbours (keep close,
+   keep heading, keep apart) inside a soft home that wanders with the
+   miles driven. Seen flat, a flock with depth folds over itself,
+   which is where the shape-shifting comes from; and a bird that banks
+   shows less wing, so a turn runs through the flock as a flicker. */
+const MUR = { n:0, tx:0, ty:0, tz:0, dx:-1, dy:0, rx:0, ry:0, rwx:0, rsl:-1, live:0 };
+let mX = null, mY, mZ, mVX, mVY, mVZ, mAX, mAY, mAZ, mBank, mPh, mDrag, mSw, mSt;
+
+function murAim(dt){
+  const W = E.W, H = E.H, nar = E.narrow;
+  const u = S.dist * LIFE.travel + E.t * LIFE.idle;
+  let tx = W * ((nar ? .56 : .71) + (nar ? .25 : .20) * Math.sin(u + .36) + .045 * Math.sin(u * 2.7 + 2));
+  let ty = H * ((nar ? .40 : .47) + (nar ? .14 : .10) * Math.sin(u * 1.31 + 2.6) + .03 * Math.sin(u * 3.3));
+  let tz = 70 * Math.sin(u * .77 + 1);
+  const st = E.storm;
+  if(st > .001){                 // weather presses them low, and away
+    tx += (W * (nar ? .70 : .86) - tx) * st * .45;
+    ty += (H * .62 - ty) * st * .9;
+    tz += st * 300;
+  }
+  // which way home is heading: the flock lies along it
+  if(dt > 0){
+    const vx = (tx - MUR.tx) / dt, vy = (ty - MUR.ty) / dt, v = Math.sqrt(vx * vx + vy * vy);
+    if(v > 4){
+      const k = Math.min(1, dt * 3);
+      MUR.dx += (vx / v - MUR.dx) * k; MUR.dy += (vy / v - MUR.dy) * k;
+      const m = Math.sqrt(MUR.dx * MUR.dx + MUR.dy * MUR.dy) || 1;
+      MUR.dx /= m; MUR.dy /= m;
+    }
+  }
+  MUR.tx = tx; MUR.ty = ty; MUR.tz = tz;
+}
+
+function murSeed(){
+  const n = E.narrow ? LIFE.birdsNarrow : LIFE.birds, cap = Math.max(LIFE.birds, LIFE.birdsNarrow);
+  if(!mX){
+    mX = new Float32Array(cap); mY = new Float32Array(cap); mZ = new Float32Array(cap);
+    mVX = new Float32Array(cap); mVY = new Float32Array(cap); mVZ = new Float32Array(cap);
+    mAX = new Float32Array(cap); mAY = new Float32Array(cap); mAZ = new Float32Array(cap);
+    mBank = new Float32Array(cap); mPh = new Float32Array(cap); mDrag = new Float32Array(cap);
+    mSw = new Float32Array(cap); mSt = new Uint8Array(cap);
+  }
+  MUR.n = n; MUR.rsl = -1;
+  const rnd = mulberry(2209);
+  murAim(0);
+  const stay = 1 - smooth(LIFE.roost0, LIFE.roost1, S.prog), spread = E.narrow ? .62 : 1;
+  for(let i = 0; i < n; i++){
+    const th = rnd() * 6.2832, r = (10 + Math.sqrt(rnd()) * 110) * spread;
+    mX[i] = MUR.tx + Math.cos(th) * r; mY[i] = MUR.ty + Math.sin(th) * r * .45; mZ[i] = (rnd() - .5) * 90;
+    mVX[i] = 90 + rnd() * 30; mVY[i] = (rnd() - .5) * 30; mVZ[i] = (rnd() - .5) * 30;
+    mBank[i] = 0; mPh[i] = rnd() * 6.2832; mDrag[i] = rnd(); mSw[i] = rnd() * 6.2832;
+    mSt[i] = (i + .5) / n < stay ? 0 : 2;       // 0 on the wing · 1 going to roost · 2 roosted
+  }
+}
+
+/* the tree they roost in: the one nearest where they like to be, and
+   they keep to it for as long as it is in sight */
+function murRoost(){
+  const L = LAND[2], W = E.W, y0 = E.H * L.base;
+  const travel = S.dist * L.sp + S.swing * L.sp * 170 + P.x * L.sp * 110;
+  if(MUR.rsl >= 0){
+    const sx = MUR.rwx - travel;
+    if(sx > 30 && sx < W - 30){ MUR.rx = sx; MUR.ry = y0 - 27 * L.slots[MUR.rsl].s; return; }
+    MUR.rsl = -1;
+  }
+  const want = W * (E.narrow ? .58 : .66);
+  let best = 1e9;
+  for(let i = 0; i < L.slots.length; i++){
+    const sl = L.slots[i];
+    if(sl.role !== 'tree') continue;
+    for(let sx = wrap(sl.x - travel, L.per); sx < W - 30; sx += L.per){
+      const d = Math.abs(sx - want);
+      if(sx > 30 && d < best){
+        best = d; MUR.rsl = i; MUR.rwx = sx + travel; MUR.rx = sx; MUR.ry = y0 - 27 * sl.s;
+      }
+    }
+  }
+  if(MUR.rsl < 0){ MUR.rx = want; MUR.ry = y0 - 5; }   // no tree in sight: the long grass will do
+}
+
+function murStep(dt, stay){
+  const n = MUR.n, H = E.H, t = E.t, sp = E.speed, storm = E.storm, nar = E.narrow;
+  murAim(dt);
+  const tx = MUR.tx, ty = MUR.ty, tz = MUR.tz, rx = MUR.rx, ry = MUR.ry, hdx = MUR.dx, hdy = MUR.dy;
+  const firm = (1 - .6 * sp) * (1 + .8 * storm) * (nar ? 1.9 : 1);
+  const kc = LIFE.cohere * (1 - .85 * sp), ka = LIFE.align * (1 - .5 * sp);
+  const kAl = LIFE.along * firm, kAc = LIFE.across * firm, kDp = LIFE.deep * firm;
+  const see2 = LIFE.see * LIFE.see, rs = LIFE.apart * (1 + 1.5 * sp) * (nar ? .85 : 1), rs2 = rs * rs;
+  const floorY = H * .70, ceilY = H * .07, wind = E.wind;
+  const shy = HAND.on, px = HAND.x, py = HAND.y, shyR = LIFE.shy;
+  const wa = t * .00037 + Math.sin(t * .00011) * 3;
+  const whimX = Math.cos(wa) * LIFE.whim, whimY = Math.sin(wa * 1.3) * LIFE.whim * .5;
+  let live = 0;
+
+  for(let i = 0; i < n; i++){
+    const rank = (i + .5) / n;
+    let s = mSt[i];
+    if(s === 2){
+      if(rank >= stay) continue;
+      // the light has come back: out of the tree again
+      s = mSt[i] = 0;
+      mX[i] = rx + (mDrag[i] - .5) * 16; mY[i] = ry; mZ[i] = 0;
+      mVX[i] = (mDrag[i] - .5) * 170; mVY[i] = -(104 + mDrag[i] * 60); mVZ[i] = (mPh[i] - 3.14) * 12;
+    }
+    else if(s === 0 && rank >= stay) s = mSt[i] = 1;
+    else if(s === 1 && rank < stay)  s = mSt[i] = 0;
+    live++;
+    const x = mX[i], y = mY[i], z = mZ[i];
+    let ax = 0, ay = 0, az = 0;
+
+    if(s === 1){
+      /* going to roost: down a funnel that narrows to the tree. The
+         swirl is in depth as well, so on the page it reads as a cone. */
+      const h = ry - y, c = clamp(h * .34, 0, 70);
+      mSw[i] += dt * (2.2 + 30 / (c + 12));
+      const far = Math.abs(rx - x) > 130;
+      ax = (rx + Math.cos(mSw[i]) * c - x) * 7 - mVX[i] * 3.2;
+      az = (Math.sin(mSw[i]) * c * 1.4 - z) * 7 - mVZ[i] * 3.2;
+      ay = ((h < 0 ? -44 : far ? 16 : h > 200 ? 34 : 64) - mVY[i]) * 2.4;
+      if(h < 6 && h > -8 && Math.abs(rx - x) < 9){ mSt[i] = 2; live--; }
+    } else {
+      let cx = 0, cy = 0, cz = 0, ux = 0, uy = 0, uz = 0, c = 0;
+      for(let j = 0; j < n; j++){
+        if(j === i || mSt[j] !== 0) continue;
+        const dx = mX[j] - x, dy = mY[j] - y, dz = mZ[j] - z, d2 = dx * dx + dy * dy + dz * dz;
+        if(d2 > see2) continue;
+        cx += dx; cy += dy; cz += dz; ux += mVX[j]; uy += mVY[j]; uz += mVZ[j]; c++;
+        if(d2 < rs2 && d2 > .01){
+          const d = Math.sqrt(d2), f = (rs - d) / d * LIFE.push;
+          ax -= dx * f; ay -= dy * f; az -= dz * f;
+        }
+      }
+      if(c){
+        const k = 1 / c;
+        ax += cx * k * kc + (ux * k - mVX[i]) * ka;
+        ay += cy * k * kc + (uy * k - mVY[i]) * ka;
+        az += cz * k * kc + (uz * k - mVZ[i]) * ka;
+      }
+      // home: a soft well that lies along its own heading
+      const ox = x - tx, oy = y - ty, par = ox * hdx + oy * hdy;
+      let fx = kAl * par * hdx + kAc * (ox - par * hdx), fy = kAl * par * hdy + kAc * (oy - par * hdy);
+      const fm = fx * fx + fy * fy;
+      if(fm > 270400){ const k = 520 / Math.sqrt(fm); fx *= k; fy *= k; }
+      ax -= fx; ay -= fy; az -= kDp * (z - tz);
+      // a shared whim, so the flock turns even when nothing turns it
+      ax += whimX; ay += whimY;
+      // the driver: speed throws them about, and the slipstream draws them out
+      if(sp > .01){
+        ax += Math.sin(t * .006 + i * 2.4) * sp * LIFE.scatter;
+        ay += Math.cos(t * .0047 + i * 1.3) * sp * LIFE.scatter * .6;
+      }
+      ax += wind * (50 + 130 * mDrag[i]);
+      // and they are shy of a hand
+      if(shy){
+        const dx = x - px, dy = y - py, d2 = dx * dx + dy * dy;
+        if(d2 < shyR * shyR){
+          const d = Math.sqrt(d2) || 1, f = 1 - d / shyR, g = f * f * LIFE.shyPush / d;
+          ax += dx * g; ay += dy * g;
+        }
+      }
+      if(y > floorY) ay -= (y - floorY) * 9; else if(y < ceilY) ay += (ceilY - y) * 9;
+    }
+    mAX[i] = ax; mAY[i] = ay; mAZ[i] = az;
+  }
+
+  const pace = nar ? .72 : 1;
+  const vmin = LIFE.vmin * pace * (1 + .3 * sp), vmax = LIFE.vmax * pace * (1 + .7 * sp + .25 * storm);
+  const ease = Math.min(1, dt * 6);
+  for(let i = 0; i < n; i++){
+    const s = mSt[i];
+    if(s === 2) continue;
+    const ox = mVX[i], oy = mVY[i];
+    let vx = ox + mAX[i] * dt, vy = oy + mAY[i] * dt, vz = (mVZ[i] + mAZ[i] * dt) * (1 - dt * .5);
+    const v = Math.sqrt(vx * vx + vy * vy + vz * vz) || 1;
+    const lo = s === 1 ? 20 : vmin, hi = s === 1 ? 210 : vmax;
+    const k = v < lo ? lo / v : v > hi ? hi / v : 1;
+    vx *= k; vy *= k; vz *= k;
+    // how hard it is turning, as seen on the page
+    const turn = Math.abs(ox * vy - oy * vx) / ((ox * ox + oy * oy || 1) * dt);
+    mBank[i] += (Math.min(1, turn * .42) - mBank[i]) * ease;
+    mVX[i] = vx; mVY[i] = vy; mVZ[i] = vz;
+    mX[i] += vx * dt; mY[i] += vy * dt; mZ[i] += vz * dt;
+  }
+  MUR.live = live;
+}
+
+function murmuration(g){
+  const stay = 1 - smooth(LIFE.roost0, LIFE.roost1, E.prog);
+  if(E.still || !mX || (stay <= 0 && MUR.live === 0)) return;
+  if(stay < .999) murRoost();
+  murStep(Math.min(E.dt, .034), stay);
+  const n = MUR.n, t = E.t, base = E.narrow ? LIFE.dartNarrow : LIFE.dart, ry = MUR.ry;
+  g.beginPath();
+  for(let i = 0; i < n; i++){
+    const s = mSt[i];
+    if(s === 2) continue;
+    const vx = mVX[i], vy = mVY[i], v = Math.sqrt(vx * vx + vy * vy) || 1;
+    const hx = vx / v, hy = vy / v, x = mX[i], y = mY[i];
+    let sc = base / (1 + mZ[i] / LIFE.depth);
+    if(s === 1) sc *= clamp((ry - y) / 46, .42, 1);        // folding up to land
+    const w = sc * (.56 + .2 * Math.sin(t * .034 + mPh[i])) * (1 - .7 * mBank[i]);
+    const bx = x - hx * sc * .66, by = y - hy * sc * .66;
+    g.moveTo(x + hx * sc, y + hy * sc);
+    g.lineTo(bx - hy * w, by + hx * w);
+    g.lineTo(x - hx * sc * .2, y - hy * sc * .2);
+    g.lineTo(bx + hy * w, by - hx * w);
+    g.closePath();
+  }
+  g.fillStyle = '#14102b';
+  g.globalAlpha = .92;
+  g.fill();
+}
+
+/* --- eyes at the tree-line ---------------------------------------
+   One pair of eye-shine, low under the pines after dark. They open
+   when you have been still a while, blink together, and wink out if
+   you drive off fast or reach for them — then, a few seconds on, they
+   are watching from somewhere else. The first time a hand startles
+   them the fox herself breaks cover: a few paces along the field and
+   down behind the hedge. Once. */
+const EYE = { st:0, wx:0, dy:5, open:0, timer:2.2, life:0, blinkT:2, blink:0, calm:0, rate:3 };
+const FOX = { on:false, done:false, wx:0, dir:1, t:0, body:'', sock:'', pale:'' };
+let EYE_SPR = null, GLOW_SPR = null;
+
+function eyeSpawn(L, travel, y0){
+  const W = E.W, n = L.slots.length;
+  for(let a = 0; a < 8; a++){
+    const sl = L.slots[(Math.random() * n) | 0];
+    if(sl.role !== 'tree') continue;
+    const side = Math.random() < .5 ? -1 : 1;
+    const sx = wrap(sl.x + side * (8 + Math.random() * 9) * sl.s - travel, L.per);
+    const dy = 4 + Math.random() * 3.5;
+    if(sx < 50 || sx > W - 50) continue;
+    if(overCopy(sx, y0 - dy, 16, E.narrow)) continue;
+    if(HAND.on && Math.abs(HAND.x - sx) < LIFE.eyeShy * 1.7 && Math.abs(HAND.y - y0) < LIFE.eyeShy * 1.7) continue;
+    EYE.wx = sx + travel; EYE.dy = dy;
+    return true;
+  }
+  return false;
+}
+
+function eyes(g, L, travel, y0){
+  const p = E.prog;
+  const dial = smooth(LIFE.eyes0, LIFE.eyes0 + .05, p) * (1 - smooth(LIFE.eyes1 - .04, LIFE.eyes1, p));
+  if(!EYE_SPR) return;
+  if(E.still){
+    // the still poster keeps one pair, open, under the first pine clear of the copy
+    if(dial < .5) return;
+    for(let i = 0; i < L.slots.length; i++){
+      const sl = L.slots[i];
+      if(sl.role !== 'tree') continue;
+      const sx = wrap(sl.x + 11 * sl.s - travel, L.per);
+      if(sx < 50 || sx > E.W - 50 || overCopy(sx, y0 - 5, 16, E.narrow)) continue;
+      g.globalAlpha = .9;
+      g.drawImage(EYE_SPR, sx - 11, y0 - 10, 22, 10);
+      return;
+    }
+    return;
+  }
+  const dt = E.dt;
+  EYE.calm = E.speed < .035 ? EYE.calm + dt : 0;
+  if(EYE.st === 0){
+    if(dial < .5) return;
+    EYE.timer -= dt;
+    if(EYE.timer > 0 || EYE.calm < 1.2) return;
+    if(!eyeSpawn(L, travel, y0)){ EYE.timer = 1.1; return; }
+    EYE.st = 1; EYE.open = 0; EYE.blink = 0;
+    EYE.life = 9 + Math.random() * 8; EYE.blinkT = 1.6 + Math.random() * 2.4;
+  }
+  const sx = EYE.wx - travel, sy = y0 - EYE.dy;
+  if(EYE.st === 1){
+    EYE.open += dt * 2.6;
+    if(EYE.open >= 1){ EYE.open = 1; EYE.st = 2; }
+  }
+  if(EYE.st !== 3){
+    const hdx = HAND.x - sx, hdy = HAND.y - sy;
+    const reached = HAND.on && hdx * hdx + hdy * hdy < LIFE.eyeShy * LIFE.eyeShy;
+    const fast = E.speed > LIFE.eyeFast;
+    if(reached || fast || sx < 20 || sx > E.W - 20 || dial < .3){
+      EYE.st = 3; EYE.rate = 11; EYE.timer = 3.5 + Math.random() * 4.5;
+      // and the first time she is startled, she breaks cover
+      if(!FOX.done && EYE.open > .6 && (reached || (COARSE && fast))){
+        const dusk = hex('#0a0a1e'), red = hex('#e04531');
+        FOX.on = FOX.done = true; FOX.t = 0;
+        FOX.dir = reached ? (hdx < 0 ? 1 : -1) : (sx < E.W / 2 ? 1 : -1);
+        FOX.wx = EYE.wx - FOX.dir * 8;
+        FOX.body = rgb(mix(red, dusk, .30 + .22 * E.night));
+        FOX.sock = rgb(mix(red, dusk, .74));
+        FOX.pale = rgb(mix(hex('#fdf4dd'), dusk, .28 + .2 * E.night));
+      }
+    } else if(EYE.st === 2){
+      EYE.life -= dt;
+      if(EYE.life <= 0){ EYE.st = 3; EYE.rate = 3.2; EYE.timer = 7 + Math.random() * 9; }
+      EYE.blinkT -= dt;
+      if(EYE.blinkT <= 0){ EYE.blink = .17; EYE.blinkT = Math.random() < .25 ? .34 : 2.2 + Math.random() * 4; }
+    }
+  }
+  if(EYE.st === 3){
+    EYE.open -= dt * EYE.rate;
+    if(EYE.open <= 0){ EYE.open = 0; EYE.st = 0; return; }
+  }
+  let lid = EYE.open * EYE.open * (3 - 2 * EYE.open);
+  if(EYE.blink > 0){
+    EYE.blink -= dt;
+    lid *= 1 - Math.sin(Math.PI * clamp(1 - EYE.blink / .17, 0, 1));
+  }
+  const hh = 10 * lid;
+  if(hh < .4) return;
+  g.globalAlpha = dial * Math.min(1, EYE.open * 1.6) * .95;
+  g.drawImage(EYE_SPR, sx - 11, sy - hh / 2, 22, hh);
+}
+
+/* the fox: flat ink, drawn nose-right at the origin with her feet on y = 0 */
+function fox(g, travel, y0){
+  if(!FOX.on) return;
+  FOX.t += E.dt;
+  const T = 2.7, u = FOX.t / T;
+  if(u >= 1){ FOX.on = false; return; }
+  const e = u * u * (3 - 2 * u), yb = E.H * LAND[3].base;
+  const x = FOX.wx - travel + FOX.dir * 215 * (u * .55 + e * .45);
+  const y = y0 + 3 + (yb + 13 - y0 - 3) * Math.pow(u, 1.6);
+  const ph = FOX.t * 15.5, bob = Math.abs(Math.sin(ph)) * 1.1;
+  const body = FOX.body, sock = FOX.sock, pale = FOX.pale;
+  g.translate(x, y - bob);
+  g.scale(FOX.dir * 1.08, 1.08);
+  g.globalAlpha = Math.min(1, FOX.t * 5);
+  // legs: a trot is diagonal pairs
+  g.strokeStyle = sock; g.lineWidth = 1.5; g.lineCap = 'round';
+  g.beginPath();
+  for(let k = 0; k < 4; k++){
+    const hipX = k < 2 ? 6.6 - k * 1.9 : -5.2 - (k - 2) * 1.9;
+    const lp = ph + (k === 0 || k === 3 ? 0 : Math.PI);
+    g.moveTo(hipX, -5.6);
+    g.lineTo(hipX + Math.sin(lp) * 4.3, bob - Math.max(0, Math.cos(lp)) * 2.1);
+  }
+  g.stroke();
+  // the brush, streaming behind
+  const wag = Math.sin(ph * .5) * .1;
+  g.save();
+  g.translate(-7.4, -7.8); g.rotate(wag - .08);
+  g.fillStyle = body;
+  g.beginPath();
+  g.moveTo(0, -1.4); g.quadraticCurveTo(-6, -5.4, -12.4, -1.8);
+  g.quadraticCurveTo(-13.6, -.6, -14.2, .6); g.quadraticCurveTo(-7, 4.6, .2, 1.6);
+  g.closePath(); g.fill();
+  g.fillStyle = pale;
+  g.beginPath();
+  g.moveTo(-9.6, -3.4); g.quadraticCurveTo(-12.6, -2.6, -14.2, .6); g.quadraticCurveTo(-11.6, 2.6, -9, 2.8);
+  g.quadraticCurveTo(-10.4, -.2, -9.6, -3.4);
+  g.closePath(); g.fill();
+  g.restore();
+  // body, neck, head and the ear in one silhouette
+  g.fillStyle = body;
+  g.beginPath();
+  g.moveTo(-8, -9.4);
+  g.quadraticCurveTo(0, -11, 7.4, -10.2);
+  g.lineTo(9.6, -12.6); g.lineTo(9.4, -16.2); g.lineTo(11.3, -13.9);
+  g.lineTo(11.9, -17.2); g.lineTo(13.9, -13.6);
+  g.lineTo(18.4, -10.9); g.lineTo(18.2, -10.1); g.lineTo(13.4, -8.9);
+  g.lineTo(10.4, -5.8);
+  g.quadraticCurveTo(1, -3.9, -7.6, -5.4);
+  g.closePath(); g.fill();
+  // a pale bib
+  g.fillStyle = pale;
+  g.beginPath();
+  g.moveTo(13.6, -9); g.lineTo(18.2, -10.1); g.lineTo(13.4, -8.9); g.lineTo(10.4, -5.8); g.lineTo(10.2, -8.2);
+  g.closePath(); g.fill();
+}
+
+/* --- bats ---------------------------------------------------------
+   The dusk has them: three small ragged shapes working the air where
+   the moon comes up, and crossing its face once it has. */
+const BAT_X = [4.6, 9.6, 6.4, 4.6, 2.8], BAT_Y = [-2.2, .8, 1.6, .2, 2.4], BAT_U = [2.6, 5.2, 2.6, 1.6, .8];
+function bats(g){
+  const a = smooth(.50,.58,E.prog) * (1 - smooth(.74,.84,E.prog));
+  if(a < .02) return;
+  const n = E.narrow ? LIFE.batsNarrow : LIFE.bats, t = E.t, M = E.moon;
+  const s = E.narrow ? .82 : 1, reach = (E.narrow ? .6 : 1) * (1 + .7 * E.speed);
+  const cx = M.x, cy = clamp(M.y - M.r * .7, E.H * .2, E.H * .55);
+  g.beginPath();
+  for(let k = 0; k < n; k++){
+    const f = 1 + k * .23, q = k * 2.1 + .7;
+    const x = cx + (150 * Math.sin(t * .00083 * f + q) + 52 * Math.sin(t * .0031 + q * 2.3)) * reach;
+    const y = cy + (58 * Math.sin(t * .00127 * f + q * 1.7) + 20 * Math.sin(t * .0047 + q)) * reach
+            + 4 * Math.sin(t * .019 + q);
+    const up = Math.sin(t * .058 + q * 3);            // the wingbeat
+    g.moveTo(x + 1.3 * s, y - 3.3 * s);
+    for(let j = 0; j < 5; j++) g.lineTo(x + BAT_X[j] * s, y + (BAT_Y[j] - up * BAT_U[j]) * s);
+    g.lineTo(x, y + 2.6 * s);
+    for(let j = 4; j >= 0; j--) g.lineTo(x - BAT_X[j] * s, y + (BAT_Y[j] - up * BAT_U[j]) * s);
+    g.lineTo(x - 1.3 * s, y - 3.3 * s);
+    g.lineTo(x, y - 2.1 * s);
+    g.closePath();
+  }
+  g.fillStyle = '#0a0a1e';
+  g.globalAlpha = a * .92;
+  g.fill();
+}
+
+/* --- the owl ------------------------------------------------------
+   One owl, on one pole, on the night stretch of the road. She watches
+   the camper go by — owls turn their heads in steps — and a hand, if
+   one comes close. */
+const OWL = { wx:-1e9, h:0, blinkT:3, blink:0 };
+function owlSeat(){
+  const L = LAND[4], nar = E.narrow;
+  const want = maxScroll * (nar ? LIFE.owlAtNarrow : LIFE.owlAt) * L.sp + E.W * (nar ? .62 : .74);
+  let best = -1e9;
+  for(let k = Math.floor(want / L.per) - 1; k <= Math.floor(want / L.per) + 1; k++)
+    for(let j = 0; j < L.xs.length; j++){
+      const c = k * L.per + L.xs[j];
+      if(Math.abs(c - want) < Math.abs(best - want)) best = c;
+    }
+  OWL.wx = best;
+}
+function owl(g, travel, col, info){
+  const a = smooth(.50,.56,E.prog);
+  if(a < .02) return;
+  let sx = OWL.wx - travel;
+  if(E.still){
+    sx = -1e9;
+    for(let i = 0; i < info.xs.length; i++)
+      if(Math.abs(info.xs[i] - E.W * .72) < Math.abs(sx - E.W * .72)) sx = info.xs[i];
+  }
+  if(sx < -30 || sx > E.W + 30) return;
+  const y = info.armY2 - 3, dt = E.dt;
+  let want = 0;
+  if(HAND.on && Math.abs(HAND.x - sx) < 240 && Math.abs(HAND.y - y + 14) < 200)
+    want = clamp((HAND.x - sx) / 90, -1, 1);
+  else if(E.bus.vis) want = clamp((E.bus.sx - sx) / 260, -1, 1);
+  want = Math.round(want * 2) / 2;
+  if(E.still) OWL.h = want; else OWL.h += (want - OWL.h) * Math.min(1, dt * 7);
+  const h = OWL.h, hx = sx + h * 1.3;
+  g.globalAlpha = a;
+  g.fillStyle = col;
+  g.beginPath();
+  g.ellipse(sx, y - 8.4, 5.7, 8.6, 0, 0, 6.2832);
+  g.moveTo(hx + 5.5, y - 17.4); g.arc(hx, y - 17.4, 5.5, 0, 6.2832);
+  g.moveTo(hx - 5.3 + h * .6, y - 19.4); g.lineTo(hx - 5.9 + h * .9, y - 25); g.lineTo(hx - 1.4 + h * .6, y - 22.2);
+  g.moveTo(hx + 5.3 + h * .6, y - 19.4); g.lineTo(hx + 5.9 + h * .9, y - 25); g.lineTo(hx + 1.4 + h * .6, y - 22.2);
+  g.moveTo(sx - 2.7, y - 1); g.lineTo(sx + 2.7, y - 1); g.lineTo(sx + 1.5, y + 6.4); g.lineTo(sx - 1.5, y + 6.4);
+  g.fill();
+  // her eyes: marigold, and shut for a moment now and then
+  if(!E.still){
+    OWL.blinkT -= dt;
+    if(OWL.blinkT <= 0){ OWL.blink = .16; OWL.blinkT = 2.6 + Math.random() * 4.5; }
+    if(OWL.blink > 0){ OWL.blink -= dt; return; }
+  }
+  const squint = 1 - .55 * smooth(.08, .45, E.speed), ex = sx + h * 3.1, ey = y - 17.6;
+  g.fillStyle = '#f0a91d';
+  g.beginPath();
+  g.ellipse(ex - 2.5, ey, 1.75 * (1 - .42 * Math.max(0, -h)), 1.75 * squint, 0, 0, 6.2832);
+  g.ellipse(ex + 2.5, ey, 1.75 * (1 - .42 * Math.max(0, h)), 1.75 * squint, 0, 0, 6.2832);
+  g.fill();
+  g.fillStyle = '#0a0a1e';
+  g.beginPath();
+  g.arc(ex - 2.5 + h * .45, ey, .72, 0, 6.2832);
+  g.moveTo(ex + 3.3 + h * .45, ey);
+  g.arc(ex + 2.5 + h * .45, ey, .72, 0, 6.2832);
+  g.fill();
+}
+
+/* --- fireflies on the near side of the page ------------------------
+   A handful, soft and slow, in front of the copy as camp comes up.
+   Over the copy itself they hold back to a third. */
+const FORE = new Float32Array(7 * 4);
+function foreFlies(g){
+  const a = smooth(.80,.95,E.prog) * (1 - E.rain);
+  if(a < .01 || !GLOW_SPR) return;
+  const n = E.narrow ? LIFE.foreNarrow : LIFE.fore, W = E.W, H = E.H, t = E.t;
+  const top = H * .2, span = H * .8 + 60;
+  for(let i = 0, o = 0; i < n; i++, o += 4){
+    const d = FORE[o+2], ph = FORE[o+3];
+    const x = wrap(FORE[o] * (W + 90) - E.dist * (.05 + d * .07) + Math.sin(t * .00031 * (1 + d) + ph) * 46, W + 90) - 45;
+    const y = top + wrap(FORE[o+1] * span - E.glide * (1.1 + d * .22) + Math.sin(t * .00043 + ph * 2) * 24, span) - 30;
+    const beat = Math.sin(t * .0013 - x * .0046 + (ph - 3.14) * .3);
+    let al = a * LIFE.foreAlpha * (.3 + .7 * (beat > 0 ? beat * beat * (3 - 2 * beat) : 0));
+    if(overCopy(x, y, 10, false)) al *= .33;
+    if(al < .012) continue;
+    const r = 9 + d * 7;
+    g.globalAlpha = al;
+    g.drawImage(GLOW_SPR, x - r, y - r, r * 2, r * 2);
+  }
+}
+
+on('measure', function(){
+  if(!HAND.wired && !COARSE && !REDUCED){
+    HAND.wired = true;
+    addEventListener('pointermove', e => {
+      if(e.pointerType === 'touch') return;
+      HAND.x = e.clientX; HAND.y = e.clientY; HAND.on = true;
+    }, { passive:true });
+    document.documentElement.addEventListener('pointerleave', () => { HAND.on = false; }, { passive:true });
+  }
+  // where the copy lies
+  const els = document.querySelectorAll('main > section:not(.campsec) > *');
+  if(!COPY || COPY_G.length < els.length){
+    COPY = new Float32Array(els.length * 4); COPY_G = new Uint8Array(els.length);
+  }
+  COPY_N = els.length;
+  for(let i = 0; i < COPY_N; i++){
+    const r = els[i].getBoundingClientRect();
+    COPY[i*4] = r.left; COPY[i*4+1] = r.top + scrollY; COPY[i*4+2] = r.right; COPY[i*4+3] = r.bottom + scrollY;
+    COPY_G[i] = els[i].classList.contains('liquid-glass') ? 1 : 0;
+  }
+  // two small sprites of light, baked once: eye-shine, and a firefly's glow
+  if(!EYE_SPR){
+    const shine = mix(mix(hex('#fdf4dd'), hex('#10907e'), .22), hex('#f0a91d'), .30);
+    const halo = mix(hex('#f0a91d'), hex('#10907e'), .42);
+    const c = document.createElement('canvas'); c.width = 44; c.height = 20;
+    const x = c.getContext('2d');
+    for(const ex of [13, 31]){
+      const gr = x.createRadialGradient(ex, 10, 0, ex, 10, 10);
+      gr.addColorStop(0, 'rgba(' + (halo[0]|0) + ',' + (halo[1]|0) + ',' + (halo[2]|0) + ',.62)');
+      gr.addColorStop(1, 'rgba(' + (halo[0]|0) + ',' + (halo[1]|0) + ',' + (halo[2]|0) + ',0)');
+      x.fillStyle = gr; x.fillRect(ex - 10, 0, 20, 20);
+      x.fillStyle = rgb(shine);
+      x.beginPath(); x.ellipse(ex, 10, 3.5, 3.2, 0, 0, 6.2832); x.fill();
+    }
+    EYE_SPR = c;
+    const f = document.createElement('canvas'); f.width = f.height = 48;
+    const y = f.getContext('2d'), gg = y.createRadialGradient(24, 24, 0, 24, 24, 24);
+    gg.addColorStop(0, 'rgba(253,244,221,1)');
+    gg.addColorStop(.11, 'rgba(253,244,221,.95)');
+    gg.addColorStop(.2, 'rgba(240,169,29,.5)');
+    gg.addColorStop(1, 'rgba(240,169,29,0)');
+    y.fillStyle = gg; y.fillRect(0, 0, 48, 48);
+    GLOW_SPR = f;
+    const rnd = mulberry(1973);
+    for(let i = 0; i < FORE.length; i += 4){
+      FORE[i] = rnd(); FORE[i+1] = rnd(); FORE[i+2] = rnd(); FORE[i+3] = rnd() * 6.2832;
+    }
+  }
+  murSeed();
+  owlSeat();
+  EYE.st = 0; EYE.open = 0; FOX.on = false;
+});
+
+on('sky', function(g){ bats(g); }, 60);
+on('land', function(g, E_, L, travel, col, info){
+  if(L.kind === 'hills') murmuration(g);
+  else if(L.kind === 'scene'){ eyes(g, L, travel, info.y0); fox(g, travel, info.y0); }
+  else if(L.kind === 'poles') owl(g, travel, col, info);
+}, 40);
+on('fore', function(g){ foreFlies(g); }, 40);
 /* ---- [/wonder:life] ---- */
 
 /* ---- [wonder:road] headlamps on the bends, moths, verge daisies, a hand on the horn ---- */
