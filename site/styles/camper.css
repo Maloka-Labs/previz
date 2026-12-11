@@ -161,3 +161,33 @@ html, body{ overflow-x:clip; }
 }
 /* copy that floats straight on the scene (no glass behind it) gets a tight halo to stay legible */
 .cwrap > .body, .ladder__note, .stop .body, .stop__tag{ color:var(--cream); text-shadow:0 1px 2px rgba(11,10,20,.7), 0 0 18px rgba(11,10,20,.6), 0 0 42px rgba(11,10,20,.35); }
+
+/* ---------- intro film ---------- */
+.intro{ position:fixed; inset:0; z-index:90; background:#05040a; opacity:0; transition:opacity .9s var(--ease); }
+.intro[hidden]{ display:none; }
+.intro.is-on{ opacity:1; }
+.intro video{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; background:#05040a; }
+@media (max-aspect-ratio:1/1){ .intro video{ object-fit:contain; } }   /* portrait: show the whole frame, letterboxed */
+.intro__bar{ position:absolute; left:0; right:0; bottom:0; height:3px; background:rgba(255,255,255,.12); }
+.intro__bar span{ display:block; height:100%; background:var(--rainbow); transform-origin:0 50%; transform:scaleX(0); transition:transform .25s linear; }
+.intro__ui{ position:absolute; right:var(--gut); bottom:calc(24px + env(safe-area-inset-bottom)); display:flex; gap:10px; }
+.intro__btn{ font-family:var(--mono); font-size:.72rem; letter-spacing:.14em; text-transform:uppercase; color:#fff; padding:.85em 1.35em; border-radius:999px; cursor:pointer;
+  background:rgba(11,10,20,.42); border:1px solid rgba(255,255,255,.32); backdrop-filter:blur(12px) saturate(160%); -webkit-backdrop-filter:blur(12px) saturate(160%); transition:background .25s, transform .25s var(--ease); }
+.intro__btn:hover{ transform:translateY(-2px); background:rgba(11,10,20,.6); }
+.intro__btn--skip{ background:#fff; color:#0b0a14; border-color:#fff; }
+.intro__btn--skip:hover{ background:#fff; }
+.intro__btn:focus-visible{ outline:2px solid var(--tg); outline-offset:3px; }
+html.intro-open, html.intro-open body{ overflow:hidden; }
+
+/* "Watch the film": a quiet glass pill beside the main CTA */
+.hero .jump{ vertical-align:middle; }
+.film{ display:inline-flex; align-items:center; gap:.7em; vertical-align:middle; margin:2rem 0 0 .8rem; padding:1em 1.5em; cursor:pointer;
+  font-family:var(--mono); font-size:.86rem; letter-spacing:.06em; color:var(--cream);
+  background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.3); border-radius:999px;
+  backdrop-filter:blur(12px) saturate(160%); -webkit-backdrop-filter:blur(12px) saturate(160%); transition:transform .3s var(--ease), background .3s; }
+.film:hover{ transform:translateY(-3px); background:rgba(255,255,255,.18); }
+.film:focus-visible{ outline:2px solid var(--tg); outline-offset:3px; }
+.film__play{ width:0; height:0; border-left:.62em solid currentColor; border-top:.38em solid transparent; border-bottom:.38em solid transparent; }
+.film__len{ opacity:.62; font-size:.86em; }
+@media (max-width:560px){ .film{ margin:.75rem 0 0; padding:.75em 1.25em; font-size:.8rem; } }
+@media (max-width:560px) and (max-height:780px){ .hero .scrollcue{ display:none; } }   /* keep the film button above the fold */

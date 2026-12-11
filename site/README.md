@@ -40,6 +40,15 @@ run out of memory. A lost WebGL context falls back to the readable content + CTA
 On top of that, a frame-time governor steps the pixel ratio down (never up) if a device
 can't hold ~40fps after the first few seconds.
 
+## Intro film (placeholder)
+- First visit: after the loader the film in `assets/video/` plays full-bleed (muted autoplay, *Sound on* / *Skip intro*),
+  then fades into the scene and GaiA drives in. Returning visitors skip straight to the page; the hero's
+  *Watch the film* button replays it with sound. Reduced-motion, deep links (`#…`) and `?debug` never autoplay.
+- To swap the film: replace `intro-1080.mp4`, `intro-720.mp4` and `intro-poster.jpg` (same names), e.g.
+  `ffmpeg -i film.mp4 -c:v libx264 -crf 23 -maxrate 2800k -bufsize 5600k -c:a aac -b:a 128k -movflags +faststart intro-1080.mp4`
+  (and `-vf scale=1280:720 -crf 24 -maxrate 1500k` for the 720p). Update the `0:38` label in `camper.html`.
+- To see it again as a first-timer: clear the `mmt-film-seen` key in localStorage.
+
 ## Sharing & hosting
 - Link previews use `assets/img/social.jpg` (1200×630). Most scrapers (Telegram, WhatsApp,
   iMessage, X) need an **absolute** URL — once the page has a domain, change `og:image` and

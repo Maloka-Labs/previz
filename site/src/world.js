@@ -234,6 +234,7 @@ export function createWorld(container, opts = {}) {
   const api = {
     renderer, scene, camera, particles, van,
     setProgress(p) { progress = clamp(p, 0, 1); },
+    setPaused(b) { paused = !!b; },
     /** dev aid: pin the entrance at a (0 = out of shot … 1 = parked), or release with null */
     debugArrive(a) { if (vanState) { vanState.frozen = a; vanState.parkedAt = -100; } },
     /** roll GaiA in from the left; instant if motion is reduced or the reader is already past the hero */
@@ -269,7 +270,9 @@ export function createWorld(container, opts = {}) {
 
   const clock = new THREE.Clock();
   const _e = new THREE.Vector3(), _shadowFocus = new THREE.Vector3();
+  let paused = false;
   function tick() {
+    if (paused) { requestAnimationFrame(tick); return; }   // a film is covering the page
     const dt = Math.min(clock.getDelta(), 0.05);
     const t = uniforms.uTime.value += dt;
     const tp = clamp(progress, 0, 1);

@@ -5,6 +5,7 @@ import { createLoader } from "./loader.js";
 import { createWorld } from "./world.js";
 import { initScroll } from "./scroll.js";
 import { initCinematic } from "./cinematic.js";
+import { initIntro } from "./intro.js";
 import { initReveals, initScramble, setYear } from "./ui.js";
 import { initParallax } from "./parallax.js";
 import { SEATS, ACCESS, TELEGRAM_URL } from "./camper-content.js";
@@ -55,13 +56,18 @@ async function boot() {
   if (/[?&]debug\b/.test(location.search)) window.__mmt = world;   // dev: __mmt.debugCam([..],[..]), __mmt.setProgress(p)
   loader.set(64);
   const cinematic = await initCinematic();
-  initScroll(world, { onProgress: (p) => cinematic.update(p) });
+  const scroll = initScroll(world, { onProgress: (p) => cinematic.update(p) });
+  const intro = initIntro({ lenis: scroll.lenis, world, auto: !/[?&]debug\b/.test(location.search) });
   initReveals(); initScramble(); initParallax(); revealSeats();
   loader.set(88);
   world.start();
   await frames(6);
   loader.set(100);
-  setTimeout(() => { loader.done(); world.arrive(0.45); }, 360);
+  setTimeout(async () => {
+    loader.done();
+    if (intro.autoplay) await intro.play();   // first visit: the film, then GaiA rolls in
+    world.arrive(0.45);
+  }, 360);
 }
 
 function renderSeats() {

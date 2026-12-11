@@ -33,6 +33,16 @@
     </div>
   </div>
 
+  <div id="intro" class="intro" hidden>
+    <video id="introVideo" playsinline preload="none" poster="./assets/video/intro-poster.jpg"
+      data-src-hd="./assets/video/intro-1080.mp4" data-src-sd="./assets/video/intro-720.mp4"></video>
+    <div class="intro__bar" aria-hidden="true"><span id="introProgress"></span></div>
+    <div class="intro__ui">
+      <button class="intro__btn" id="introSound" type="button" aria-pressed="false">Sound on</button>
+      <button class="intro__btn intro__btn--skip" id="introSkip" type="button">Skip intro <span aria-hidden="true">→</span></button>
+    </div>
+  </div>
+
   <div id="webgl"></div>
   <div id="cinematic" aria-hidden="true"></div>
   <div id="grain" aria-hidden="true"></div>
@@ -58,6 +68,7 @@
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 4.3 2.9 11.6c-1 .4-1 1.8 0 2.1l4.7 1.5 1.8 5.6c.3.9 1.4 1 2 .3l2.5-2.6 4.7 3.5c.7.5 1.7.1 1.9-.7l3-16c.2-1-.7-1.9-1.6-1.5Z"/></svg>
           Jump on the bus
         </a>
+        <button class="film" id="heroFilm" type="button" data-reveal><span class="film__play" aria-hidden="true"></span>Watch the film <span class="film__len">0:38</span></button>
         <div class="scrollcue" data-reveal><span></span>come aboard</div>
       </div>
     </section>
