@@ -904,6 +904,16 @@ html.rolling .cue{ opacity:0; }
    ================================================================ */
 
 /* [wonder-css:light] golden-hour rays, the sun's halftone, the moon's face, windows at dusk */
+/* First light on the morning's panel: a warm line along its lower edge
+   and a breath of peach inside it. --dawn (0..1) is written on this one
+   panel by the engine; unset, it is exactly the house glass, so with
+   no JavaScript or with motion reduced nothing is missing. */
+#morning .liquid-glass{
+  box-shadow:var(--lg-shadow), inset 0 1px 0 var(--lg-hairline),
+             inset 0 -1px 0 var(--lg-hairline-dim),
+             inset 0 -1px 0 rgba(244,184,142,calc(var(--dawn,0) * .6)),
+             inset 0 -38px 46px -36px rgba(244,184,142,calc(var(--dawn,0) * .24));
+}
 /* [/wonder-css:light] */
 
 /* [wonder-css:sky] the deep night: Milky Way, constellations, aurora, wishing stars */
@@ -1111,6 +1121,157 @@ main{ overflow-x:clip; }
 }
 
 /* [v3.2-css:details] craft for the newer chapters: the deal, the four steps, the voices */
+
+/* THE DEAL — the split, drawn. A strip of ten coupons: eight inked marigold
+   for her, two teal for the platform, torn at the eighth perforation. The
+   numerals wear the same two inks and the label under them becomes the key.
+   The strip inks in once, when the card is first seen; nothing loops. */
+.deal .big{ display:inline-block; transform-origin:24% 60%; }
+.deal .big .cut{ color:rgba(246,231,200,.46); }
+.deal .big .plat{ color:var(--teal); }
+.deal .who .key{ white-space:nowrap; }
+.deal .who .key::before{
+  content:""; display:inline-block; width:.82em; height:.82em;
+  margin-right:.6em; vertical-align:-.08em; background:var(--marigold);
+}
+.deal .who .key.plat::before{ background:var(--teal); }
+.deal .fare-strip{
+  position:relative; display:flex; gap:5px;
+  height:clamp(18px,2.2vw,26px);
+  margin-bottom:clamp(18px,2.8vh,28px);
+}
+.deal .fare-strip i{ display:block; transform-origin:0 50%; }
+.deal .fare-strip .you{ flex:8; background:var(--marigold); }
+.deal .fare-strip .plat{ flex:2; background:var(--teal); }
+/* the perforations: a column of pin-holes at every tenth */
+.deal .fare-strip::after{
+  content:""; position:absolute; top:0; bottom:0; left:5%; width:90%;
+  background:radial-gradient(circle, var(--ink-deep) 1.3px, transparent 1.9px) 0 50% / 11.1111% 7px repeat space;
+  pointer-events:none;
+}
+.js .deal.fade .big{ opacity:0; }
+.js .deal.fade.lit .big{ animation:strike .5s cubic-bezier(.2,1.5,.4,1) .3s both; }
+/* a big numeral lands closer to the paper than a small stamp does */
+@keyframes strike{
+  0%  { opacity:0; transform:scale(1.28) rotate(-4deg); }
+  62% { opacity:1; transform:scale(.97) rotate(.6deg); }
+  100%{ opacity:1; transform:none; }
+}
+.js .deal.fade .fare-strip i{
+  transform:scaleX(0);
+  transition:transform .8s cubic-bezier(.16,.84,.28,1) .7s;
+}
+.js .deal.fade .fare-strip .plat{ transition-duration:.34s; transition-delay:1.42s; }
+.js .deal.fade.lit .fare-strip i{ transform:none; }
+
+/* THE FOUR STEPS — a small route. Each number is a stop, crested with the
+   same six-petal daisy the road wears; the stops open in order and the road
+   is laid between them. It runs down the page or straight across it: one
+   column or four, never a stranded third. */
+.steps{
+  --stop:40px; --gap:clamp(18px,3vw,36px);
+  grid-template-columns:1fr; gap:0 var(--gap);
+  border-top:0; margin-top:1.7em;
+}
+.steps li{
+  position:relative; align-items:flex-start; gap:1.1em;
+  padding:0 0 1.55em; border-bottom:0;
+}
+.steps li:last-child{ padding-bottom:0; }
+.steps li:nth-child(2){ --i:1; } .steps li:nth-child(3){ --i:2; } .steps li:nth-child(4){ --i:3; }
+.steps li > div{ padding-top:.42em; max-width:56ch; }
+.steps .n{
+  position:relative; z-index:0; width:var(--stop); height:var(--stop);
+  border:0; border-radius:0; transform:none;
+  color:var(--ink-deep); font-size:13px;
+}
+/* the crest: a marigold heart over six petals, as on the road */
+.steps .n::before{
+  content:""; position:absolute; left:0; top:0; width:100%; height:100%; z-index:-1;
+  background:
+    radial-gradient(circle at 20px 20px, var(--marigold) 8.7px, transparent 9.4px),
+    radial-gradient(circle at 31.3px 20px, #fdf4dd 8.1px, transparent 8.8px),
+    radial-gradient(circle at 25.65px 29.8px, #fdf4dd 8.1px, transparent 8.8px),
+    radial-gradient(circle at 14.35px 29.8px, #fdf4dd 8.1px, transparent 8.8px),
+    radial-gradient(circle at 8.7px 20px, #fdf4dd 8.1px, transparent 8.8px),
+    radial-gradient(circle at 14.35px 10.2px, #fdf4dd 8.1px, transparent 8.8px),
+    radial-gradient(circle at 25.65px 10.2px, #fdf4dd 8.1px, transparent 8.8px);
+}
+/* the road between one stop and the next */
+.steps li:not(:last-child)::after{
+  content:""; position:absolute; pointer-events:none;
+  left:calc(var(--stop) / 2 - 1px); top:calc(var(--stop) + 5px); bottom:5px; width:2px;
+  background:repeating-linear-gradient(180deg, var(--marigold) 0 6px, transparent 6px 12px);
+}
+@media(min-width:1020px){
+  .steps{ grid-template-columns:repeat(4,1fr); }
+  .steps li{ flex-direction:column; gap:.85em; padding:0; }
+  .steps li > div{ padding-top:0; }
+  .steps li:not(:last-child)::after{
+    left:calc(var(--stop) + 6px); top:calc(var(--stop) / 2 - 1px); bottom:auto;
+    width:calc(100% + var(--gap) - var(--stop) - 12px); height:2px;
+    background:repeating-linear-gradient(90deg, var(--marigold) 0 7px, transparent 7px 13px);
+  }
+}
+/* unlit, a stop is a bud and its number is still marigold on the night */
+.js .steps.fade .n{
+  color:var(--marigold);
+  transition:color .25s ease; transition-delay:calc(var(--i,0) * .32s + .6s);
+}
+.js .steps.fade .n::before{
+  opacity:.2; transform:scale(.5) rotate(-60deg);
+  transition:transform .5s cubic-bezier(.2,1.5,.4,1), opacity .25s ease;
+  transition-delay:calc(var(--i,0) * .32s + .6s);
+}
+.js .steps.fade li::after{
+  -webkit-clip-path:inset(0 0 100% 0); clip-path:inset(0 0 100% 0);
+  transition:clip-path .3s linear, -webkit-clip-path .3s linear;
+  transition-delay:calc(var(--i,0) * .32s + .72s);
+}
+@media(min-width:1020px){
+  .js .steps.fade li::after{ -webkit-clip-path:inset(0 100% 0 0); clip-path:inset(0 100% 0 0); }
+}
+.js .steps.fade.lit .n{ color:var(--ink-deep); }
+.js .steps.fade.lit .n::before{ opacity:1; transform:none; }
+.js .steps.fade.lit li::after{ -webkit-clip-path:inset(0); clip-path:inset(0); }
+
+/* THE VOICES — an opening mark struck large in marigold, the vermilion pass
+   a hair off register behind it. It stands where the rule stood. */
+.voice{
+  position:relative; border-left:0;
+  padding-left:clamp(46px,6.4vw,70px);
+}
+.voice blockquote::before{
+  content:"\201C"; content:"\201C" / "";
+  position:absolute; left:-.03em; top:-.1em; --pr:-4deg;
+  font-family:var(--display); font-style:normal;
+  font-size:clamp(64px,8vw,98px); line-height:1;
+  color:var(--marigold); text-shadow:-.03em .026em 0 rgba(224,69,49,.6);
+  transform:rotate(var(--pr)); pointer-events:none;
+}
+.js .voice.fade blockquote::before{ opacity:0; }
+.js .voice.fade.lit blockquote::before{ animation:punch .5s cubic-bezier(.2,1.5,.4,1) .42s both; }
+
+/* the doors catch the light the way the tickets do */
+.board{ position:relative; overflow:hidden; }
+.board::after{
+  content:""; position:absolute; top:-20%; right:-20%; bottom:-20%; left:-20%;
+  background:linear-gradient(104deg, transparent 34%, rgba(255,255,255,.55) 48%, transparent 60%);
+  transform:translateX(-130%); transition:transform .8s ease; pointer-events:none;
+}
+.board:hover::after{ transform:translateX(130%); }
+
+@media (prefers-reduced-motion: reduce){
+  .js .deal.fade .big{ opacity:1; }
+  .js .deal.fade.lit .big{ animation:none; }
+  .js .deal.fade .fare-strip i{ transform:none; transition:none; }
+  .js .steps.fade .n{ color:var(--ink-deep); transition:none; }
+  .js .steps.fade .n::before{ opacity:1; transform:none; transition:none; }
+  .js .steps.fade li::after{ -webkit-clip-path:none; clip-path:none; transition:none; }
+  .js .voice.fade blockquote::before{ opacity:1; }
+  .js .voice.fade.lit blockquote::before{ animation:none; }
+  .board::after{ display:none; }
+}
 /* [/v3.2-css:details] */
 
 /* ----------------------------------------------------------------
@@ -1786,7 +1947,9 @@ main{ overflow-x:clip; }
     <p class="slug fade">The deal, plainly</p>
     <h2 class="fade s1" style="margin-top:.7em;">You keep the majority.</h2>
     <div class="deal fade s2">
-      <p class="split"><span class="big">80/20</span><span class="who">You · the platform</span></p>
+      <p class="split"><span class="big"><span class="you">80</span><span class="cut">/</span><span class="plat">20</span></span><span class="who"><span class="key you">You</span> · <span class="key plat">the platform</span></span></p>
+      <!-- the same split as a strip of ten coupons; the numbers above say it in words -->
+      <div class="fare-strip" aria-hidden="true"><i class="you"></i><i class="plat"></i></div>
       <div class="terms">
         <p class="lead">Two layers. Underneath, the 80/20 split on everything your Guru twin
           does. On top, your premium human sessions: webcasts, events and time in your own studio.</p>
@@ -2301,6 +2464,7 @@ const E = {
   rain:0,       // the shower itself
   wet:0,        // the road stays wet a while after
   bow:0,        // the rainbow, as it clears
+  dawn:0,       // first light: up while the morning chapter is on screen, gone after
   camp:0,       // nearness of the campsite, 0 .. 1 on the last stretch
   arrived:false,
   wind:0,       // signed, + blows right: the slipstream of the drive, plus gusts
@@ -2356,6 +2520,11 @@ let VW = 1, VH = 1, VWI = 1;
 
 /* the slate veil a shower draws across the grade */
 const STORM = { top:hex('#232846'), mid:hex('#4b4a6a'), low:hex('#8a6f7c') };
+
+/* and the lift first light gives it: rose and peach coming up under a
+   blue that stays deep. Cooler and paler than the sunset, so it reads
+   as the other end of the night and never as a second evening */
+const DAWN = { top:hex('#1c2e5e'), mid:hex('#96597e'), low:hex('#f0b48e') };
 
 /* Four points on the drive: late afternoon, sunset, dusk, midnight. */
 const GRADE = [
@@ -2611,6 +2780,7 @@ function cacheZones(){
   zones.route  = mk(document.getElementById('route'));
   zones.seats  = mk(document.getElementById('seats'));
   zones.access = mk(document.getElementById('access'));
+  zones.morning = mk(document.getElementById('morning'));
   zones.finale = mk(document.querySelector('.finale'));
   zones.smallprint = mk(document.getElementById('smallprint'));
   const c = mk(campSvg);
@@ -2698,6 +2868,19 @@ function direct(now, dt){
     bow   = smooth(out0 + H * 0.10, out0 + H * 0.65, c) * (1 - smooth(zg.bot + H * 0.75, zg.bot + H * 1.50, c));
   }
   E.storm = storm; E.rain = rain; E.wet = wet; E.bow = bow;
+
+  /* First light is pinned to the morning chapter the same way. It comes
+     up as the headline climbs the screen, holds while you read, and
+     lets go slowly once the chapter is behind you — spent well before
+     the campfire, which has to be reached in the dark. */
+  let dawn = 0;
+  const zm = zones.morning;
+  if(zm && !REDUCED){
+    const c = S.glide + H * 0.5;
+    dawn = smooth(zm.top - H * 0.80, zm.top + Math.min(zm.h * 0.40, H * 0.35), c) *
+      (1 - smooth(zm.bot - Math.min(zm.h * 0.30, H * 0.30), zm.bot + H * 0.80, c));
+  }
+  E.dawn = dawn;
 
   const gust = REDUCED ? 0 :
     (Math.sin(now * 0.00071) + Math.sin(now * 0.00173 + 1.3) * 0.6) * (0.10 + storm * 0.30);
@@ -2943,6 +3126,31 @@ function drawLand(t, prog, night){
     g.addColorStop(.8, 'rgba(240,169,29,' + (0.30*flare).toFixed(3) + ')');
     g.addColorStop(1,  'rgba(240,169,29,0)');
     fc.fillStyle = g; fc.fillRect(0, fy - H*.16, W, H*.26);
+  }
+
+  /* and at first light it warms again, quietly: a peach band along the
+     skyline, and one low dome rising where the sun would come up — on
+     the far side of the sky from where it went down */
+  const dawn = E.dawn;
+  if(dawn > .01){
+    const fy = H * .80;
+    const g = fc.createLinearGradient(0, fy - H*.40, 0, fy);
+    g.addColorStop(0,   'rgba(226,134,128,0)');
+    g.addColorStop(.55, 'rgba(226,134,128,' + (0.16*dawn).toFixed(3) + ')');
+    g.addColorStop(1,   'rgba(244,184,142,' + (0.34*dawn).toFixed(3) + ')');
+    fc.fillStyle = g; fc.fillRect(0, fy - H*.40, W, H*.50);
+    // the dome is sized off the screen's height, so it clears the ridge
+    // on a tall narrow screen as surely as on a wide one
+    const r = clamp(W * .42, 300, 620);
+    fc.save();
+    fc.translate(W * (.27 - drift * .022 + px * .009), fy + H * (.17 - .13 * dawn));
+    fc.scale(1, H * .36 / r);
+    const d = fc.createRadialGradient(0, 0, 0, 0, 0, r);
+    d.addColorStop(0,   'rgba(250,222,188,' + (0.46*dawn).toFixed(3) + ')');
+    d.addColorStop(.38, 'rgba(244,184,142,' + (0.22*dawn).toFixed(3) + ')');
+    d.addColorStop(1,   'rgba(226,134,128,0)');
+    fc.fillStyle = d; fc.beginPath(); fc.arc(0, 0, r, 0, 6.2832); fc.fill();
+    fc.restore();
   }
 
   /* biome dials — what the country outside is doing right now */
@@ -3253,6 +3461,7 @@ function drawFx(t, prog, dt){
   fgc.clearRect(0, 0, W, H);
 
   const night  = smooth(0.30, 0.78, prog);
+  const dawn   = E.dawn;
   const drift  = S.swing;          // how far the road has swung off centre, -1..1
   const glide  = S.glide;
   const px = P.x, py = P.y;
@@ -3323,7 +3532,8 @@ function drawFx(t, prog, dt){
       // near bands draw out into streaks when the scroll runs fast
       const streak = clamp(S.rate * band.depth * 0.016, -46, 46);
       const tw = REDUCED ? 0.85 : 0.55 + 0.45 * Math.sin(st.ph + t * 0.0012 * st.sp);
-      fc.globalAlpha = night * band.a * tw;
+      // first light takes the stars from the horizon upward
+      fc.globalAlpha = night * band.a * tw * (1 - dawn * (0.40 + 0.55 * clamp(sy / H, 0, 1)));
       fc.fillStyle = fc.strokeStyle = st.c;
       if(Math.abs(streak) > 1.6){
         fc.lineWidth = st.r * 1.7; fc.lineCap = 'round';
@@ -3393,6 +3603,21 @@ function hud(){
    ================================================================ */
 
 /* ---- [wonder:light] golden-hour rays, the sun's halftone, the moon's face, windows at dusk ---- */
+/* first light reaches the page too: the morning's own panel takes it
+   along its lower edge. One property on one element, written only when
+   the value moves. */
+(function(){
+  const glass = document.querySelector('#morning .liquid-glass');
+  if(!glass) return;
+  let shown = '';
+  on('dom', E => {
+    const v = E.dawn > 0.004 ? E.dawn.toFixed(2) : '';
+    if(v === shown) return;
+    shown = v;
+    if(v) glass.style.setProperty('--dawn', v);
+    else glass.style.removeProperty('--dawn');
+  });
+})();
 /* ---- [/wonder:light] ---- */
 
 /* ---- [wonder:sky] the deep night: Milky Way, constellations, aurora, wishing stars ---- */
@@ -3452,6 +3677,11 @@ function frame(now){
     g.top = mix(g.top, STORM.top, E.storm * 0.62);
     g.mid = mix(g.mid, STORM.mid, E.storm * 0.58);
     g.low = mix(g.low, STORM.low, E.storm * 0.50);
+  }
+  if(E.dawn > 0.003){       // a lift, not a sunrise: the night stays in the mix
+    g.top = mix(g.top, DAWN.top, E.dawn * 0.60);
+    g.mid = mix(g.mid, DAWN.mid, E.dawn * 0.50);
+    g.low = mix(g.low, DAWN.low, E.dawn * 0.66);
   }
   E.sky = g;
   const key = rgb(g.top) + rgb(g.mid) + rgb(g.low);
@@ -4005,8 +4235,15 @@ try {
   wireHands();
   wireSound();
   wireCampNotes();
-  // choosing a seat earns a toot, if the sound is on
-  document.addEventListener('camper:seat', () => horn());
+  // choosing a seat earns a toot, if the sound is on — and a posy. The canvas
+  // lies behind the card, so the blooms rise from behind its top edge.
+  document.addEventListener('camper:seat', e => {
+    horn();
+    const d = e.detail || {};
+    if(REDUCED || !(d.w > 0 && d.h > 0)) return;
+    const top = d.y - d.h / 2 + 8;
+    badgeBloom(d.x - d.w * .26, top); badgeBloom(d.x + d.w * .26, top);
+  });
   // the seat's name changes the closing button's width; keep the clearing around it true
   document.addEventListener('camper:claims', () => { zones.close = closeZone(); });
 
@@ -4068,7 +4305,13 @@ function choose(t, quiet){
   chosen = chosen === t ? null : t;
   render();
   try { chosen ? localStorage.setItem(KEY, chosen.dataset.seat) : localStorage.removeItem(KEY); } catch(e){}
-  if(!quiet && chosen) document.dispatchEvent(new CustomEvent('camper:seat', { detail:{ seat: chosen.dataset.seat } }));
+  if(!quiet && chosen){
+    // the engine may answer with flowers: tell it where on the page the ticket sits
+    const r = chosen.getBoundingClientRect();
+    document.dispatchEvent(new CustomEvent('camper:seat', { detail:{ seat: chosen.dataset.seat,
+      x: r.left + scrollX + r.width / 2, y: r.top + scrollY + r.height / 2,
+      w: r.width, h: r.height } }));
+  }
 }
 for(const t of tickets){
   t.setAttribute('role', 'button');
