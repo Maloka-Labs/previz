@@ -878,6 +878,17 @@ html.rolling .cue{ opacity:0; }
 /* [/wonder-css:life] */
 
 /* [wonder-css:road] headlamps on the bends, moths, verge daisies, a hand on the horn */
+/* What her lamps find. Two strokes laid on the road's own geometry and
+   inked with one gradient that rides on her nose: a warm pool on the
+   stretch just ahead, and the road's dashes shining back like
+   cat's-eyes wherever the beam falls on them. */
+.lamp-pool{ fill:none; stroke:url(#lampPool); stroke-width:30; stroke-linecap:round; }
+.lamp-eyes{ fill:none; stroke:url(#lampEyes); stroke-width:4.6; stroke-linecap:round;
+  stroke-dasharray:13 17; }
+/* the verge as it stands in the one still frame */
+.verge-stem{ fill:none; stroke:#10907e; stroke-width:1.5; stroke-linecap:round; }
+/* a hand on the horn */
+html.honk{ cursor:pointer; }
 /* [/wonder-css:road] */
 
 /* [wonder-css:cab] the windscreen keeps the hour and the weather */
@@ -932,7 +943,8 @@ html.rolling .cue{ opacity:0; }
       </linearGradient>
       <clipPath id="travelled"><rect id="travelClip" x="0" y="0" width="0" height="0"/></clipPath>
       <linearGradient id="beamThrow" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0" stop-color="#f0a91d" stop-opacity=".5"/>
+        <stop offset="0" stop-color="#fdf4dd" stop-opacity=".5"/>
+        <stop offset=".3" stop-color="#f0a91d" stop-opacity=".24"/>
         <stop offset="1" stop-color="#f0a91d" stop-opacity="0"/>
       </linearGradient>
       <!-- [wonder-defs:weather] -->
@@ -954,6 +966,28 @@ html.rolling .cue{ opacity:0; }
       <!-- [/wonder-defs:weather] -->
 
       <!-- [wonder-defs:road] -->
+      <!-- one teardrop of lamplight, in road space: the engine moves it
+           with a single gradientTransform, and the cat's-eyes inherit it -->
+      <radialGradient id="lampPool" gradientUnits="userSpaceOnUse" cx=".5" cy="0" r=".5" fx=".05" fy="0">
+        <stop offset="0" stop-color="#fdf4dd" stop-opacity=".30"/>
+        <stop offset=".4" stop-color="#f0a91d" stop-opacity=".15"/>
+        <stop offset="1" stop-color="#f0a91d" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="lampEyes" href="#lampPool">
+        <stop offset="0" stop-color="#fdf4dd" stop-opacity="1"/>
+        <stop offset=".55" stop-color="#fdf4dd" stop-opacity=".7"/>
+        <stop offset="1" stop-color="#f6e7c8" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="lensGlow">
+        <stop offset="0" stop-color="#fdf4dd" stop-opacity=".95"/>
+        <stop offset=".34" stop-color="#f0a91d" stop-opacity=".42"/>
+        <stop offset="1" stop-color="#f0a91d" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="tailGlow">
+        <stop offset="0" stop-color="#e04531" stop-opacity=".9"/>
+        <stop offset=".4" stop-color="#e04531" stop-opacity=".34"/>
+        <stop offset="1" stop-color="#e04531" stop-opacity="0"/>
+      </radialGradient>
       <!-- [/wonder-defs:road] -->
     </defs>
 
@@ -968,6 +1002,11 @@ html.rolling .cue{ opacity:0; }
     <path id="roadLit"   class="road-lit" clip-path="url(#travelled)"></path>
 
     <!-- [wonder-spine:road] what her lamps find ahead of her -->
+    <g id="lampFind" opacity="0">
+      <path id="lampPoolPath" class="lamp-pool"></path>
+      <path id="lampEyesPath" class="lamp-eyes"></path>
+    </g>
+    <g id="vergeStill"></g>
     <!-- [/wonder-spine:road] -->
 
     <g id="badgeG"></g>
@@ -977,7 +1016,17 @@ html.rolling .cue{ opacity:0; }
          so she is never upside down. -->
     <g id="traveller" role="img" aria-label="The camper, travelling the route">
       <g id="tvBeam" opacity="0">
-        <path d="M34,0 L98,-24 L98,24 Z" fill="url(#beamThrow)"/>
+        <!-- the still frame's lamps: on a moving page the cones are
+             thrown on the canvas instead, where they can light the country -->
+        <path d="M33,7 L238,-56 Q254,7 238,70 Z" fill="url(#beamThrow)" opacity=".5"/>
+        <path d="M33,7 L243,-30 Q254,7 243,44 Z" fill="url(#beamThrow)" opacity=".55"/>
+        <path d="M33,7 L247,-9 Q254,7 247,23 Z" fill="url(#beamThrow)" opacity=".6"/>
+        <!-- three moths, held where the shutter caught them -->
+        <g fill="#f6e7c8">
+          <path d="M57,-8 l-5.2,-3.1 l4.2,-1.1 Z M57,-8 l-4.6,3.9 l4.3,0.3 Z" opacity=".9"/>
+          <path d="M71,17 l-1.2,-5.6 l3.6,3.1 Z M71,17 l-5.3,1.9 l3.2,-3.4 Z" opacity=".8"/>
+          <path d="M49,23 l4.8,-2.6 l-1.4,3.9 Z M49,23 l-2.4,4.6 l-1.7,-4.1 Z" opacity=".7"/>
+        </g>
       </g>
       <g id="tvBody">
         <ellipse cx="0" cy="22" rx="36" ry="7" fill="#0a0a1e" opacity=".45"/>
@@ -1036,6 +1085,20 @@ html.rolling .cue{ opacity:0; }
           </g>
         </g>
         <!-- [wonder-bus:road] her own lamps -->
+        <!-- a tail-lamp at her rear corner: dark by day, aglow at night,
+             and it flares when she brakes -->
+        <circle id="tvBrake" cx="-37" cy="-2.6" r="27" fill="url(#tailGlow)" opacity="0"/>
+        <rect x="-38.7" y="-6.5" width="3.9" height="7.8" rx="1.95" fill="#bd2168" stroke="#14102b" stroke-width="1.7"/>
+        <g id="tvTail" opacity="0">
+          <circle cx="-37" cy="-2.6" r="12.5" fill="url(#tailGlow)"/>
+          <rect x="-37.95" y="-5.7" width="2.4" height="6.2" rx="1.2" fill="#e04531"/>
+          <circle cx="-36.75" cy="-3" r=".85" fill="#fdf4dd"/>
+        </g>
+        <!-- and the headlamp's lens warms from marigold to white-hot -->
+        <g id="tvLamp" opacity="0">
+          <circle cx="34.5" cy="7" r="11.5" fill="url(#lensGlow)"/>
+          <circle cx="34.5" cy="7" r="1.9" fill="#fdf4dd"/>
+        </g>
         <!-- [/wonder-bus:road] -->
 
         <!-- [wonder-bus:camp] firelight on her flank -->
@@ -4729,6 +4792,524 @@ on('fore', function(g){ foreFlies(g); }, 40);
 /* ---- [/wonder:life] ---- */
 
 /* ---- [wonder:road] headlamps on the bends, moths, verge daisies, a hand on the horn ---- */
+/* Her lamps are thrown on the near plane: two cones, baked once and
+   swung with her heading, so they sweep the country through every
+   bend. Whatever they fall on answers — the road's dashes shine back
+   like cat's-eyes, the verge comes up out of the dark, moths find the
+   lens. The verge itself is seeded from the road's own geometry: each
+   daisy stands on a spring, bows as she passes and comes back up when
+   her wheels have gone, leans with the wind, and takes the cursor for
+   a breeze. And she has a horn. */
+const RD = {
+  BEAM: 318, BEAM_NARROW: 236,       // how far the lamps throw, px × her drawn scale
+  SPLAY: 0.075,                      // the two cones toe out by this much (rad)
+  GAIN: 0.6,                         // cone strength at full lamps
+  SIDE: 0.26,                        // parked up: sidelights only
+  DIPPED: 0.62,                      // she puts her lamps on for the shower
+  MOTHS: 8, MOTHS_NARROW: 4,
+  GAP: 128, GAP_NARROW: 150,         // px of road per verge daisy, per side
+  VERGE: [20, 38], VERGE_NARROW: [13, 25],   // how far off the centre line they grow
+  DUSK_INK: 0.5,                     // how far the verge sinks into the dark at midnight
+  BOW: 46,                           // she presses daisies flat within this, × scale
+  BREEZE: 105,                       // reach of the cursor's breeze, px
+  HORN: 44,                          // the horn's hit radius, × scale
+  HOP: 9, HOP_S: 0.45                // the hop: px in her own space, seconds
+};
+const RD_PETAL = ['#fdf4dd', '#f6e7c8', '#f0a91d', '#bd2168', '#10907e'];
+const RD_CORE  = ['#f0a91d', '#f0a91d', '#e04531', '#f6e7c8', '#f6e7c8'];
+const RD_UI = 'a,button,summary,details,input,label,#domeHot,#tgHot,#busHot';
+
+let rdFind = null, rdPool = null, rdEyes = null, rdGrad = null, rdStill = null,
+    rdLamp = null, rdTail = null, rdBrake = null;
+let rdBeam = null, rdBeamLen = 0, rdBeamH = 0;      // the baked cone
+const RD_OX = 16;                                    // the lamp sits this far into the sprite
+const rdLP = { x:0, y:0 };                           // the lamp, page px
+let rdLv = 0, rdDim = 0, rdHonk = -1, rdBrakeLv = 0, rdPeak = 0, rdHot = false;
+let rdSFind = '', rdSGrad = '', rdSEyes = '', rdSPool = '', rdSLamp = '', rdSTail = '', rdSBrake = '';
+
+/* the pointer, as the verge feels it: where, and how fast */
+const rdPT = { x:-9999, y:-9999, vx:0, vy:0, t:0, live:false, ui:false };
+
+/* the verge */
+let rdN = 0, rdA = 0, rdB = 0;
+let rdX, rdY, rdH, rdR, rdRot, rdK, rdPh, rdLean, rdVel, rdHX, rdHY, rdLit, rdKind;
+
+/* the moths */
+const RD_MMAX = 9;
+const rdMx = new Float32Array(RD_MMAX), rdMy = new Float32Array(RD_MMAX),
+      rdMvx = new Float32Array(RD_MMAX), rdMvy = new Float32Array(RD_MMAX),
+      rdMa = new Float32Array(RD_MMAX), rdMph = new Float32Array(RD_MMAX),
+      rdMth = new Float32Array(RD_MMAX), rdMs = new Float32Array(RD_MMAX);
+let rdMn = 0;
+
+/* One cone of lamplight, worked out pixel by pixel — once. A wide
+   skirt and a hot core, both falling away down the throw, cream at
+   the heart and marigold at the edge, with a grain of noise so the
+   long fade never bands on a dark sky. */
+function rdBake(len){
+  const w = Math.ceil(len + RD_OX + 4), h = Math.ceil(len * 0.66) | 1;
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const g = c.getContext('2d'), img = g.createImageData(w, h), d = img.data;
+  const cy = (h - 1) / 2, rnd = mulberry(77);
+  for(let y = 0; y < h; y++){
+    for(let x = 0; x < w; x++){
+      const dx = x - RD_OX, dy = y - cy;
+      const r = Math.hypot(dx, dy), ang = Math.atan2(dy, dx);
+      const u = r / len;
+      let I = 0;
+      if(u < 1){
+        const along = Math.pow(1 - u, 1.4);
+        I = along * (0.50 * Math.exp(-ang * ang / 0.085) + 0.62 * Math.exp(-ang * ang / 0.014));
+      }
+      I += 0.5 * Math.exp(-r * r / 260);            // the bloom at the lens
+      I = Math.min(1, I) + (rnd() - 0.5) * 0.012;
+      if(I <= 0.002) continue;
+      const k = Math.min(1, I * 1.5), o = (y * w + x) * 4;
+      d[o]     = 240 + 13 * k;
+      d[o + 1] = 169 + 75 * k;
+      d[o + 2] = 29 + 192 * k;
+      d[o + 3] = Math.min(255, I * 255);
+    }
+  }
+  g.putImageData(img, 0, 0);
+  rdBeam = c; rdBeamLen = len; rdBeamH = h;
+}
+
+/* where the copy is, so the verge can keep off it: every element
+   that holds words, and every panel — page px, flat [l,t,r,b,…] */
+function rdCopyRects(){
+  const out = [], main = document.querySelector('main');
+  if(!main) return out;
+  const sy = scrollY;
+  const add = el => {
+    const r = el.getBoundingClientRect();
+    if(r.width > 0 && r.height > 0) out.push(r.left, r.top + sy, r.right, r.bottom + sy);
+  };
+  main.querySelectorAll('.liquid-glass,.ticket,.strip,.tickerwrap,figure,details,.board,.camp svg,a,button').forEach(add);
+  const tw = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
+  let n, lastEl = null;
+  while((n = tw.nextNode())){
+    if(!/\S/.test(n.nodeValue)) continue;
+    const el = n.parentElement;
+    if(!el || el === lastEl) continue;
+    lastEl = el; add(el);
+  }
+  return out;
+}
+
+/* Seed the verge from the road itself: walk the path, step off along
+   the normal, and plant — singly, or in twos and threes. Nothing on
+   the opening arch, nothing in the clearing, nothing on the copy or
+   under a milestone's label. */
+function rdSeed(){
+  rdN = 0; rdA = rdB = 0;
+  if(!(PATH_LEN > 0)) return;
+  const narrow = PAGE_W <= 720, rnd = mulberry(4711);
+  const gap = narrow ? RD.GAP_NARROW : RD.GAP, off = narrow ? RD.VERGE_NARROW : RD.VERGE;
+  let L0 = 50;
+  if(!narrow){
+    L0 = ARCH_MARK;
+    while(L0 < PATH_LEN && roadBase.getPointAtLength(L0).y < AY_SAFE + 26) L0 += 14;
+  }
+  const cz = zones.camp, yEnd = cz ? cz.top - 8 : PAGE_H, L1 = PATH_LEN - 60;
+  const rects = rdCopyRects(), list = [];
+  const clear = (x, y, h) => {
+    if(x < 8 || x > PAGE_W - 8 || y > yEnd) return false;
+    const l = x - 17, r = x + 17, t = y - h - 15, b = y + 9;
+    for(let i = 0; i < rects.length; i += 4)
+      if(r > rects[i] && l < rects[i + 2] && b > rects[i + 1] && t < rects[i + 3]) return false;
+    for(const bd of badgeLens)
+      if(Math.abs(y - h * 0.5 - bd.y) < 27 && Math.abs(x - bd.x) < (narrow ? 27 : 250)) return false;
+    return true;
+  };
+  for(let side = -1; side <= 1; side += 2){
+    let L = L0 + rnd() * gap;
+    while(L < L1){
+      const pick = rnd(), n = pick < 0.2 ? 3 : pick < 0.44 ? 2 : 1;
+      let l = L;
+      for(let j = 0; j < n; j++){
+        const p = roadBase.getPointAtLength(l), q = roadBase.getPointAtLength(Math.min(PATH_LEN, l + 4));
+        const tl = Math.hypot(q.x - p.x, q.y - p.y) || 1;
+        const o = side * (off[0] + rnd() * (off[1] - off[0]));
+        const x = p.x - (q.y - p.y) / tl * o + (rnd() - 0.5) * 5;
+        const y = p.y + (q.x - p.x) / tl * o + (rnd() - 0.5) * 5;
+        const sm = j ? 0.76 : 1;
+        const h = (9 + rnd() * 9) * sm, r = (2.5 + rnd() * 1.6) * sm;
+        const kr = rnd(), rot = rnd() * 6.2832, ph = rnd() * 6.2832, k = 52 + rnd() * 44;
+        if(clear(x, y, h))
+          list.push({ x, y, h, r, rot, ph, k,
+            kind: kr < 0.46 ? 0 : kr < 0.74 ? 1 : kr < 0.84 ? 2 : kr < 0.93 ? 3 : 4 });
+        l += 9 + rnd() * 12;
+      }
+      L += gap * 1.74 * (0.55 + rnd() * 0.9);
+    }
+  }
+  list.sort((a, b) => a.y - b.y);
+  const N = rdN = list.length;
+  rdX = new Float32Array(N); rdY = new Float32Array(N); rdH = new Float32Array(N);
+  rdR = new Float32Array(N); rdRot = new Float32Array(N); rdK = new Float32Array(N);
+  rdPh = new Float32Array(N); rdLean = new Float32Array(N); rdVel = new Float32Array(N);
+  rdHX = new Float32Array(N); rdHY = new Float32Array(N); rdLit = new Float32Array(N);
+  rdKind = new Uint8Array(N);
+  for(let i = 0; i < N; i++){
+    const o = list[i];
+    rdX[i] = o.x; rdY[i] = o.y; rdH[i] = o.h; rdR[i] = o.r; rdRot[i] = o.rot;
+    rdK[i] = o.k; rdPh[i] = o.ph; rdKind[i] = o.kind;
+  }
+}
+
+/* how brightly the lamps fall on a point (page px): 0 outside the cone */
+function rdCone(x, y, len){
+  const B = E.bus, dx = x - rdLP.x, dy = y - rdLP.y;
+  const along = dx * B.hc + dy * B.hs;
+  if(along < 0 || along > len) return 0;
+  const q = 1 - Math.abs(dy * B.hc - dx * B.hs) / (12 + along * 0.36);
+  return q <= 0 ? 0 : Math.min(1, q * 1.9) * Math.pow(1 - along / len, 0.6);
+}
+
+/* The one still frame cannot be painted on a canvas that does not
+   scroll, so there the verge is struck into the road's own SVG: a
+   handful of paths, the daisies her lamps reach inked brighter. */
+function rdStillVerge(){
+  while(rdStill.firstChild) rdStill.removeChild(rdStill.firstChild);
+  if(!rdN) return;
+  const f = v => v.toFixed(1);
+  const ring = (cx, cy, r) => 'M' + f(cx - r) + ' ' + f(cy) + 'a' + f(r) + ' ' + f(r) + ' 0 1 0 ' + f(r * 2) +
+    ' 0a' + f(r) + ' ' + f(r) + ' 0 1 0 ' + f(-r * 2) + ' 0';
+  const len = 216 * E.bus.scale;
+  const stems = ['', ''], pet = [[], []], cor = [[], []];
+  for(let i = 0; i < rdN; i++){
+    const x = rdX[i], y = rdY[i], h = rdH[i], r = rdR[i], kd = rdKind[i];
+    const lean = Math.sin(rdPh[i]) * 0.16;
+    const hx = x + Math.sin(lean) * h, hy = y - Math.cos(lean) * h;
+    const s = rdCone(hx, hy, len) > 0.12 ? 1 : 0;
+    stems[s] += 'M' + f(x) + ' ' + f(y) + 'Q' + f(x) + ' ' + f(y - h * 0.55) + ' ' + f(hx) + ' ' + f(hy);
+    let pd = '';
+    for(let p = 0; p < 5; p++){
+      const th = rdRot[i] + p * 1.25664;
+      pd += ring(hx + Math.cos(th) * r, hy + Math.sin(th) * r, r * 0.62);
+    }
+    pet[s][kd] = (pet[s][kd] || '') + pd;
+    cor[s][kd] = (cor[s][kd] || '') + ring(hx, hy, r * 0.52);
+  }
+  for(let s = 0; s < 2; s++){
+    const g = document.createElementNS(SVGNS, 'g');
+    g.setAttribute('opacity', s ? '1' : (1 - RD.DUSK_INK * E.night).toFixed(2));
+    const put = (d, fill, cls) => {
+      if(!d) return;
+      const el = document.createElementNS(SVGNS, 'path');
+      el.setAttribute('d', d);
+      if(cls) el.setAttribute('class', cls); else el.setAttribute('fill', fill);
+      g.appendChild(el);
+    };
+    put(stems[s], '', 'verge-stem');
+    for(let kd = 0; kd < 5; kd++) put(pet[s][kd], RD_PETAL[kd]);
+    for(let kd = 0; kd < 5; kd++) put(cor[s][kd], RD_CORE[kd]);
+    rdStill.appendChild(g);
+  }
+}
+
+/* beep-beep: a hop on her springs, both lamps flashed in time with
+   the two blasts, a posy thrown off the roof — and everything nearby
+   starts: the verge shivers, the moths scatter */
+function rdHonkNow(){
+  horn();
+  if(REDUCED || (rdHonk >= 0 && rdHonk < 0.3)) return;
+  rdHonk = 0;
+  const B = E.bus;
+  busAt(-2, -32, rdLP);
+  badgeBloom(rdLP.x, rdLP.y);
+  for(let i = rdA; i < rdB; i++){
+    const dx = rdX[i] - B.x, dy = rdY[i] - B.y, d = Math.hypot(dx, dy);
+    if(d < 300) rdVel[i] += (dx >= 0 ? 1 : -1) * (2.5 + 5 * Math.sin(rdPh[i] * 3) ** 2) * (1 - d / 300);
+  }
+  for(let i = 0; i < rdMn; i++){
+    const dx = rdMx[i] - B.x, dy = rdMy[i] - B.y, d = Math.hypot(dx, dy) || 1;
+    if(d < 260){ rdMvx[i] += dx / d * 520; rdMvy[i] += dy / d * 520; }
+  }
+}
+
+on('measure', () => {
+  if(!rdFind){
+    rdFind = document.getElementById('lampFind');
+    rdPool = document.getElementById('lampPoolPath');
+    rdEyes = document.getElementById('lampEyesPath');
+    rdGrad = document.getElementById('lampPool');
+    rdStill = document.getElementById('vergeStill');
+    rdLamp = document.getElementById('tvLamp');
+    rdTail = document.getElementById('tvTail');
+    rdBrake = document.getElementById('tvBrake');
+    for(let i = 0; i < RD_MMAX; i++){
+      rdMph[i] = i * 2.399 + 0.7;
+      rdMth[i] = 0.22 + 0.7 * (i / (RD_MMAX - 1));       // they arrive one by one as it darkens
+      rdMs[i] = 3.1 + 1.5 * ((i * 7) % 5) / 4;
+    }
+    addEventListener('click', e => {
+      const B = E.bus, t = e.target;
+      if(!B.scale || (t && t.closest && t.closest(RD_UI))) return;
+      const dx = e.pageX - B.x, dy = e.pageY - B.y, r = RD.HORN * B.scale;
+      if(dx * dx + dy * dy <= r * r) rdHonkNow();
+    });
+    if(!REDUCED && !COARSE){
+      addEventListener('pointermove', e => {
+        if(e.pointerType === 'touch') return;
+        const now = e.timeStamp, ms = Math.max(8, now - rdPT.t);
+        if(rdPT.live && ms < 120){
+          rdPT.vx += ((e.clientX - rdPT.x) / ms * 1000 - rdPT.vx) * 0.5;
+          rdPT.vy += ((e.clientY - rdPT.y) / ms * 1000 - rdPT.vy) * 0.5;
+        }
+        rdPT.x = e.clientX; rdPT.y = e.clientY; rdPT.t = now; rdPT.live = true;
+        const B = E.bus, dx = e.clientX - B.sx, dy = e.clientY - B.sy, r = RD.HORN * B.scale;
+        rdPT.ui = dx * dx + dy * dy <= r * r && !!(e.target && e.target.closest && e.target.closest(RD_UI));
+      }, { passive:true });
+      document.documentElement.addEventListener('pointerleave', () => { rdPT.live = false; });
+    }
+  }
+  const narrow = PAGE_W <= 720;
+  rdMn = narrow ? RD.MOTHS_NARROW : RD.MOTHS;
+  for(let i = 0; i < RD_MMAX; i++) rdMa[i] = 0;
+  const d = roadBase.getAttribute('d') || '';
+  rdPool.setAttribute('d', d);
+  rdEyes.setAttribute('d', d);
+  const len = Math.round((narrow ? RD.BEAM_NARROW * 0.92 : RD.BEAM * 1.42));
+  rdPool.style.strokeDasharray = Math.round(len * 0.8) + ' ' + Math.ceil(PATH_LEN + 10);
+  rdSFind = rdSGrad = rdSEyes = rdSPool = '';
+  if(!E.still && len !== rdBeamLen) rdBake(len);
+  if(E.still) rdBeamLen = len;
+  rdSeed();
+});
+
+/* her lamps, her tail-lamp, the hop, the cursor — every write guarded */
+on('dom', E => {
+  const B = E.bus, dt = E.dt;
+  if(!rdFind || !B.scale) return;
+
+  let flash = 0;
+  if(rdHonk >= 0){
+    rdHonk += dt;
+    const u = rdHonk / RD.HOP_S;
+    B.hop = u < 1 ? RD.HOP * Math.sin(Math.PI * u)
+          : u < 1.5 ? RD.HOP * 0.2 * Math.sin(Math.PI * (u - 1) * 2) : 0;
+    flash = Math.max(Math.exp(-rdHonk / 0.07), rdHonk > 0.25 ? Math.exp(-(rdHonk - 0.25) / 0.11) : 0);
+    if(u >= 1.5 && flash < 0.02){ rdHonk = -1; B.hop = 0; flash = 0; }
+  }
+
+  // dusk onward; dipped beams for the shower; sidelights once parked
+  rdDim += ((E.arrived ? 1 : 0) - rdDim) * Math.min(1, dt * 1.8);
+  const dipped = RD.DIPPED * smooth(0.08, 0.5, E.rain);
+  rdLv = E.still ? B.lamps
+       : Math.max(B.lamps, dipped) * (1 - rdDim * (1 - RD.SIDE)) * (1 + 0.16 * E.rain) + flash * 0.85;
+  busAt(34.5, 7 - B.hop, rdLP);
+
+  if(E.still){ rdStillVerge(); }
+
+  // what the lamps find: one gradient rides on her nose
+  const lit = B.vis ? Math.min(1, rdLv) : 0;
+  let s = (Math.round(lit * 40) / 40).toFixed(3);
+  if(s !== rdSFind){ rdSFind = s; rdFind.setAttribute('opacity', s); }
+  if(lit > 0.012){
+    s = 'translate(' + rdLP.x.toFixed(1) + ' ' + rdLP.y.toFixed(1) + ') rotate(' + B.deg.toFixed(1) +
+        ') scale(' + rdBeamLen + ' ' + Math.round(rdBeamLen * 0.62) + ')';
+    if(s !== rdSGrad){ rdSGrad = s; rdGrad.setAttribute('gradientTransform', s); }
+    s = dashPhase.toFixed(1);                       // in register with the road's own dashes
+    if(s !== rdSEyes){ rdSEyes = s; rdEyes.style.strokeDashoffset = s; }
+    s = (-(B.len + 30 * B.scale)).toFixed(0);
+    if(s !== rdSPool){ rdSPool = s; rdPool.style.strokeDashoffset = s; }
+  }
+
+  // the lens
+  s = (Math.round(Math.min(1, rdLv * 1.15) * 25) / 25).toFixed(2);
+  if(s !== rdSLamp){ rdSLamp = s; rdLamp.setAttribute('opacity', s); }
+
+  // the tail-lamp: aglow after dark, and it flares when she brakes —
+  // her speed has fallen well under its own recent best
+  const sp = Math.abs(E.rate);
+  rdPeak = Math.max(sp, rdPeak * Math.exp(-dt * 1.3));
+  const braking = !E.still && rdPeak > 260 && sp < rdPeak * 0.62;
+  rdBrakeLv += ((braking ? Math.min(1, rdPeak / 1100) : 0) - rdBrakeLv) * Math.min(1, dt * (braking ? 24 : 6));
+  s = (Math.round(Math.max(B.lamps * 0.6 * (1 - rdDim * 0.3), rdBrakeLv) * 25) / 25).toFixed(2);
+  if(s !== rdSTail){ rdSTail = s; rdTail.setAttribute('opacity', s); }
+  s = (Math.round(rdBrakeLv * 0.9 * 20) / 20).toFixed(2);
+  if(s !== rdSBrake){ rdSBrake = s; rdBrake.setAttribute('opacity', s); }
+
+  // a hand on the horn: the cursor says so, and only when that changes
+  const hr = RD.HORN * B.scale;
+  const over = rdPT.live && !rdPT.ui && B.vis && !E.still &&
+    (rdPT.x - B.sx) * (rdPT.x - B.sx) + (rdPT.y - B.sy) * (rdPT.y - B.sy) <= hr * hr;
+  if(over !== rdHot){ rdHot = over; document.documentElement.classList.toggle('honk', over); }
+});
+
+on('near', (fc, E) => {
+  if(E.still) return;
+  const B = E.bus, dt = E.dt, t = E.t, sc = E.scroll, H = E.H;
+  const lv = rdLv, hc = B.hc, hs = B.hs;
+  const lx = rdLP.x, ly = rdLP.y - sc;
+
+  /* --- the cones: two blits of one sprite, toed out, adding light --- */
+  if(lv > 0.012 && B.vis && rdBeam){
+    fc.save();
+    fc.globalCompositeOperation = 'lighter';
+    fc.globalAlpha = Math.min(1, lv * RD.GAIN);
+    fc.translate(lx, ly);
+    fc.rotate(Math.atan2(hs, hc) + RD.SPLAY);
+    fc.drawImage(rdBeam, -RD_OX, -rdBeamH / 2 + 2.5);
+    fc.rotate(-2 * RD.SPLAY);
+    fc.drawImage(rdBeam, -RD_OX, -rdBeamH / 2 - 2.5);
+    fc.restore();
+  }
+
+  /* --- the verge --- */
+  rdPT.vx *= Math.exp(-dt * 7); rdPT.vy *= Math.exp(-dt * 7);
+  if(rdN){
+    const top = sc - 80, bot = sc + H + 80;
+    let lo = 0, hi = rdN;
+    while(lo < hi){ const m = (lo + hi) >> 1; if(rdY[m] < top) lo = m + 1; else hi = m; }
+    let b = lo;
+    while(b < rdN && rdY[b] <= bot) b++;
+    // those that have left the screen stand up again, unseen
+    for(let i = rdA; i < rdB; i++) if(i < lo || i >= b){ rdLean[i] = 0; rdVel[i] = 0; }
+    rdA = lo; rdB = b;
+    if(b > lo){
+      const windLean = clamp(E.wind, -1.4, 1.4) * 0.3, gustAmp = 0.035 + 0.05 * Math.min(1.3, Math.abs(E.wind));
+      const dir = E.rate >= 0 ? 1 : -1, push = Math.min(1, Math.abs(E.rate) / 900);
+      const ra = RD.BOW * B.scale * 1.3, rb = RD.BOW * B.scale * 0.9;
+      const breeze = rdPT.live && rdPT.vx * rdPT.vx + rdPT.vy * rdPT.vy > 900;
+      const BR2 = RD.BREEZE * RD.BREEZE;
+      const lampOn = lv > 0.03 && B.vis, ink = 1 - RD.DUSK_INK * E.night;
+      for(let i = lo; i < b; i++){
+        const x = rdX[i], y = rdY[i], h = rdH[i];
+        let target = windLean + Math.sin(t * 0.0023 + rdPh[i]) * gustAmp, acc = 0;
+        // she presses them over as she passes: away from her, and on down the road
+        const dx = x - B.x, dy = y - B.y;
+        const al = (dx * hc + dy * hs) / ra, ac = (dy * hc - dx * hs) / rb;
+        const m = al * al + ac * ac;
+        if(m < 1 && B.vis){
+          let px = hc * dir * 0.85 + (ac >= 0 ? -hs : hs) * 0.75;
+          if(Math.abs(px) < 0.3) px = (px || Math.sin(rdPh[i])) >= 0 ? 0.3 : -0.3;
+          const w = (1 - m) * (1 - m) * (3 - 2 * (1 - m));
+          target += (clamp(px * 1.5, -1.2, 1.2) - target) * Math.min(1, w * 1.6);
+          acc += px * push * 70 * w;
+        }
+        // and the cursor is a breeze
+        if(breeze){
+          const cx = x - rdPT.x, cy = y - h - sc - rdPT.y, d2 = cx * cx + cy * cy;
+          if(d2 < BR2){
+            const w = 1 - d2 / BR2;
+            acc += (rdPT.vx * 0.075 + (cx >= 0 ? 1 : -1) * Math.abs(rdPT.vy) * 0.035) * w * w;
+          }
+        }
+        const k = rdK[i];
+        let v = rdVel[i] + ((target - rdLean[i]) * k - rdVel[i] * 0.42 * Math.sqrt(k) + acc) * dt;
+        let lean = rdLean[i] + v * dt;
+        if(lean > 1.4){ lean = 1.4; v *= -0.3; } else if(lean < -1.4){ lean = -1.4; v *= -0.3; }
+        rdVel[i] = v; rdLean[i] = lean;
+        const hx = x + Math.sin(lean) * h, hy = y - Math.cos(lean) * h;
+        rdHX[i] = hx; rdHY[i] = hy - sc;
+        rdLit[i] = lampOn ? ink + (1 - ink) * Math.min(1, rdCone(hx, hy, rdBeamLen) * 1.5 * Math.min(1, lv * 1.4)) : ink;
+      }
+      // stems in one stroke
+      fc.strokeStyle = '#10907e'; fc.lineWidth = 1.5; fc.lineCap = 'round';
+      fc.globalAlpha = 0.5 + 0.5 * ink;
+      fc.beginPath();
+      for(let i = lo; i < b; i++){
+        const x = rdX[i], y = rdY[i] - sc;
+        fc.moveTo(x, y);
+        fc.quadraticCurveTo(x, y - rdH[i] * 0.55, rdHX[i], rdHY[i]);
+      }
+      fc.stroke();
+      // heads: five petals in one fill, then the heart
+      let lastP = -1;
+      for(let i = lo; i < b; i++){
+        const hx = rdHX[i], hy = rdHY[i], r = rdR[i], kd = rdKind[i];
+        const rot = rdRot[i] + rdLean[i];
+        fc.globalAlpha = rdLit[i];
+        if(kd !== lastP){ fc.fillStyle = RD_PETAL[kd]; }
+        fc.beginPath();
+        for(let p = 0; p < 5; p++){
+          const th = rot + p * 1.25664, cx = hx + Math.cos(th) * r, cy = hy + Math.sin(th) * r;
+          fc.moveTo(cx + r * 0.62, cy);
+          fc.arc(cx, cy, r * 0.62, 0, 6.2832);
+        }
+        fc.fill();
+        fc.fillStyle = RD_CORE[kd]; lastP = -1;
+        fc.beginPath(); fc.arc(hx, hy, r * 0.52, 0, 6.2832); fc.fill();
+      }
+      fc.globalAlpha = 1;
+    }
+  }
+
+  /* --- rain caught in the lamps: a few bright ticks, inside the cone only --- */
+  if(E.rain > 0.03 && lv > 0.05 && B.vis){
+    const n = E.narrow ? 7 : 13, len = rdBeamLen;
+    const slant = clamp(E.wind, -1.3, 1.3) * 0.34;
+    fc.strokeStyle = '#fdf4dd'; fc.lineWidth = 1.5; fc.lineCap = 'round';
+    fc.globalAlpha = Math.min(0.9, E.rain * Math.min(1, lv * 1.5));
+    fc.beginPath();
+    for(let i = 0; i < n; i++){
+      const cyc = t * 0.0019 * (0.8 + 0.05 * i) + i * 0.377, kq = Math.floor(cyc), f = cyc - kq;
+      let r1 = Math.sin(i * 127.1 + kq * 311.7) * 43758.5453; r1 -= Math.floor(r1);
+      let r2 = Math.sin(i * 269.5 + kq * 183.3) * 43758.5453; r2 -= Math.floor(r2);
+      const al = (0.1 + 0.78 * r1) * len, ac = (r2 - 0.5) * 2 * (8 + al * 0.3);
+      const x = lx + al * hc - ac * hs + slant * f * 30, y = ly + al * hs + ac * hc + f * 30;
+      const sl = (7 + 9 * (1 - al / len)) * Math.sin(Math.PI * f);
+      fc.moveTo(x, y); fc.lineTo(x + slant * sl, y + sl);
+    }
+    fc.stroke();
+    fc.globalAlpha = 1;
+  }
+
+  /* --- the moths: they find the lens after dark, lose her when she
+         runs, catch her up when she slows — and once she has parked
+         and dimmed, the fire is the better lamp --- */
+  const cz = E.zones && E.zones.camp;
+  const toFire = rdDim > 0.5 && cz;
+  if(B.vis || toFire){
+    const tx0 = toFire ? cz.fx : rdLP.x + hc * 26 * B.scale;
+    const ty0 = toFire ? cz.fy - 46 : rdLP.y + hs * 26 * B.scale;
+    const pull = toFire ? 5 : 9, drag = Math.exp(-dt * 2.6);
+    fc.fillStyle = '#f6e7c8';
+    for(let i = 0; i < rdMn; i++){
+      const want = B.lamps > rdMth[i] ? 1 : 0;
+      if(!want && rdMa[i] < 0.01){ rdMa[i] = 0; continue; }
+      const ph = rdMph[i];
+      if(want && rdMa[i] === 0){
+        // in from the dark, off the edge of the screen
+        rdMx[i] = tx0 + Math.cos(ph * 5) * H * 0.7; rdMy[i] = ty0 + Math.sin(ph * 5) * H * 0.7;
+        rdMvx[i] = rdMvy[i] = 0; rdMa[i] = 0.01;
+      }
+      rdMa[i] += (want - rdMa[i]) * Math.min(1, dt * 1.4);
+      let x = rdMx[i], y = rdMy[i], vx = rdMvx[i], vy = rdMvy[i];
+      let dx = tx0 - x, dy = ty0 - y, d = Math.hypot(dx, dy) || 1;
+      if(d > H * 1.6){                              // too far behind to matter: wait just off-screen
+        x = tx0 - dx / d * H * 0.75; y = ty0 - dy / d * H * 0.75;
+        dx = tx0 - x; dy = ty0 - y; d = H * 0.75;
+      }
+      const th = ph + t * 0.0041 + 2.3 * Math.sin(t * 0.0017 + ph * 2) + 1.7 * Math.sin(t * 0.0031 + ph * 5);
+      const orb = (i & 1 ? 1 : -1) * 4.2, near = d < 14 ? -(14 - d) * 60 / d : 0;
+      vx += (dx * (pull + near) - dy * orb + Math.cos(th) * 1500) * dt;
+      vy += (dy * (pull + near) + dx * orb + Math.sin(th) * 1500) * dt;
+      vx *= drag; vy *= drag;
+      const cap = 300 + d * 1.1, spd = Math.hypot(vx, vy);
+      if(spd > cap){ vx *= cap / spd; vy *= cap / spd; }
+      x += vx * dt; y += vy * dt;
+      rdMx[i] = x; rdMy[i] = y; rdMvx[i] = vx; rdMvy[i] = vy;
+      const sy = y - sc;
+      if(sy < -20 || sy > H + 20) continue;
+      // two flat wings that flicker, pointed along the way it is going
+      const s = rdMs[i], flap = 0.25 + 0.75 * Math.abs(Math.sin(t * 0.043 + ph * 7));
+      const c = spd > 1 ? vx / spd : 1, sn = spd > 1 ? vy / spd : 0, sp = s * flap;
+      fc.globalAlpha = rdMa[i] * (0.5 + 0.45 * Math.max(0, 1 - d / 150));
+      fc.beginPath();
+      fc.moveTo(x + c * s * 0.5, sy + sn * s * 0.5);
+      fc.lineTo(x - c * s * 0.9 - sn * sp, sy - sn * s * 0.9 + c * sp);
+      fc.lineTo(x - c * s * 0.35, sy - sn * s * 0.35);
+      fc.lineTo(x - c * s * 0.9 + sn * sp, sy - sn * s * 0.9 - c * sp);
+      fc.closePath(); fc.fill();
+    }
+    fc.globalAlpha = 1;
+  }
+});
 /* ---- [/wonder:road] ---- */
 
 /* ---- [wonder:cab] the windscreen keeps the hour and the weather ---- */
@@ -4894,8 +5475,8 @@ function frame(now){
       else if(bd.lit && len < bd.at - 30){ bd.lit = false; bd.g.classList.remove('passed'); }
     }
 
-    // headlamps come on with the dark
-    tvBeam.setAttribute('opacity', smooth(0.36, 0.62, S.prog).toFixed(3));
+    // headlamps come on with the dark — thrown on the near plane by the
+    // road layer, from B.lamps below; the SVG cone is the still frame's
 
     // a breath of exhaust from the tailpipe at her rear
     const hr = heading * Math.PI / 180, hc = Math.cos(hr), hs = Math.sin(hr);
