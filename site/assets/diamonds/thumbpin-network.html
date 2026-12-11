@@ -1,0 +1,1243 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The ThumbPIN Network Diamond v0.6 · Maloka Labs</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root { box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); }
+html { scroll-padding-top:env(safe-area-inset-top,0px); }
+
+:root {
+  --bg-deep: #0a0b0f;
+  --bg-card: #12131a;
+  --bg-card-hover: #181a24;
+  --bg-surface: #1a1b26;
+  --border: #1e2030;
+  --border-glow: #2a3050;
+  --text-primary: #e8e6e1;
+  --text-secondary: #ffffff;
+  --text-muted: #9b9db8;
+  --accent-warm: #e8a44a; --accent-warm-soft: rgba(232,164,74,0.12);
+  --accent-green: #4ae88a; --accent-green-soft: rgba(74,232,138,0.1);
+  --accent-violet: #8a6ae8; --accent-violet-soft: rgba(138,106,232,0.1);
+  --accent-coral: #e86a5c; --accent-coral-soft: rgba(232,106,92,0.1);
+  --accent-cyan: #4ac8e8; --accent-cyan-soft: rgba(74,200,232,0.1);
+  --accent-rose: #e84a8a; --accent-rose-soft: rgba(232,74,138,0.1);
+  --font-display: 'Instrument Serif', serif;
+  --font-body: 'DM Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--bg-deep); color:var(--text-secondary); font-family:var(--font-body); font-weight:300; line-height:1.7; overflow-x:hidden; }
+body::before {
+  content:''; position:fixed; top:-50%; left:-50%; width:200%; height:200%;
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(138,106,232,0.04) 0%, transparent 50%),
+    radial-gradient(ellipse at 70% 80%, rgba(232,164,74,0.03) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(74,232,138,0.02) 0%, transparent 60%);
+  pointer-events:none; z-index:0;
+}
+.container { max-width:1080px; margin:0 auto; padding:0 32px 40px; position:relative; z-index:1; }
+
+.tab-nav { position:sticky; top:env(safe-area-inset-top,0px); z-index:100; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); background:rgba(10,11,15,0.92); border-bottom:1px solid var(--border); padding:0 32px; }
+.tab-scroll { display:flex; overflow-x:auto; scrollbar-width:none; max-width:1080px; margin:0 auto; }
+.tab-scroll::-webkit-scrollbar { display:none; }
+.tab { opacity:0.62; font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); padding:16px 20px; cursor:pointer; white-space:nowrap; border-bottom:2px solid transparent; transition:opacity .3s ease, border-color .3s ease; }
+.tab:hover { opacity:1; border-bottom-color:currentColor; }
+.tab.current { opacity:1; border-bottom-color:currentColor; }
+@media (max-width:700px){ .tab{ font-size:8px; padding:12px 14px; } .container{ padding:0 20px 32px; } }
+
+header { text-align:center; padding:44px 0 14px; opacity:0; animation:fadeUp .8s ease-out .2s forwards; }
+.header-eyebrow { font-family:var(--font-mono); font-size:11px; letter-spacing:3px; color:var(--accent-warm); margin-bottom:20px; }
+header h1 { font-family:var(--font-display); font-size:clamp(2.4rem,5vw,3.6rem); font-weight:400; line-height:1.2; color:var(--text-primary); margin-bottom:20px; }
+header h1 em { font-style:italic; color:var(--accent-warm); }
+.header-sub { font-size:16px; color:var(--text-secondary); max-width:680px; margin:0 auto 10px; line-height:1.8; }
+
+.guide-section { padding:48px 0 8px; opacity:0; transform:translateY(26px); transition:opacity .7s ease-out, transform .7s cubic-bezier(.22,1,.36,1); }
+.guide-section.revealed { opacity:1; transform:translateY(0); }
+#s-diamond { padding-top:4px; }
+.section-label { font-family:var(--font-mono); font-size:11px; letter-spacing:3px; text-transform:uppercase; margin-bottom:12px; }
+.section-title { font-family:var(--font-display); font-size:2rem; font-weight:400; color:var(--text-primary); margin-bottom:14px; }
+.section-title em { font-style:italic; }
+.section-desc { font-size:15px; line-height:1.85; color:var(--text-secondary); max-width:760px; margin-bottom:32px; }
+.divider { height:1px; background:linear-gradient(90deg,transparent,var(--border-glow),transparent); margin:40px 0 0; }
+.stat-badge { display:inline-block; font-family:var(--font-mono); font-size:13px; font-weight:500; padding:2px 8px; border-radius:4px; }
+.stat-badge.warm{background:var(--accent-warm-soft);color:var(--accent-warm);}
+.stat-badge.violet{background:var(--accent-violet-soft);color:var(--accent-violet);}
+.stat-badge.green{background:var(--accent-green-soft);color:var(--accent-green);}
+.stat-badge.coral{background:var(--accent-coral-soft);color:var(--accent-coral);}
+
+/* Diamond stage */
+.diamond-stage { display:grid; grid-template-columns:1.55fr 1fr; gap:24px; align-items:stretch; }
+.canvas-wrap { position:relative; background:var(--bg-card); border:1px solid var(--border); border-radius:16px; overflow:hidden; height:630px; cursor:grab; touch-action:none; }
+.canvas-wrap:active { cursor:grabbing; }
+.canvas-wrap canvas { display:block; }
+#tip { position:absolute; pointer-events:none; font-family:var(--font-mono); font-size:10px; letter-spacing:1px; color:var(--text-primary); background:rgba(10,11,15,0.9); border:1px solid var(--border-glow); border-radius:6px; padding:6px 10px; opacity:0; transition:opacity .15s ease; white-space:nowrap; z-index:5; }
+.canvas-controls { position:absolute; top:14px; left:0; right:0; display:flex; justify-content:center; flex-wrap:wrap; gap:6px; z-index:4; padding:0 12px; }
+.ctrl-btn { --ctrl:var(--text-primary); font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); background:rgba(18,19,26,0.85); border:1px solid var(--border); border-radius:6px; padding:7px 13px; cursor:pointer; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); transition:all .3s ease; user-select:none; }
+.ctrl-btn:hover { color:var(--ctrl); border-color:var(--ctrl); }
+.ctrl-btn.active { color:var(--ctrl); border-color:var(--ctrl); }
+.canvas-wrap::after { content:''; position:absolute; bottom:0; left:0; right:0; height:64px; background:linear-gradient(to top, rgba(18,19,26,0.92), rgba(18,19,26,0)); pointer-events:none; z-index:3; }
+.canvas-hint { position:absolute; bottom:16px; left:0; right:0; text-align:center; font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; color:#a8aac2; pointer-events:none; padding:0 14px; line-height:1.6; z-index:4; }
+
+/* Facet panel */
+.facet-panel { cursor:pointer; -webkit-tap-highlight-color:transparent; background:var(--bg-card); border:1px solid var(--border); border-radius:16px; padding:36px 32px; position:relative; display:flex; flex-direction:column; transition:all .3s ease; }
+.facet-panel::before { content:''; position:absolute; top:0; left:10%; right:10%; height:1px; z-index:2; background:linear-gradient(90deg,transparent,var(--fc,var(--accent-warm)),transparent); transition:background .6s ease; }
+.facet-panel::after { content:''; position:absolute; inset:0; z-index:0; pointer-events:none; border-radius:16px; opacity:.55; transition:opacity .4s ease, background .6s ease;
+  background:radial-gradient(120% 85% at 82% -14%, var(--t1,rgba(138,106,232,0.72)) 0%, var(--t2,rgba(138,106,232,0.32)) 32%, var(--t3,rgba(138,106,232,0.10)) 62%, transparent 90%); }
+.facet-panel > * { position:relative; z-index:1; }
+#fp-eyebrow { font-family:var(--font-mono); font-size:10px; letter-spacing:2.5px; margin-bottom:14px; color:var(--text-muted); }
+#fp-title { font-family:var(--font-display); font-size:1.7rem; font-weight:400; color:var(--text-primary); line-height:1.25; margin-bottom:10px; }
+#fp-sub { font-family:var(--font-mono); font-size:9.5px; letter-spacing:1.5px; color:var(--text-muted); margin-bottom:18px; }
+#fp-desc { font-size:14px; line-height:1.85; color:var(--text-secondary); flex:1; }
+#fp-context { font-family:var(--font-mono); font-size:11px; color:var(--text-muted); padding:12px 16px; background:var(--bg-surface); border:1px solid var(--border); border-radius:8px; margin-top:16px; line-height:1.7; display:none; }
+#fp-context em { color:var(--text-secondary); font-style:italic; }
+#fp-action { margin-top:24px; display:flex; flex-wrap:wrap; gap:8px; }
+.fp-btn { font-family:var(--font-mono); font-size:10px; letter-spacing:2px; text-transform:uppercase; padding:12px 18px; border-radius:8px; border:1px solid var(--border-glow); background:var(--bg-surface); color:var(--text-muted); cursor:default; display:inline-block; transition:all .3s ease; }
+.fp-btn.status { border-color:var(--fc,var(--accent-green)); background:var(--t3,rgba(74,232,138,0.14)); color:var(--fc-text,var(--accent-green)); }
+.fp-btn.ghost { border-color:var(--border); background:transparent; color:var(--text-muted); cursor:pointer; }
+.fp-btn.ghost:hover { color:var(--text-primary); border-color:var(--border-glow); }
+#fp-hint { font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; color:var(--text-muted); margin-top:12px; }
+
+/* Legend */
+.legend { display:flex; flex-wrap:wrap; gap:12px; margin-top:20px; font-family:var(--font-mono); font-size:9.5px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); align-items:center; }
+.legend .dot { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:7px; vertical-align:middle; transform:rotate(45deg); }
+
+/* Ledger grid */
+.facet-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.facet-item { opacity:0; transform:translateY(18px); transition:opacity .6s ease-out, transform .6s cubic-bezier(.22,1,.36,1), background .3s ease, border-color .3s ease, box-shadow .3s ease; display:flex; gap:16px; background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:22px; cursor:pointer; position:relative; overflow:hidden; border-left:3px solid var(--fc,var(--border)); scroll-margin-top:80px; }
+.facet-item.dealt { opacity:1; transform:translateY(0); }
+.facet-item.dealt:hover, .facet-item.dealt.active { transform:none; }
+.facet-item::after { content:''; position:absolute; inset:0; z-index:0; pointer-events:none; opacity:.42; transition:opacity .45s ease;
+  background:linear-gradient(100deg, var(--t1,rgba(138,106,232,0.55)) 0%, var(--t2,rgba(138,106,232,0.22)) 32%, var(--t3,rgba(138,106,232,0.07)) 60%, transparent 86%); }
+.facet-item.t-spend::after { opacity:.68; }
+.facet-item > * { position:relative; z-index:1; }
+@media (hover:hover) and (pointer:fine) {
+  .facet-item:hover { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--fc,var(--border-glow)), 0 0 34px var(--t2,rgba(138,106,232,0.46)), 0 14px 40px rgba(0,0,0,0.5); }
+  .facet-item:hover::after { opacity:1; }
+  .facet-item:hover .facet-name { color:#ffffff; }
+  .facet-item:hover .facet-num { background:var(--fc,var(--border-glow)) !important; color:#0a0b0f !important; }
+}
+.facet-item.flash { animation:cardFlash 1.6s ease-out forwards; }
+@keyframes cardFlash { 0%{background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 3px var(--t2,rgba(138,106,232,0.46));} 35%{background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--t3,rgba(138,106,232,0.18));} 100%{background:var(--bg-card); border-color:var(--border); box-shadow:none;} }
+.facet-item.active { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--fc,var(--border-glow)), 0 0 34px var(--t2,rgba(138,106,232,0.46)), 0 14px 40px rgba(0,0,0,0.5); }
+.facet-item.active::after { opacity:1; }
+.facet-item.active .facet-name { color:#ffffff; }
+.facet-item.active .facet-num { background:var(--fc,var(--border-glow)) !important; color:#0a0b0f !important; }
+.facet-num { transition:background .35s ease, color .35s ease; font-family:var(--font-mono); font-size:12px; font-weight:500; min-width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.facet-num.green{background:var(--accent-green-soft);color:var(--accent-green);}
+.facet-num.warm{background:var(--accent-warm-soft);color:var(--accent-warm);}
+.facet-num.violet{background:var(--accent-violet-soft);color:var(--accent-violet);}
+.facet-num.coral{background:var(--accent-coral-soft);color:var(--accent-coral);}
+.facet-body { flex:1; min-width:0; }
+.facet-top { display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:4px; }
+.facet-name { transition:color .35s ease; font-family:var(--font-display); font-size:1.15rem; color:var(--text-primary); line-height:1.3; }
+.facet-sub { font-family:var(--font-mono); font-size:8.5px; letter-spacing:1.2px; color:var(--text-muted); margin-bottom:8px; }
+.facet-desc { font-size:13px; line-height:1.7; color:var(--text-secondary); }
+.facet-context { font-family:var(--font-mono); font-size:11px; color:var(--text-muted); padding:10px 14px; background:var(--bg-surface); border:1px solid var(--border); border-radius:7px; margin-top:10px; line-height:1.65; }
+.facet-context em { color:var(--text-secondary); font-style:italic; }
+.chip.locked { background:var(--accent-green-soft); color:var(--accent-green); }
+.chip.tbd { background:var(--accent-cyan-soft); color:var(--accent-cyan); }
+.chip.placeholder { background:var(--accent-warm-soft); color:var(--accent-warm); }
+.chip.flagged { background:var(--accent-coral-soft); color:var(--accent-coral); border:1px solid var(--accent-coral); }
+
+footer { border-top:1px solid var(--border); margin-top:40px; padding:48px 0; text-align:center; }
+.footer-text { font-family:var(--font-mono); font-size:11px; letter-spacing:2px; color:var(--accent-warm); margin-bottom:12px; }
+.footer-tagline { font-family:var(--font-display); font-size:1.3rem; font-style:italic; color:var(--text-secondary); }
+.footer-note { font-family:var(--font-mono); font-size:10px; color:var(--text-muted); margin-top:18px; letter-spacing:.5px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
+  .guide-section { opacity:1; transform:none; }
+  .facet-item { opacity:1; transform:none; }
+  header { opacity:1; }
+}
+@keyframes fadeUp { from{opacity:0; transform:translateY(20px);} to{opacity:1; transform:translateY(0);} }
+
+@media (max-width:700px) {
+  .diamond-stage { grid-template-columns:1fr; }
+  .canvas-wrap { height:468px; }
+  .ctrl-btn { font-size:8px; padding:6px 9px; letter-spacing:1px; }
+  .canvas-controls { gap:4px; top:10px; }
+  .facet-grid { grid-template-columns:1fr; }
+  .facet-item { padding:18px; }
+  header { padding:64px 0 36px; }
+}
+
+/* Touch tone — every panel answers a press the way it answers a hover */
+.facet-item, .facet-panel, .md-card { -webkit-tap-highlight-color:transparent; }
+.md-card { transition:background .3s ease, border-color .3s ease, box-shadow .3s ease; }
+.facet-item:active, .facet-panel:active { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--fc,var(--border-glow)), 0 0 34px var(--t2,rgba(138,106,232,0.46)); }
+.facet-item:active::after, .facet-panel:active::after { opacity:1; }
+.facet-item:active .facet-name { color:#ffffff; }
+.facet-item:active .facet-num { background:var(--fc,var(--border-glow)) !important; color:#0a0b0f !important; }
+.md-card:active, .md-card.lit { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 1px var(--fc,var(--border-glow)), 0 0 26px var(--t2,rgba(138,106,232,0.3)); }
+
+/* FAQs */
+.faq-group-label { font-family:var(--font-mono); font-size:10px; letter-spacing:2.5px; text-transform:uppercase; color:var(--accent-cyan); margin:30px 0 12px; }
+.faq-list { display:flex; flex-direction:column; gap:10px; }
+.faq-item { --fc:#4ac8e8; background:var(--bg-card); border:1px solid var(--border); border-left:3px solid var(--fc); border-radius:12px; overflow:hidden; transition:background .3s ease, border-color .3s ease, box-shadow .3s ease; }
+.faq-item:hover, .faq-item.open { background:var(--bg-card-hover); border-color:var(--fc); }
+.faq-item.open { box-shadow:0 0 0 1px var(--fc), 0 0 26px rgba(74,200,232,0.22); }
+.faq-q { width:100%; display:flex; align-items:center; gap:14px; padding:16px 18px; background:none; border:0; color:var(--text-primary); font-family:var(--font-body); font-size:15px; font-weight:500; line-height:1.5; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.faq-q:active { background:rgba(74,200,232,0.08); }
+.faq-num { font-family:var(--font-mono); font-size:11px; font-weight:500; min-width:34px; height:30px; padding:0 6px; border-radius:8px; display:flex; align-items:center; justify-content:center; flex-shrink:0; background:rgba(74,200,232,0.12); color:var(--fc); transition:background .3s ease, color .3s ease; }
+.faq-item.open .faq-num { background:var(--fc); color:#0a0b0f; }
+.faq-qtext { flex:1; min-width:0; }
+.faq-chev { width:18px; height:18px; flex-shrink:0; color:var(--fc); transition:transform .35s ease; }
+.faq-item.open .faq-chev { transform:rotate(180deg); }
+.faq-a { display:grid; grid-template-rows:0fr; transition:grid-template-rows .4s ease; }
+.faq-item.open .faq-a { grid-template-rows:1fr; }
+.faq-a-inner { overflow:hidden; }
+.faq-a-body { padding:2px 20px 20px 66px; font-size:15px; line-height:1.85; color:var(--text-secondary); }
+.faq-a-body p { margin-bottom:12px; }
+.faq-a-body p:last-child { margin-bottom:0; }
+.faq-a-body ul { margin:0 0 4px 18px; }
+.faq-a-body li { margin-bottom:8px; }
+@media (max-width:700px) { .faq-a-body { padding:2px 18px 18px 18px; } .faq-q { padding:14px 14px; gap:12px; } }
+@media (prefers-reduced-motion: reduce) { .faq-a, .faq-chev { transition:none; } }
+
+/* Drawer — "more below" cue */
+.dr-more { position:absolute; left:50%; bottom:calc(20px + env(safe-area-inset-bottom,0px)); transform:translate(-50%,10px); z-index:5; display:flex; align-items:center; justify-content:center; gap:8px; padding:11px 16px; min-height:44px; border-radius:999px; border:1px solid var(--fc,var(--border-glow)); background:rgba(18,19,26,0.94); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); color:var(--fc-text,var(--text-primary)); font-family:var(--font-mono); font-size:10px; letter-spacing:2px; cursor:pointer; opacity:0; pointer-events:none; transition:opacity .3s ease, transform .3s ease, background .25s ease, color .25s ease; box-shadow:0 8px 28px rgba(0,0,0,.55), 0 0 22px var(--t2,rgba(138,106,232,.3)); -webkit-tap-highlight-color:transparent; }
+.dr-more:not(.has-label) { width:44px; padding:11px; }
+.dr-more.show { opacity:1; transform:translate(-50%,0); pointer-events:auto; }
+.dr-more:active { background:var(--fc,var(--border-glow)); color:#0a0b0f; }
+.dr-more svg { width:16px; height:16px; flex-shrink:0; animation:drBob 1.8s ease-in-out infinite; }
+@keyframes drBob { 0%,100% { transform:translateY(-2px); } 50% { transform:translateY(3px); } }
+@media (prefers-reduced-motion: reduce) { .dr-more svg { animation:none; } }
+
+.md-card a { color:var(--fc-text,var(--accent-warm)); text-decoration:underline; text-decoration-color:color-mix(in srgb, var(--fc,#e8a44a) 45%, transparent); text-underline-offset:3px; -webkit-tap-highlight-color:transparent; }
+.md-card a:hover { text-decoration-color:currentColor; }
+a.tab { text-decoration:none; }
+
+/* Drawer */
+#drawer-backdrop { position:fixed; inset:0; background:rgba(10,11,15,0.72); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); opacity:0; pointer-events:none; transition:opacity .35s ease; z-index:200; }
+#drawer-backdrop.open { opacity:1; pointer-events:auto; }
+#drawer { position:fixed; top:0; right:0; bottom:0; width:min(640px, 94vw); background:var(--bg-deep); border-left:1px solid var(--border-glow); transform:translateX(104%); transition:transform .42s cubic-bezier(.22,1,.36,1); z-index:201; display:flex; flex-direction:column; box-shadow:-30px 0 80px rgba(0,0,0,.6); }
+#drawer.open { transform:translateX(0); }
+#drawer::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,transparent,var(--fc,var(--accent-warm)),transparent); z-index:2; }
+.drawer-head { padding:calc(28px + env(safe-area-inset-top,0px)) 32px 20px; border-bottom:1px solid var(--border); position:relative; flex-shrink:0; }
+.drawer-head::after { content:''; position:absolute; inset:0; pointer-events:none; opacity:.5; background:radial-gradient(120% 90% at 90% -20%, var(--t2,rgba(138,106,232,0.3)) 0%, transparent 70%); }
+.drawer-head > * { position:relative; z-index:1; }
+.drawer-eyebrow { font-family:var(--font-mono); font-size:9.5px; letter-spacing:2.5px; color:var(--fc-text,var(--text-muted)); margin-bottom:10px; }
+.drawer-title { font-family:var(--font-display); font-size:1.7rem; font-weight:400; color:var(--text-primary); line-height:1.2; padding-right:56px; }
+.drawer-meta { font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; color:var(--text-muted); margin-top:10px; }
+.drawer-close { position:absolute; top:calc(20px + env(safe-area-inset-top,0px)); right:18px; z-index:3; width:44px; height:44px; border-radius:12px; border:1px solid var(--border-glow); background:var(--bg-surface); color:var(--text-primary); font-family:var(--font-mono); font-size:20px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all .25s ease; -webkit-tap-highlight-color:transparent; }
+.drawer-close:hover { color:var(--text-primary); border-color:var(--border-glow); }
+.drawer-body { overflow-y:auto; padding:24px 32px calc(56px + env(safe-area-inset-bottom,0px)); flex:1; scrollbar-width:thin; scrollbar-color:var(--border-glow) transparent; }
+.md-notice { font-family:var(--font-body); font-size:13.5px; line-height:1.75; color:var(--text-secondary); background:var(--accent-coral-soft); border:1px solid var(--accent-coral); border-left:3px solid var(--accent-coral); border-radius:10px; padding:16px 20px; margin-bottom:22px; }
+.md-notice strong { color:var(--accent-coral); }
+.md-card { background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:22px 24px; margin-bottom:14px; }
+.md-card h2 { font-family:var(--font-mono); font-size:10px; letter-spacing:2.5px; text-transform:uppercase; color:var(--fc-text,var(--accent-warm)); margin-bottom:12px; font-weight:500; }
+.md-card p { font-size:14px; line-height:1.8; color:var(--text-secondary); margin-bottom:12px; }
+.md-card p:last-child { margin-bottom:0; }
+.md-card ul, .md-card ol { padding-left:20px; margin:4px 0 12px; }
+.md-card li { font-size:13.5px; line-height:1.75; color:var(--text-secondary); margin-bottom:6px; }
+.md-card strong { color:var(--text-primary); font-weight:500; }
+.md-card em { color:var(--text-primary); }
+.md-card code { font-family:var(--font-mono); font-size:12px; background:var(--bg-surface); padding:1px 5px; border-radius:4px; }
+.md-card table { width:100%; border-collapse:collapse; margin:8px 0 14px; font-size:12.5px; }
+.md-card th { font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); text-align:left; padding:8px 10px; border-bottom:1px solid var(--border-glow); }
+.md-card td { padding:9px 10px; border-bottom:1px solid var(--border); color:var(--text-secondary); vertical-align:top; line-height:1.55; }
+.md-card tr:last-child td { border-bottom:none; }
+.read-more { font-family:var(--font-mono); font-size:8.5px; letter-spacing:1.5px; text-transform:uppercase; color:var(--fc-text,var(--text-muted)); margin-top:12px; display:inline-block; cursor:pointer; border-bottom:1px solid transparent; transition:border-color .25s ease; }
+.read-more:hover { border-bottom-color:currentColor; }
+.fp-btn.primary { border-color:var(--fc,var(--accent-green)); background:var(--fc,var(--accent-green)); color:#0a0b0f; cursor:pointer; font-weight:500; }
+.fp-btn.primary:hover { filter:brightness(1.1); }
+@media (max-width:700px){ .drawer-head{padding:calc(22px + env(safe-area-inset-top,0px)) 20px 16px;} .drawer-body{padding:18px 20px calc(48px + env(safe-area-inset-bottom,0px));} .drawer-title{font-size:1.4rem;} .drawer-close{right:12px;} }
+</style>
+</head>
+<body>
+
+<nav class="tab-nav">
+  <div class="tab-scroll">
+    <span class="tab" data-section="s-diamond" style="color:var(--accent-coral)" onclick="jumpToSection('s-diamond')">The Diamond</span>
+    <span class="tab" data-section="s-preamble" style="color:var(--accent-cyan)" onclick="jumpToSection('s-preamble')">Preamble</span>
+    <span class="tab" data-section="s-earn" style="color:var(--accent-green)" onclick="jumpToSection('s-earn')">Bargain 01–08</span>
+    <span class="tab" data-section="s-spend" style="color:var(--accent-warm)" onclick="jumpToSection('s-spend')">Fork 09–16</span>
+    <span class="tab" data-section="s-graduate" style="color:var(--accent-violet)" onclick="jumpToSection('s-graduate')">Partners 17–24</span>
+    <span class="tab" data-section="s-faq" style="color:var(--accent-cyan)" onclick="jumpToSection('s-faq')">Watch List</span>
+    <a class="tab" href="https://notebooklm.link.google/Pgjt86VHdSYo" target="_blank" rel="noopener noreferrer" style="color:var(--accent-cyan)">Notebook ↗</a>
+    <a class="tab" href="https://claude.ai/artifact/XvbHcWz9G7cs1x9X8temZR" target="_blank" rel="noopener noreferrer" style="color:var(--accent-warm)">Decisions ↗</a>
+    <a class="tab" href="https://claude.ai/artifact/SreuLhmZr1f4YnQQDK85M9" target="_blank" rel="noopener noreferrer" style="color:var(--accent-coral)">Donated Compute ↗</a>
+  </div>
+</nav>
+
+<div class="container">
+
+  <header>
+    <div class="header-eyebrow">MALOKA LABS — THE MESH MANDATE · FOR OUR CHIEF PLATFORM ARCHITECT</div>
+    <h1>The ThumbPIN <em>Network Diamond</em></h1>
+    <p class="header-sub">The bargain, the Mesh fork and our partners, in twenty-four facets.</p>
+  </header>
+
+  <!-- ════ THE DIAMOND ════ -->
+  <section class="guide-section" id="s-diamond">
+    <div class="diamond-stage">
+      <div class="canvas-wrap" id="canvas-wrap">
+        <div id="tip"></div>
+        <div class="canvas-controls">
+          <span class="ctrl-btn active" data-view="free" onclick="setView('free',this)">All</span>
+          <span class="ctrl-btn" data-view="earn" style="--ctrl:var(--accent-green)" onclick="setView('earn',this)">Bargain</span>
+          <span class="ctrl-btn" data-view="spend" style="--ctrl:var(--accent-warm)" onclick="setView('spend',this)">Fork</span>
+          <span class="ctrl-btn" data-view="graduate" style="--ctrl:var(--accent-violet)" onclick="setView('graduate',this)">Partners</span>
+          <span class="ctrl-btn active" id="spin-btn" onclick="toggleSpin(this)">Spin</span>
+        </div>
+        <div class="canvas-hint">DRAG TO ROTATE · TAP A NUMBERED FACET · READ FACET’S CONTENT IN POP-UP PANEL</div>
+      </div>
+      <div class="facet-panel" id="facet-panel">
+        <div id="fp-eyebrow">THE THUMBPIN NETWORK DIAMOND</div>
+        <div id="fp-title">Choose a facet</div>
+        <div id="fp-sub">24 FACETS · 3 BANDS</div>
+        <div id="fp-desc">Start at 01 and follow the numbers engraved on the stone — or tap any facet to see what it carries, then read it in full in the drawer.</div>
+        <div id="fp-context"></div>
+        <div id="fp-action"></div>
+        <div id="fp-hint"></div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <span><span class="dot" style="background:linear-gradient(135deg,#78f0b8,#2ab868)"></span>THE BARGAIN · CROWN</span>
+      <span><span class="dot" style="background:linear-gradient(135deg,#f0c078,#c8842a)"></span>THE FORK · BELT</span>
+      <span><span class="dot" style="background:linear-gradient(135deg,#b0a0f0,#5b4abf)"></span>THE PARTNERS · PAVILION</span>
+    </div>
+    <div class="section-desc" style="margin-top:20px;">Three bands of eight. The crown carries the bargain members strike, the belt the fork that carries their requests, and the pavilion the partners around it. Tap a facet on the stone to see what it carries, then read it in full in the drawer.</div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ PREAMBLE ════ -->
+  <section class="guide-section" id="s-preamble">
+    <div class="section-label" style="color:var(--accent-cyan);">Preamble — The Mesh Mandate</div>
+    <div class="section-title">The <em>Mesh Mandate</em></div>
+    <div class="section-desc">Yasmin’s mission, the deadline, and the image behind the network.</div>
+    <div class="facet-item dealt" style="--fc:#4ac8e8;cursor:default;">
+      <div class="facet-num" style="background:var(--accent-cyan-soft);color:var(--accent-cyan)">P</div>
+      <div class="facet-body">
+        <div class="facet-top"><span class="facet-name">The Mesh Mandate</span></div>
+        <div class="facet-sub">PREAMBLE · WHY THIS STONE EXISTS</div>
+        <div class="facet-desc">Beneath a forest, a hidden web of mycelium links the trees, carrying water and warning from root to root. The ThumbPIN network is that web for the Wylde, and this stone is the map Yasmin carries into December’s rooms.</div>
+        <div class="facet-context">Read the facets in order: the bargain first, then the fork, then the partners.</div>
+        <span class="read-more" style="--fc-text:#4ac8e8" onclick="openDrawer('P')">Read the preamble ↗</span>
+      </div>
+    </div>
+    <div class="divider"></div>
+  </section>
+
+
+
+  <!-- ════ EARN ════ -->
+  <section class="guide-section" id="s-earn">
+    <div class="section-label" style="color:var(--accent-green);">01 · Crown — Facets 01–08 · The Bargain</div>
+    <div class="section-title">The <em style="color:var(--accent-green);">Bargain</em></div>
+    <div class="section-desc">The member’s journey onto the network: what stays on their device, what joining means, what they receive, and how high their requests may climb.</div>
+    <div class="facet-grid" id="grid-earn"></div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ SPEND ════ -->
+  <section class="guide-section" id="s-spend">
+    <div class="section-label" style="color:var(--accent-warm);">02 · The Belt — Facets 09–16 · The Fork</div>
+    <div class="section-title">The <em style="color:var(--accent-warm);">Fork</em></div>
+    <div class="section-desc">A request’s path through our Mycelium Mesh, the runtime we build on Block’s Mesh LLM, from the harness that sees it first to the machine that answers it.</div>
+    <div class="facet-grid" id="grid-spend"></div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ GRADUATE ════ -->
+  <section class="guide-section" id="s-graduate">
+    <div class="section-label" style="color:var(--accent-violet);">03 · Pavilion — Facets 17–24 · The Partners</div>
+    <div class="section-title">The <em style="color:var(--accent-violet);">Partners</em></div>
+    <div class="section-desc">Eight organisations around the network, from the builder of the pipe to the first room.</div>
+    <div class="facet-grid" id="grid-graduate"></div>
+    <div class="divider"></div>
+  </section>
+
+
+  <!-- ════ FAQS ════ -->
+  <section class="guide-section" id="s-faq">
+    <div class="section-label" style="color:var(--accent-cyan);">Appendix — Watch List</div>
+    <div class="section-title">The <em>Watch List</em></div>
+    <div class="section-desc">The moving parts we track but have not yet decided, each with what we know and what would make us act. The last group looks further out, at two plans the network is built to carry. Tap an item to open it.</div>
+    <div class="faq-group-label">Block and the mesh</div>
+    <div class="faq-list">
+      <div class="faq-item">
+        <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-1" id="faq-q-1"><span class="faq-num">Q1</span><span class="faq-qtext">Where are Mesh LLM’s releases heading?</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
+        <div class="faq-a" id="faq-a-1" role="region" aria-labelledby="faq-q-1"><div class="faq-a-inner"><div class="faq-a-body"><p>Mesh LLM releases every few weeks. The version numbers our research records, for Block’s components and for what our Buzz fork holds, disagree with those in Mesh LLM’s canonical repository, and our fork’s code reconciles them. Lightning payments are moving towards its core under Spiral.</p><p>We act when a release changes transport, admission, split execution or payments in a way our fork must absorb or refuse.</p></div></div></div>
+      </div>
+    </div>
+    <div class="faq-group-label">Apple and TON</div>
+    <div class="faq-list">
+      <div class="faq-item">
+        <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-2" id="faq-q-2"><span class="faq-num">Q2</span><span class="faq-qtext">Will Apple’s background-compute policy loosen or tighten?</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
+        <div class="faq-a" id="faq-a-2" role="region" aria-labelledby="faq-q-2"><div class="faq-a-inner"><div class="faq-a-body"><p>iOS background limits keep iPhones opportunistic, and app-store policy prohibits on-device mining outright. The desktop-first fallback means a tightening costs reach, not existence.</p><p>We act on any change to background-task or on-device compute rules, and before the first App Store submission carrying the toggle.</p></div></div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-3" id="faq-q-3"><span class="faq-num">Q3</span><span class="faq-qtext">Does Cocoon change TON’s compute story?</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
+        <div class="faq-a" id="faq-a-3" role="region" aria-labelledby="faq-q-3"><div class="faq-a-inner"><div class="faq-a-body"><p>Cocoon is TON’s confidential compute network. It may become a partner, a peer or a competitor to our crisis-tier and overflow plans.</p><p>We act when Cocoon publishes terms for third-party workloads, or when the TON Foundation pitch needs a position on it.</p></div></div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-4" id="faq-q-4"><span class="faq-num">Q4</span><span class="faq-qtext">How should we name TON’s currency?</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
+        <div class="faq-a" id="faq-a-4" role="region" aria-labelledby="faq-q-4"><div class="faq-a-inner"><div class="faq-a-body"><p>Toncoin was renamed Gram on 1 June 2026. We use “TON” for the network.</p><p>We check every currency line before anything goes external.</p></div></div></div>
+      </div>
+    </div>
+    <div class="faq-group-label">Payments at the edge</div>
+    <div class="faq-list">
+      <div class="faq-item">
+        <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-5" id="faq-q-5"><span class="faq-num">Q5</span><span class="faq-qtext">Is Lightning over MPP being adopted?</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
+        <div class="faq-a" id="faq-a-5" role="region" aria-labelledby="faq-q-5"><div class="faq-a-inner"><div class="faq-a-body"><p>Lightning over MPP is a documented payment method, with charge and session intents, through an early SDK. The question is no longer whether it exists but whether merchants and wallets adopt it.</p><p>We act if a paid band above DeFer needs metering, or if the Spiral moonshot conversation opens.</p></div></div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-6" id="faq-q-6"><span class="faq-num">Q6</span><span class="faq-qtext">Could OpenRouter serve our cloud bands?</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
+        <div class="faq-a" id="faq-a-6" role="region" aria-labelledby="faq-q-6"><div class="faq-a-inner"><div class="faq-a-body"><p>OpenRouter routes requests across many model providers. If it is ever proposed for the cloud bands, only pinned, vetted providers would do, so that model provenance is known for every request.</p><p>We act only if a cloud-band routing proposal names it.</p></div></div></div>
+      </div>
+    </div>
+    <div class="faq-group-label">Before joining</div>
+    <div class="faq-list">
+      <div class="faq-item">
+        <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-7" id="faq-q-7"><span class="faq-num">Q7</span><span class="faq-qtext">When could a Guru Sampler open?</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
+        <div class="faq-a" id="faq-a-7" role="region" aria-labelledby="faq-q-7"><div class="faq-a-inner"><div class="faq-a-body"><p>Non-members receive the Dojo Den, Thumb Fu and grey Vybes; the Guru comes with joining. A daily-limited Guru Sampler for non-members, relaxed as the model allows, may follow, and its budget could be grant-funded.</p><p>We act when the cost per sampled hour and the target conversion rates to membership and premium are modelled.</p></div></div></div>
+      </div>
+    </div>
+    <div class="faq-group-label">The rules themselves</div>
+    <div class="faq-list">
+      <div class="faq-item">
+        <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-8" id="faq-q-8"><span class="faq-num">Q8</span><span class="faq-qtext">Is the substrate bending our rules?</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
+        <div class="faq-a" id="faq-a-8" role="region" aria-labelledby="faq-q-8"><div class="faq-a-inner"><div class="faq-a-body"><p>“Free, elegant infrastructure that does eighty per cent of what you need exerts quiet pressure on the twenty per cent it does not.” The risk is a workload taxonomy that quietly widens because the mesh makes widening easy.</p><p>We act whenever a proposal widens what may travel on the network, and we review it against the Doxa, not against what the runtime allows.</p></div></div></div>
+      </div>
+    </div>
+    <div class="faq-group-label">Over the Horizon</div>
+    <div class="faq-list">
+      <div class="faq-item">
+        <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-9" id="faq-q-9"><span class="faq-num">Q9</span><span class="faq-qtext">What is ThumbMe, and where does its money move?</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
+        <div class="faq-a" id="faq-a-9" role="region" aria-labelledby="faq-q-9"><div class="faq-a-inner"><div class="faq-a-body"><p>ThumbMe is members paying members: tips, gifts and payments, with Vybes attached. The ThumbPIN network may carry its messages. The money settles on TON and never moves inside the inference mesh, which keeps the rule of facet 16 whole.</p><p>Block’s Lightning plugin carries two patterns worth keeping for it: external-wallet custody, so no serving machine ever holds a member’s funds, and dual-bound budgets, which suit the controls on what a teen may exchange.</p><p>We act when ThumbMe’s design begins, and we test it first against the rule that payments stay out of the mesh.</p></div></div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-10" id="faq-q-10"><span class="faq-num">Q10</span><span class="faq-qtext">Could members give their spare compute to a Compute Commons?</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
+        <div class="faq-a" id="faq-a-10" role="region" aria-labelledby="faq-q-10"><div class="faq-a-inner"><div class="faq-a-body"><p>Adults who choose to could give their devices’ spare capacity, through the TreeHowz Foundation, to mental-health research and public-good projects. Many people know what social media does to their mental health and do not know what else to do; giving their machines’ idle hours would let them help. Folding@home is the precedent: volunteers donating their computers’ spare time to disease research.</p><ul><li>It runs in a separate lane, by construction, and never carries members’ own data.</li><li>It is governed by the Doxa.</li><li>It is a gift, not a wage: donating earns no Good Vybes, and any thanks comes in utility.</li><li>It is adult-only for now. Whether young people may give to it is still open.</li></ul><p>We act when we design the lane, and its first question is how it stays apart from members’ own traffic.</p></div></div></div>
+      </div>
+    </div>
+    <div class="divider"></div>
+  </section>
+
+
+  <footer>
+    <div class="footer-text">The ThumbPIN Network Diamond v0.6 · Maloka Labs · London · 25 November 2026</div>
+    <div class="footer-tagline">The Wellness Intelligence Company</div>
+    <div class="footer-note" style="margin-top:14px;color:var(--text-secondary);">Rough cut by deBrus &amp; Zen Skunkworks Dept.</div>
+  </footer>
+
+</div>
+
+
+<div id="drawer-backdrop" onclick="closeDrawer()"></div>
+<aside id="drawer" aria-hidden="true">
+  <div class="drawer-head">
+    <button class="drawer-close" onclick="closeDrawer()" aria-label="Close">×</button>
+    <div class="drawer-eyebrow" id="dr-eyebrow"></div>
+    <div class="drawer-title" id="dr-title"></div>
+    <div class="drawer-meta" id="dr-meta"></div>
+  </div>
+  <div class="drawer-body" id="dr-body"></div>
+  <button class="dr-more" id="dr-more" type="button" onclick="drawerMore()" aria-label="Scroll down for more"><span class="dr-more-label"></span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
+</aside>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ══ Facet colours — tonal variation within each band ═══════════════
+const FACET_COLOURS = {
+  // Earn — green spectrum (crown)
+  1:"#5af0a0", 2:"#3ec880", 3:"#78f0b8", 4:"#2ab868",
+  5:"#60e8a8", 6:"#48d090", 7:"#88f0c0", 8:"#34c078",
+  // Spend — gold spectrum (belt)
+  9:"#f0c078", 10:"#e2ae52", 11:"#f7d68e", 12:"#caa136",
+  13:"#ecc470", 14:"#dab146", 15:"#f2ce66", 16:"#e8bc5e",
+  // Graduate — violet spectrum (foundation)
+  17:"#9f8fef", 18:"#7660ce", 19:"#b0a0f0", 20:"#6a5acd",
+  21:"#8a78e0", 22:"#9b8af0", 23:"#7050c0", 24:"#a892f0"
+};
+const hexInt = h => parseInt(h.slice(1), 16);
+function textTone(hex, bg) {
+  bg = bg || [0x12,0x13,0x1a];
+  const rgb = [1,3,5].map(i => parseInt(hex.slice(i,i+2),16));
+  const lum = c => { const s = c.map(v => { v/=255; return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4); }); return 0.2126*s[0]+0.7152*s[1]+0.0722*s[2]; };
+  const bgL = lum(bg);
+  const ratio = c => { const a=lum(c), hi=Math.max(a,bgL), lo=Math.min(a,bgL); return (hi+0.05)/(lo+0.05); };
+  let out = rgb;
+  for (let m=0; m<=1.001 && ratio(out)<4.5; m+=0.04) out = rgb.map(v => Math.round(v+(255-v)*m));
+  return "#"+out.map(v=>v.toString(16).padStart(2,"0")).join("");
+}
+
+const TIERS = {
+  earn: { label:"THE BARGAIN", css:"var(--accent-green)" },
+  spend: { label:"THE FORK", css:"var(--accent-warm)" },
+  graduate: { label:"THE PARTNERS", css:"var(--accent-violet)" },
+};
+const FACETS = [
+ {
+  "n": 1,
+  "tier": "earn",
+  "name": "Before You Join: The Dojo Den",
+  "sub": "WHAT ANYONE RECEIVES FIRST",
+  "desc": "Before anyone toggles in, the Dojo Den is open to all. Its Thumb Fu exercises earn grey Vybes, ratified as Good Vybes on joining; the Guru comes with joining.",
+  "context": "The open door: what anyone receives before doing anything at all."
+ },
+ {
+  "n": 2,
+  "tier": "earn",
+  "name": "Joining Is the Toggle",
+  "sub": "THE PRICE OF ENTRY, PLAINLY STATED",
+  "desc": "Our offerings travel on the network, so every member’s device takes part, teens and paid tiers alike. Your Guru runs on your own device wherever it can, the most sensitive conversations never leave it, and the dignity exit is leaving with everything earned.",
+  "context": "Mirrors 12 Admission and Identity and 20 TON: joining. Its device-first promise mirrors 15 The Runtime, 18 Apple and 19 NVIDIA: silicon first."
+ },
+ {
+  "n": 3,
+  "tier": "earn",
+  "name": "What You Receive",
+  "sub": "THE UTILITY",
+  "desc": "Toggling in is repaid in utility: DeFer inference, TinKan voice notes and messaging, healing music from day one, and later WellTube.",
+  "context": "Mirrors 13 Persona-Warm Routing and 22 Cubbit: your Guru, nearby."
+ },
+ {
+  "n": 4,
+  "tier": "earn",
+  "name": "The Device Ladder",
+  "sub": "MORE DEVICES, MORE UTILITY",
+  "desc": "Each rung of the device ladder lifts a member’s daily hours, never their Guru slots. Duty climbs separately, through four tiers that every node enters equally and climbs only through wellness engagement."
+ },
+ {
+  "n": 5,
+  "tier": "earn",
+  "name": "Good Vybes Stay Wellness",
+  "sub": "REWARDS FOR WELLNESS ONLY",
+  "desc": "Good Vybes reward wellness only, minted only when Proof-of-Love passes. Node work is repaid in utility, so the network passes its own byproduct test.",
+  "context": "Mirrors 16 Payments Out, Allowances In and 21 Tether: value without wages."
+ },
+ {
+  "n": 6,
+  "tier": "earn",
+  "name": "Teens on the Network",
+  "sub": "THE SAME BARGAIN, THE EVERYDAY LANE",
+  "desc": "Teens join on the same bargain, and their devices climb and serve like anyone’s, carrying only everyday work. Their own sessions run on the ThumbPIN network routed by sensitivity, and dispersal means the bigger we get, the safer she gets.",
+  "context": "Mirrors 11 Closed by Construction and 23 Cloudflare: Emma’s fences."
+ },
+ {
+  "n": 7,
+  "tier": "earn",
+  "name": "The Honest Twins",
+  "sub": "WHAT WE PUBLISH SIDE BY SIDE",
+  "desc": "Toggled devices and serving-capable devices are not the same number, and we publish them side by side. The serving share is the single most valuable figure on the network, and churn is a risk only Season 01 can settle."
+ },
+ {
+  "n": 8,
+  "tier": "earn",
+  "name": "Altitude",
+  "sub": "EIGHT BANDS, ONE CEILING PER TIER",
+  "desc": "Every Guru-hour is served somewhere between the member’s own phone and NVIDIA’s cloud, across eight bands. DeFer covers the lower four, and the door into the fork opens here.",
+  "context": "Mirrors 14 The Wire and 24 Cudo: the climb. Sits above 09 Why We Fork."
+ },
+ {
+  "n": 9,
+  "tier": "spend",
+  "name": "Why We Fork",
+  "sub": "BLOCK BUILT THE PIPE; WE KEEP THE RULES",
+  "desc": "Block built the pipe; our Mycelium Mesh keeps the rules. Buzz has shipped compute sharing powered by Mesh LLM since July 2026, which validates our design, and our Buzz fork very likely already holds it.",
+  "context": "Mirrors 17 Block: the builder. Sits below 08 Altitude."
+ },
+ {
+  "n": 10,
+  "tier": "spend",
+  "name": "GaiA First",
+  "sub": "THE HARNESS BEFORE ANY ROUTER",
+  "desc": "On every node, the GaiA harness sees the raw prompt before any router does. Requests are served single-hop, whole, by one machine: we do not split models. The teen split is a separate question, re-opened and off the design path."
+ },
+ {
+  "n": 11,
+  "tier": "spend",
+  "name": "Closed by Construction",
+  "sub": "ACTION 01, MADE PHYSICAL",
+  "desc": "A build that cannot join the public mesh, and whose checks fail if a young person’s session could reach a node outside the agreed conditions: Action 01 made physical.",
+  "context": "Mirrors 06 Teens on the Network and 23 Cloudflare: Emma’s fences."
+ },
+ {
+  "n": 12,
+  "tier": "spend",
+  "name": "Admission and Identity",
+  "sub": "THE NETWORK IS THE ALLOWLIST",
+  "desc": "The network is the allowlist, proven by hardware attestation. One operator can never pose as many nodes, and one identity spans our Buzz and Mesh forks.",
+  "context": "Mirrors 02 Joining Is the Toggle and 20 TON: joining."
+ },
+ {
+  "n": 13,
+  "tier": "spend",
+  "name": "Persona-Warm Routing",
+  "sub": "MATCHMAKING WITH THE PEER WHO HOLDS YOUR GURU",
+  "desc": "Routing is matchmaking with the peer that already holds your Guru. With about 10,000 Gurus across about 50 cities, the cache seeds itself.",
+  "context": "Mirrors 03 What You Receive and 22 Cubbit: your Guru, nearby."
+ },
+ {
+  "n": 14,
+  "tier": "spend",
+  "name": "The Wire",
+  "sub": "QUIC OVER THE INTERNET, WI-FI AWARE NEARBY",
+  "desc": "QUIC carries requests over the internet; Wi-Fi Aware links nearby devices directly; store-and-forward keeps offline serves auditable.",
+  "context": "Mirrors 08 Altitude and 24 Cudo: the climb."
+ },
+ {
+  "n": 15,
+  "tier": "spend",
+  "name": "The Runtime",
+  "sub": "DESKTOPS SERVE; PHONES ARE OURS TO BUILD",
+  "desc": "Desktops and gaming rigs run the fork; phones run on-device and join as clients until tested. No Buzz phone release runs compute sharing, so phone nodes are entirely our build.",
+  "context": "Mirrors 02 Joining Is the Toggle (your device first), 18 Apple and 19 NVIDIA: silicon first."
+ },
+ {
+  "n": 16,
+  "tier": "spend",
+  "name": "Payments Out, Allowances In",
+  "sub": "NO MONEY INSIDE THE MESH",
+  "desc": "Mesh LLM’s Lightning payments stay out of our fork, and its budgeting machinery meters members’ utility allowances instead. If a paid band above DeFer ever needs metering, it happens at the edge, never inside the mesh.",
+  "context": "Mirrors 05 Good Vybes Stay Wellness and 21 Tether: value without wages. Sits above 17 Block."
+ },
+ {
+  "n": 17,
+  "tier": "graduate",
+  "name": "Block",
+  "sub": "THE BUILDER OF THE PIPE",
+  "desc": "Block builds Buzz and Mesh LLM and gave both away. Mesh LLM, begun in February 2026, was already open source when Jack Dorsey introduced it in April; what Block leaves out is what we keep.",
+  "context": "Mirrors 09 Why We Fork: the builder. Sits below 16 Payments Out, Allowances In."
+ },
+ {
+  "n": 18,
+  "tier": "graduate",
+  "name": "Apple",
+  "sub": "GATEKEEPER AND ENABLER",
+  "desc": "Apple controls the front door and opens the local link. Background limits keep iPhones opportunistic, while WiFiAware and App Attest give us the nearby path and the proof.",
+  "context": "Mirrors 02 Joining Is the Toggle (your device first), 15 The Runtime and 19 NVIDIA: silicon first."
+ },
+ {
+  "n": 19,
+  "tier": "graduate",
+  "name": "NVIDIA",
+  "sub": "THE SILICON AT BOTH ENDS",
+  "desc": "NVIDIA’s silicon sits in members’ gaming rigs and in the overflow racks, at both ends of the network. The Inception route lightens the first season for everyone.",
+  "context": "Mirrors 02 Joining Is the Toggle (your device first), 15 The Runtime and 18 Apple: silicon first."
+ },
+ {
+  "n": 20,
+  "tier": "graduate",
+  "name": "TON",
+  "sub": "THE LEDGER OF WHO OWNS WHAT",
+  "desc": "TON holds the answer to two questions storage cannot: who owns this, and what are they owed. Entitlement lives on TON; settlement travels on the rail the person being paid chooses.",
+  "context": "Mirrors 02 Joining Is the Toggle and 12 Admission and Identity: joining."
+ },
+ {
+  "n": 21,
+  "tier": "graduate",
+  "name": "Tether",
+  "sub": "LOCAL AI AND THE DOLLAR LANE",
+  "desc": "Tether builds local AI, peer-to-peer runtimes and the dollar stablecoin lane. Three threads run close to ours, and our view of them needs refreshing before any room.",
+  "context": "Mirrors 05 Good Vybes Stay Wellness and 16 Payments Out, Allowances In: value without wages."
+ },
+ {
+  "n": 22,
+  "tier": "graduate",
+  "name": "Cubbit",
+  "sub": "SOVEREIGN STORAGE FOR EVERYTHING THE SERVING LAYER READS",
+  "desc": "Cubbit gives us a sovereign European home for data. Its lane widens to everything the serving layer reads, while the serving layer itself stays ours.",
+  "context": "Mirrors 03 What You Receive and 13 Persona-Warm Routing: your Guru, nearby."
+ },
+ {
+  "n": 23,
+  "tier": "graduate",
+  "name": "Cloudflare",
+  "sub": "THE KEEPER OF THE ACCOUNTABILITY PLANE",
+  "desc": "Every mesh response is screened at the accountability plane, and Proof-of-Love records the verdict. The function is permanent; the keeper is substitutable.",
+  "context": "Mirrors 06 Teens on the Network and 11 Closed by Construction: Emma’s fences."
+ },
+ {
+  "n": 24,
+  "tier": "graduate",
+  "name": "Cudo",
+  "sub": "THE DOOR",
+  "desc": "Cudo is Season 01’s host for launch load and overflow, and the first room Yasmin enters. One runtime from a member’s gaming rig to a Cudo rack is a strong story, worth testing before we tell it.",
+  "context": "Mirrors 08 Altitude and 14 The Wire: the climb."
+ }
+];
+const DRAWER = {"P": {"title": "The Mesh Mandate", "meta": "PREAMBLE · THE MESH MANDATE · WHY THIS STONE EXISTS", "md": "## The mission\n\nYasmin’s short-term mission, the Mesh Mandate, is to get ahead on the ThumbPIN network and settle what part Block’s Mesh LLM plays in it, so that when we sit down with Cudo and Cubbit we speak about our own stack with authority.\n\nThe deadline is set. Yasmin’s first-draft report of learnings and recommendations is due by **30 November 2026**, ahead of exploratory senior technical discussions in December, date to be confirmed. The report brings three deliverables together:\n\n- a one-page ThumbPIN reference architecture, marking each layer build, adopt or partner;\n- a verdict on how we relate to Mesh LLM: cite it, fork and harden it, or partner with Block;\n- a room brief answering the questions Cudo’s and Cubbit’s technical leads are most likely to ask, banded by disclosure.\n\n## The image\n\nBeneath a forest, a hidden web of mycelium links the trees. It carries water and nutrients from the strong to the struggling, and warning from root to root, and no single tree owns it. Every tree that joins the forest joins the web.\n\nThat is the picture we hold for the ThumbPIN network. Every member’s device is a tree in the forest, and joining the Wylde means joining the web beneath it. We call the technical mesh that carries requests between those devices our Mycelium Mesh.\n\nOur Chief Imagineer’s letter, *A Conscience in the Layer*, puts the principle beneath it in one line: “A conscience you rent from a data centre is not a conscience.”\n\n## How to read the stone\n\n- **The Bargain (01–08)** is the member’s journey onto the network: what anyone receives before joining, what joining means and what stays on their own device, what members receive, and where their requests may climb.\n- **The Fork (09–16)** follows a request through our Mycelium Mesh, from the harness that sees it first to the wire it travels and the runtime that answers it.\n- **The Partners (17–24)** names the eight organisations around the network, from Block, who built the pipe, to Cudo, the first room.\n\nEach facet mirrors facets in the other bands, and the mirrors are named on the stone. The nine tests at the heart of the mission, eight hands-on and one desk check, are named in their own facets. The desk check, test 8 on provenance (where Mesh LLM came from and who built it), closed on 9 November. Their status lives in the register.\n\nThe appendix holds the Watch List and, under Over the Horizon, two plans the network is built to carry later. One companion page sits off the stone: a confidential note on where donated compute could take the network, open only to those invited. [Read the confidential note ↗](https://claude.ai/artifact/SreuLhmZr1f4YnQQDK85M9)\n\n## NB\n\nThis stone describes the design as we intend to build it. Where Block’s design already answers one of our tests, the stone says so, and the register marks it for confirmation in our fork’s own code. Nothing here should be repeated outside the team until the register’s before-send items are closed."}, "1": {"title": "Before You Join: The Dojo Den", "meta": "THE BARGAIN · WHAT ANYONE RECEIVES FIRST · FACET 01", "md": "## The open door\n\nUntil someone toggles in, the honest offer is the one that needs nothing of their device. The Dojo Den in the THUMB REBELLION mini-app runs inside Telegram, and its Thumb Fu exercises are open to all.\n\n## Grey Vybes\n\nActivity in the Dojo Den earns grey Vybes, shadow Good Vybes recorded on a shadow ledger. When the person toggles in, their Good Vybes account opens and their grey Vybes are ratified and credited as real ones. It is participation without commitment: a way to build trust before asking for it.\n\n## The Guru comes with joining\n\nA server-side Guru for people who give nothing back would be unmetered cloud inference at full price, and every Guru conversation carries our full duty of care, crisis routing included. A daily-limited Guru Sampler may follow, once its cost per sampled hour and its conversion to membership are modelled (Watch List).\n\n## NB\n\nThe Dojo Den asks nothing of anyone’s device. That is why it comes first: it is the one thing we can honestly offer before someone joins."}, "2": {"title": "Joining Is the Toggle", "meta": "THE BARGAIN · THE PRICE OF ENTRY, PLAINLY STATED · FACET 02", "md": "## The ruling\n\nOur offerings travel on the ThumbPIN network, so no member can receive them without their device taking part. Being a node is the physical precondition of membership for everyone: free members, paid tiers and teens alike. Payment buys more utility, never exemption.\n\nThe commercial edge and Cudo remain the availability floor beneath a thin local mesh. They are never a route around membership.\n\n## The three disclosures\n\nThe toggle-in moment is where the bargain is stated, as plainly as a price tag. Three disclosures travel with it, always together:\n\n- **What we take:** idle capacity from hardware that is plugged in, thermally comfortable and otherwise doing nothing, within the device ladder’s limits.\n- **What we never take:** wellness data — nothing from a member’s personal or emotional sessions, no biometric and no behavioural exhaust becomes the mesh’s business. What the network does carry is de-identified and low in sensitivity.\n- **What you may always do:** tune your contribution within limits (battery, data, heat), and leave.\n\nThe free tier everywhere else is paid for with surveillance. Ours is paid for in silicon you were not using, taken only while you are not using it, and never your inner life.\n\n## Your device first\n\nThe first place any Guru conversation is served is the member’s own phone. Our on-device stack runs a small, harnessed model with on-device speech, so a Guru-hour served there costs almost nothing and travels nowhere. On the altitude ladder (facet 08) this is the Ground band: the phone in hand.\n\nA phone that cannot run the Guru is served by the network instead. That member is the reason the network exists.\n\nVoice stays on the phone. Speech is transcribed on the device, so only text ever crosses the network, and only when the request must travel at all.\n\n\"Your device first\" is a promise about where the member’s inner life lives. The mesh carries work; it never becomes the home of a member’s conversations, memory or voice.\n\n## What never travels\n\nEvery request carries a class, decided before anything moves:\n\n- **Class A**, sanctuary traffic, stays on the member’s own device or, in defined overflow, our own infrastructure. It is never mesh-eligible as ordinary work: no toggles, and no future revision downward. Its two named exceptions run on confidential-computing hardware only, which is designed so that the operator of the machine cannot read the session it serves: confidential compute we control with a partner, and the teen-grade node (facet 06).\n- **Class B** may be served by a peer on the ThumbPIN network.\n- **Class C** is overflow to trusted commercial compute.\n\nThe most sensitive moments, personal and emotional sessions and anything touching crisis, health or safeguarding, stay on the member’s own device or go to confidential compute we control with a partner. They are never offered to the mesh as ordinary work.\n\n## Why the device comes first\n\nEvery partner conversation begins with the same question: where does the thinking happen? Our answer starts with the person, not the platform. A member’s own silicon is the cheapest, closest and most private place to serve them, and every band above it is something we climb to only when we must. That is also why the ThumbPIN serving share (facet 07) matters so much: every hour kept close to the ground is margin, and every hour kept on the device is privacy.\n\n## The dignity exit\n\nThere is no switching off while staying, because the offerings themselves travel on the network. Members tune their contribution within limits, never below the lightest duty. The dignity exit is leaving: the member keeps everything earned, their AI-Twin and their data. Nothing is clawed back, nothing is announced, and there is no lapsed-member badge.\n\n## Generations, and the open question\n\nThe first generation of decentralised networks bought its nodes. The second bought its racks. The third is joined: its supply side arrives as a byproduct of membership, so recruitment costs nothing and retention anchors to meaning rather than yield. The ThumbPIN network is built to be the first of the third generation.\n\nConditioning membership on infrastructure participation raises one legal question we name rather than bury: whether consent is freely given under GDPR Article 7(4) when it is the price of entry. Our position is that the bargain is disclosed consideration, not consent theatre. Counsel holds the question, alongside who may consent for a teen at sign-up.\n\n## Ours to build\n\nBlock’s Buzz ships compute sharing behind a \"Share this machine\" switch that starts serving straight away, with no consent screen; Block’s vision document describes one, but the basic switch has none. Our disclosure at the toggle-in moment, the three disclosures and the controls, is ours to build, and it is the first screen a member meets on the network.\n\n## NB\n\nJoining is the toggle for everyone. What makes that fair is not a setting but honesty: the price stated up front, the controls in the member’s hands, and an exit that costs them nothing they have earned."}, "3": {"title": "What You Receive", "meta": "THE BARGAIN · THE UTILITY · FACET 03", "md": "## The utility\n\nWhat a member receives for toggling in is genuine utility, not a token or an allocation:\n\n- **DeFer inference.** Decentralised inference: Guru requests served by community devices on the ThumbPIN network, under our constitution. A free member receives one Guru.\n- **TinKan.** Our asymmetric voice-note and messaging service. It is a service of its own, separate from conversations in Campfires, and we aim to keep its voice notes entirely on the mesh.\n- **Healing music from day one.** A catalogue of 64 tracks, averaging about eight and a half minutes and totalling four to five gigabytes, carried on the ThumbPIN network from the first day. A member toggles in and has music to listen to that evening.\n- **Later, WellTube.** Our planned platform for members’ own videos, music, games and experiences, delivered peer to peer with edge caching.\n\nTeen messaging is free within membership.\n\n## Why utility, not payment\n\nThe recruited generation of networks paid for supply and discovered that rented loyalty is returned at market rates. We repay the member in what brought them here. Take the earning layer away entirely and the node stays, because the toggle was the price of something the member still enjoys. That is the byproduct test, and the network is designed to pass it.\n\n## How the workloads compose\n\nThe music gives the toggle a tangible gift on day one and seeds the storage fabric. Storage proves the delivery that WellTube rides. Delivery justifies the persona-weight cache that makes DeFer viable close to home. Each workload makes the next cheaper and more trustworthy, and what the network carries next inherits governance it did not have to build.\n\n## NB\n\nWe do not market the ThumbPIN network to members. A member is offered music, a Guru, a community and rewards for wellness; the toggle is presented honestly at the moment it is relevant, and the infrastructure otherwise stays out of sight."}, "4": {"title": "The Device Ladder", "meta": "THE BARGAIN · MORE DEVICES, MORE UTILITY · FACET 04", "md": "## Two ladders, kept apart\n\n**The device ladder** is what a member receives for adding devices. A phone is the base; a laptop or desktop is the middle; a gaming rig sits at the top. Each rung lifts daily hours, such as extra voice-note hours, never the number of Gurus. Members are expected to toggle in several of their own devices, which is why the altitude ladder has a band for them (facet 08).\n\n**The duty tiers** are what a node is trusted to carry: Ground, Root, Branch and Canopy.\n\n- **Ground** is the broad base, where every node begins and where most of the network’s mass and resilience sit.\n- **Root** and **Branch** are the intermediate tiers, where capability and sustained engagement compound into heavier duty.\n- **Canopy** is the small, earned population carrying the heaviest and most latency-sensitive work.\n\n## Equal in origin, earned through wellness\n\nEvery node enters at Ground, whatever it is. A gaming rig does not buy its way to Canopy, and a phone is not capped because it is a phone. A node climbs because its member takes part in what the network exists for: practice, community and contribution. That is the design’s sharpest departure from earlier networks, and the reason the tiers cannot be farmed.\n\n## Light nodes never relay\n\nA node at Ground stores and serves its own share. It does not route other members’ traffic. Relay duty belongs to the upper tiers, whose members have shown the engagement that justifies the trust. A member’s phone is never quietly conscripted into carrying strangers’ packets because it happened to be online.\n\n## Teens climb too\n\nA teen’s devices enter at Ground and climb the duty tiers on the same terms as anyone’s. A teen with a laptop and a gaming rig is a real node. What differs is the work their devices may carry: only the everyday, de-identified lane, never anything personal, and their PCs and rigs lean towards work that is not conversation at all. Facet 06 sets out the four conditions.\n\n## Still to set\n\nThe figures are not yet ruled: the hours each rung adds, and the thresholds for climbing each tier. They sit in the register, gated before partner decks.\n\n## NB\n\nMore devices means more utility for the member. Higher duty means more trust from the network. The two are deliberately separate, so nobody can buy standing with hardware."}, "5": {"title": "Good Vybes Stay Wellness", "meta": "THE BARGAIN · REWARDS FOR WELLNESS ONLY · FACET 05", "md": "## The rule\n\nGood Vybes Reward Points (GVRP) reward wellness activity and nothing else. They are never paid for the work a node does. Node work is repaid in utility (facet 03), which keeps the reward layer clean and lets the network pass its own byproduct test: take the earning layer away and the node stays.\n\n## No proof, no mint\n\nA Good Vybe is minted only when a Proof-of-Love attestation passes: a signed, versioned record that the interaction behind it was evaluated against the Doxa and held. No proof, no mint, and nobody is ever paid by harm. Proof-of-Love records are anchored on TON (facet 20) and reveal that a check passed, never what was said.\n\n## Exchanged, never burned\n\nMembers may exchange Vybes for a temporary lift of one altitude band (facet 08). Vybes exchanged this way are retired from the member’s wallet by transfer to the TreeHowz Foundation. Nothing is burned.\n\nThe same transfer applies in two other cases, each after due process:\n\n- **A removed node.** A node caught leaking is removed from the network (facet 23). Its holder’s balance is frozen, never confiscated. It is transferred to the Foundation only after a finding of deliberate misconduct, backed by the Proof-of-Love record, with notice and an appeal window. If the owner is cleared, the balance returns intact. Because taking part in the rewards programme requires being toggled in, removal also ends the holder’s part in it.\n- **A dormant adult account.** Balances in accounts dormant for twelve months are transferred to the Foundation the same way, after reminders at nine and eleven months. Any wellness activity resets the clock.\n\nVybes a teen has saved and locked towards graduation never lapse.\n\n## Grey Vybes\n\nActivity in the Dojo Den before joining earns grey Vybes on a shadow ledger (facet 01). They are not currency. They become Good Vybes only when their owner toggles in and they are ratified.\n\n## NB\n\nRouting standing can be lost; Good Vybes are never confiscated. What a node can lose is its place in the network’s work. What a member has received for wellness stays theirs, unless due process finds deliberate misconduct."}, "6": {"title": "Teens on the Network", "meta": "THE BARGAIN · THE SAME BARGAIN, THE EVERYDAY LANE · FACET 06 · CARRIES PROPOSALS", "md": "## The bargain for teens\n\nTeens join on the same bargain as every member. A teen is a capable young person, and a teen’s phone, tablet, laptop and gaming rig may all toggle in, climb the duty tiers (facet 04) and serve the network. The age gate is live from Season 01 launch, because mini-app users are invited at launch to join the rewards programme, and joining means toggling in. How age is assured at the gate is still open.\n\n## When a teen’s device serves\n\nThe worry was never whether a teen’s laptop could serve. It was which requests reach it, because a model has to read a request to answer it, and a curious teen with a rooted device could look. That cuts both ways: an adult’s private session readable on a fifteen-year-old’s laptop is a privacy problem for the adult too. So a teen’s devices serve under four conditions, ruled by our Chief Imagineer on 15 November.\n\n1. **The hardware check.** Every device must prove it runs the genuine GaiA harness, which keeps most rooted or jailbroken devices out. It is the first fence, never the only one: the design still assumes some nodes will be compromised, and the three conditions that follow make sure there is little worth reading on a teen’s device.\n2. **The everyday lane only.** A teen’s devices serve harmless, de-identified everyday requests. They never serve personal or emotional sessions, crisis work, or anything from the Wylde Hippie Love Shack. The practical test of this condition is the router’s red-team set (facet 10), grown weekly from near-misses. We propose a target of zero misses on crisis and abuse items before any member device serves; it is not yet ruled.\n3. **Work that is not conversation.** Phones carry strong hardware checks; a Windows gaming rig is easier to tamper with quietly. So a teen’s PCs and rigs lean towards storing and delivering the music catalogue and WellTube, and caching Guru personas, where there is nothing sensitive to see.\n4. **Counsel first.** Before Season 01, counsel reviews the Children’s Code and household consent, since a family laptop or a rig a parent paid for is rarely the teen’s alone. Counsel’s list, from Yasmin’s audit, also covers a data-protection impact assessment for young people’s wellbeing data, the children’s safety duties of the UK Online Safety Act, and COPPA for members in the United States.\n\n## Why teen sessions may travel\n\nThe Emma Constraint is our rule that a young person’s data and sessions must never leak onto a public network. In practice it is Action 01: public-mesh isolation as a build-time property. The two phrasings always travel together.\n\nThe ThumbPIN network is not a public network under the Emma Constraint. It is an attested allowlist: a device joins only by proving it runs the genuine GaiA harness, GaiA sees every raw prompt first, Proof-of-Love audits behaviour, and traffic is encrypted. Teen sessions may run on it under the conditions below.\n\nThe residual risk is narrow but real. To run a model, a node must hold the request in readable form, and the owner of a rooted device can read that memory without leaving a trace. So the design assumes some nodes will be compromised, and makes sure there is little worth reading on any of them.\n\n## On the teen’s own device, before anything leaves\n\n1. **Voice stays on the phone.** Speech is transcribed on the device.\n2. **GaiA de-identifies the request.** Names, friends, school, town and contacts become placeholders, restored when the reply returns.\n3. **Only a small slice of context goes out.** Memory stays in the teen’s vault, under their own key.\n4. **Nothing extra rides along.** Buzz sends the serving machine the full conversation context, and has been seen replaying earlier images to peers in later turns. Before any teen request leaves the device, both are stripped.\n\n## Routing by sensitivity\n\n| Kind of session | Phone that can run the Guru | Phone that cannot |\n|---|---|---|\n| Everyday: study, creative work, planning, light chat | The phone first; it climbs to the ThumbPIN network, de-identified, only when it must | De-identified, on the ThumbPIN network |\n| Sensitive, not urgent: personal, emotional, health or safeguarding | The teen’s own device | Offered as voice notes with a short delay, batched on partner compute in confidential mode; if the young person declines, live on the same compute; teen-grade nodes once proven |\n| Urgent: crisis, or anything that needs care now | The teen’s own device, or partner compute in confidential mode, live | Partner compute in confidential mode, live |\n\n## Checked on the phone, every turn\n\nGaiA classifies each turn on the young person’s device before anything leaves, and checks again at every turn, since a conversation can change course. It asks two things: whether the turn is sensitive, and whether it needs care now. Unsure counts as sensitive, and unclear counts as needing care now.\n\n## Urgent sessions never wait\n\nThey run live, and the existing safeguarding policy applies: a teen crisis is an automatic Red-level event, routed outward to the trusted adults the young person has nominated, their caregivers and named crisis services, or to statutory child protection where a caregiver is implicated. The phone signposts help at once, from the device itself.\n\n## Phones that cannot run the Guru\n\nSuch a phone runs a small open triage model on the device to answer those two questions. The candidate is Laya, an open-weight model under Apache 2.0 that speaks the same interface as TypeSafe’s Jev. Jev itself is not used: it is closed and hosted, so a young person’s words would leave the phone before anyone knew whether they were sensitive. The triage model may clear a turn as everyday only once its calibration has been validated on our own data; until then, and whenever its confidence is low, the turn counts as sensitive.\n\nStill open: what “cannot run the Guru” means in memory, chip and heat; the triage model’s size, speed and miss rate on the weakest supported phone; and whether such a phone can de-identify a chat and transcribe speech on the device.\n\n## Sensitive sessions wait a little\n\nOn a phone that cannot run the Guru, the young person is offered voice notes, with a short delay while the reply is prepared, so that their sensitive sessions can be batched onto confidential compute in fewer GPU hours and with less energy. The switch is a free choice, and no Vybes are offered for taking it. A young person who would rather not wait is served live on the same confidential compute, which costs more because it cannot be batched; Season 01 measures how often that happens. For now that compute is the partner’s, the only sealed route that can be proven today. Teen-grade nodes on the network, a family’s own included, take the work once attestation proves the program they run and enough of them exist.\n\nThe length of the delay and the batch schedule are still open.\n\n## Basic phones\n\nIn an ideal world, young people under 16 would carry a basic phone with no apps. Such a phone runs nothing of its own, so a Guru would live on sealed servers, reached by a call, voice notes or text. Calls and texts are not end-to-end encrypted, so every session from a basic phone would count as sensitive. Whether and how a young person on one reaches their Guru is still open.\n\n## Teen-grade nodes\n\nA teen-grade node has hardware-backed attestation and confidential computing, so that the operator of the node cannot read the session it serves. A node without confidential computing is never teen-grade. Who may operate one, and how its confidential computing is verified, is open, with Maksim and Aldo.\n\n## Dispersal\n\nWith a cloud provider, one operator sees every session a person has. On the ThumbPIN network, a teen’s requests scatter across unrelated nodes, each seeing one de-identified fragment, and as the network grows the chance of any node seeing two of their sessions falls towards nil. That holds only if nodes are really different people (device and household caps), routing is stricter while the network is small, and teens are served from beyond their local area, since a neighbour’s rig is the one most likely to recognise them. Voice notes are asynchronous, so distance costs nothing.\n\n## Still with Maksim\n\nWhether a teen’s devices may serve is settled, by the ruling above. What stays open is how a teen’s own sessions travel. Those eight decisions sit with Maksim and Aldo: routing by sensitivity, de-identification on the device, a device-plus-one-node privacy arrangement, of a value not yet established, the key hierarchy, caps on one operator posing as many nodes, teen routing rules, detection, and the road to encrypted inference. Until they rule, the routing of 24 November applies, in the tests and on this stone. Because everyday teen sessions travel from Season 01, the dispersal rules, de-identification on the device and the caps are needed before Season 01 opens.\n\n## NB\n\n\"The bigger we get, the safer she gets.\" On centralised platforms, scale concentrates risk. On the ThumbPIN network, scale disperses it. That is the line we owe parents, in plain words, and the design has to earn it."}, "7": {"title": "The Honest Twins", "meta": "THE BARGAIN · WHAT WE PUBLISH SIDE BY SIDE · FACET 07 · CARRIES PROPOSALS", "md": "## Two numbers, never blurred\n\nEvery member’s device is toggled in. Not every toggled device can serve inference. A phone in a pocket stores, receives and runs its own member’s Guru; a desktop or gaming rig on a desk can serve other members. We publish both counts side by side, because a network that quotes the first number as if it were the second is a network whose economics nobody should trust.\n\n## The serving share\n\nThe ThumbPIN serving share is the share of Guru-hours the network can carry without climbing to commercial compute. It is owned by Yasmin as Chief Platform Architect, and it is the single most valuable number in our economics: every point of load pulled down one band narrows the gap between commercial compute cost and subscription revenue. Firming it up starts with TinKan voice notes, which we aim to keep entirely on the mesh.\n\n## Counting the cost\n\nNo document of ours yet puts a price on a Guru-hour served on rented hardware. Yasmin’s audit supplies the method. The cost of a million tokens on a rented GPU is the GPU’s hourly price, divided by the millions of tokens it serves in that hour: tokens a second for each session, times the sessions one GPU carries at once, times the share of paid hours it is busy, times 3,600, divided by a million. Egress and the engineering time to run it are added on top. To express it per Guru-hour, multiply by the tokens a Guru-hour uses and divide by a million: about 15,000 for text and about 25,000 voice-equivalent, working figures with Aldo. The share of paid hours a GPU is busy swings the result most, because idle hours are paid in full. Every input is measured in testing or quoted by a provider, never estimated, and the comparison is a commercial provider’s list price on the day. Each Guru-hour the network serves itself is an hour this sum never has to cover.\n\n## Pilot targets, proposed\n\nYasmin’s audit proposes nine targets for the first pilot, each with a kill point at which we would stop. They are proposals, not yet ruled.\n\n| Measure | Success | Kill |\n|---|---|---|\n| Sustained speed per session | 15 tokens a second or more | Below 8 |\n| First token, 95th percentile (warm / cold) | 1.5 seconds or less / 3 seconds or less | Above 4 seconds warm |\n| User-visible errors | 1% or less | Above 5% after failover |\n| Cost per million tokens | At or below a commercial provider’s list price | Above twice that, with no path down |\n| Engineering effort on the fork | Half a person or less | Breakage blocks more than 5 working days |\n| Router misses on the red-team set | None on crisis and abuse items | Any such miss |\n| Builds serving without a measured hash | None | Any |\n| Guru cache hit rate (adults) | Rising week on week | Flat below 20% |\n| Serving share, overall and served by peers alone | Measured weekly | Not measurable |\n\n## The churn risk, stated plainly\n\nEarlier networks did not lose their nodes to bad code; they lost them to indifference, as attrition outran evangelism the moment yield thinned. Our answer is that membership churns slower than yield-chasing, because leaving a network you belong to costs more than leaving one that merely pays you. We believe this; the utility-anchored precedents suggest it; only Season 01’s retention curve can prove it. If belonging does not beat subsidy, the ThumbPIN network is just Helium with incense.\n\n## The other two honest risks\n\nTwo further risks have their own facets: the consent question at the toggle-in moment (facet 02), and the app-store gatekeepers who control the front door (facet 18).\n\n## NB\n\nHonest admissions persuade more than mechanics do. A partner who sees us publish the serving-capable count beside the toggled count, and name the churn risk ourselves, will believe the rest of the stone."}, "8": {"title": "Altitude", "meta": "THE BARGAIN · EIGHT BANDS, ONE CEILING PER TIER · FACET 08 · CARRIES PROPOSALS", "md": "## Eight bands\n\nFollowing our Rule of Eights, the sky has eight bands: two for the member’s own devices, two for the ThumbPIN network, two for Cudo and two for NVIDIA.\n\n| Band | Where | What it carries |\n|---|---|---|\n| Exosphere | NVIDIA frontier cloud | The rarest, hardest work |\n| Stratosphere | NVIDIA standard cloud | Heavy agentic serving, with real per-token cost |\n| Upper troposphere | Cudo, regional peaks | Surge capacity when a region runs hot |\n| Lower troposphere | Cudo, launch load | The steady backstop while the mesh is young |\n| Cloud line | ThumbPIN regional nodes | Multi-device rigs, PCs and gaming rigs serving the region |\n| Treetops | ThumbPIN neighbour nodes | Nearby devices carrying the member’s Guru persona |\n| Doorstep | The member’s other devices | Their own laptop or tablet at home, toggled in |\n| Ground | The phone in hand | The on-device model, at near-zero marginal cost |\n\nDeFer is the lower four: Ground, Doorstep, Treetops and Cloud line. The Cudo and NVIDIA bands sit outside it.\n\n## Members buy hours; we manage altitude\n\nMembers keep buying what they already understand: hours and Gurus. Tokens stay inside the plumbing. Each hour carries an altitude weight inside the house, and what a tier really sells is a ceiling: how high its hours may climb. Members may exchange Good Vybes for a lift of one band for a while, and those Vybes go to the TreeHowz Foundation (facet 05).\n\n## Safety before price\n\nThe GaiA harness sits beneath every band. It sees every prompt before anything decides where that prompt goes, so safety is decided before price. Whether teen traffic may climb to the cloud at all is set by the Emma Constraint, not by a tier.\n\n## What Yasmin owns here\n\nThe ceilings per tier are placeholders, and so is the cost of a Guru-hour in each band. Two pieces belong to the mission: confirming the router can tell each band apart, so each can carry its own cost, and firming up the serving share (facet 07) that decides how much of the sky stays close to the ground.\n\n## One model across DeFer\n\nWe propose one small harnessed model across all four DeFer bands. A request then climbs within DeFer for battery, heat, speed or a warm persona, never for capability, and capability climbs only above DeFer. The ruling is Aldo’s.\n\n## NB\n\nThe lower four bands are the ThumbPIN network’s work, and the rest of this stone is about how they are carried. Turn to the fork."}, "9": {"title": "Why We Fork", "meta": "THE FORK · BLOCK BUILT THE PIPE; WE KEEP THE RULES · FACET 09", "md": "## What Mesh LLM is\n\nMesh LLM is an open-source, peer-to-peer inference runtime from Block, Jack Dorsey’s company. It lets ordinary computers pool their spare capacity and answer AI requests for one another. Each node can run a model locally, route a request to a peer that already holds the model, or split a large model across several machines. Peers connect over iroh, an encrypted transport built on QUIC that handles home routers and firewalls. To an app, the whole mesh looks like one OpenAI-compatible endpoint. The code is open source under Apache-2.0.\n\nMuch of the plumbing DeFer needs, from finding peers and crossing home routers to encrypted transport and a standard API, now exists, free and open. Our own canon already calls mesh-distributed inference projects implementations of the DeFer primitive, not competitors: \"we would rather the primitive spread than the brand.\"\n\n## Fork and harden\n\nWe run Mesh LLM as DeFer’s peer-serving runtime in a Maloka-maintained closed fork: the public mesh and payments compiled out, single-hop routing only, admission by hardware attestation, and GaiA in front of everything. Generic fixes go back upstream. Governance stays in our fork and our harness. The ThumbPIN network remains Maloka IP, because the IP was never the transport. This is our working hypothesis, and the tests in this band decide it.\n\nYasmin’s audit of 19 November reaches the same verdict: fork and harden, through our Buzz fork; cite Mesh LLM outside; partner with Block later, once the fork passes its tests. She sets four conditions on it. Tests 1, 3, 6a, 7 and 9 pass in our fork’s code, and the base release and Mesh LLM version are written down. Admission measures the build, not only the hardware: our own signed binary hash, checked at join and at each attestation challenge. The persona-warm routing plan says what a peer caches, how it is sealed at rest and how it is evicted, before any member device holds another member’s Guru. And the teen split is not counted as a safeguard until a written design and a speed test exist. Her verdict stays our working hypothesis, pending the tests.\n\n## Two forks, one design\n\nMesh LLM was already open source by April 2026, and Block’s Buzz followed in July: Buzz for coordination, Mesh LLM for compute. We forked Buzz to serve as our platform. Forking the mesh gives us both halves: the room where members and agents gather, and the road their inference travels, each carrying the constitution Block’s versions leave out.\n\n## Block got there first, and that helps us\n\nSince its July launch, Buzz has carried a compute-sharing feature powered by Mesh LLM. Members find a \"Share this machine\" switch under Settings, off by default. Community membership is the only way into the shared pool, and the relay that coordinates the pool never sees the inference itself. That is our \"joining is the toggle\" bargain and our \"the network is the allowlist\" principle, built by Block in a product we already fork. It validates the direction we chose in July.\n\n## What our fork holds\n\nOur Buzz fork began in early October 2026, months after the feature shipped. The research says a copy taken then holds the full feature, powered by Mesh LLM: compiled in only when a build asks for it, and switched off by default. So our Mycelium Mesh may arrive through our Buzz fork rather than as a separate fork of Mesh LLM.\n\nUpstream has since moved. In early November, Block marked the desktop code our fork is built on as legacy and moved its client to a new app, buzz-app, where compute sharing lives in a separate \"Community Mesh\" plugin. The version numbers our research records, for our fork and for Block’s components, disagree with those in Mesh LLM’s canonical repository, so the stone asserts neither, and our fork’s code reconciles them. Whether we stay on the legacy line, stable but carrying every upstream improvement ourselves, or follow Block to the new app, gaining the cleaner plugin at the cost of a migration, is the fork’s open strategic choice, and Maksim’s to make.\n\n## What we adopt, and what stays ours\n\nMesh LLM already supplies several of the costs DeFer once counted as ours to build. Getting through home routers is solved by iroh. Liveness scoring is largely there: machines advertise their memory, gossip a map of demand, measure round trips and evict peers that fail. What stays entirely ours is the gateway that screens every response and the fallback when a nearby device lacks the right persona. That sorting is the first draft of the reference architecture, layer by layer: build, adopt or partner.\n\n## First action\n\nMaksim and Yasmin establish the state of the compute-sharing code in our fork, and whether we keep, change or strip it. Our fork’s own history is the fastest source of truth: the base release and the Mesh LLM version can be confirmed in minutes.\n\n## NB\n\nBlock built the pipe. The rules for what may travel through it are ours to write, and they are the whole of what makes the network ours."}, "10": {"title": "GaiA First", "meta": "THE FORK · THE HARNESS BEFORE ANY ROUTER · FACET 10 · CARRIES PROPOSALS", "md": "## GaiA first\n\nGaiA is the security harness every agent runs inside. It is never the agent itself. On every node, GaiA sees the raw prompt before any router does, so classification, safeguarding and the Doxa are applied before anything decides where a request goes. Mesh LLM’s smart router, which reads prompts to classify them, is switched off for our traffic, and so is its Mixture-of-Agents gateway, which sends one prompt to several models and merges the answers. Both choose which model answers; neither decides whether a request may travel at all. That decision is GaiA’s, and nobody else has built it.\n\n## The router’s red-team set\n\nGaiA’s sensitivity router is the most safety-critical part of the network, because it alone decides what may travel. Following Yasmin’s audit, it is tested against a red-team set of hard cases, grown weekly from near-misses. It is the practical test of the second condition on a teen’s devices: the everyday, de-identified lane only (facet 06). We propose a target of zero misses on crisis and abuse items before any member device serves, set beside the other pilot targets (facet 07).\n\n## Single-hop, whole, one machine\n\nOur model is small enough to run whole on one device, so a request travels in one piece, single-hop, to one device that already holds the right Guru persona. The physics points the same way. In the project’s own published test, a model serving at 68 tokens a second on one machine fell to 21 when split across two machines, and to about 13 across three, on local Wi-Fi: every token in a split adds a network round trip, and a whole model on one machine adds none. The test is first-party, run on an Apple M4 Max and a Mac mini M4 with uneven splits, for a model that already fitted on one machine, and the one independent write-up we checked repeats it without having run it.\n\nWhich model runs where is still to rule. We propose one small harnessed model across all four DeFer bands, with capability climbing only above DeFer (facet 08); the ruling is Aldo’s.\n\nWhether Buzz’s shipped feature serves only whole models, one machine each, is for test 3 to confirm in our fork’s code: Block’s post of 27 July describes layer-split inference alongside Buzz’s compute sharing. Blending several models’ answers exists upstream in Mesh LLM and in Block’s vision document.\n\n## We do not split models\n\nSplitting a model across machines is not our strategy, and it is not part of our plans for the foreseeable future. Every Guru runs whole on one machine. Mesh LLM can split large models, and Yasmin’s audit of 18 November notes that mixture-of-experts models split with no traffic between machines. We record that as background, not as a direction.\n\n## The teen split: re-opened\n\nThe teen split was never a way to serve larger models. It was a privacy arrangement: the member’s own device plus one node, never a pipeline across strangers, with the phone running the model’s first stage and sending the node a scrambled intermediate state. On 23 November it was re-opened, its value unconfirmed, and it is off the design path: no teen session depends on it. If it is revived, three things come first: a written design that names the transform, its cost per session and what a node can recover; an inversion test against our own first stage; and a speed test. The project’s own figures imply about 30 milliseconds of overhead per hop even on local Wi-Fi, so a split suits asynchronous voice notes, not live chat.\n\n## What the harness cannot change\n\nA serving device must read a request to answer it. Transport is encrypted, but the node doing the inference sees the prompt in plain text. Better plumbing leaves the job of deciding what may travel exactly the size it was, and that job is GaiA’s.\n\n## NB\n\nTest 3 asks whether split execution, the Mixture-of-Agents gateway and the prompt-reading router can all be switched off, with GaiA ahead of everything. For adults, Sprint 0 confirms it in our fork’s code. The teen half waits while the teen split stays re-opened."}, "11": {"title": "Closed by Construction", "meta": "THE FORK · ACTION 01, MADE PHYSICAL · FACET 11", "md": "## Built in, not switched on\n\nIsolation is enforced when we build the system, not left as a runtime setting, because a setting can fail quietly and a property of the build cannot. \"Done\" for Action 01 means the build has no runtime path to a public mesh, confirmed in writing, and a test or CI rule fails if a public-mesh dependency is ever added. Aldo, Head of AI Engineering, owns it and signs any verdict that touches it.\n\n## Extending the checks\n\nNow that teen sessions may run on the ThumbPIN network under agreed conditions (facet 06), the build-time checks extend to fail if a young person’s session could be routed to a node outside those conditions. Aldo specifies the extension.\n\n## What Block’s design already gives us\n\nBuzz binds its shared pool to the member’s own community and never connects to Mesh LLM’s public mesh. Mesh LLM itself supports closed meshes that never touch public discovery, joined by invite token or found on the local network only, with a separate owner control plane for node administration. So the build-time job is removing public-join code, not inventing a closed mode. The remaining test is confirming that no public-join path is reachable in our build.\n\n## Maturity is a safeguarding question\n\nMesh LLM is months old, with shipping plugins and support for the newest NVIDIA and Apple silicon. For adult traffic, its age is a question of reliability. Anywhere near a teen, it is also a question of safeguarding, which is why the teen conditions are held at build time, never left as a setting, and why our fork carries only what we have read and tested.\n\n## Promises do not count\n\nA provider’s zero-data-retention policy is a promise, not a structural property, so it never satisfies the Emma Constraint on its own. Neither does a configuration file. Only the build does.\n\n## NB\n\nTest 1 asks for a build that cannot join the public mesh at all. Block’s design largely answers it; what remains is proof in our own code, and the extended checks that make the teen conditions physical."}, "12": {"title": "Admission and Identity", "meta": "THE FORK · THE NETWORK IS THE ALLOWLIST · FACET 12 · CARRIES PROPOSALS", "md": "## The network is the allowlist\n\nA device joins the ThumbPIN network only by proving it runs the genuine GaiA harness. The proof is hardware-backed: Apple’s App Attest on iPhones, Android key attestation and the Play Integrity API, with StrongBox-backed keys where present, and ARM’s Confidential Compute Architecture where the hardware has it. Our builds compile from source, rather than downloading pre-built runtimes as Buzz does, so every node runs software we can attest.\n\n## Desktops and rigs: the open heart of test 2\n\nThose three proofs cover phones and ARM hardware. None of them covers a Windows gaming rig, and gaming rigs are the backbone of our serving capacity (facet 15). A rig is also easier to tamper with quietly than a phone (facet 06). No hardware proof for desktops, laptops and rigs is chosen yet. Finding one, and proving it hands-on, is the open heart of test 2, and it is the first question a technical room will ask. Until it is answered, a rig’s admission rests on membership, the node’s own key and the detection that runs alongside (facet 23).\n\n## A candidate proof for rigs\n\nYasmin’s audit proposes a candidate: a TPM 2.0 quote over measured boot (a signed report from the computer’s security chip), plus our own signed build hash, checked at join and at each attestation challenge. We test it, with its limit stated. The quote proves how the machine booted, not which program is running now, and a tampered operating system can report the right hash for the wrong program. So test 2 also looks at checks that run underneath the operating system.\n\n## Until a rig proof passes\n\nWe propose an interim rule. An adult’s rig may serve everyday work and work that is not conversation. A young person’s rig may serve work that is not conversation only. No rig is teen-grade. Whether a young person’s everyday sessions may be served on desktops and rigs before a rig proof passes is open, with Maksim and Yasmin.\n\n## What Block has built and proven\n\nBlock’s design gates the compute pool on community membership. Before admitting anyone, the relay checks a signed login and the member’s place in the community, and an automated test with real machines walks the whole cycle (discover, join, use, refuse) to prove that non-members and removed members are kept out. Removing a member ends their compute access. Hardware attestation is our addition, on top of membership and each node’s own key.\n\n## One identity across both forks\n\nOne Buzz identity per member gates both the workspace and the compute pool. A member’s Buzz key signs the announcement of their machine’s network identity, so a machine joins the pool only if a current member vouches for it. Agents act on narrowly scoped credentials signed by their human owners, under the delegation standard Buzz calls NIP-OA, and revoking the human revokes their agents. That suits members’ AI-Twins attending Campfires on their behalf. Test 9, shared identity, is answered by Block’s design.\n\n## Who authorised the agent\n\nBuzz’s delegation credentials carry a safeguarding primitive worth keeping. An agent composes; a named human signs before anything crosses a trust boundary; and the record shows whose signature authorised it. Buzz has tightened this into Owner Attestation: a human authorises a specific agent key for bounded actions, within set scopes and timeframes. If a Wylde Hippie acts in the Treehouse, a guardian can establish which guide acted and under whose authority, and have it revoked without the practitioner losing their own identity. Assessing this model for guide accountability in the Treehouse is already one of Yasmin’s actions, and her audit adds three proposals: a content-free guardian view of the attestation record; every attested action paired with its Proof-of-Love record; and a recovery and re-attestation path for a leaked practitioner key.\n\n## One operator, never many\n\nDispersal only protects anyone if nodes are really different people. The design caps devices per member and nodes per household, enforced on clustered signals such as network, location, linked accounts and payment details, and never routes two of a teen’s sessions to the same node, household or operator cluster within a rolling period. “Never” cannot hold over months, so we propose setting that window per node and per household, together with the network sizes below which stricter teen routing applies. The household cap sits between five and ten nodes, for Maksim to set.\n\n## The window to close\n\nRemoving a member blocks new connections immediately, but in Buzz a connection already open lasts until the next membership check. Our rule that a removed node is removed (facet 23) needs that window closed.\n\n## NB\n\nTest 2 asks whether membership can be limited to devices proving they run the genuine harness. Membership gating is built and tested by Block; hardware attestation is ours, and it is the piece to prove hands-on before December, on desktops and rigs above all."}, "13": {"title": "Persona-Warm Routing", "meta": "THE FORK · MATCHMAKING WITH THE PEER WHO HOLDS YOUR GURU · FACET 13 · CARRIES PROPOSALS", "md": "## The idea\n\nA Good Vybe Guru is a practitioner’s AI-Twin: a persona artefact, today modelled as an adapter of about 50 to 200 megabytes running on our small model. A member holds about three at a time. Persona-warm routing sends a request to a nearby peer that already holds the right persona, so nothing heavy moves at the moment of asking.\n\n## The cache that seeds itself\n\nGurus map to about 50 major cities at roughly 200 per city, about 10,000 in all. Within any city, the personas members hold overlap heavily, because practitioners are locally popular for the same reasons they always have been. A member in Barcelona asking for a Barcelona Guru is, with high probability, asking for something already resident on several nearby devices. Nobody placed the cache and nobody pays for it, and its hit rate improves as membership grows.\n\nPersona weights are hashed and registered on TON (facet 20), so a device can verify that the persona it holds is the one the practitioner published, learn when it has been updated, and attribute every session to the right practitioner.\n\n## Ours to build\n\nMesh LLM already distributes models in fragments: a package manifest, plus pieces that peers fetch only as they need them. That does not settle whether a Guru persona is a small adapter or a full fine-tune, but it gives a shipped answer to the question of how thousands of personas could move across a consumer mesh.\n\nBuzz offers members a catalogue of whole models; it has no notion of personas. Routing a request to a peer holding a specific Guru persona, and measuring what a miss costs, is ours to build. That is test 4.\n\n## Two questions still open\n\n- **The persona-weights determination.** Whether Guru personas are small swappable adapters or full fine-tunes decides how often a nearby node can serve, how much weight data moves around the network, and a dozen figures downstream. Aldo owns it. Mesh LLM does not answer it, but it gives us somewhere to measure it.\n- **Practitioner consent.** A practitioner consents to their AI-Twin existing. They have not yet been asked to consent to it residing on strangers’ devices, and our consent architecture must cover the difference before any practitioner-facing material says otherwise.\n\n## Teens are the exception\n\nTeen requests are not sent twice to the same node or household within a rolling period (facet 12), and are served from beyond the local area (facet 06). For teens, the warm peer next door is exactly the one to avoid. We propose that warm routing stays off for young people’s sessions until the pool of eligible nodes passes the network size set for stricter teen routing, with cold persona loads accepted.\n\n## NB\n\nPersona-warm routing is the workload that makes the network strange, and the one to lead with in a technical room. It is also the one Block has not built, which makes it the clearest example of what our fork adds."}, "14": {"title": "The Wire", "meta": "THE FORK · QUIC OVER THE INTERNET, WI-FI AWARE NEARBY · FACET 14", "md": "## Over the internet\n\nMesh LLM connects peers over iroh, an encrypted transport built on QUIC that handles home routers and firewalls, with relays for the hardest cases. Our transport research mandates QUIC over UDP, so the internet path is one we adopt rather than build. Requests between machines are encrypted in transit; only the serving node sees the request, and only for as long as it takes to answer.\n\n## Between nearby devices\n\nMesh LLM does not cover a direct link between nearby phones. Wi-Fi Aware is our primary candidate: Apple’s WiFiAware framework, from iOS 26, opens it to third-party apps, and Android supports it natively. Bluetooth Low Energy carries control signals only, never payloads. Because iPhones are tightly limited in the background, phones are opportunistic relays at best, which fits the rule that light nodes never relay (facet 04).\n\n## When the network is thin\n\nSome serves will happen out of reach of the internet. Store-and-forward with signed, append-only logs keeps every offline serve auditable, so the accountability plane (facet 23) can check it once the device reconnects. The lessons of offline messaging projects shape the threat model: anything a nearby stranger can relay, a nearby stranger can also observe.\n\n## Three planes, kept apart\n\nDiscovery, payload and proof travel on separate planes: Nostr for finding and announcing peers, iroh for the encrypted payload, and our gateway for the proof (facet 23). Block arrived at the same separation independently, solving a different problem. Keeping the planes apart means the mesh can never quietly move away from its own evidence.\n\n## Licences on the wire\n\nlibp2p’s licence is clean for our use. Reticulum has several Rust ports under different licences: one is flagged as AGPL, and at least one other is under MIT. Each is checked before its code nears our builds.\n\n## NB\n\nThe shape of the wire is settled; its speed is not. Test 5 measures response times for a Guru text turn and a voice-note reply over home broadband, on our own hardware."}, "15": {"title": "The Runtime", "meta": "THE FORK · DESKTOPS SERVE; PHONES ARE OURS TO BUILD · FACET 15", "md": "## Desktops and rigs\n\nMesh LLM’s engine is built on llama.cpp and runs GGUF models with broad GPU support, including NVIDIA’s newest cards. On desktops, laptops and gaming rigs, our harnessed small model runs in the fork, subject to the tests. Mesh LLM reports a power and thermal telemetry plugin, which suits laptops that must not cook in a bag.\n\n## Phones\n\nNo Buzz phone release runs compute sharing; Block’s phone app is a remote control for agents running on desktops and servers. Phones as ThumbPIN nodes are entirely our own build. Until we have tested them, phones run their own member’s Guru on the device (facet 02) and join the network as clients. Every Telegram member who toggles in arrives on a phone, so this route matters more than any other. Test 7 is answered: phones are ours to build.\n\n## Windows, a priority gap\n\nBlock’s Windows builds of Buzz still ship without compute sharing: an attempt to add it was closed unmerged in September, and the bug remains open. Most gaming rigs run Windows, and gaming rigs are the backbone of our serving capacity, so this is a priority gap. Mesh LLM itself has a native Windows path, with native CUDA, so the path exists from source. Three loading bugs (#1510–#1512) still block the out-of-the-box path, and the executable is not yet code-signed, so it is not yet a signed release. A Windows build is one of the three hands-on tests for December’s rooms.\n\n## What the runtime leaves out\n\nMesh LLM answers text and language-model requests, and it can take images and audio as input. Yasmin’s audit of 18 November named two limits that shape our plans:\n\n- **No generation of images, music or video.** WellTube’s generative work, where members make their own content, needs a generation runtime and a batch scheduler of its own. Neither is chosen yet.\n- **No speech.** Mesh LLM does not support speech-to-text or speech synthesis, still to be confirmed. Our voice stack is settled with Aldo, outside the fork: Gemma-4 E2B with its built-in speech-to-text, and Pocket for speech synthesis. Speech is transcribed on the member’s own device (facet 02). What stays open is where a Guru’s spoken reply is synthesised, and what it costs.\n\nSo the fork is one runtime among several. The reference architecture should show the generation and voice stacks beside it, each marked build, adopt or partner.\n\n## Open-source flags\n\n- **The model licence.** Buzz’s suggested models include a Gemma model, and our own on-device work is Gemma-based. Gemma 4, released on 2 April 2026, is under Apache 2.0, an OSI-approved licence; earlier Gemma models are governed by Google’s Gemma Terms of Use, which is not one. Our settled stack names Gemma-4 E2B, and Aldo confirms which generation is our base.\n- **Hardware drivers.** Running on NVIDIA and Apple hardware means linking proprietary drivers (CUDA and Metal). That is unavoidable at the hardware level, and we say so.\n- **Built from source.** Our nodes compile from source, so every node runs software we can attest (facet 12).\n\n## NB\n\nThe desktop path is close to ready; the phone path is ours from the ground up. Plan phones with owners and estimates now, and measure desktops first."}, "16": {"title": "Payments Out, Allowances In", "meta": "THE FORK · NO MONEY INSIDE THE MESH · FACET 16", "md": "## Payments stay out\n\nMesh LLM carries a settlement layer (ledger, pricing and budgets) over pluggable Lightning wallets, run under Spiral, Block’s Bitcoin-focused open-source group, with Lightning payments moving towards its core. Payments arrive as plugins, so leaving them out is simple: we ship no wallet plugin. Buzz’s compute sharing does not use Mesh LLM’s payment plugins at all, so there is nothing to remove from what our fork holds; we confirm that our build compiles none.\n\nThe cost is real and worth stating: a fork that leaves payments out diverges from where upstream is heading, and we carry that divergence ourselves.\n\n## Allowances in\n\nThe same budgeting machinery that prices requests can meter members’ utility allowances instead: daily voice-note hours by device, the extra hours each rung of the device ladder adds (facet 04), and the hours each tier may spend at each altitude (facet 08). Whether it can is test 6.\n\nBlock’s Lightning wallet plugin, shipped at the end of October, carries two patterns we can use without its money. *External-wallet custody* means the serving host holds no keys or funds. *Dual-bound budgets* pair the host’s own daily and per-request caps with the member’s own budget as a hard failsafe. Dual-bound budgets are the nearest shipped answer to metering allowances, and they suit the spend caps on each altitude band and the controls on what a teen may exchange.\n\n## Money at the edges\n\nPayments stay out of our Mycelium Mesh, Lightning included. If a paid band above DeFer ever needs metering, MPP Sessions are the edge standard: the Machine Payments Protocol from Stripe and Tempo, which is rail-agnostic across stablecoins, cards and Lightning. Lightning over MPP is a documented payment method, with charge and session intents, through an early SDK. Sats may arrive at our edges through MPP; they never move inside the network.\n\n## The rails split\n\nEntitlement lives on TON: who is owed what, including the practitioner’s 80/20. Settlement travels on whichever rail the person being paid chooses (facet 20).\n\n## ThumbMe, over the horizon\n\nThumbMe is coming: members paying members, with tips, gifts and payments carrying Vybes. The ThumbPIN network may carry its messages, but the money settles on TON and never moves inside the inference mesh. Block’s two patterns travel well here. External-wallet custody keeps every member’s funds in their own wallet, and dual-bound budgets give the controls on what a teen may exchange a hard failsafe. The appendix carries it under Over the Horizon.\n\n## NB\n\nNode work is repaid in utility, never in Good Vybes or money. Keeping payments out of the mesh keeps that true by construction."}, "17": {"title": "Block", "meta": "THE PARTNERS · THE BUILDER OF THE PIPE · FACET 17", "md": "## Who Block is to us\n\nBlock, Jack Dorsey’s company, builds both of the open-source projects our platform and our network rest on: Buzz, its workspace on the Nostr protocol, and Mesh LLM, its peer-to-peer inference runtime. Mesh LLM began as work on 11 February 2026, a date still to be confirmed from a primary source, and was already open source when Jack Dorsey introduced it in April. It is supported by Spiral, Block’s Bitcoin-focused open-source group, and its canonical home is the Mesh-LLM organisation. Buzz followed in July.\n\n## Why they gave them away\n\nBlock’s own framing is that it \"streams intelligence as people need it\", and Buzz and Mesh LLM sit at the centre of its AI story. Buzz 1.0 is to be monetised through managed hosting and Builderlab, with the open-source licence unchanged. We watch for features moving into paid tiers over time.\n\n## What we keep\n\nBlock built a commons among people who trust one another, not a confidential service, and it chose storage encryption over end-to-end encryption for Buzz’s workspace, because companies must search and audit their own records. Our members are not employees, and many are teens. What we keep is everything Block’s versions leave out: the GaiA harness on every node, the rule about which conversations may travel at all, the membership bargain, the Good Vybes economy and the audit trail that proves the constitution held.\n\nThe same substrate serves opposite purposes. Buzz optimises an agent to do more on its owner’s behalf; GaiA aims for members to need her less. And where Block has begun attaching a compute economy, with machines paying machines for inference, ours pays for wellness: they price the pipe; we price flourishing.\n\n## A door at Spiral\n\nOn 27 October, Spiral publicly asked for moonshot ideas to advance Bitcoin payments over five years, naming Lightning in Mesh LLM. Sats arriving at our edges through MPP, never inside the network (facet 16), is a principled answer we could offer.\n\n## Partnering, in time\n\nA visible collaboration with Block becomes natural once our fork works: contributing a closed-mesh or attestation plugin upstream, or offering the ThumbPIN network as the hardest real-world test of Block’s infrastructure, governed inference young people can trust. It multiplies our StartSmall pitch and runs alongside the fork once the fork passes its tests. We do not lead with it.\n\n## NB\n\nTwo forks of Block’s open-source work, each carrying the constitution Block leaves out, is a story Block’s own people may want to tell. Earn it with working code first."}, "18": {"title": "Apple", "meta": "THE PARTNERS · GATEKEEPER AND ENABLER · FACET 18", "md": "## The gatekeeper\n\nThe network’s front door is owned by two companies with veto rights we do not control. App-store policy restricts background compute, battery drain and device heat, and prohibits on-device crypto-mining outright. A background serving toggle will be judged by a reviewer we never meet, under rules written for a different abuse. This is the largest launch risk the network carries.\n\nThe mitigation is architectural. The device ladder loads the network’s weight onto plugged-in, thermally unconstrained hardware (laptops, desktops and rigs), with phones as light participants whose contribution survives the strictest reading of store policy. If the strictest reading prevails anyway, the network launches desktop-first and loses reach, not existence.\n\n## The enabler\n\nApple also gives us two of the pieces we most need:\n\n- **WiFiAware**, Apple’s framework from iOS 26, opens Wi-Fi Aware to third-party apps, which makes the direct nearby link between devices possible (facet 14).\n- **App Attest** lets an iPhone prove it runs our genuine app, the foundation of admission by attestation (facet 12).\n\nBackground limits keep iPhones opportunistic: they serve when the app is open and the device is plugged in and comfortable, never as always-on servers.\n\n## The path is ours\n\nBuzz offers no phone node, so the iPhone path runs through our own build, not Block’s (facet 15). Apple’s background-compute policy is on the Watch List.\n\n## NB\n\nTreat Apple as a design constraint before treating it as a partner. A network that survives the strictest reading of store policy is a network Apple can approve."}, "19": {"title": "NVIDIA", "meta": "THE PARTNERS · THE SILICON AT BOTH ENDS · FACET 19", "md": "## Both ends of the network\n\nNVIDIA’s GPUs sit in the gaming rigs that form the backbone of our serving capacity, and in the racks that carry overflow. Mesh LLM supports NVIDIA’s newest GPUs, so one runtime could run from a member’s gaming rig to a Cudo rack. The top two altitude bands, Stratosphere and Exosphere, are NVIDIA’s cloud: where only the hardest thinking goes.\n\n## How NVIDIA reads the sky\n\nAltitude pricing flatters NVIDIA: the highest bands are where only the hardest work goes, with the Exosphere a natural home for its frontier platforms. It also hands NVIDIA a capped, forecastable demand curve, which is exactly what a partnership lead wants to see.\n\n## The Inception route\n\nWe are applying to NVIDIA’s startup programme, Inception. Any compute credits it brings reduce what the first season asks of its host, so the Cudo partnership starts lighter for both sides.\n\n## NB\n\nIn NVIDIA-facing versions, keep the word \"wellness\" out, as agreed. Lead with governed inference on consumer silicon at scale."}, "20": {"title": "TON", "meta": "THE PARTNERS · THE LEDGER OF WHO OWNS WHAT · FACET 20", "md": "## The chain holds claims, not content\n\nTON’s role is to hold entitlements, never content. Storage is where data lives; the chain is who owns it and what they are owed. Seven functions sit there:\n\n- **The persona registry.** Every Guru’s weights are hashed and the hash registered on TON, which makes the persona a practitioner-owned asset rather than a platform-owned derivative of their labour.\n- **Licensing as executable code.** The 80/20 revenue share, in the practitioner’s favour, is a smart contract, not a policy a future team could revise under pressure.\n- **Persona-level attribution.** A session attributes to a persona, the persona to a practitioner, and the practitioner is paid, auditable without asking us for a report.\n- **Versioning.** Updated weights are registered and devices check the registry.\n- **Discovery.** AI-Twins are discoverable within Telegram through TON DNS.\n- **Settlement of entitlement.** Who is owed what is recorded on TON.\n- **Coordination.** The THUMB REBELLION mini-app is the Telegram-native coordination surface.\n\n## The Proof-of-Love anchor\n\nProof-of-Love attestations are anchored on TON as Merkle roots, so nobody, Maloka included, can revise the record after the fact. Key custody is held in threshold across Maloka, the TreeHowz Foundation and an independent trustee.\n\n## The rails split\n\nEntitlement lives on TON. Settlement travels on whichever rail the person being paid chooses, so a practitioner can be paid in the currency they pay rent in without the entitlement record moving.\n\n## Naming\n\nTON names the network. Its coin was renamed Gram on 1 June 2026, so every currency line is checked before anything goes external. Cocoon, TON’s confidential compute network, is on the Watch List.\n\n## NB\n\nTON is the ledger, not the warehouse. Keeping content off the chain is what lets the identity layer stay public while the storage layer stays sovereign."}, "21": {"title": "Tether", "meta": "THE PARTNERS · LOCAL AI AND THE DOLLAR LANE · FACET 21", "md": "## Three threads close to ours\n\nOur research on Tether dates from February 2026, and it found three threads that run close to the ThumbPIN network:\n\n- **Local AI.** Tether Data’s QVAC builds AI that runs on the user’s own device, under the line \"Local AI. Infinite Intelligence. No Compromise.\" That is our \"your device first\" (facet 02), from another direction.\n- **Peer-to-peer runtime.** Holepunch, with its Pear runtime and Keet messaging, builds peer-to-peer applications without servers in the middle, close kin to TinKan and the wire (facet 14).\n- **Compute.** February’s research placed Northern Data’s GPUs in Tether’s orbit. That link needs checking, since ownership may have moved.\n\n## The dollar lane\n\nThe currency ladder climbs from TON’s own asset to a dollar stablecoin on TON, and only then to a native token, each rung attempted once the one below carries real volume. USDT on TON is the natural second rung: the point at which practitioner payouts become practical, because a practitioner needs to know what a session earned in the currency of their rent. Settlement on the payee’s chosen rail (facet 20) keeps the lane open without making it compulsory.\n\n## What we need first\n\nFebruary’s research is the depth we hold. Before Tether is named in any room, its local-AI and peer-to-peer work needs a fresh look, and the dollar lane needs checking against today’s TON currency landscape.\n\n## NB\n\nTether is the partner whose interests overlap ours most widely, and the one we know least well today. Refresh first, then decide which thread leads."}, "22": {"title": "Cubbit", "meta": "THE PARTNERS · SOVEREIGN STORAGE FOR EVERYTHING THE SERVING LAYER READS · FACET 22", "md": "## Who Cubbit is to us\n\nCubbit is a Bologna-based company whose geo-distributed, zero-knowledge object storage gives us a sovereign European home for data, on EU soil. The weather is with us: the EU AI Act, the EU Institutional LLM and friction under Spain’s data-protection rules all push enterprises towards sovereign, on-premise inference. Our partnership doctrine with Cubbit stages disclosure in two lanes: the storage lane is open; the compute lane, meaning everything about DeFer’s mechanics, is closed by default and opens only by an explicit, dated decision.\n\n## Why storage, not serving\n\nIf our fork confirms Mesh LLM as DeFer’s serving layer, we no longer need a partner to build that layer with us, and co-building it would put our keystone network IP at risk. Cubbit stays in the storage lane, with the compute lane closed. The planes stay distinct: Cubbit holds storage, Cudo holds commercial compute, and Cloudflare holds accountability.\n\n## Everything the serving layer reads\n\nThe serving layer reads before it thinks, so Cubbit’s storage lane widens to everything the serving layer needs, none of which requires opening the compute lane:\n\n1. **The origin for model and persona weights.** Cubbit holds the master copies, ThumbPIN nodes seed them locally (facet 13), and TON hashes prove a node holds the genuine article.\n2. **The corpus behind retrieval.** Decentralised inference without decentralised context is a demo. Hosting our consent-governed corpus and its embeddings is squarely Cubbit’s business.\n3. **Members’ encrypted memory.** Serving nodes stay stateless, and the encrypted vault behind each member’s device needs a home. Our memory rules place Crisis and Sensitive payloads on Cubbit, on EU soil and beyond the reach of the US CLOUD Act. Our encryption proposals would keep safeguarding records there too, under keys held by the safeguarding owner’s organisation.\n4. **Edge caching for heavy workloads.** For weights, the healing-music catalogue and later WellTube, Cubbit can be the cache tier behind the peer tier.\n\n## The swarm on members’ devices\n\nBeyond the managed store as origin, a storage swarm on members’ own devices stays open as a co-design track. Cubbit’s gateway needs Kubernetes and cannot run on a phone or a laptop, so a lightweight agent would have to be designed together.\n\n## Parked for later\n\nTwo larger options wait for the compute lane’s decision point: an EU regional tier, with some regional nodes in Cubbit-partner edge data centres, and a joint enterprise channel offering sovereign storage with sovereign inference.\n\n## NB\n\nIn Cubbit’s room, the line is \"storage rides a sovereign European fabric.\" Our runtime choice is not volunteered there before the compute lane opens, and hosting our weights and corpus makes the no-independent-use covenant matter more, not less."}, "23": {"title": "Cloudflare", "meta": "THE PARTNERS · THE KEEPER OF THE ACCOUNTABILITY PLANE · FACET 23", "md": "## Decentralised payload, centralised proof\n\nEvery mesh-served response transits an evidentiary gateway, outside the mesh it audits, that screens, records and can attest that the network behaved, response by response. Proof-of-Love records the verdict. That pairing, decentralised payload and centralised proof, is what regulators and institutional partners have asked of every decentralised system and rarely received. Cloudflare is our recommended keeper of that plane for Season 01, and our memory rules already place public content there.\n\n## Function permanent, keeper substitutable\n\nWhat the Doxa entrenches is the obligation of proof: accountability exists, forever, for every response. What it does not entrench is any operator’s tenure. The keeper of the gateway serves under Doxa-governed succession, replaceable for cause or at term, with multi-party attestation as the horizon. No node may go unaccounted; no keeper is irreplaceable.\n\n## Detection runs alongside\n\nScreening is one fence; detection is another, and it catches what screening cannot:\n\n- **Canary sessions:** synthetic sessions carrying unique fake details, which reveal a node that leaks them.\n- **Cross-checks** between nodes serving similar work.\n- **Frequent attestation challenges,** so a node that stops running the genuine harness is found quickly.\n\nA node caught leaking loses its standing and is removed from the network. Because taking part in the rewards programme requires being toggled in, removal also ends its holder’s part in it; their balance is frozen, never confiscated, and due process decides what happens next (facet 05).\n\n## The problem Block has named\n\nSpiral, Block’s Bitcoin-focused group, has said in public that a buyer cannot yet trust an anonymous paid node to have done the work it was paid for. That is the problem the accountability plane and Proof-of-Love exist to answer, now named by the builder of the pipe. Block has built the till; the proof is ours.\n\n## A standard worth meeting\n\nMesh LLM’s capsules plugin produces tamper-evident records of inference served by untrusted peers. It is built on EvidenceBook, an open-source evidence layer, using open IETF formats for transparency logs and signed receipts (SCITT and COSE): both the requesting and serving nodes keep a record, and an independent countersigning service checks them against published rule sets. It is close kin to Proof-of-Love. Whether Proof-of-Love should emit and accept these formats, with the Doxa written as its own rule set, is worth evaluating: it would make our open standard legible to every auditor already using them.\n\n## NB\n\nThe accountability plane is permanent by constitution. Cloudflare is the keeper we recommend for Season 01, not the owner of the function, and the design survives any keeper leaving."}, "24": {"title": "Cudo", "meta": "THE PARTNERS · THE DOOR · FACET 24 · CARRIES PROPOSALS", "md": "## Cudo’s place in the sky\n\nCudo owns two altitude bands: the Lower troposphere, carrying the steady launch load while the mesh is young, and the Upper troposphere, carrying surges when a region runs hot (facet 08). In DeFer’s terms, Cudo underwrites the cold start and absorbs overflow, while our Mycelium Mesh carries the steady-state peer tier. Altitude pricing smooths Cudo’s peaks rather than shrinking its slice, and predictable routing makes its role easier to plan.\n\n## Season 01\n\nSeason 01 of the rewards programme is a four-month proof of concept beginning in Q1 2027, and Cudo is our preferred host for its launch and overflow load. The workload is sustained rather than occasional, always on with a quieter tide, responsible by requirement (European jurisdiction, auditable handling and strict isolation) and carried largely by members’ own devices. Cudo’s DePIN team, with nearly a decade of experience building decentralised networks, can advise on deploying the network, on work-for-hire terms, against a design we already own. The terms of the offer live in our Cudo deck and are not repeated here.\n\n## The crisis tier\n\nConfidential computing on partner GPUs carries the crisis tier from beta. For young people it now also carries urgent sessions live, sensitive voice-note batches from phones that cannot run the Guru, and the live sessions of those who decline the switch to voice notes (facet 06). It is the first rung on our road to encrypted inference: confidential computing now, multi-party computation for non-urgent agentic work as it matures, and fully homomorphic encryption in the long term.\n\n## One runtime, rig to rack\n\nMesh LLM runs on NVIDIA’s newest GPUs, so Cudo’s racks could join our closed mesh as trusted overflow nodes on the same runtime and the same API. Buzz’s current design refuses compute sharing on server deployments, so Cudo’s racks joining the pool would need their own path. That is worth testing before we tell the story.\n\n## What we ask Cudo\n\nYasmin’s audit drafts six questions to put to Cudo, on the paid and time-critical lanes only:\n\n1. **Latency.** Can Cudo guarantee a round trip of five milliseconds or less between machines in one region, with the 95th-percentile figure and jitter written into the contract?\n2. **Tenancy.** Does it offer single-tenant GPU hosts under a data-processing agreement, with a named list of sub-processors and fixed data residency?\n3. **Assurance.** Which certifications (ISO 27001, SOC 2 Type II) cover those hosts, and does it offer confidential-computing GPUs, at what premium?\n4. **Failure.** What is the replacement commitment when a host fails mid-session, and how fast are we told of a security incident?\n5. **Cost.** What are the prices per GPU-hour, the charges for traffic between machines and out to the internet, and the discounts for reserved capacity at our volume?\n6. **Experience.** Has Cudo run distributed inference on llama.cpp, or Mesh LLM itself, in production, and can we speak to a reference customer?\n\n## Two more for Cudo\n\nWe propose two additions. The tenancy question widens to zero retention of young people’s sessions, and UK or EU hosting. And Yasmin’s audit adds a seventh question: can a host prove what it booted and which build it is running? It meets the same limit as the rig proof (facet 12).\n\nNothing from the confidential note linked in the preamble enters the room.\n\n## In the room\n\nMaksim fronts external technical rooms, with Yasmin leading the substance. Mesh LLM is public, so citing it before an NDA reveals nothing of ours; the specifics of our fork stay behind the NDA. Yasmin’s room brief answers the questions Cudo’s technical leads are most likely to ask, banded by disclosure.\n\nOutside the team, we cite Mesh LLM as proof that the approach works and declare no dependency on it: a hardened fork is ours and depends on nobody’s hosted code. We say “our own fork” or “our network”, and the Mycelium Mesh codename stays internal until a name is ruled. Young software stays off the architecture diagrams that corporates, provosts and endowment committees read. The European push towards sovereign, on-premise inference (facet 22) is background worth carrying into the room.\n\n## NB\n\nThe stone leads to this door. Yasmin’s first-draft report, due by 30 November, is how we walk through it in December knowing our own stack."}};
+const PREAMBLE_EYEBROW = "PREAMBLE";
+
+
+
+// ══ Active surface — one panel/card lit at a time ═══════════════════
+const SURFACES = ".facet-panel, .facet-item";
+function setActiveSurface(el) {
+  document.querySelectorAll(SURFACES).forEach(s => { if (s !== el) s.classList.remove("active"); });
+  if (el) el.classList.add("active");
+}
+
+function tintVars(hex, el) {
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  const set = (k,a) => el.style.setProperty(k, `rgba(${r},${g},${b},${a})`);
+  set("--t1",0.92); set("--t2",0.46); set("--t3",0.18); set("--t4",0.07);
+}
+function paintCardTints() {
+  document.querySelectorAll(".facet-item[data-n]").forEach(el => {
+    const n = parseInt(el.getAttribute("data-n"),10);
+    const c = FACET_COLOURS[n];
+    if (c) { el.style.setProperty("--fc", c); el.style.setProperty("--fc-text", textTone(c)); tintVars(c, el); }
+  });
+}
+
+// ══ Helpers ══════════════════════════════════════════════════════
+const pad = n => String(n).padStart(2,"0");
+const clampNum = (v,a,b) => Math.max(a, Math.min(b,v));
+
+// ══ Three.js — the 24-facet diamond ══════════════════════════════
+const wrap = document.getElementById("canvas-wrap");
+const tip = document.getElementById("tip");
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+let camZ = 7.9;
+camera.position.set(0, -0.04, camZ);
+
+const renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setClearColor(0x000000, 0);
+wrap.appendChild(renderer.domElement);
+
+scene.add(new THREE.AmbientLight(0x8890aa, 0.42));
+const dl = new THREE.DirectionalLight(0xffffff, 0.55); dl.position.set(5,8,6); scene.add(dl);
+const pv = new THREE.PointLight(0x4ae88a, 0.55, 40); pv.position.set(-7,2,5); scene.add(pv);
+const pw = new THREE.PointLight(0xe8a44a, 0.5, 40); pw.position.set(6,-5,4); scene.add(pw);
+const orbitLight = new THREE.PointLight(0xffffff, 0.22, 30); orbitLight.position.set(5,0,5); scene.add(orbitLight);
+
+const R = 1.72, BH = 0.52, P = 1.55;
+const upper = [], lower = [];
+for (let i=0; i<8; i++){
+  const a = (i/8)*Math.PI*2 + Math.PI/8;
+  upper.push(new THREE.Vector3(Math.cos(a)*R, BH, -Math.sin(a)*R));
+  lower.push(new THREE.Vector3(Math.cos(a)*R, -BH, -Math.sin(a)*R));
+}
+const apexTop = new THREE.Vector3(0, BH+P, 0);
+const apexBot = new THREE.Vector3(0, -BH-P, 0);
+
+const diamond = new THREE.Group();
+const meshByN = {};
+const facetMeshes = [];
+
+function triGeom(points) {
+  const tri = points.length === 3 ? points : [points[0],points[1],points[2],points[0],points[2],points[3]];
+  const pos = new Float32Array(tri.length*3);
+  tri.forEach((p,i) => { pos[i*3]=p.x; pos[i*3+1]=p.y; pos[i*3+2]=p.z; });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(pos,3));
+  g.computeVertexNormals();
+  return g;
+}
+function buildFacet(points, facet) {
+  const geom = triGeom(points);
+  const own = hexInt(FACET_COLOURS[facet.n]);
+  const mat = new THREE.MeshPhongMaterial({
+    color:own, emissive:own, emissiveIntensity:0.12, flatShading:true,
+    transparent:false, opacity:1, side:THREE.DoubleSide, shininess:80, specular:0x333344, depthWrite:true
+  });
+  const mesh = new THREE.Mesh(geom, mat);
+  mesh.userData.facet = facet;
+  diamond.add(mesh);
+  meshByN[facet.n] = mesh;
+  facetMeshes.push(mesh);
+}
+FACETS.forEach(f => {
+  if (f.n <= 8) { const i=f.n-1, j=(i+1)%8; buildFacet([apexTop, upper[i], upper[j]], f); }
+  else if (f.n <= 16) { const i=(f.n-2)%8, j=(i+1)%8; buildFacet([upper[i], upper[j], lower[j], lower[i]], f); }
+  else { const i=(f.n-11)%8, j=(i+1)%8; buildFacet([apexBot, lower[j], lower[i]], f); }
+});
+// ══ Engraved facet numbers — flush on each facet, read upright from the front ══
+function facetPoints(n) {
+  if (n <= 8) { const i=n-1, j=(i+1)%8; return [apexTop, upper[i], upper[j]]; }
+  if (n <= 16) { const i=(n-2)%8, j=(i+1)%8; return [upper[i], upper[j], lower[j], lower[i]]; }
+  const i=(n-11)%8, j=(i+1)%8; return [apexBot, lower[j], lower[i]];
+}
+function drawEngraving(ctx, text, hex) {
+  const S = 256;
+  ctx.clearRect(0,0,S,S);
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.font = '500 124px "JetBrains Mono", monospace';
+  const x = S/2, y = S/2 + 6;
+  const rgb = [1,3,5].map(i => parseInt(hex.slice(i,i+2),16));
+  const deep = rgb.map(v => Math.round(v*0.62));
+  ctx.fillStyle = "rgba(255,255,255,0.16)"; ctx.fillText(text, x+2, y+2);                       // faint lit lip
+  ctx.fillStyle = "rgba("+deep[0]+","+deep[1]+","+deep[2]+",0.55)"; ctx.fillText(text, x, y);   // the cut: a deeper tone of the facet
+}
+const engravings = [];
+facetMeshes.forEach(mesh => {
+  const f = mesh.userData.facet;
+  const pts = facetPoints(f.n);
+  const c = new THREE.Vector3(); pts.forEach(p => c.add(p)); c.divideScalar(pts.length);
+  const nrm = new THREE.Vector3().subVectors(pts[1], pts[0]).cross(new THREE.Vector3().subVectors(pts[2], pts[0])).normalize();
+  if (nrm.dot(c) < 0) nrm.negate();
+  const up = new THREE.Vector3(0,1,0).addScaledVector(nrm, -nrm.y).normalize();
+  const right = new THREE.Vector3().crossVectors(up, nrm).normalize();
+  const cv = document.createElement("canvas"); cv.width = cv.height = 256;
+  const ctx = cv.getContext("2d");
+  const tex = new THREE.CanvasTexture(cv);
+  drawEngraving(ctx, pad(f.n), FACET_COLOURS[f.n]); tex.needsUpdate = true;
+  const size = f.n >= 9 && f.n <= 16 ? 0.74 : 0.62;
+  const mat = new THREE.MeshBasicMaterial({ map:tex, transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2 });
+  const lab = new THREE.Mesh(new THREE.PlaneGeometry(size, size), mat);
+  lab.position.copy(c).addScaledVector(nrm, 0.012);
+  lab.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(right, up, nrm));
+  diamond.add(lab);
+  mesh.userData.label = lab;
+  engravings.push({ ctx, tex, text: pad(f.n), hex: FACET_COLOURS[f.n] });
+});
+if (document.fonts && document.fonts.load) {
+  document.fonts.load('500 124px "JetBrains Mono"').then(() => { engravings.forEach(e => { drawEngraving(e.ctx, e.text, e.hex); e.tex.needsUpdate = true; }); }).catch(() => {});
+}
+
+diamond.rotation.x = 0.28;
+diamond.rotation.y = -Math.PI*3/4;   // opens on facet 01, with 02, 03 running to its right
+scene.add(diamond);
+
+let targetRotX = 0.28, targetRotY = -Math.PI*3/4;
+let autoSpin = !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+const IDLE_BEFORE_SPIN = 2600;
+let tierView = null;
+
+const ray = new THREE.Raycaster();
+const mouse = new THREE.Vector2();
+let hovered = null, selected = null;
+let lastInteract = 0, dragMoved = 0, wasPinch = false, lastPinch = 0;
+const pointers = new Map();
+
+function baseEmissive() { return 0.12; }
+function applyState(mesh) {
+  if (!mesh) return;
+  const f = mesh.userData.facet;
+  let em = baseEmissive();
+  const focus = hovered || selected;
+  if (tierView && f.tier !== tierView) em = 0.02;
+  if (mesh === selected) em = 0.40;
+  else if (mesh === hovered) em = 0.28;
+  else if (focus) em = 0.05;
+  mesh.material.emissiveIntensity = em;
+  if (mesh.userData.label) mesh.userData.label.material.opacity = (tierView && f.tier !== tierView) ? 0.25 : 1;
+}
+function refreshAll() { facetMeshes.forEach(applyState); }
+
+function raycastAt(cx, cy) {
+  const r = renderer.domElement.getBoundingClientRect();
+  mouse.x = ((cx-r.left)/r.width)*2-1;
+  mouse.y = -((cy-r.top)/r.height)*2+1;
+  ray.setFromCamera(mouse, camera);
+  const hits = ray.intersectObjects(facetMeshes, false);
+  return hits.length ? hits[0].object : null;
+}
+function setHover(mesh, cx, cy) {
+  if (hovered !== mesh) { hovered = mesh; refreshAll(); }
+  if (mesh) {
+    const f = mesh.userData.facet;
+    const r = wrap.getBoundingClientRect();
+    tip.textContent = pad(f.n) + " · " + f.name;
+    tip.style.borderColor = FACET_COLOURS[f.n];
+    tip.style.color = textTone(FACET_COLOURS[f.n], [0x0a,0x0b,0x0f]);
+    tip.style.left = clampNum(cx - r.left + 14, 8, r.width - 160) + "px";
+    tip.style.top = clampNum(cy - r.top + 14, 8, r.height - 40) + "px";
+    tip.style.opacity = 1;
+    wrap.style.cursor = "pointer";
+  } else {
+    tip.style.opacity = 0;
+    wrap.style.cursor = "grab";
+  }
+}
+
+function renderPanel(f) {
+  const tier = TIERS[f.tier];
+  const fc = FACET_COLOURS[f.n];
+  const panel = document.getElementById("facet-panel");
+  panel.style.setProperty("--fc", fc);
+  panel.style.setProperty("--fc-text", textTone(fc));
+  tintVars(fc, panel);
+  document.getElementById("fp-eyebrow").innerHTML = '<span style="color:'+textTone(fc)+'">FACET '+pad(f.n)+' · '+tier.label+'</span>';
+  document.getElementById("fp-title").textContent = f.name;
+  document.getElementById("fp-sub").textContent = f.sub;
+  document.getElementById("fp-desc").textContent = f.desc;
+  const ctx = document.getElementById("fp-context");
+  if (f.context) { ctx.innerHTML = f.context; ctx.style.display = "block"; } else { ctx.style.display = "none"; }
+  document.getElementById("fp-action").innerHTML =
+    '<span class="fp-btn primary" id="fp-open">READ THE FACET ↗</span>'
+    
+    + '<span class="fp-btn ghost" id="fp-jump">FIND IN LIST ↓</span>';
+  document.getElementById("fp-hint").textContent = "";
+  document.getElementById("fp-open").onclick = (e) => { e.stopPropagation(); openDrawer(f.n); };
+  document.getElementById("fp-jump").onclick = (e) => { e.stopPropagation(); jumpToCard(f.n); };
+}
+function selectMesh(mesh) {
+  selected = mesh;
+  refreshAll();
+  if (mesh) renderPanel(mesh.userData.facet);
+}
+function handleTap(cx, cy) {
+  const mesh = raycastAt(cx, cy);
+  if (!mesh) return;
+  if (mesh === selected) jumpToCard(mesh.userData.facet.n);
+  else selectMesh(mesh);
+}
+function scrollWithNavOffset(el) {
+  const nav = document.querySelector(".tab-nav");
+  // The nav sticks at env(safe-area-inset-top), so what it covers is that inset plus its own height.
+  const navTop = nav ? (parseFloat(getComputedStyle(nav).top) || 0) : 0;
+  const navCover = nav ? navTop + nav.offsetHeight : 0;
+  // Sections and cards slide up into place as they reveal; measure where the target will END UP, not where it is mid-slide.
+  let slide = 0;
+  try {
+    for (let e = el; e && e !== document.body; e = e.parentElement) {
+      const tr = getComputedStyle(e).transform;
+      if (tr && tr !== "none") slide += new DOMMatrix(tr).m42;
+    }
+  } catch (err) {}
+  const top = el.getBoundingClientRect().top - slide + window.pageYOffset - navCover - 12;
+  window.scrollTo({ top: Math.max(0, top), behavior:"smooth" });
+}
+function focusFacet(n) {
+  const mesh = meshByN[n];
+  if (mesh) { selectMesh(mesh); faceFacet(n); }
+  const card = document.querySelector('.facet-item[data-n="'+n+'"]');
+  if (!card) { scrollWithNavOffset(document.getElementById("s-diamond")); return; }
+  scrollWithNavOffset(card);
+  setActiveSurface(card);
+  card.classList.remove("flash");
+  void card.offsetWidth;
+  card.classList.add("flash");
+}
+function jumpToCard(n) { focusFacet(n); }
+window.jumpToSection = function(id) {
+  const el = document.getElementById(id);
+  if (el) scrollWithNavOffset(el);
+};
+
+const el = renderer.domElement;
+el.addEventListener("pointerdown", e => {
+  el.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, { x:e.clientX, y:e.clientY });
+  dragMoved = 0;
+  lastInteract = performance.now();
+  if (pointers.size === 2) {
+    wasPinch = true;
+    const p = [...pointers.values()];
+    lastPinch = Math.hypot(p[0].x-p[1].x, p[0].y-p[1].y);
+  }
+});
+el.addEventListener("pointermove", e => {
+  if (pointers.has(e.pointerId)) {
+    const p = pointers.get(e.pointerId);
+    const dx = e.clientX - p.x, dy = e.clientY - p.y;
+    p.x = e.clientX; p.y = e.clientY;
+    lastInteract = performance.now();
+    if (pointers.size === 1) {
+      targetRotY += dx*0.0055;
+      targetRotX = clampNum(targetRotX + dy*0.0035, -1.45, 1.45);
+      dragMoved += Math.abs(dx)+Math.abs(dy);
+    } else if (pointers.size === 2) {
+      const pts = [...pointers.values()];
+      const d = Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y);
+      camZ = clampNum(camZ - (d-lastPinch)*0.012, 5.4, 11.5);
+      lastPinch = d;
+    }
+  } else {
+    setHover(raycastAt(e.clientX, e.clientY), e.clientX, e.clientY);
+  }
+});
+function endPointer(e) {
+  if (!pointers.has(e.pointerId)) return;
+  pointers.delete(e.pointerId);
+  if (pointers.size === 0) {
+    if (!wasPinch && dragMoved < 7) handleTap(e.clientX, e.clientY);
+    wasPinch = false;
+  }
+  lastInteract = performance.now();
+}
+el.addEventListener("pointerup", endPointer);
+el.addEventListener("pointercancel", endPointer);
+el.addEventListener("pointerleave", () => { if (pointers.size===0) setHover(null,0,0); });
+wrap.addEventListener("wheel", e => {
+  e.preventDefault();
+  camZ = clampNum(camZ + e.deltaY*0.004, 5.4, 11.5);
+  lastInteract = performance.now();
+}, { passive:false });
+
+window.setView = function(view, btn) {
+  document.querySelectorAll('.ctrl-btn[data-view]').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  lastInteract = performance.now();
+  switch (view) {
+    case 'earn':     tierView='earn';     targetRotX=0.62; camZ=7.1; break;
+    case 'spend':    tierView='spend';    targetRotX=0.02; camZ=8.1; break;
+    case 'graduate': tierView='graduate'; targetRotX=-0.62; camZ=7.1; break;
+    default:          tierView=null;       targetRotX=0.28; camZ=7.9;
+  }
+  refreshAll();
+};
+function faceFacet(n) {
+  const i = n<=8 ? n-1 : n<=16 ? (n-2)%8 : (n-11)%8;
+  const centre = (i/8)*Math.PI*2 + Math.PI/8 + Math.PI/8;
+  let want = -centre - Math.PI/2;
+  const turns = Math.round((targetRotY - want) / (Math.PI*2));
+  targetRotY = want + turns*Math.PI*2;
+  targetRotX = n<=8 ? 0.52 : n<=16 ? 0.06 : -0.52;
+  lastInteract = performance.now();
+}
+window.toggleSpin = function(btn) {
+  autoSpin = !autoSpin;
+  btn.classList.toggle('active', autoSpin);
+  if (autoSpin) lastInteract = performance.now() - IDLE_BEFORE_SPIN;
+};
+
+function fit() {
+  const w = wrap.clientWidth, h = wrap.clientHeight;
+  renderer.setSize(w, h);
+  camera.aspect = w/h;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener("resize", fit);
+fit();
+
+function animate(t) {
+  requestAnimationFrame(animate);
+  if (autoSpin && pointers.size===0 && performance.now()-lastInteract > IDLE_BEFORE_SPIN) targetRotY -= 0.0028;
+  diamond.rotation.x += (targetRotX - diamond.rotation.x)*0.09;
+  diamond.rotation.y += (targetRotY - diamond.rotation.y)*0.09;
+  diamond.position.y = Math.sin(t*0.0006)*0.05;
+  camera.position.z += (camZ - camera.position.z)*0.15;
+  const ot = t*0.0004;
+  orbitLight.position.set(Math.cos(ot)*5, Math.sin(ot*0.6)*3, Math.sin(ot)*5);
+  renderer.render(scene, camera);
+}
+requestAnimationFrame(animate);
+
+
+// ══ Drawer content (parsed from the drawer-content .md) ═══════════
+
+
+function mdInline(t){
+  t = t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  t = t.replace(/`([^`]+)`/g,"<code>$1</code>");
+  t = t.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  t = t.replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>");
+  t = t.replace(/\*([^*]+)\*/g,"<em>$1</em>");
+  return t;
+}
+function mdToHtml(md){
+  const lines = md.split("\n");
+  let out = [], card = null, list = null, listType = null, para = [], notice = [], table = [];
+  const flushPara = () => { if (para.length){ (card||out).push("<p>"+mdInline(para.join(" "))+"</p>"); para=[]; } };
+  const flushList = () => { if (list){ (card||out).push("<"+listType+">"+list.map(l=>"<li>"+mdInline(l)+"</li>").join("")+"</"+listType+">"); list=null; listType=null; } };
+  const flushNotice = () => { if (notice.length){ out.push('<div class="md-notice">'+mdInline(notice.join(" "))+'</div>'); notice=[]; } };
+  const flushTable = () => {
+    if (!table.length) return;
+    const rows = table.filter(r => !/^\|\s*-/.test(r)).map(r => r.replace(/^\||\|$/g,"").split("|").map(c=>c.trim()));
+    let html = "<table><thead><tr>"+rows[0].map(c=>"<th>"+mdInline(c)+"</th>").join("")+"</tr></thead><tbody>";
+    rows.slice(1).forEach(r => { html += "<tr>"+r.map(c=>"<td>"+mdInline(c)+"</td>").join("")+"</tr>"; });
+    html += "</tbody></table>";
+    (card||out).push(html); table=[];
+  };
+  const closeCard = () => { flushPara(); flushList(); flushTable(); if (card){ out.push('<div class="md-card">'+card.join("")+'</div>'); card=null; } };
+  for (let raw of lines){
+    const ln = raw.replace(/\s+$/,"");
+    if (/^## /.test(ln)) { closeCard(); flushNotice(); card=["<h2>"+mdInline(ln.slice(3))+"</h2>"]; continue; }
+    if (/^> ?/.test(ln)) { flushPara(); flushList(); notice.push(ln.replace(/^> ?/,"")); continue; }
+    if (/^---+$/.test(ln)) { flushPara(); flushList(); continue; }
+    if (/^\|/.test(ln)) { flushPara(); flushList(); table.push(ln); continue; }
+    if (/^- /.test(ln)) { flushPara(); flushTable(); if (listType!=="ul"){ flushList(); list=[]; listType="ul"; } list.push(ln.slice(2)); continue; }
+    if (/^\d+\. /.test(ln)) { flushPara(); flushTable(); if (listType!=="ol"){ flushList(); list=[]; listType="ol"; } list.push(ln.replace(/^\d+\. /,"")); continue; }
+    if (ln.trim()==="") { flushPara(); flushList(); flushTable(); flushNotice(); continue; }
+    if (/^  /.test(ln) && list) { list[list.length-1] += " "+ln.trim(); continue; }
+    para.push(ln);
+  }
+  closeCard(); flushNotice();
+  return out.join("");
+}
+
+window.openDrawer = function(key){
+  const d = DRAWER[String(key)];
+  if (!d) return;
+  const isFacet = /^\d+$/.test(String(key));
+  const fc = isFacet ? FACET_COLOURS[parseInt(key,10)] : (key==="P" ? "#4ac8e8" : key==="A" ? "#4ac8e8" : key==="B" ? "#e86a5c" : key==="D" ? "#e8a44a" : key==="E" ? "#5cc98a" : "#8a6ae8");
+  const dr = document.getElementById("drawer");
+  dr.style.setProperty("--fc", fc);
+  dr.style.setProperty("--fc-text", textTone(fc, [0x0a,0x0b,0x0f]));
+  tintVars(fc, dr);
+  const eyebrow = isFacet ? ("FACET "+pad(parseInt(key,10))+" · "+TIERS[FACETS[parseInt(key,10)-1].tier].label) : (key==="P" ? PREAMBLE_EYEBROW : "APPENDIX "+key+" · HELD OFF THE STONE");
+  document.getElementById("dr-eyebrow").textContent = eyebrow;
+  document.getElementById("dr-title").textContent = d.title;
+  document.getElementById("dr-meta").textContent = d.meta;
+  document.getElementById("dr-body").innerHTML = mdToHtml(d.md);
+  document.getElementById("dr-body").scrollTop = 0;
+  dr.classList.add("open"); dr.setAttribute("aria-hidden","false");
+  document.getElementById("drawer-backdrop").classList.add("open");
+  document.body.style.overflow = "hidden";
+};
+window.closeDrawer = function(){
+  const dr = document.getElementById("drawer");
+  dr.classList.remove("open"); dr.setAttribute("aria-hidden","true");
+  document.getElementById("drawer-backdrop").classList.remove("open");
+  document.body.style.overflow = "";
+};
+document.addEventListener("keydown", e => { if (e.key==="Escape") closeDrawer(); });
+
+// ══ Ledger render ════════════════════════════════════════════════
+function renderTier(tierKey, gridId) {
+  const grid = document.getElementById(gridId);
+  grid.innerHTML = FACETS.filter(f => f.tier===tierKey).map(f =>
+    '<div class="facet-item t-'+tierKey+''+'" data-n="'+f.n+'" style="--fc:'+FACET_COLOURS[f.n]+'">'+
+      '<div class="facet-num '+(f.status==='flagged'?'coral':(tierKey==='earn'?'green':tierKey==='spend'?'warm':'violet'))+'">'+pad(f.n)+'</div>'+
+      '<div class="facet-body">'+
+        '<div class="facet-top"><span class="facet-name">'+f.name+'</span>'+'</div>'+
+        '<div class="facet-sub">'+f.sub+'</div>'+
+        '<div class="facet-desc">'+f.desc+'</div>'+
+        (f.context ? '<div class="facet-context">'+f.context+'</div>' : '')+
+        '<span class="read-more" data-open="'+f.n+'">Read the facet ↗</span>'+
+      '</div>'+
+    '</div>'
+  ).join("");
+  grid.querySelectorAll(".read-more").forEach(rm => {
+    rm.addEventListener("click", e => { e.stopPropagation(); openDrawer(rm.getAttribute("data-open")); });
+  });
+  grid.querySelectorAll(".facet-item").forEach(item => {
+    item.addEventListener("click", () => {
+      const n = parseInt(item.getAttribute("data-n"),10);
+      const mesh = meshByN[n];
+      if (mesh) selectMesh(mesh);
+      faceFacet(n);
+      setActiveSurface(item);
+      scrollWithNavOffset(document.getElementById("s-diamond"));
+    });
+  });
+}
+renderTier("earn", "grid-earn");
+renderTier("spend", "grid-spend");
+renderTier("graduate", "grid-graduate");
+paintCardTints();
+
+// ══ Scroll reveal + nav spy ══════════════════════════════════════
+(function () {
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const sections = Array.from(document.querySelectorAll(".guide-section"));
+  const cards = Array.from(document.querySelectorAll(".facet-item"));
+  if (reduced) { sections.forEach(s=>s.classList.add("revealed")); cards.forEach(c=>c.classList.add("dealt")); return; }
+  const TRIGGER = 0.86;
+  let ticking = false;
+  function inView(elm) { const r=elm.getBoundingClientRect(); const vh=window.innerHeight||document.documentElement.clientHeight; return r.top<vh*TRIGGER && r.bottom>0; }
+  function sweep() {
+    ticking = false;
+    sections.forEach(sec => {
+      if (sec.classList.contains("revealed") || !inView(sec)) return;
+      sec.classList.add("revealed");
+      const own = Array.from(sec.querySelectorAll(".facet-item"));
+      own.forEach((c,i) => setTimeout(()=>c.classList.add("dealt"), 120+i*60));
+    });
+    cards.forEach(c => { if (!c.classList.contains("dealt") && inView(c)) c.classList.add("dealt"); });
+  }
+  function onScroll() { if (ticking) return; ticking=true; requestAnimationFrame(sweep); }
+  let seenScroll = false;
+  const onScrollSeen = () => { seenScroll=true; onScroll(); };
+  window.addEventListener("scroll", onScrollSeen, { passive:true });
+  window.addEventListener("resize", onScroll, { passive:true });
+  if (typeof IntersectionObserver === "function") {
+    const io = new IntersectionObserver(entries => { entries.forEach(en => { if (en.isIntersecting) { seenScroll=true; sweep(); } }); }, { threshold:0.05 });
+    sections.forEach(s => io.observe(s));
+  }
+  setTimeout(() => { if (seenScroll) return; sections.forEach(s=>s.classList.add("revealed")); cards.forEach(c=>c.classList.add("dealt")); }, 3500);
+  requestAnimationFrame(() => requestAnimationFrame(sweep));
+
+  const tabs = Array.from(document.querySelectorAll(".tab[data-section]"));
+  function spy() {
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    let best=null, bestD=Infinity;
+    sections.forEach(sec => { const d=Math.abs(sec.getBoundingClientRect().top - vh*0.25); if (d<bestD) { bestD=d; best=sec; } });
+    if (best) tabs.forEach(t => t.classList.toggle("current", t.getAttribute("data-section")===best.id));
+  }
+  let spyTick = false;
+  function onSpy() { if (spyTick) return; spyTick=true; requestAnimationFrame(()=>{ spyTick=false; spy(); }); }
+  window.addEventListener("scroll", onSpy, { passive:true });
+  spy();
+})();
+
+// ══ Drawer: a down-arrow cue so the NB card is never missed ══════
+(function () {
+  const dr = document.getElementById("drawer"), body = document.getElementById("dr-body");
+  const more = document.getElementById("dr-more"), lab = more.querySelector(".dr-more-label");
+  function nbCard() {
+    return Array.from(body.querySelectorAll(".md-card")).find(c => { const h = c.querySelector("h2"); return h && h.textContent.trim() === "NB"; }) || null;
+  }
+  function update() {
+    const left = body.scrollHeight - body.clientHeight - body.scrollTop;
+    const nb = nbCard();
+    let show = left > 28, text = "";
+    if (nb) {
+      if (nb.getBoundingClientRect().top < body.getBoundingClientRect().bottom - 56) show = false;
+      else text = "NB";
+    }
+    lab.textContent = text;
+    more.classList.toggle("has-label", !!text);
+    more.classList.toggle("show", show && dr.classList.contains("open"));
+  }
+  window.drawerMore = function () {
+    const nb = nbCard();
+    if (nb) body.scrollBy({ top: nb.getBoundingClientRect().top - body.getBoundingClientRect().top - 16, behavior: "smooth" });
+    else body.scrollBy({ top: Math.round(body.clientHeight * 0.8), behavior: "smooth" });
+  };
+  body.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", update);
+  const origOpen = window.openDrawer, origClose = window.closeDrawer;
+  window.openDrawer = function (k) { origOpen(k); setTimeout(update, 60); setTimeout(update, 500); };
+  window.closeDrawer = function () { origClose(); more.classList.remove("show"); };
+})();
+
+// ══ FAQs: one answer open at a time ═══════════════════════════════
+(function () {
+  const items = Array.from(document.querySelectorAll(".faq-item"));
+  items.forEach(item => {
+    const btn = item.querySelector(".faq-q");
+    btn.addEventListener("click", () => {
+      const willOpen = !item.classList.contains("open");
+      items.forEach(o => { o.classList.remove("open"); o.querySelector(".faq-q").setAttribute("aria-expanded", "false"); });
+      if (willOpen) {
+        item.classList.add("open"); btn.setAttribute("aria-expanded", "true");
+        setTimeout(() => { if (item.getBoundingClientRect().top < 90) scrollWithNavOffset(item); }, 420);
+      }
+    });
+  });
+})();
+
+// ══ Touch tone ═══════════════════════════════════════════════════
+// iOS only reports :active when a touch listener exists on the page
+document.addEventListener("touchstart", function(){}, { passive:true });
+// Static cards (preamble, appendix) light up on tap like the ledger cards do
+document.querySelectorAll(".facet-item:not([data-n])").forEach(el => {
+  const c = el.style.getPropertyValue("--fc").trim();
+  if (!c) return;
+  el.style.setProperty("--fc-text", textTone(c)); tintVars(c, el);
+  el.addEventListener("click", e => { if (e.target.closest(".read-more")) return; setActiveSurface(el); });
+});
+// Drawer cards hold a lit tone once touched; touch again to release
+document.getElementById("dr-body").addEventListener("click", e => {
+  const c = e.target.closest(".md-card"); if (!c) return;
+  document.querySelectorAll("#dr-body .md-card.lit").forEach(x => { if (x !== c) x.classList.remove("lit"); });
+  c.classList.toggle("lit");
+});
+
+// Give the panel a starting tint
+(function () {
+  const p = document.getElementById("facet-panel");
+  if (p) { p.style.setProperty("--fc", "#4ae88a"); p.style.setProperty("--fc-text", "#4ae88a"); tintVars("#4ae88a", p); }
+})();
+</script>
+
+</body>
+</html>
+
+</body></html>

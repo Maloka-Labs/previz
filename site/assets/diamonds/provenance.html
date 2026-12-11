@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Provenance Diamond · Maloka Labs</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-deep: #0a0b0f;
+  --bg-card: #12131a;
+  --bg-card-hover: #181a24;
+  --bg-surface: #1a1b26;
+  --border: #1e2030;
+  --border-glow: #2a3050;
+  --text-primary: #e8e6e1;
+  --text-secondary: #ffffff;
+  --text-muted: #9b9db8;
+  --accent-warm: #e8a44a; --accent-warm-soft: rgba(232,164,74,0.12);
+  --accent-green: #4ae88a; --accent-green-soft: rgba(74,232,138,0.1);
+  --accent-violet: #8a6ae8; --accent-violet-soft: rgba(138,106,232,0.1);
+  --accent-coral: #e86a5c; --accent-coral-soft: rgba(232,106,92,0.1);
+  --accent-cyan: #4ac8e8; --accent-cyan-soft: rgba(74,200,232,0.1);
+  --accent-rose: #e84a8a; --accent-rose-soft: rgba(232,74,138,0.1);
+  --font-display: 'Instrument Serif', serif;
+  --font-body: 'DM Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--bg-deep); color:var(--text-secondary); font-family:var(--font-body); font-weight:300; line-height:1.7; overflow-x:hidden; }
+body::before {
+  content:''; position:fixed; top:-50%; left:-50%; width:200%; height:200%;
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(138,106,232,0.04) 0%, transparent 50%),
+    radial-gradient(ellipse at 70% 80%, rgba(232,164,74,0.03) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(74,232,138,0.02) 0%, transparent 60%);
+  pointer-events:none; z-index:0;
+}
+.container { max-width:1080px; margin:0 auto; padding:0 32px 40px; position:relative; z-index:1; }
+
+.tab-nav { position:sticky; top:0; z-index:100; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); background:rgba(10,11,15,0.92); border-bottom:1px solid var(--border); padding:0 32px; }
+.tab-scroll { display:flex; overflow-x:auto; scrollbar-width:none; max-width:1080px; margin:0 auto; }
+.tab-scroll::-webkit-scrollbar { display:none; }
+.tab { opacity:0.62; font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); padding:16px 20px; cursor:pointer; white-space:nowrap; border-bottom:2px solid transparent; transition:opacity .3s ease, border-color .3s ease; }
+.tab:hover { opacity:1; border-bottom-color:currentColor; }
+.tab.current { opacity:1; border-bottom-color:currentColor; }
+@media (max-width:700px){ .tab{ font-size:8px; padding:12px 14px; } .container{ padding:0 20px 32px; } }
+
+header { text-align:center; padding:44px 0 14px; opacity:0; animation:fadeUp .8s ease-out .2s forwards; }
+.header-eyebrow { font-family:var(--font-mono); font-size:11px; letter-spacing:3px; color:var(--accent-warm); margin-bottom:20px; }
+header h1 { font-family:var(--font-display); font-size:clamp(2.4rem,5vw,3.6rem); font-weight:400; line-height:1.2; color:var(--text-primary); margin-bottom:20px; }
+header h1 em { font-style:italic; color:var(--accent-warm); }
+.header-sub { font-size:16px; color:var(--text-secondary); max-width:680px; margin:0 auto 10px; line-height:1.8; }
+
+.guide-section { padding:48px 0 8px; opacity:0; transform:translateY(26px); transition:opacity .7s ease-out, transform .7s cubic-bezier(.22,1,.36,1); }
+.guide-section.revealed { opacity:1; transform:translateY(0); }
+#s-diamond { padding-top:4px; }
+.section-label { font-family:var(--font-mono); font-size:11px; letter-spacing:3px; text-transform:uppercase; margin-bottom:12px; }
+.section-title { font-family:var(--font-display); font-size:2rem; font-weight:400; color:var(--text-primary); margin-bottom:14px; }
+.section-title em { font-style:italic; }
+.section-desc { font-size:15px; line-height:1.85; color:var(--text-secondary); max-width:760px; margin-bottom:32px; }
+.divider { height:1px; background:linear-gradient(90deg,transparent,var(--border-glow),transparent); margin:40px 0 0; }
+.stat-badge { display:inline-block; font-family:var(--font-mono); font-size:13px; font-weight:500; padding:2px 8px; border-radius:4px; }
+.stat-badge.warm{background:var(--accent-warm-soft);color:var(--accent-warm);}
+.stat-badge.violet{background:var(--accent-violet-soft);color:var(--accent-violet);}
+.stat-badge.green{background:var(--accent-green-soft);color:var(--accent-green);}
+.stat-badge.coral{background:var(--accent-coral-soft);color:var(--accent-coral);}
+
+/* Diamond stage */
+.diamond-stage { display:grid; grid-template-columns:1.55fr 1fr; gap:24px; align-items:stretch; }
+.canvas-wrap { position:relative; background:var(--bg-card); border:1px solid var(--border); border-radius:16px; overflow:hidden; height:630px; cursor:grab; touch-action:none; }
+.canvas-wrap:active { cursor:grabbing; }
+.canvas-wrap canvas { display:block; }
+#tip { position:absolute; pointer-events:none; font-family:var(--font-mono); font-size:10px; letter-spacing:1px; color:var(--text-primary); background:rgba(10,11,15,0.9); border:1px solid var(--border-glow); border-radius:6px; padding:6px 10px; opacity:0; transition:opacity .15s ease; white-space:nowrap; z-index:5; }
+.canvas-controls { position:absolute; top:14px; left:0; right:0; display:flex; justify-content:center; flex-wrap:wrap; gap:6px; z-index:4; padding:0 12px; }
+.ctrl-btn { --ctrl:var(--text-primary); font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); background:rgba(18,19,26,0.85); border:1px solid var(--border); border-radius:6px; padding:7px 13px; cursor:pointer; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); transition:all .3s ease; user-select:none; }
+.ctrl-btn:hover { color:var(--ctrl); border-color:var(--ctrl); }
+.ctrl-btn.active { color:var(--ctrl); border-color:var(--ctrl); }
+.canvas-wrap::after { content:''; position:absolute; bottom:0; left:0; right:0; height:64px; background:linear-gradient(to top, rgba(18,19,26,0.92), rgba(18,19,26,0)); pointer-events:none; z-index:3; }
+.canvas-hint { position:absolute; bottom:16px; left:0; right:0; text-align:center; font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; color:#a8aac2; pointer-events:none; z-index:4; }
+
+/* Facet panel */
+.facet-panel { cursor:pointer; -webkit-tap-highlight-color:transparent; background:var(--bg-card); border:1px solid var(--border); border-radius:16px; padding:36px 32px; position:relative; display:flex; flex-direction:column; transition:all .3s ease; }
+.facet-panel::before { content:''; position:absolute; top:0; left:10%; right:10%; height:1px; z-index:2; background:linear-gradient(90deg,transparent,var(--fc,var(--accent-warm)),transparent); transition:background .6s ease; }
+.facet-panel::after { content:''; position:absolute; inset:0; z-index:0; pointer-events:none; border-radius:16px; opacity:.55; transition:opacity .4s ease, background .6s ease;
+  background:radial-gradient(120% 85% at 82% -14%, var(--t1,rgba(138,106,232,0.72)) 0%, var(--t2,rgba(138,106,232,0.32)) 32%, var(--t3,rgba(138,106,232,0.10)) 62%, transparent 90%); }
+.facet-panel > * { position:relative; z-index:1; }
+#fp-eyebrow { font-family:var(--font-mono); font-size:10px; letter-spacing:2.5px; margin-bottom:14px; color:var(--text-muted); }
+#fp-title { font-family:var(--font-display); font-size:1.7rem; font-weight:400; color:var(--text-primary); line-height:1.25; margin-bottom:10px; }
+#fp-sub { font-family:var(--font-mono); font-size:9.5px; letter-spacing:1.5px; color:var(--text-muted); margin-bottom:18px; }
+#fp-desc { font-size:14px; line-height:1.85; color:var(--text-secondary); flex:1; }
+#fp-context { font-family:var(--font-mono); font-size:11px; color:var(--text-muted); padding:12px 16px; background:var(--bg-surface); border:1px solid var(--border); border-radius:8px; margin-top:16px; line-height:1.7; display:none; }
+#fp-context em { color:var(--text-secondary); font-style:italic; }
+#fp-action { margin-top:24px; display:flex; flex-wrap:wrap; gap:8px; }
+.fp-btn { font-family:var(--font-mono); font-size:10px; letter-spacing:2px; text-transform:uppercase; padding:12px 18px; border-radius:8px; border:1px solid var(--border-glow); background:var(--bg-surface); color:var(--text-muted); cursor:default; display:inline-block; transition:all .3s ease; }
+.fp-btn.status { border-color:var(--fc,var(--accent-green)); background:var(--t3,rgba(74,232,138,0.14)); color:var(--fc-text,var(--accent-green)); }
+.fp-btn.ghost { border-color:var(--border); background:transparent; color:var(--text-muted); cursor:pointer; }
+.fp-btn.ghost:hover { color:var(--text-primary); border-color:var(--border-glow); }
+#fp-hint { font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; color:var(--text-muted); margin-top:12px; }
+
+/* Legend */
+.legend { display:flex; flex-wrap:wrap; gap:12px; margin-top:20px; font-family:var(--font-mono); font-size:9.5px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); align-items:center; }
+.legend .dot { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:7px; vertical-align:middle; transform:rotate(45deg); }
+
+/* Ledger grid */
+.facet-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.facet-item { opacity:0; transform:translateY(18px); transition:opacity .6s ease-out, transform .6s cubic-bezier(.22,1,.36,1), background .3s ease, border-color .3s ease, box-shadow .3s ease; display:flex; gap:16px; background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:22px; cursor:pointer; position:relative; overflow:hidden; border-left:3px solid var(--fc,var(--border)); scroll-margin-top:80px; }
+.facet-item.dealt { opacity:1; transform:translateY(0); }
+.facet-item.dealt:hover, .facet-item.dealt.active { transform:none; }
+.facet-item::after { content:''; position:absolute; inset:0; z-index:0; pointer-events:none; opacity:.42; transition:opacity .45s ease;
+  background:linear-gradient(100deg, var(--t1,rgba(138,106,232,0.55)) 0%, var(--t2,rgba(138,106,232,0.22)) 32%, var(--t3,rgba(138,106,232,0.07)) 60%, transparent 86%); }
+.facet-item.t-spend::after { opacity:.68; }
+.facet-item > * { position:relative; z-index:1; }
+@media (hover:hover) and (pointer:fine) {
+  .facet-item:hover { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--fc,var(--border-glow)), 0 0 34px var(--t2,rgba(138,106,232,0.46)), 0 14px 40px rgba(0,0,0,0.5); }
+  .facet-item:hover::after { opacity:1; }
+  .facet-item:hover .facet-name { color:#ffffff; }
+  .facet-item:hover .facet-num { background:var(--fc,var(--border-glow)) !important; color:#0a0b0f !important; }
+}
+.facet-item.flash { animation:cardFlash 1.6s ease-out forwards; }
+@keyframes cardFlash { 0%{background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 3px var(--t2,rgba(138,106,232,0.46));} 35%{background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--t3,rgba(138,106,232,0.18));} 100%{background:var(--bg-card); border-color:var(--border); box-shadow:none;} }
+.facet-item.active { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--fc,var(--border-glow)), 0 0 34px var(--t2,rgba(138,106,232,0.46)), 0 14px 40px rgba(0,0,0,0.5); }
+.facet-item.active::after { opacity:1; }
+.facet-item.active .facet-name { color:#ffffff; }
+.facet-item.active .facet-num { background:var(--fc,var(--border-glow)) !important; color:#0a0b0f !important; }
+.facet-num { transition:background .35s ease, color .35s ease; font-family:var(--font-mono); font-size:12px; font-weight:500; min-width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.facet-num.green{background:var(--accent-green-soft);color:var(--accent-green);}
+.facet-num.warm{background:var(--accent-warm-soft);color:var(--accent-warm);}
+.facet-num.violet{background:var(--accent-violet-soft);color:var(--accent-violet);}
+.facet-num.coral{background:var(--accent-coral-soft);color:var(--accent-coral);}
+.facet-body { flex:1; min-width:0; }
+.facet-top { display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:4px; }
+.facet-name { transition:color .35s ease; font-family:var(--font-display); font-size:1.15rem; color:var(--text-primary); line-height:1.3; }
+.facet-sub { font-family:var(--font-mono); font-size:8.5px; letter-spacing:1.2px; color:var(--text-muted); margin-bottom:8px; }
+.facet-desc { font-size:13px; line-height:1.7; color:var(--text-secondary); }
+.facet-context { font-family:var(--font-mono); font-size:11px; color:var(--text-muted); padding:10px 14px; background:var(--bg-surface); border:1px solid var(--border); border-radius:7px; margin-top:10px; line-height:1.65; }
+.facet-context em { color:var(--text-secondary); font-style:italic; }
+.chip { font-family:var(--font-mono); font-size:8.5px; letter-spacing:1px; padding:3px 8px; border-radius:4px; white-space:nowrap; flex-shrink:0; }
+.chip.locked { background:var(--accent-green-soft); color:var(--accent-green); }
+.chip.tbd { background:var(--accent-cyan-soft); color:var(--accent-cyan); }
+.chip.placeholder { background:var(--accent-warm-soft); color:var(--accent-warm); }
+.chip.flagged { background:var(--accent-coral-soft); color:var(--accent-coral); border:1px solid var(--accent-coral); }
+
+footer { border-top:1px solid var(--border); margin-top:40px; padding:48px 0; text-align:center; }
+.footer-text { font-family:var(--font-mono); font-size:11px; letter-spacing:2px; color:var(--accent-warm); margin-bottom:12px; }
+.footer-tagline { font-family:var(--font-display); font-size:1.3rem; font-style:italic; color:var(--text-secondary); }
+.footer-note { font-family:var(--font-mono); font-size:10px; color:var(--text-muted); margin-top:18px; letter-spacing:.5px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
+  .guide-section { opacity:1; transform:none; }
+  .facet-item { opacity:1; transform:none; }
+  header { opacity:1; }
+}
+@keyframes fadeUp { from{opacity:0; transform:translateY(20px);} to{opacity:1; transform:translateY(0);} }
+
+@media (max-width:700px) {
+  .diamond-stage { grid-template-columns:1fr; }
+  .canvas-wrap { height:468px; }
+  .ctrl-btn { font-size:8px; padding:6px 9px; letter-spacing:1px; }
+  .canvas-controls { gap:4px; top:10px; }
+  .facet-grid { grid-template-columns:1fr; }
+  .facet-item { padding:18px; }
+  header { padding:64px 0 36px; }
+}
+
+/* Drawer */
+#drawer-backdrop { position:fixed; inset:0; background:rgba(10,11,15,0.72); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); opacity:0; pointer-events:none; transition:opacity .35s ease; z-index:200; }
+#drawer-backdrop.open { opacity:1; pointer-events:auto; }
+#drawer { position:fixed; top:0; right:0; bottom:0; width:min(640px, 94vw); background:var(--bg-deep); border-left:1px solid var(--border-glow); transform:translateX(104%); transition:transform .42s cubic-bezier(.22,1,.36,1); z-index:201; display:flex; flex-direction:column; box-shadow:-30px 0 80px rgba(0,0,0,.6); }
+#drawer.open { transform:translateX(0); }
+#drawer::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,transparent,var(--fc,var(--accent-warm)),transparent); z-index:2; }
+.drawer-head { padding:28px 32px 20px; border-bottom:1px solid var(--border); position:relative; flex-shrink:0; }
+.drawer-head::after { content:''; position:absolute; inset:0; pointer-events:none; opacity:.5; background:radial-gradient(120% 90% at 90% -20%, var(--t2,rgba(138,106,232,0.3)) 0%, transparent 70%); }
+.drawer-head > * { position:relative; z-index:1; }
+.drawer-eyebrow { font-family:var(--font-mono); font-size:9.5px; letter-spacing:2.5px; color:var(--fc-text,var(--text-muted)); margin-bottom:10px; }
+.drawer-title { font-family:var(--font-display); font-size:1.7rem; font-weight:400; color:var(--text-primary); line-height:1.2; padding-right:48px; }
+.drawer-meta { font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; color:var(--text-muted); margin-top:10px; }
+.drawer-close { position:absolute; top:22px; right:22px; z-index:3; width:36px; height:36px; border-radius:10px; border:1px solid var(--border); background:var(--bg-card); color:var(--text-muted); font-family:var(--font-mono); font-size:14px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all .25s ease; }
+.drawer-close:hover { color:var(--text-primary); border-color:var(--border-glow); }
+.drawer-body { overflow-y:auto; padding:24px 32px 56px; flex:1; scrollbar-width:thin; scrollbar-color:var(--border-glow) transparent; }
+.md-notice { font-family:var(--font-body); font-size:13.5px; line-height:1.75; color:var(--text-secondary); background:var(--accent-coral-soft); border:1px solid var(--accent-coral); border-left:3px solid var(--accent-coral); border-radius:10px; padding:16px 20px; margin-bottom:22px; }
+.md-notice strong { color:var(--accent-coral); }
+.md-card { background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:22px 24px; margin-bottom:14px; }
+.md-card h2 { font-family:var(--font-mono); font-size:10px; letter-spacing:2.5px; text-transform:uppercase; color:var(--fc-text,var(--accent-warm)); margin-bottom:12px; font-weight:500; }
+.md-card p { font-size:14px; line-height:1.8; color:var(--text-secondary); margin-bottom:12px; }
+.md-card p:last-child { margin-bottom:0; }
+.md-card ul, .md-card ol { padding-left:20px; margin:4px 0 12px; }
+.md-card li { font-size:13.5px; line-height:1.75; color:var(--text-secondary); margin-bottom:6px; }
+.md-card strong { color:var(--text-primary); font-weight:500; }
+.md-card em { color:var(--text-primary); }
+.md-card code { font-family:var(--font-mono); font-size:12px; background:var(--bg-surface); padding:1px 5px; border-radius:4px; }
+.md-card table { width:100%; border-collapse:collapse; margin:8px 0 14px; font-size:12.5px; }
+.md-card th { font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); text-align:left; padding:8px 10px; border-bottom:1px solid var(--border-glow); }
+.md-card td { padding:9px 10px; border-bottom:1px solid var(--border); color:var(--text-secondary); vertical-align:top; line-height:1.55; }
+.md-card tr:last-child td { border-bottom:none; }
+.read-more { font-family:var(--font-mono); font-size:8.5px; letter-spacing:1.5px; text-transform:uppercase; color:var(--fc-text,var(--text-muted)); margin-top:12px; display:inline-block; cursor:pointer; border-bottom:1px solid transparent; transition:border-color .25s ease; }
+.read-more:hover { border-bottom-color:currentColor; }
+.fp-btn.primary { border-color:var(--fc,var(--accent-green)); background:var(--fc,var(--accent-green)); color:#0a0b0f; cursor:pointer; font-weight:500; }
+.fp-btn.primary:hover { filter:brightness(1.1); }
+@media (max-width:700px){ .drawer-head{padding:22px 20px 16px;} .drawer-body{padding:18px 20px 48px;} .drawer-title{font-size:1.4rem;} }
+</style>
+</head>
+<body>
+
+<nav class="tab-nav">
+  <div class="tab-scroll">
+    <span class="tab" data-section="s-diamond" style="color:var(--accent-coral)" onclick="jumpToSection('s-diamond')">The Diamond</span>
+    <span class="tab" data-section="s-earn" style="color:var(--accent-green)" onclick="jumpToSection('s-earn')">Free 01–08</span>
+    <span class="tab" data-section="s-spend" style="color:var(--accent-warm)" onclick="jumpToSection('s-spend')">Cheap 09–16</span>
+    <span class="tab" data-section="s-graduate" style="color:var(--accent-violet)" onclick="jumpToSection('s-graduate')">Funded 17–24</span>
+    <span class="tab" data-section="s-appendix" style="color:var(--accent-cyan)" onclick="jumpToSection('s-appendix')">Appendix</span>
+  </div>
+</nav>
+
+<div class="container">
+
+  <header>
+    <div class="header-eyebrow">MALOKA LABS — PROVENANCE DIAMOND · ROUGH CUT</div>
+    <h1>Proving We Were <em>First</em></h1>
+    <p class="header-sub">Twenty-four ways to prove, protect and defend what Maloka makes and names — from what is free tonight, to what is cheap, to what waits for funding.</p>
+  </header>
+
+  <!-- ════ THE DIAMOND ════ -->
+  <section class="guide-section" id="s-diamond">
+    <div class="diamond-stage">
+      <div class="canvas-wrap" id="canvas-wrap">
+        <div id="tip"></div>
+        <div class="canvas-controls">
+          <span class="ctrl-btn active" data-view="free" onclick="setView('free',this)">All</span>
+          <span class="ctrl-btn" data-view="earn" style="--ctrl:var(--accent-green)" onclick="setView('earn',this)">Free</span>
+          <span class="ctrl-btn" data-view="spend" style="--ctrl:var(--accent-warm)" onclick="setView('spend',this)">Cheap</span>
+          <span class="ctrl-btn" data-view="graduate" style="--ctrl:var(--accent-violet)" onclick="setView('graduate',this)">Funded</span>
+          <span class="ctrl-btn active" id="spin-btn" onclick="toggleSpin(this)">Spin</span>
+        </div>
+        <div class="canvas-hint">DRAG TO ROTATE · TAP A FACET · READ IT IN THE DRAWER</div>
+      </div>
+      <div class="facet-panel" id="facet-panel">
+        <div id="fp-eyebrow">THE PROVENANCE DIAMOND</div>
+        <div id="fp-title">Choose a facet</div>
+        <div id="fp-sub">24 FACETS · 3 BANDS</div>
+        <div id="fp-desc">Tap any facet on the diamond to see what it carries, then read the full facet in the drawer.</div>
+        <div id="fp-context"></div>
+        <div id="fp-action"></div>
+        <div id="fp-hint"></div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <span><span class="dot" style="background:linear-gradient(135deg,#78f0b8,#2ab868)"></span>FREE — CROWN</span>
+      <span><span class="dot" style="background:linear-gradient(135deg,#f0c078,#c8842a)"></span>CHEAP — BELT</span>
+      <span><span class="dot" style="background:linear-gradient(135deg,#b0a0f0,#5b4abf)"></span>FUNDED — FOUNDATION</span>
+      <span><span class="dot" style="background:linear-gradient(135deg,#f5988a,#c8482e)"></span>WEAKEST LINK</span>
+    </div>
+    <div class="section-desc" style="margin-top:20px;">Every facet is a step we can take to prove, protect or defend our names and our work. Colour marks the cost band; each card also carries two tags — its job in law (<em>Prove · Protect · Defend</em>) and its reach (<em>Ours · Shared · Standard</em>). Read down the stone and a diagonal appears: the free band mostly proves, the cheap band mostly protects, the funded band mostly defends, and Standard arrives only at the end. <strong style="color:var(--text-primary);">Eleven facets are ready to start, four need a decision first, eight wait for funding, and one — first use in trade — is flagged as the weakest link.</strong> The evidence pack, the fees and the internal register are held in the Appendix. None of this is legal advice; a trade mark attorney confirms the plan before we rely on it.</div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ EARN ════ -->
+  <section class="guide-section" id="s-earn">
+    <div class="section-label" style="color:var(--accent-green);">01 · Crown Pyramid — Facets 01–08</div>
+    <div class="section-title">The <em style="color:var(--accent-green);">Free</em> band</div>
+    <div class="section-desc">Everything we can start tonight at no cost — evidence of what we wrote, what we published and when, held by neutral archives wherever possible. <span class="stat-badge green">7 ready</span> <span class="stat-badge coral">1 weakest link</span></div>
+    <div class="facet-grid" id="grid-earn"></div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ SPEND ════ -->
+  <section class="guide-section" id="s-spend">
+    <div class="section-label" style="color:var(--accent-warm);">02 · The Belt — Facets 09–16</div>
+    <div class="section-title">The <em style="color:var(--accent-warm);">Cheap</em> band</div>
+    <div class="section-desc">Under two thousand pounds in all: the first registered rights, the provenance registry, the strongest timestamps and the licence that keeps forks honest. <span class="stat-badge warm">4 ready</span> <span class="stat-badge violet">4 decide</span></div>
+    <div class="facet-grid" id="grid-spend"></div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ GRADUATE ════ -->
+  <section class="guide-section" id="s-graduate">
+    <div class="section-label" style="color:var(--accent-violet);">03 · Foundation — Facets 17–24</div>
+    <div class="section-title">The <em style="color:var(--accent-violet);">Funded</em> band</div>
+    <div class="section-desc">After the round: Europe and partner markets, the full family of names, and the Doxa grown from our charter into a standard others are measured against. <span class="stat-badge violet">8 later</span></div>
+    <div class="facet-grid" id="grid-graduate"></div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ APPENDIX ════ -->
+  <section class="guide-section" id="s-appendix">
+    <div class="section-label" style="color:var(--accent-cyan);">Appendix — Held off the stone</div>
+    <div class="section-title">Three things that are <em style="color:var(--accent-cyan);">not</em> facets</div>
+    <div class="section-desc">A rule that makes every facet usable, the fees behind the bands, and the register of everything still to decide. None is a step in itself, so none belongs on the stone.</div>
+
+    <div class="facet-item dealt" style="--fc:#4ac8e8;cursor:default;">
+      <div class="facet-num" style="background:var(--accent-cyan-soft);color:var(--accent-cyan)">A</div>
+      <div class="facet-body">
+        <div class="facet-top"><span class="facet-name">The Evidence Pack</span><span class="chip locked">RULE</span></div>
+        <div class="facet-sub">ONE FOLDER PER NAME · BACKED UP TWICE · REVIEWED QUARTERLY</div>
+        <div class="facet-desc">For every core name and crown-jewel document, one folder with the same contents: the original file and its fingerprint, every timestamp, archive link and DOI, dated proof of use, and every filing receipt.</div>
+        <div class="facet-context">Evidence we cannot find when an opposition window opens is evidence we do not have.</div>
+        <span class="read-more" style="--fc-text:#4ac8e8" onclick="openDrawer('A')">Read the appendix ↗</span>
+      </div>
+    </div>
+
+    <div class="facet-item dealt" style="--fc:#e86a5c;cursor:default;">
+      <div class="facet-num" style="background:var(--accent-coral-soft);color:var(--accent-coral)">B</div>
+      <div class="facet-body">
+        <div class="facet-top"><span class="facet-name">Fees and Sources</span><span class="chip tbd">RE-VERIFY</span></div>
+        <div class="facet-sub">OFFICIAL FEES AS RESEARCHED 13 OCTOBER 2026</div>
+        <div class="facet-desc">UK: £205 for one class, £60 per additional class. EU: €850, €50 for the second class, €150 each beyond. Two names in the UK, three classes each, come to about £650 in official fees.</div>
+        <div class="facet-context">Figures change; confirm on the offices' own sites before filing. Attorney fees are extra.</div>
+        <span class="read-more" style="--fc-text:#e86a5c" onclick="openDrawer('B')">Read the appendix ↗</span>
+      </div>
+    </div>
+    <div class="facet-item dealt" style="--fc:#8a6ae8;cursor:default;">
+      <div class="facet-num" style="background:var(--accent-violet-soft);color:var(--accent-violet)">C</div>
+      <div class="facet-body">
+        <div class="facet-top"><span class="facet-name">Decisions &amp; Rulings</span><span class="chip tbd">INTERNAL</span></div>
+        <div class="facet-sub">CANONICAL REGISTER · STRIP BEFORE EXTERNAL USE</div>
+        <div class="facet-desc">Every open legal question and decision, ordered by gate: now, before filing, before the EU filing, or later.</div>
+        <div class="facet-context">Seventeen items. The critical path is the "now" gate: contributor IP assignments, the licence, and what first use looks like for each name.</div>
+        <span class="read-more" style="--fc-text:#8a6ae8" onclick="openDrawer('C')">Read the appendix ↗</span>
+      </div>
+    </div>
+    <div class="divider"></div>
+  </section>
+
+  <footer>
+    <div class="footer-text">The Provenance Diamond · Maloka Labs · London · 2026</div>
+    <div class="footer-tagline">The Wellness Intelligence Company</div>
+    <div class="footer-note" style="margin-top:14px;color:var(--text-secondary);">Rough cut by deBrus &amp; Zen Skunkworks Dept.</div>
+    <div class="footer-note">Not legal advice · Fees from UKIPO and EUIPO schedules as reported 13 October 2026; re-verify before filing</div>
+  </footer>
+
+</div>
+
+
+<div id="drawer-backdrop" onclick="closeDrawer()"></div>
+<aside id="drawer" aria-hidden="true">
+  <div class="drawer-head">
+    <button class="drawer-close" onclick="closeDrawer()" aria-label="Close">×</button>
+    <div class="drawer-eyebrow" id="dr-eyebrow"></div>
+    <div class="drawer-title" id="dr-title"></div>
+    <div class="drawer-meta" id="dr-meta"></div>
+  </div>
+  <div class="drawer-body" id="dr-body"></div>
+</aside>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ══ Facet colours — tonal variation within each band ═══════════════
+const FACET_COLOURS = {
+  // Earn — green spectrum (crown)
+  1:"#5af0a0", 2:"#3ec880", 3:"#78f0b8", 4:"#2ab868",
+  5:"#60e8a8", 6:"#48d090", 7:"#88f0c0", 8:"#34c078",
+  // Spend — gold spectrum (belt)
+  9:"#f0c078", 10:"#e2ae52", 11:"#f7d68e", 12:"#caa136",
+  13:"#ecc470", 14:"#dab146", 15:"#f2ce66", 16:"#e8bc5e",
+  // Graduate — violet spectrum (foundation)
+  17:"#9f8fef", 18:"#7660ce", 19:"#b0a0f0", 20:"#6a5acd",
+  21:"#8a78e0", 22:"#9b8af0", 23:"#7050c0", 24:"#a892f0"
+};
+const hexInt = h => parseInt(h.slice(1), 16);
+function textTone(hex, bg) {
+  bg = bg || [0x12,0x13,0x1a];
+  const rgb = [1,3,5].map(i => parseInt(hex.slice(i,i+2),16));
+  const lum = c => { const s = c.map(v => { v/=255; return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4); }); return 0.2126*s[0]+0.7152*s[1]+0.0722*s[2]; };
+  const bgL = lum(bg);
+  const ratio = c => { const a=lum(c), hi=Math.max(a,bgL), lo=Math.min(a,bgL); return (hi+0.05)/(lo+0.05); };
+  let out = rgb;
+  for (let m=0; m<=1.001 && ratio(out)<4.5; m+=0.04) out = rgb.map(v => Math.round(v+(255-v)*m));
+  return "#"+out.map(v=>v.toString(16).padStart(2,"0")).join("");
+}
+
+const TIERS = {
+  earn:     { label:"FREE — START TONIGHT",     css:"var(--accent-green)"  },
+  spend:    { label:"CHEAP — UNDER £2K",         css:"var(--accent-warm)"   },
+  graduate: { label:"FUNDED — AFTER THE ROUND",    css:"var(--accent-violet)" }
+};
+
+// ══ Facet data ══════════════════════════════════════════════════════
+const FACETS = [
+ {
+  "n": 1,
+  "tier": "earn",
+  "name": "Copyright from the First Word",
+  "sub": "PROTECT · OURS · AUTOMATIC ON CREATION",
+  "status": "locked",
+  "desc": "Rights in the Doxa, papers, diamonds, characters and code arise the moment they are written. No fee, no filing, no permission. Copyright protects our expression, not short names; what it needs is proof of when, which the next four facets supply."
+ },
+ {
+  "n": 2,
+  "tier": "earn",
+  "name": "Sealed Fingerprints",
+  "sub": "PROVE · OURS · HASH ON BITCOIN",
+  "status": "locked",
+  "desc": "A fingerprint of each important document, anchored to Bitcoin through OpenTimestamps for free. It proves the document existed on a date, and reveals nothing about it. Hashes before names: nothing is disclosed before we choose to disclose it."
+ },
+ {
+  "n": 3,
+  "tier": "earn",
+  "name": "The Wayback Record",
+  "sub": "PROVE · SHARED · NEUTRAL ARCHIVE",
+  "status": "locked",
+  "desc": "Every public page that names a product is saved to the Wayback Machine the day it goes live. A dated copy held by an independent archive, the kind of evidence trade mark offices and courts accept."
+ },
+ {
+  "n": 4,
+  "tier": "earn",
+  "name": "The Open-Code Trail",
+  "sub": "PROVE · SHARED · SOFTWARE HERITAGE",
+  "status": "locked",
+  "desc": "Our open repositories, archived permanently by Software Heritage, with signed commits tying each change to an author and a date. A copier can take the code, not the record of who wrote it first."
+ },
+ {
+  "n": 5,
+  "tier": "earn",
+  "name": "Papers with a DOI",
+  "sub": "PROVE · SHARED · ALSO DEFENDS",
+  "status": "locked",
+  "desc": "Whitepapers published on Zenodo get a permanent DOI and a fixed date at no cost. Proof of authorship, credibility with institutions, and defensive publication: nobody can later patent what we have published."
+ },
+ {
+  "n": 6,
+  "tier": "earn",
+  "name": "First Use in Trade",
+  "sub": "PROTECT · SHARED · RIGHTS COME FROM USE",
+  "status": "flagged",
+  "desc": "Rights in a name come from registration or from use in trade. A real product or service offered under the name, and a recorded first exchange, is what creates them. Pre-revenue, this is our weakest link, and only shipping strengthens it.",
+  "context": "Flagged honestly: every other free step proves what we wrote and when. Only use creates a right in a name, and only shipping creates use."
+ },
+ {
+  "n": 7,
+  "tier": "earn",
+  "name": "The Name Sweep",
+  "sub": "PROTECT · SHARED · FIRST COME, FIRST SERVED",
+  "status": "locked",
+  "desc": "Every core name claimed on the social platforms and package registries before a squatter gets there. An afternoon of admin that saves years of arguing with platforms."
+ },
+ {
+  "n": 8,
+  "tier": "earn",
+  "name": "The Watchtower",
+  "sub": "DEFEND · OURS · FREE ALERTS",
+  "status": "locked",
+  "desc": "TMView alerts on every core name, so any similar filing is seen in time to oppose it. Free vigilance, and the mirror of facet 21."
+ },
+ {
+  "n": 9,
+  "tier": "spend",
+  "name": "Clear the Ground",
+  "sub": "PROTECT · OURS · SEARCH + ONE HOUR",
+  "status": "tbd",
+  "desc": "A register search and one paid hour with a trade mark attorney before filing anything. Common words such as GaiA and Doxa are likely crowded; Wylde and Vybes are more distinctive. The cheapest insurance on the stone."
+ },
+ {
+  "n": 10,
+  "tier": "spend",
+  "name": "Right Start",
+  "sub": "PROTECT · OURS · PAY IN HALVES",
+  "status": "locked",
+  "desc": "The UK office's Right Start service: pay part of the fee, read the examiner's report, then decide whether to proceed. A small downside for a bootstrapped company."
+ },
+ {
+  "n": 11,
+  "tier": "spend",
+  "name": "The First UK Marks",
+  "sub": "PROTECT · SHARED · CLASSES 9, 41, 42",
+  "status": "tbd",
+  "desc": "UK filings for the two or three strongest names, roughly £325 each in official fees. The first real legal right on the stone, and the start of the six-month window for Europe."
+ },
+ {
+  "n": 12,
+  "tier": "spend",
+  "name": "The Provenance Registry",
+  "sub": "PROVE · SHARED → STANDARD · TON",
+  "status": "tbd",
+  "desc": "A small TON contract recording fingerprints by category and date: a public, browsable history of what Maloka made and when. It makes the Doxa verifiable rather than merely readable.",
+  "context": "Middle link of the proof chain: 02 · 12 · 20."
+ },
+ {
+  "n": 13,
+  "tier": "spend",
+  "name": "Names on TON",
+  "sub": "PROTECT · SHARED · .TON + WEB DOMAINS",
+  "status": "locked",
+  "desc": ".ton names and core web domains claimed before squatters reach them. The on-chain counterpart of the name sweep."
+ },
+ {
+  "n": 14,
+  "tier": "spend",
+  "name": "Qualified Timestamps",
+  "sub": "PROVE · OURS · eIDAS",
+  "status": "locked",
+  "desc": "EU-qualified timestamps carry a legal presumption that their date is accurate. Kept for the crown jewels: the Doxa, naming decisions, the novel."
+ },
+ {
+  "n": 15,
+  "tier": "spend",
+  "name": "The Notary's Eye",
+  "sub": "PROVE · OURS · ACTA DE PRESENCIA",
+  "status": "locked",
+  "desc": "A Spanish notary certifies what a page or app showed on launch day. Optional, old-fashioned, and very hard to argue with."
+ },
+ {
+  "n": 16,
+  "tier": "spend",
+  "name": "The Licence",
+  "sub": "DEFEND · SHARED · AGPL + NAMES",
+  "status": "tbd",
+  "desc": "A copyleft licence for our services, so any fork run as a service must publish its changes, plus a clause that our names are not licensed with the code. The hinge between open code and the fork policy."
+ },
+ {
+  "n": 17,
+  "tier": "graduate",
+  "name": "Europe on Time",
+  "sub": "PROTECT · SHARED · PRIORITY WINDOW",
+  "status": "placeholder",
+  "desc": "EU filing within six months of the UK filing, keeping the UK date. €1,050 per name in three classes, and all 27 member states in one application."
+ },
+ {
+  "n": 18,
+  "tier": "graduate",
+  "name": "The Full Family",
+  "sub": "PROTECT · SHARED · ALL CORE NAMES",
+  "status": "placeholder",
+  "desc": "The full set of core names protected in the classes each needs, as words or logos depending on clearance. The portfolio a partner's legal team can tick off in an afternoon."
+ },
+ {
+  "n": 19,
+  "tier": "graduate",
+  "name": "Partners' Markets",
+  "sub": "PROTECT · SHARED · MADRID PROTOCOL",
+  "status": "placeholder",
+  "desc": "UK or EU marks extended through one international application to the markets where partners are, the US first."
+ },
+ {
+  "n": 20,
+  "tier": "graduate",
+  "name": "Doxa-Verified",
+  "sub": "DEFEND · STANDARD · CERTIFICATION MARK",
+  "status": "placeholder",
+  "desc": "A certification mark only systems passing the published Doxa tests may carry. Anyone can copy a charter; only a system that passes the tests can carry the mark.",
+  "context": "Certification rules bar the owner from certifying itself, so the mark belongs with an independent body (facet 22)."
+ },
+ {
+  "n": 21,
+  "tier": "graduate",
+  "name": "Watch and Answer",
+  "sub": "DEFEND · OURS · WATCH + BUDGET",
+  "status": "placeholder",
+  "desc": "A professional watch service with an attorney on call and a ring-fenced budget for oppositions and takedowns. The watchtower, with the means to answer."
+ },
+ {
+  "n": 22,
+  "tier": "graduate",
+  "name": "Held in Trust",
+  "sub": "DEFEND · SHARED · FOUNDATION-HELD",
+  "status": "placeholder",
+  "desc": "Mission-critical marks held by a foundation and licensed to the company, so no future owner can sell the names away from the mission."
+ },
+ {
+  "n": 23,
+  "tier": "graduate",
+  "name": "The Fork Policy",
+  "sub": "DEFEND · STANDARD · FORKS WELCOME, NAMES NOT",
+  "status": "placeholder",
+  "desc": "A published trade mark policy: fork our code freely, but not our names. Clear lines for fair use, so nobody needs a lawyer to know where they stand."
+ },
+ {
+  "n": 24,
+  "tier": "graduate",
+  "name": "The Open Standard",
+  "sub": "DEFEND · STANDARD · DOXA TEST SUITE",
+  "status": "placeholder",
+  "desc": "The Doxa tests published as an open standard any system can be run against. A copier who passes them has adopted our constraints, and the mission wins.",
+  "context": "The thread from facet 01 ends here: automatic copyright becomes a public standard."
+ }
+];
+
+const STATUS_LABEL = { locked:"READY", tbd:"DECIDE", placeholder:"LATER", flagged:"WEAKEST LINK" };
+const STATUS_HINT = {
+  locked:"READY — CAN START NOW",
+  tbd:"DECISION NEEDED FIRST — SEE APPENDIX C",
+  placeholder:"WAITS FOR FUNDING",
+  flagged:"WEAKEST LINK — SEE NOTE BELOW"
+};
+
+// ══ Active surface — one panel/card lit at a time ═══════════════════
+const SURFACES = ".facet-panel, .facet-item";
+function setActiveSurface(el) {
+  document.querySelectorAll(SURFACES).forEach(s => { if (s !== el) s.classList.remove("active"); });
+  if (el) el.classList.add("active");
+}
+
+function tintVars(hex, el) {
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  const set = (k,a) => el.style.setProperty(k, `rgba(${r},${g},${b},${a})`);
+  set("--t1",0.92); set("--t2",0.46); set("--t3",0.18); set("--t4",0.07);
+}
+function paintCardTints() {
+  document.querySelectorAll(".facet-item[data-n]").forEach(el => {
+    const n = parseInt(el.getAttribute("data-n"),10);
+    const c = FACET_COLOURS[n];
+    if (c) { el.style.setProperty("--fc", c); el.style.setProperty("--fc-text", textTone(c)); tintVars(c, el); }
+  });
+}
+
+// ══ Helpers ══════════════════════════════════════════════════════
+const pad = n => String(n).padStart(2,"0");
+const clampNum = (v,a,b) => Math.max(a, Math.min(b,v));
+
+// ══ Three.js — the 24-facet diamond ══════════════════════════════
+const wrap = document.getElementById("canvas-wrap");
+const tip = document.getElementById("tip");
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+let camZ = 7.9;
+camera.position.set(0, -0.04, camZ);
+
+const renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setClearColor(0x000000, 0);
+wrap.appendChild(renderer.domElement);
+
+scene.add(new THREE.AmbientLight(0x8890aa, 0.42));
+const dl = new THREE.DirectionalLight(0xffffff, 0.55); dl.position.set(5,8,6); scene.add(dl);
+const pv = new THREE.PointLight(0x4ae88a, 0.55, 40); pv.position.set(-7,2,5); scene.add(pv);
+const pw = new THREE.PointLight(0xe8a44a, 0.5, 40); pw.position.set(6,-5,4); scene.add(pw);
+const orbitLight = new THREE.PointLight(0xffffff, 0.22, 30); orbitLight.position.set(5,0,5); scene.add(orbitLight);
+
+const R = 1.72, BH = 0.52, P = 1.55;
+const upper = [], lower = [];
+for (let i=0; i<8; i++){
+  const a = (i/8)*Math.PI*2 + Math.PI/8;
+  upper.push(new THREE.Vector3(Math.cos(a)*R, BH, Math.sin(a)*R));
+  lower.push(new THREE.Vector3(Math.cos(a)*R, -BH, Math.sin(a)*R));
+}
+const apexTop = new THREE.Vector3(0, BH+P, 0);
+const apexBot = new THREE.Vector3(0, -BH-P, 0);
+
+const diamond = new THREE.Group();
+const meshByN = {};
+const facetMeshes = [];
+
+function triGeom(points) {
+  const tri = points.length === 3 ? points : [points[0],points[1],points[2],points[0],points[2],points[3]];
+  const pos = new Float32Array(tri.length*3);
+  tri.forEach((p,i) => { pos[i*3]=p.x; pos[i*3+1]=p.y; pos[i*3+2]=p.z; });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(pos,3));
+  g.computeVertexNormals();
+  return g;
+}
+function buildFacet(points, facet) {
+  const geom = triGeom(points);
+  const own = hexInt(FACET_COLOURS[facet.n]);
+  const mat = new THREE.MeshPhongMaterial({
+    color:own, emissive:own, emissiveIntensity:0.12, flatShading:true,
+    transparent:false, opacity:1, side:THREE.DoubleSide, shininess:80, specular:0x333344, depthWrite:true
+  });
+  const mesh = new THREE.Mesh(geom, mat);
+  mesh.userData.facet = facet;
+  diamond.add(mesh);
+  meshByN[facet.n] = mesh;
+  facetMeshes.push(mesh);
+}
+FACETS.forEach(f => {
+  if (f.n <= 8) { const i=f.n-1, j=(i+1)%8; buildFacet([apexTop, upper[i], upper[j]], f); }
+  else if (f.n <= 16) { const i=f.n-9, j=(i+1)%8; buildFacet([upper[i], upper[j], lower[j], lower[i]], f); }
+  else { const i=f.n-17, j=(i+1)%8; buildFacet([apexBot, lower[j], lower[i]], f); }
+});
+diamond.rotation.x = 0.28;
+scene.add(diamond);
+
+let targetRotX = 0.28, targetRotY = 0;
+let autoSpin = !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+const IDLE_BEFORE_SPIN = 2600;
+let tierView = null;
+
+const ray = new THREE.Raycaster();
+const mouse = new THREE.Vector2();
+let hovered = null, selected = null;
+let lastInteract = 0, dragMoved = 0, wasPinch = false, lastPinch = 0;
+const pointers = new Map();
+
+function baseEmissive() { return 0.12; }
+function applyState(mesh) {
+  if (!mesh) return;
+  const f = mesh.userData.facet;
+  let em = baseEmissive();
+  const focus = hovered || selected;
+  if (tierView && f.tier !== tierView) em = 0.02;
+  if (mesh === selected) em = 0.40;
+  else if (mesh === hovered) em = 0.28;
+  else if (focus) em = 0.05;
+  mesh.material.emissiveIntensity = em;
+}
+function refreshAll() { facetMeshes.forEach(applyState); }
+
+function raycastAt(cx, cy) {
+  const r = renderer.domElement.getBoundingClientRect();
+  mouse.x = ((cx-r.left)/r.width)*2-1;
+  mouse.y = -((cy-r.top)/r.height)*2+1;
+  ray.setFromCamera(mouse, camera);
+  const hits = ray.intersectObjects(facetMeshes, false);
+  return hits.length ? hits[0].object : null;
+}
+function setHover(mesh, cx, cy) {
+  if (hovered !== mesh) { hovered = mesh; refreshAll(); }
+  if (mesh) {
+    const f = mesh.userData.facet;
+    const r = wrap.getBoundingClientRect();
+    tip.textContent = pad(f.n) + " · " + f.name;
+    tip.style.borderColor = FACET_COLOURS[f.n];
+    tip.style.color = textTone(FACET_COLOURS[f.n], [0x0a,0x0b,0x0f]);
+    tip.style.left = clampNum(cx - r.left + 14, 8, r.width - 160) + "px";
+    tip.style.top = clampNum(cy - r.top + 14, 8, r.height - 40) + "px";
+    tip.style.opacity = 1;
+    wrap.style.cursor = "pointer";
+  } else {
+    tip.style.opacity = 0;
+    wrap.style.cursor = "grab";
+  }
+}
+
+function renderPanel(f) {
+  const tier = TIERS[f.tier];
+  const fc = FACET_COLOURS[f.n];
+  const panel = document.getElementById("facet-panel");
+  panel.style.setProperty("--fc", fc);
+  panel.style.setProperty("--fc-text", textTone(fc));
+  tintVars(fc, panel);
+  document.getElementById("fp-eyebrow").innerHTML = '<span style="color:'+textTone(fc)+'">FACET '+pad(f.n)+' · '+tier.label+'</span>';
+  document.getElementById("fp-title").textContent = f.name;
+  document.getElementById("fp-sub").textContent = f.sub;
+  document.getElementById("fp-desc").textContent = f.desc;
+  const ctx = document.getElementById("fp-context");
+  if (f.context) { ctx.innerHTML = f.context; ctx.style.display = "block"; } else { ctx.style.display = "none"; }
+  document.getElementById("fp-action").innerHTML =
+    '<span class="fp-btn primary" id="fp-open">READ THE FACET ↗</span>'
+    + '<span class="fp-btn status" id="fp-status">'+STATUS_LABEL[f.status]+'</span>'
+    + '<span class="fp-btn ghost" id="fp-jump">FIND IN LIST ↓</span>';
+  document.getElementById("fp-hint").textContent = STATUS_HINT[f.status];
+  document.getElementById("fp-open").onclick = (e) => { e.stopPropagation(); openDrawer(f.n); };
+  document.getElementById("fp-jump").onclick = (e) => { e.stopPropagation(); jumpToCard(f.n); };
+}
+function selectMesh(mesh) {
+  selected = mesh;
+  refreshAll();
+  if (mesh) renderPanel(mesh.userData.facet);
+}
+function handleTap(cx, cy) {
+  const mesh = raycastAt(cx, cy);
+  if (!mesh) return;
+  if (mesh === selected) jumpToCard(mesh.userData.facet.n);
+  else selectMesh(mesh);
+}
+function scrollWithNavOffset(el) {
+  const nav = document.querySelector(".tab-nav");
+  const navH = nav ? nav.offsetHeight : 0;
+  const top = el.getBoundingClientRect().top + window.pageYOffset - navH - 20;
+  window.scrollTo({ top, behavior:"smooth" });
+}
+function focusFacet(n) {
+  const mesh = meshByN[n];
+  if (mesh) { selectMesh(mesh); faceFacet(n); }
+  const card = document.querySelector('.facet-item[data-n="'+n+'"]');
+  if (!card) { scrollWithNavOffset(document.getElementById("s-diamond")); return; }
+  scrollWithNavOffset(card);
+  setActiveSurface(card);
+  card.classList.remove("flash");
+  void card.offsetWidth;
+  card.classList.add("flash");
+}
+function jumpToCard(n) { focusFacet(n); }
+window.jumpToSection = function(id) {
+  const el = document.getElementById(id);
+  if (el) scrollWithNavOffset(el);
+};
+
+const el = renderer.domElement;
+el.addEventListener("pointerdown", e => {
+  el.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, { x:e.clientX, y:e.clientY });
+  dragMoved = 0;
+  lastInteract = performance.now();
+  if (pointers.size === 2) {
+    wasPinch = true;
+    const p = [...pointers.values()];
+    lastPinch = Math.hypot(p[0].x-p[1].x, p[0].y-p[1].y);
+  }
+});
+el.addEventListener("pointermove", e => {
+  if (pointers.has(e.pointerId)) {
+    const p = pointers.get(e.pointerId);
+    const dx = e.clientX - p.x, dy = e.clientY - p.y;
+    p.x = e.clientX; p.y = e.clientY;
+    lastInteract = performance.now();
+    if (pointers.size === 1) {
+      targetRotY += dx*0.0055;
+      targetRotX = clampNum(targetRotX + dy*0.0035, -1.45, 1.45);
+      dragMoved += Math.abs(dx)+Math.abs(dy);
+    } else if (pointers.size === 2) {
+      const pts = [...pointers.values()];
+      const d = Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y);
+      camZ = clampNum(camZ - (d-lastPinch)*0.012, 5.4, 11.5);
+      lastPinch = d;
+    }
+  } else {
+    setHover(raycastAt(e.clientX, e.clientY), e.clientX, e.clientY);
+  }
+});
+function endPointer(e) {
+  if (!pointers.has(e.pointerId)) return;
+  pointers.delete(e.pointerId);
+  if (pointers.size === 0) {
+    if (!wasPinch && dragMoved < 7) handleTap(e.clientX, e.clientY);
+    wasPinch = false;
+  }
+  lastInteract = performance.now();
+}
+el.addEventListener("pointerup", endPointer);
+el.addEventListener("pointercancel", endPointer);
+el.addEventListener("pointerleave", () => { if (pointers.size===0) setHover(null,0,0); });
+wrap.addEventListener("wheel", e => {
+  e.preventDefault();
+  camZ = clampNum(camZ + e.deltaY*0.004, 5.4, 11.5);
+  lastInteract = performance.now();
+}, { passive:false });
+
+window.setView = function(view, btn) {
+  document.querySelectorAll('.ctrl-btn[data-view]').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  lastInteract = performance.now();
+  switch (view) {
+    case 'earn':     tierView='earn';     targetRotX=0.62; camZ=7.1; break;
+    case 'spend':    tierView='spend';    targetRotX=0.02; camZ=8.1; break;
+    case 'graduate': tierView='graduate'; targetRotX=-0.62; camZ=7.1; break;
+    default:          tierView=null;       targetRotX=0.28; camZ=7.9;
+  }
+  refreshAll();
+};
+function faceFacet(n) {
+  const i = (n-1) % 8;
+  const centre = (i/8)*Math.PI*2 + Math.PI/8 + Math.PI/8;
+  let want = -centre + Math.PI/2;
+  const turns = Math.round((targetRotY - want) / (Math.PI*2));
+  targetRotY = want + turns*Math.PI*2;
+  targetRotX = n<=8 ? 0.52 : n<=16 ? 0.06 : -0.52;
+  lastInteract = performance.now();
+}
+window.toggleSpin = function(btn) {
+  autoSpin = !autoSpin;
+  btn.classList.toggle('active', autoSpin);
+  if (autoSpin) lastInteract = performance.now() - IDLE_BEFORE_SPIN;
+};
+
+function fit() {
+  const w = wrap.clientWidth, h = wrap.clientHeight;
+  renderer.setSize(w, h);
+  camera.aspect = w/h;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener("resize", fit);
+fit();
+
+function animate(t) {
+  requestAnimationFrame(animate);
+  if (autoSpin && pointers.size===0 && performance.now()-lastInteract > IDLE_BEFORE_SPIN) targetRotY += 0.0028;
+  diamond.rotation.x += (targetRotX - diamond.rotation.x)*0.09;
+  diamond.rotation.y += (targetRotY - diamond.rotation.y)*0.09;
+  diamond.position.y = Math.sin(t*0.0006)*0.05;
+  camera.position.z += (camZ - camera.position.z)*0.15;
+  const ot = t*0.0004;
+  orbitLight.position.set(Math.cos(ot)*5, Math.sin(ot*0.6)*3, Math.sin(ot)*5);
+  renderer.render(scene, camera);
+}
+requestAnimationFrame(animate);
+
+
+// ══ Drawer content (parsed from the drawer-content .md) ═══════════
+const DRAWER = {"1": {"title": "Copyright from the First Word", "meta": "FREE · PROTECT · OURS · FACET 01 · READY", "md": "## Mechanics\nCopyright arises automatically the moment an original work is fixed in writing, code, audio or image. In the UK and across the EU there is no register to join and no fee to pay. The Doxa, the whitepapers, the diamonds, the Wylde Hippies as written characters, our code and the novel are all protected from the moment they exist.\n\nCopyright protects expression, not ideas, and not short names. It does not stop anyone using the word \"Vybes\"; it stops anyone copying the text, art and code we wrote. What makes it work in practice is proof of authorship and date, which is why facets 02 to 05 follow it.\n\n## Prove · Protect · Defend\n**Protect.** It is a right, not evidence. On its own it proves nothing about when we wrote something, so it leans on the Prove facets that follow.\n\n## Ours · Shared · Standard\n**Ours.** The right belongs to us from the first word, whether or not anything is published. Open licences (facet 16) are how we choose to share it.\n\n## Worked Example\nWe write a new section of the Doxa on a Tuesday night. By Wednesday morning it is our copyright work. If a platform republishes it word for word as its own charter, we hold the right; what we need is evidence of when we wrote it, which the hash from facet 02 supplies.\n\n## Edge Cases & Open Questions\n- Who owns work made by contractors and advisors. Without written assignment, copyright in their work may stay with them. Check every contributor agreement carries an IP assignment clause.\n- Work co-written with AI tools. Authorship rules for AI-assisted work are unsettled; keep a record of human creative choices for the crown jewels.\n- Characters are protected as written expression, not as concepts.\n\n## Rationale\nDignity before effort: the first facet asks nothing of us and gives us something real. It also reframes the open-source fear. Open code is still our copyright; we simply choose the terms on which others may use it."}, "2": {"title": "Sealed Fingerprints", "meta": "FREE · PROVE · OURS · FACET 02 · READY", "md": "## Mechanics\nA cryptographic hash is a short fingerprint of a document. Change one character and the fingerprint changes completely; the fingerprint reveals nothing about the content. We hash each important document (a naming decision, a Doxa section, a feature design) and anchor the hash to the Bitcoin blockchain through OpenTimestamps, a free, open-source service. Anyone can later check that the document existed, unchanged, no later than the anchoring date.\n\nThe document itself stays private in the evidence pack (Appendix A). Only the fingerprint is public, and it gives nothing away.\n\n## Prove · Protect · Defend\n**Prove.** It shows existence on a date. It grants no right on its own.\n\n## Ours · Shared · Standard\n**Ours.** The anchor is public but meaningless without the document, which only we hold.\n\n## Worked Example\nWe decide on a name for a new feature but have not filed it. We hash the naming memo and anchor it. Eight months later a third party files a similar name; we reveal the memo, anyone recomputes the hash, and our earlier date stands.\n\n## Edge Cases & Open Questions\n- Courts weigh blockchain evidence case by case. It is strong supporting evidence, not a guarantee; facet 14 carries a formal legal presumption where that matters.\n- Hashes must be of the exact file kept. Store the original file byte for byte, never a re-saved copy.\n- Proving existence is not proving use. For names, rights come from use or registration (facets 06 and 11).\n\n## Rationale\nThe cheapest, quietest step on the stone. It fixes the house rule for everything else: hashes before names, so nothing is disclosed before we decide to disclose it. Its mirrors are facet 12 (the same idea on our own registry) and facet 20 (the idea grown into a mark)."}, "3": {"title": "The Wayback Record", "meta": "FREE · PROVE · SHARED · FACET 03 · READY", "md": "## Mechanics\nOn the day any public page names a product, feature or programme, we save it to the Internet Archive's Wayback Machine. The archive stores a dated copy held by an independent third party. Trade mark offices and courts regularly accept these captures as evidence of what was public and when.\n\n## Prove · Protect · Defend\n**Prove.** Dated, neutral evidence of public use and public offering.\n\n## Ours · Shared · Standard\n**Shared.** The capture is public by nature; that is what gives it weight.\n\n## Worked Example\nThe Campfire Circles landing page goes live. Within the hour the page is saved to the Wayback Machine, and the capture link goes into the evidence pack against the names it carries.\n\n## Edge Cases & Open Questions\n- Pages behind logins cannot be archived. Keep at least one public page per product that names it.\n- Captures can fail silently on script-heavy pages; check each capture renders.\n- Never publish a page carrying a name we intend to file until the filing decision is made.\n\n## Rationale\nEvidence we make ourselves can be doubted; evidence held by a neutral archive is much harder to argue with. It costs a minute per page."}, "4": {"title": "The Open-Code Trail", "meta": "FREE · PROVE · SHARED · FACET 04 · READY", "md": "## Mechanics\nOur stack is open source, and that becomes an asset here. Public repositories are archived by Software Heritage, a non-profit backed by UNESCO and research institutions, which preserves code permanently with its full history and dates. Commits signed with a developer's cryptographic key tie each change to a named author and time. Every README, package and release that carries a Maloka name becomes a dated, neutral record of use.\n\n## Prove · Protect · Defend\n**Prove.** Authorship and dates, held by an independent archive.\n\n## Ours · Shared · Standard\n**Shared.** Public code, publicly archived.\n\n## Worked Example\nThe rewards service repository goes public. We trigger Software Heritage's save request and require signed commits on the main branch. A year later, the archive shows the code, the names in it and every change, with dates no one at Maloka could alter.\n\n## Edge Cases & Open Questions\n- Anything in a public repository is public for ever. Keep unfiled names, keys and partner details out of repositories.\n- Signed commits need a small setup per developer; worth adding to engineering onboarding.\n\n## Rationale\nThis is the answer to the fear that open code can be copied: a copier can take the code, but not the dated record showing who wrote it first. Its mirrors are facet 16 (the licence) and facet 23 (the fork policy)."}, "5": {"title": "Papers with a DOI", "meta": "FREE · PROVE · SHARED · FACET 05 · READY", "md": "## Mechanics\nZenodo, run by CERN, gives every uploaded paper a DOI, a permanent identifier with a fixed public date, at no cost. Published there, a whitepaper becomes citable scholarship with a provable date. It also works as defensive publication: once a method is published, nobody can patent it later, because it is already public prior art.\n\n## Prove · Protect · Defend\n**Prove**, with a secondary role in **Defend**: the dated record proves authorship, and the publication blocks others from patenting what we described.\n\n## Ours · Shared · Standard\n**Shared.** Public by design.\n\n## Worked Example\nThe decentralised inference whitepaper is ready for partners. Rather than a PDF on a drive, it goes to Zenodo and gets a DOI. When a university partner cites it, they cite a permanent record.\n\n## Edge Cases & Open Questions\n- Publication is irreversible. Decide paper by paper what is public and what stays internal; anything we might patent ourselves must not be published first.\n- Publish under our chosen licence (facet 16), not Zenodo's default.\n\n## Rationale\nIt serves two of our outcomes at once: credibility with institutions (a DOI reads as scholarship to a provost) and protection of our methods. It also keeps faith with our own Friedberg rule: papers earn their place by documenting things that ship."}, "6": {"title": "First Use in Trade", "meta": "FREE · PROTECT · SHARED · FACET 06 · WEAKEST LINK", "md": "## Mechanics\nIn the UK and EU, rights in a name come from registration or from use in trade. An unregistered name can be protected through passing off, but only once there is goodwill: real customers who associate the name with us. Use in trade means offering a real product or service under the name, and ideally a recorded exchange. A single dated transaction is worth more than a pile of timestamps.\n\n## Prove · Protect · Defend\n**Protect.** Use is what creates rights in an unregistered name and what keeps a registered one alive.\n\n## Ours · Shared · Standard\n**Shared.** Use only counts when the public can see it.\n\n## Worked Example\nA pilot with a partner school runs under the Campfire Circles name, with a signed pilot agreement and a first recorded exchange. Both go into the evidence pack, dated, against the name.\n\n## Edge Cases & Open Questions\n- Pre-revenue, we have little goodwill, which is why this facet is flagged as the weakest link. It strengthens only as the product ships.\n- A token sale made only to create evidence carries little weight; real use by real people is what counts.\n- Registered marks can be challenged for non-use after five years; use matters after filing too.\n\n## Rationale\nThis is the honest centre of the diamond. Every other free step proves what we wrote and when. Only this one creates a right in a name, and only shipping creates it. It is the Friedberg rule applied to our own protection."}, "7": {"title": "The Name Sweep", "meta": "FREE · PROTECT · SHARED · FACET 07 · READY", "md": "## Mechanics\nSome registries run on first come, first served: social handles (Telegram, X, Instagram, TikTok, YouTube) and package names (npm, PyPI, crates). We claim every core name on each before a squatter does, even where we will not use the account yet.\n\n## Prove · Protect · Defend\n**Protect.** It denies the names to others on the platforms where confusion would hurt most.\n\n## Ours · Shared · Standard\n**Shared.** Public handles, publicly held.\n\n## Worked Example\nIn one sitting we claim matching handles for Vybes, Wylde and the Treehouse across the main platforms, and reserve the package names our libraries will use. Each account goes into a credentials vault under a company email, never a personal one.\n\n## Edge Cases & Open Questions\n- Dormant accounts can be reclaimed by some platforms; post something minimal on each.\n- Claiming a name on a platform gives no legal right in the name itself.\n- Watch for teen-facing platforms with age rules; company accounts only.\n\n## Rationale\nAn afternoon of admin that prevents years of arguing with platforms. It also makes our names consistent everywhere a partner looks."}, "8": {"title": "The Watchtower", "meta": "FREE · DEFEND · OURS · FACET 08 · READY", "md": "## Mechanics\nTMView, the free search tool run by the EU's intellectual property office network, lets us search trade mark registers across the UK, the EU and many other offices, and set alerts on names. We set an alert on every core name so we learn of any similar filing early enough to oppose it within the opposition window.\n\n## Prove · Protect · Defend\n**Defend.** It is an early warning, which is what makes an answer possible.\n\n## Ours · Shared · Standard\n**Ours.** The watching is private; only we see the alerts.\n\n## Worked Example\nAn alert fires: someone has filed a near-identical name in a wellness class. Publication opens a short window for opposition. Because we saw it on day one, we have time to gather the evidence pack and decide whether to act.\n\n## Edge Cases & Open Questions\n- Alerts catch exact and close spellings; they miss creative variants. Review quarterly with a broader search.\n- An opposition costs money; until facet 21 is funded, decide case by case which fights are worth having.\n\n## Rationale\nFree vigilance. Its mirror is facet 21: the same watching, done professionally, with a budget to answer what it finds."}, "9": {"title": "Clear the Ground", "meta": "CHEAP · PROTECT · OURS · FACET 09 · DECIDE", "md": "## Mechanics\nBefore filing, search the registers for conflicts, then spend one paid hour with a trade mark attorney on the results and the class choices. Common words and descriptive names are hard to register and easy to challenge. GaiA and Doxa are common words likely to be crowded in software classes; Treehouse may be judged descriptive for a teen platform; Wylde and Vybes are more distinctive and so stronger.\n\n## Prove · Protect · Defend\n**Protect.** It decides which protection is worth buying.\n\n## Ours · Shared · Standard\n**Ours.** The search and advice stay internal.\n\n## Worked Example\nThe search shows several existing GaiA marks in software classes and no close conflict for Vybes. The attorney recommends filing Vybes and Wylde first and holding GaiA as a product name protected by use and copyright rather than registration.\n\n## Edge Cases & Open Questions\n- Which two or three names to file first (Appendix C).\n- Whether a crowded name should be filed as a stylised logo rather than a word mark.\n- The hour must cover classes as well as conflicts: filing in the wrong class protects nothing.\n\n## Rationale\nThe cheapest insurance on the stone. It stops us paying to file names that will be refused or challenged, and it may change the order of everything after it."}, "10": {"title": "Right Start", "meta": "CHEAP · PROTECT · OURS · FACET 10 · READY", "md": "## Mechanics\nThe UK Intellectual Property Office's Right Start service lets us pay part of the fee upfront and receive the examiner's report before committing the rest. If the report raises objections we cannot overcome, we let the application lapse and lose only the first part of the fee.\n\n## Prove · Protect · Defend\n**Protect.** A cheap test of whether protection is available at all.\n\n## Ours · Shared · Standard\n**Ours.** The report comes to us before anything else happens.\n\n## Worked Example\nWe file Vybes through Right Start in three classes. The report comes back clear. We pay the balance and the application proceeds to publication.\n\n## Edge Cases & Open Questions\n- Current fees to be re-verified on GOV.UK at filing (Appendix B).\n- An application filed through Right Start still becomes public on filing, so the filing date also starts the six-month priority window (facet 17).\n\n## Rationale\nFor a bootstrapped company, paying in halves keeps the downside small. Its mirrors are facets 11, 17 and 19: the filing ladder."}, "11": {"title": "The First UK Marks", "meta": "CHEAP · PROTECT · SHARED · FACET 11 · DECIDE", "md": "## Mechanics\nWe file UK applications for the two or three strongest names in three classes: 9 (software and apps), 41 (education and wellness programmes) and 42 (online platform and AI services). Registration gives the exclusive right to use the name for those goods and services in the UK, renewable every ten years. The filing date also starts a six-month window in which we can file elsewhere and keep the UK date (facet 17).\n\n## Prove · Protect · Defend\n**Protect.** The first real legal right on the stone.\n\n## Ours · Shared · Standard\n**Shared.** Registered marks sit on a public register; that is how they warn others away.\n\n## Worked Example\nVybes and Wylde are filed in classes 9, 41 and 42. At current fees, roughly £325 each in official fees (Appendix B). Six months of priority now run for the EU filing.\n\n## Edge Cases & Open Questions\n- Which names first (Appendix C).\n- Which entity owns the marks: the operating company now, or a foundation later (facet 22). Assigning later is possible but costs time and fees.\n- Since Brexit, a UK mark does not cover the EU, and an EU mark does not cover the UK.\n\n## Rationale\nA few hundred pounds per name buys the right that most partners mean when they ask what we own. Filing first also starts the clock that makes the EU step affordable later."}, "12": {"title": "The Provenance Registry", "meta": "CHEAP · PROVE · SHARED · FACET 12 · DECIDE", "md": "## Mechanics\nA small smart contract on TON that records fingerprints by category (\"mark\", \"copyright\", \"feature\", \"Doxa\") with a date and a short public label of our choosing. Each record costs a tiny fraction of a cent. It complements facet 02: Bitcoin anchoring gives neutrality, our own registry gives structure and a public, browsable history of what Maloka made and when. Names stay hashed until filed.\n\n## Prove · Protect · Defend\n**Prove.** A structured, public ledger of existence and dates.\n\n## Ours · Shared · Standard\n**Shared**, heading towards **Standard**: once others can register their own records against it, it becomes a commons.\n\n## Worked Example\nEach new Doxa release is hashed and recorded as \"Doxa · release\" on the registry. A partner checking our governance can see every release date and verify that the text they hold matches.\n\n## Edge Cases & Open Questions\n- Build cost is developer time, not chain fees; a small contract and a simple viewer.\n- Whether to open the registry to partners and practitioners from the start, or after facet 20 exists.\n- It must never record personal data, only fingerprints and labels.\n\n## Rationale\nIt turns the Doxa from readable into verifiable, which is the core of our answer to constitution-washing. It is also a shipped thing, which suits the TON Foundation grant story. It is the middle link of the proof chain (02 · 12 · 20)."}, "13": {"title": "Names on TON", "meta": "CHEAP · PROTECT · SHARED · FACET 13 · READY", "md": "## Mechanics\nWe claim .ton domains for the core names (for example wylde.ton and vybes.ton) through TON DNS, alongside the usual web domains (.com, .co.uk, .io and .eu where relevant). These are first come, first served.\n\n## Prove · Protect · Defend\n**Protect.** It denies the names to squatters in the places users will look for us.\n\n## Ours · Shared · Standard\n**Shared.** Public names, publicly held.\n\n## Worked Example\nWe claim the .ton names for Wylde and Vybes in one session, and point them at the provenance registry and a holding page.\n\n## Edge Cases & Open Questions\n- TON DNS names are sold by auction; short or popular names can be expensive. Set a ceiling before bidding.\n- Hold all domains under a company wallet with recovery planned, never a personal wallet.\n\n## Rationale\nThe on-chain counterpart of facet 07, and a visible signal that Maloka lives in the TON ecosystem it is building on."}, "14": {"title": "Qualified Timestamps", "meta": "CHEAP · PROVE · OURS · FACET 14 · READY", "md": "## Mechanics\nUnder the EU's eIDAS regulation, a \"qualified\" electronic timestamp from an accredited trust service provider carries a legal presumption that its date and time are accurate, recognised across the EU. That is stronger in court than a blockchain anchor. Costs run from a few euros per stamp or a small subscription. We keep it for the crown jewels: the Doxa, naming decisions and the novel.\n\n## Prove · Protect · Defend\n**Prove**, with the strongest legal weight of any Prove facet.\n\n## Ours · Shared · Standard\n**Ours.** The stamped document stays private.\n\n## Worked Example\nThe final Doxa release and the naming memo for the core marks each receive a qualified timestamp the day they are settled, and the stamp files go into the evidence pack.\n\n## Edge Cases & Open Questions\n- Choose a provider on the EU's official trusted list.\n- UK courts treat eIDAS stamps as strong evidence but not with the same statutory presumption since Brexit.\n\n## Rationale\nBlockchain anchors are neutral and nearly free; qualified timestamps are what a European court is told to trust. Using both for the few documents that matter most covers both audiences."}, "15": {"title": "The Notary's Eye", "meta": "CHEAP · PROVE · OURS · FACET 15 · READY", "md": "## Mechanics\nIn Spain a notary can certify what a web page or app showed on a given day, in an *acta de presencia*. It is old-fashioned and very strong evidence in Spanish proceedings. We keep it for one or two critical launches.\n\n## Prove · Protect · Defend\n**Prove.** Formal, witnessed evidence of public use on a date.\n\n## Ours · Shared · Standard\n**Ours.** The act is held privately until needed.\n\n## Worked Example\nOn the public launch day of the Treehouse, a notary records the live landing page and the app listing. The act goes into the evidence pack.\n\n## Edge Cases & Open Questions\n- Ask for a quote first; notarial fees vary.\n- Optional: most of its value is covered by facets 03 and 14 combined.\n\n## Rationale\nA belt to go with the braces, for the moments we most want beyond argument."}, "16": {"title": "The Licence", "meta": "CHEAP · DEFEND · SHARED · FACET 16 · DECIDE", "md": "## Mechanics\nThe licence decides what others may do with our open code. A copyleft licence such as the AGPL requires anyone who runs a modified version as a network service to publish their changes. Paired with a trade mark clause and policy, it means a fork must stay open and cannot use our names. It costs nothing to adopt; the cheap part is an hour of advice to get it right.\n\n## Prove · Protect · Defend\n**Defend.** It sets the rules a copier must follow, and makes a quiet, safeguard-stripped fork harder to hide.\n\n## Ours · Shared · Standard\n**Shared.** Public terms, applying to everyone.\n\n## Worked Example\nThe rewards service is released under the AGPL with a note that the names are trade marks not licensed with the code. A company that forks it to run a teen platform must publish its changes, so anyone can see whether the safeguards survived.\n\n## Edge Cases & Open Questions\n- Some partners avoid AGPL code. Decide component by component: AGPL for the services, a permissive licence for libraries we want widely adopted.\n- Contributor terms must let us keep or change the licence later.\n- Decision needed before the first public repository (Appendix C).\n\n## Rationale\nOpen source protects the mission only if the licence does work. This is the hinge between the open-code trail (facet 04) and the fork policy (facet 23)."}, "17": {"title": "Europe on Time", "meta": "FUNDED · PROTECT · SHARED · FACET 17 · LATER", "md": "## Mechanics\nAn EU trade mark covers all 27 member states in one application. Filed within six months of the UK filing, it can claim the UK date as its own (Convention priority), so anyone who filed in between is behind us. Official fees are €850 for one class, €50 for the second and €150 for each further class.\n\n## Prove · Protect · Defend\n**Protect.** Exclusive rights across the EU.\n\n## Ours · Shared · Standard\n**Shared.** A public register entry.\n\n## Worked Example\nFive months after the UK filings, funding lands. Vybes and Wylde are filed at the EU office in classes 9, 41 and 42, roughly €1,050 each in official fees, claiming the UK dates.\n\n## Edge Cases & Open Questions\n- If funding misses the six-month window, file anyway; we lose only the earlier date.\n- Whether a qualifying EU entity can claim back part of the cost through the EU office's SME Fund (Appendix C).\n\n## Rationale\nOur team, users and partners are spread across Europe. The priority window lets us buy UK protection now and EU protection when we can afford it, without losing our place."}, "18": {"title": "The Full Family", "meta": "FUNDED · PROTECT · SHARED · FACET 18 · LATER", "md": "## Mechanics\nWith funding, we extend protection to the full family of core names (GaiA, Wylde, Treehouse, Vybes, GVRP and Doxa, subject to clearance), in the classes each actually needs, in the UK and EU. Names that cannot be registered as words may be protected as stylised logos.\n\n## Prove · Protect · Defend\n**Protect.** The full set of rights partners expect to see in diligence.\n\n## Ours · Shared · Standard\n**Shared.** Public register entries.\n\n## Worked Example\nAfter clearance, four of the six names proceed as word marks, one as a logo, and one is held as an unregistered product name protected by use and copyright.\n\n## Edge Cases & Open Questions\n- Clearance results decide the family; do not file names facet 09 rejects.\n- Each extra class costs money; file only where we trade.\n\n## Rationale\nThe portfolio a partner's legal team can tick off in an afternoon."}, "19": {"title": "Partners' Markets", "meta": "FUNDED · PROTECT · SHARED · FACET 19 · LATER", "md": "## Mechanics\nThe Madrid Protocol, run by the World Intellectual Property Organization, lets us extend a UK or EU mark to other countries through one application, paying per country. We extend to the markets where partners and users are: the US first, then others such as Japan as partnerships require.\n\n## Prove · Protect · Defend\n**Protect.** Rights where our partners operate.\n\n## Ours · Shared · Standard\n**Shared.** Public registers in each country.\n\n## Worked Example\nA US partnership is signed. We extend the Vybes mark to the US through the Madrid system, paying the US fee, rather than filing a separate national application.\n\n## Edge Cases & Open Questions\n- US practice requires use or a sincere intention to use, with specific evidence; plan for it.\n- Choose countries by partnerships and users, not by ambition.\n\n## Rationale\nThe last rung of the filing ladder (10 · 11 · 17 · 19): test, file at home, extend to Europe, then go where partners are."}, "20": {"title": "Doxa-Verified", "meta": "FUNDED · DEFEND · STANDARD · FACET 20 · LATER", "md": "## Mechanics\nA certification mark is a mark that certifies a standard. Only systems that pass the published Doxa tests (facet 24) may carry \"Doxa-verified\". Anyone can claim to follow a charter; only a system that passes the tests can carry the mark. The mark is registered in the UK and EU as a certification mark, with published rules for who may use it.\n\n## Prove · Protect · Defend\n**Defend.** It turns constitution-washing into something anyone can catch and we can act against.\n\n## Ours · Shared · Standard\n**Standard.** It exists so others can meet it.\n\n## Worked Example\nA partner platform runs the Doxa test suite and passes. It is licensed to display \"Doxa-verified\". A rival publishes a lookalike charter but cannot carry the mark; users can tell the difference at a glance.\n\n## Edge Cases & Open Questions\n- Certification mark rules generally bar the owner from trading in the certified services itself. Maloka cannot own the mark and certify its own products, so it belongs with an independent body such as the foundation in facet 22.\n- Certification marks cost more to register than ordinary marks, and need governance rules filed with them.\n- Who runs the tests, and how disputes are heard.\n\n## Rationale\nThe end of the proof chain (02 · 12 · 20): a private fingerprint becomes a public registry, then a mark others earn. It is the strongest answer to \"anyone can copy your charter\"."}, "21": {"title": "Watch and Answer", "meta": "FUNDED · DEFEND · OURS · FACET 21 · LATER", "md": "## Mechanics\nA professional watch service monitors registers, domains and app stores worldwide for conflicting names, and an attorney on call advises on each finding. A ring-fenced budget pays for oppositions and takedowns, so we can answer what the watch finds rather than just observe it.\n\n## Prove · Protect · Defend\n**Defend.** Detection with the means to respond.\n\n## Ours · Shared · Standard\n**Ours.** Private monitoring and private decisions.\n\n## Worked Example\nThe watch flags a teen wellness app using a confusingly similar name in an app store. A takedown request, supported by the registration and the evidence pack, removes it within weeks.\n\n## Edge Cases & Open Questions\n- Set an annual budget and a rule for which fights are worth having.\n- Enforcement against small creators can look heavy-handed; prefer a friendly letter first, in keeping with our voice.\n\n## Rationale\nThe grown-up mirror of facet 08. A watchtower without a budget can only watch."}, "22": {"title": "Held in Trust", "meta": "FUNDED · DEFEND · SHARED · FACET 22 · LATER", "md": "## Mechanics\nThe marks most tied to the mission, especially the Treehouse names, Doxa and Doxa-verified, are held by a foundation (the Treehouse Foundation or similar) and licensed to the operating company. No future owner of the company can sell the names away from the mission, and the certification mark sits with a body that does not trade in the certified services itself.\n\n## Prove · Protect · Defend\n**Defend.** It defends the names against our own future, not just against copiers.\n\n## Ours · Shared · Standard\n**Shared.** Held for the community the names serve, under public governance.\n\n## Worked Example\nMaloka is acquired years later. The Treehouse names remain with the foundation, licensed on terms that require the Doxa's safeguards. The acquirer cannot strip the safeguards and keep the name.\n\n## Edge Cases & Open Questions\n- Which entity, in which jurisdiction, and with what board.\n- Licence terms between the foundation and the operating company.\n- Investors may ask why core marks sit outside the company; the answer is that mission-locked names are part of the value.\n\n## Rationale\nMozilla and other open-source institutions keep their names with a foundation for the same reason. For a teen platform, it is the strongest promise we can make to partners and parents that the name will always mean the same thing."}, "23": {"title": "The Fork Policy", "meta": "FUNDED · DEFEND · STANDARD · FACET 23 · LATER", "md": "## Mechanics\nA published trade mark policy on the model used by Mozilla and others: anyone may fork our code, study it and build on it; nobody may use our names, or anything confusingly similar, for a fork without permission. It sets clear rules for fair uses (writing about us, saying a product is compatible) so the community knows where the line is.\n\n## Prove · Protect · Defend\n**Defend.** It makes the line between welcome forks and passing off clear in advance.\n\n## Ours · Shared · Standard\n**Standard.** A public policy others adopt by following it.\n\n## Worked Example\nA developer forks the Campfire Circles code for a community project and asks whether they can call it \"Campfire\". The policy answers: no, but they may say it is \"based on Campfire Circles code\". Nobody needs a lawyer to work that out.\n\n## Edge Cases & Open Questions\n- The policy only binds names we have registered or used; it depends on facets 06, 11 and 18.\n- Draft it alongside the licence (facet 16) so the two read as one.\n\n## Rationale\nOpen but ours: open code, a licence that keeps changes public, and names that stay with Maloka. The mirror set is 04 · 16 · 23."}, "24": {"title": "The Open Standard", "meta": "FUNDED · DEFEND · STANDARD · FACET 24 · LATER", "md": "## Mechanics\nThe Doxa test suite (the golden vectors, test cases and audit procedures our own build uses) is published as an open standard. Any system, ours or anyone else's, can be run against it. Results can be recorded on the provenance registry (facet 12) and, for those that pass, lead to the Doxa-verified mark (facet 20).\n\n## Prove · Protect · Defend\n**Defend.** The final defence against constitution-washing: claims become testable.\n\n## Ours · Shared · Standard\n**Standard.** The point of the facet is that others adopt it.\n\n## Worked Example\nA university research group runs three wellness platforms against the Doxa tests and publishes the results. Our platform passes; two do not. The standard does our arguing for us.\n\n## Edge Cases & Open Questions\n- Who maintains the standard and how changes are agreed.\n- Some tests will need human audit as well as automated checks.\n- A copier who passes every test has adopted our constraints, and is no longer extractive. We call that a win for the mission.\n\n## Rationale\nThe thread from facet 01 ends here: the Doxa begins as automatic copyright and ends as a public standard. Copyright asks nothing of us; the standard asks the most of everyone else."}, "A": {"title": "The Evidence Pack (a rule, not a facet)", "meta": "RULE ACROSS ALL FACETS · KEPT FOR EVERY NAME AND CROWN-JEWEL DOCUMENT", "md": "## Mechanics\nFor every core name and every crown-jewel document, we keep one folder, in one place, with the same contents:\n\n- the original file, byte for byte, and its fingerprint (facet 02);\n- the OpenTimestamps proof and the registry record (facet 12);\n- any qualified timestamp or notarial act (facets 14 and 15);\n- Wayback and Software Heritage links (facets 03 and 04);\n- DOIs (facet 05);\n- dated proof of use: pages, listings, pilot agreements, first exchanges (facet 06);\n- filing receipts, examiner reports and registration certificates (facets 10, 11, 17 to 19).\n\nThe pack is backed up in two places and its index is reviewed quarterly.\n\n## Rationale\nEvidence scattered across chats and drives is evidence we cannot find when an opposition window is open. One folder per name turns every facet into something we can use."}, "B": {"title": "Fees and Sources", "meta": "OFFICIAL FEES AS RESEARCHED 13 OCTOBER 2026 · RE-VERIFY AT FILING", "md": "## UK (UK Intellectual Property Office)\n- Online application: £205 for one class, £60 for each additional class, following the April 2026 fee changes as reported by trade mark practitioners. The office's own service page has shown earlier figures; confirm on GOV.UK before filing.\n- Right Start: pay part of the fee upfront, receive the examiner's report, then pay the balance to proceed.\n- Three classes for one name: roughly £325 in official fees.\n\n## EU (EU Intellectual Property Office)\n- Online application: €850 for one class, €50 for the second, €150 for each class beyond the second.\n- Three classes for one name: €1,050 in official fees.\n- Renewal follows the same structure every ten years.\n\n## Indicative totals\n- Two names, UK only, three classes each: about £650 official fees.\n- Six names, UK and EU, three classes each: about £1,950 plus about €6,300 official fees.\n- Attorney fees are extra: a one-hour clearance and classes review at minimum; full-service filing roughly doubles the cost per name.\n\n## Rationale\nFigures change. They are dated here so nobody relies on them after they go stale."}, "C": {"title": "Decisions & Rulings (internal register)", "meta": "INTERNAL · CANONICAL REGISTER · STRIP BEFORE EXTERNAL USE", "md": "> **Status.** Internal only. Stripped before any external use.\n\n## How to read this\nGates, in order: **Now** (before anything is published or filed), **Before filing**, **Before the EU filing**, **Later**.\n\n## Legal rulings\n| # | Question for counsel | Lives in | Gate |\n|---|---|---|---|\n| L1 | Clearance search and class choices for the core names | 09 · 11 | Before filing |\n| L2 | Whether crowded names (GaiA, Doxa) are filed as words, logos or not at all | 09 · 18 | Before filing |\n| L3 | IP assignment clauses in every contributor and advisor agreement | 01 | Now |\n| L4 | Licence choice per component, and contributor terms | 16 | Now |\n| L5 | Certification mark ownership and rules for Doxa-verified | 20 · 22 | Later |\n| L6 | Weight of blockchain and qualified timestamps in UK proceedings | 02 · 14 | Later |\n| L7 | Authorship of AI-assisted works | 01 | Later |\n\n## Decisions\n| # | Decision | Lives in | Gate |\n|---|---|---|---|\n| D1 | Which two or three names to file first | 11 | Before filing |\n| D2 | Which entity owns the marks now, and whether they move to a foundation | 11 · 22 | Before filing |\n| D3 | Whether a qualifying EU entity exists for the SME Fund | 17 | Before the EU filing |\n| D4 | Build and open the provenance registry now, or after the first marks | 12 | Now |\n| D5 | Which papers go to Zenodo, and which stay internal | 05 | Now |\n| D6 | Ceiling for .ton domain auctions | 13 | Now |\n| D7 | Annual watch and enforcement budget | 21 | Later |\n\n## Design still open\n| # | Question | Lives in | Gate |\n|---|---|---|---|\n| O1 | Governance of the Doxa standard and the test suite | 20 · 24 | Later |\n| O2 | Who runs Doxa certification tests, and how disputes are heard | 20 | Later |\n| O3 | What first use in trade looks like for each name before launch | 06 | Now |"}};
+
+function mdInline(t){
+  t = t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  t = t.replace(/`([^`]+)`/g,"<code>$1</code>");
+  t = t.replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>");
+  t = t.replace(/\*([^*]+)\*/g,"<em>$1</em>");
+  return t;
+}
+function mdToHtml(md){
+  const lines = md.split("\n");
+  let out = [], card = null, list = null, listType = null, para = [], notice = [], table = [];
+  const flushPara = () => { if (para.length){ (card||out).push("<p>"+mdInline(para.join(" "))+"</p>"); para=[]; } };
+  const flushList = () => { if (list){ (card||out).push("<"+listType+">"+list.map(l=>"<li>"+mdInline(l)+"</li>").join("")+"</"+listType+">"); list=null; listType=null; } };
+  const flushNotice = () => { if (notice.length){ out.push('<div class="md-notice">'+mdInline(notice.join(" "))+'</div>'); notice=[]; } };
+  const flushTable = () => {
+    if (!table.length) return;
+    const rows = table.filter(r => !/^\|\s*-/.test(r)).map(r => r.replace(/^\||\|$/g,"").split("|").map(c=>c.trim()));
+    let html = "<table><thead><tr>"+rows[0].map(c=>"<th>"+mdInline(c)+"</th>").join("")+"</tr></thead><tbody>";
+    rows.slice(1).forEach(r => { html += "<tr>"+r.map(c=>"<td>"+mdInline(c)+"</td>").join("")+"</tr>"; });
+    html += "</tbody></table>";
+    (card||out).push(html); table=[];
+  };
+  const closeCard = () => { flushPara(); flushList(); flushTable(); if (card){ out.push('<div class="md-card">'+card.join("")+'</div>'); card=null; } };
+  for (let raw of lines){
+    const ln = raw.replace(/\s+$/,"");
+    if (/^## /.test(ln)) { closeCard(); flushNotice(); card=["<h2>"+mdInline(ln.slice(3))+"</h2>"]; continue; }
+    if (/^> ?/.test(ln)) { flushPara(); flushList(); notice.push(ln.replace(/^> ?/,"")); continue; }
+    if (/^---+$/.test(ln)) { flushPara(); flushList(); continue; }
+    if (/^\|/.test(ln)) { flushPara(); flushList(); table.push(ln); continue; }
+    if (/^- /.test(ln)) { flushPara(); flushTable(); if (listType!=="ul"){ flushList(); list=[]; listType="ul"; } list.push(ln.slice(2)); continue; }
+    if (/^\d+\. /.test(ln)) { flushPara(); flushTable(); if (listType!=="ol"){ flushList(); list=[]; listType="ol"; } list.push(ln.replace(/^\d+\. /,"")); continue; }
+    if (ln.trim()==="") { flushPara(); flushList(); flushTable(); flushNotice(); continue; }
+    if (/^  /.test(ln) && list) { list[list.length-1] += " "+ln.trim(); continue; }
+    para.push(ln);
+  }
+  closeCard(); flushNotice();
+  return out.join("");
+}
+
+window.openDrawer = function(key){
+  const d = DRAWER[String(key)];
+  if (!d) return;
+  const isFacet = /^\d+$/.test(String(key));
+  const fc = isFacet ? FACET_COLOURS[parseInt(key,10)] : (key==="A" ? "#4ac8e8" : key==="B" ? "#e86a5c" : "#8a6ae8");
+  const dr = document.getElementById("drawer");
+  dr.style.setProperty("--fc", fc);
+  dr.style.setProperty("--fc-text", textTone(fc, [0x0a,0x0b,0x0f]));
+  tintVars(fc, dr);
+  const eyebrow = isFacet ? ("FACET "+pad(parseInt(key,10))+" · "+TIERS[FACETS[parseInt(key,10)-1].tier].label) : ("APPENDIX "+key+" · HELD OFF THE STONE");
+  document.getElementById("dr-eyebrow").textContent = eyebrow;
+  document.getElementById("dr-title").textContent = d.title;
+  document.getElementById("dr-meta").textContent = d.meta;
+  document.getElementById("dr-body").innerHTML = mdToHtml(d.md);
+  document.getElementById("dr-body").scrollTop = 0;
+  dr.classList.add("open"); dr.setAttribute("aria-hidden","false");
+  document.getElementById("drawer-backdrop").classList.add("open");
+  document.body.style.overflow = "hidden";
+};
+window.closeDrawer = function(){
+  const dr = document.getElementById("drawer");
+  dr.classList.remove("open"); dr.setAttribute("aria-hidden","true");
+  document.getElementById("drawer-backdrop").classList.remove("open");
+  document.body.style.overflow = "";
+};
+document.addEventListener("keydown", e => { if (e.key==="Escape") closeDrawer(); });
+
+// ══ Ledger render ════════════════════════════════════════════════
+function chipFor(f) { return '<span class="chip '+f.status+'">'+STATUS_LABEL[f.status]+'</span>'; }
+function renderTier(tierKey, gridId) {
+  const grid = document.getElementById(gridId);
+  grid.innerHTML = FACETS.filter(f => f.tier===tierKey).map(f =>
+    '<div class="facet-item t-'+tierKey+(f.status==='flagged'?' is-flagged':'')+'" data-n="'+f.n+'" style="--fc:'+FACET_COLOURS[f.n]+'">'+
+      '<div class="facet-num '+(f.status==='flagged'?'coral':(tierKey==='earn'?'green':tierKey==='spend'?'warm':'violet'))+'">'+pad(f.n)+'</div>'+
+      '<div class="facet-body">'+
+        '<div class="facet-top"><span class="facet-name">'+f.name+'</span>'+chipFor(f)+'</div>'+
+        '<div class="facet-sub">'+f.sub+'</div>'+
+        '<div class="facet-desc">'+f.desc+'</div>'+
+        (f.context ? '<div class="facet-context">'+f.context+'</div>' : '')+
+        '<span class="read-more" data-open="'+f.n+'">Read the facet ↗</span>'+
+      '</div>'+
+    '</div>'
+  ).join("");
+  grid.querySelectorAll(".read-more").forEach(rm => {
+    rm.addEventListener("click", e => { e.stopPropagation(); openDrawer(rm.getAttribute("data-open")); });
+  });
+  grid.querySelectorAll(".facet-item").forEach(item => {
+    item.addEventListener("click", () => {
+      const n = parseInt(item.getAttribute("data-n"),10);
+      const mesh = meshByN[n];
+      if (mesh) selectMesh(mesh);
+      faceFacet(n);
+      setActiveSurface(item);
+      scrollWithNavOffset(document.getElementById("s-diamond"));
+    });
+  });
+}
+renderTier("earn", "grid-earn");
+renderTier("spend", "grid-spend");
+renderTier("graduate", "grid-graduate");
+paintCardTints();
+
+// ══ Scroll reveal + nav spy ══════════════════════════════════════
+(function () {
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const sections = Array.from(document.querySelectorAll(".guide-section"));
+  const cards = Array.from(document.querySelectorAll(".facet-item"));
+  if (reduced) { sections.forEach(s=>s.classList.add("revealed")); cards.forEach(c=>c.classList.add("dealt")); return; }
+  const TRIGGER = 0.86;
+  let ticking = false;
+  function inView(elm) { const r=elm.getBoundingClientRect(); const vh=window.innerHeight||document.documentElement.clientHeight; return r.top<vh*TRIGGER && r.bottom>0; }
+  function sweep() {
+    ticking = false;
+    sections.forEach(sec => {
+      if (sec.classList.contains("revealed") || !inView(sec)) return;
+      sec.classList.add("revealed");
+      const own = Array.from(sec.querySelectorAll(".facet-item"));
+      own.forEach((c,i) => setTimeout(()=>c.classList.add("dealt"), 120+i*60));
+    });
+    cards.forEach(c => { if (!c.classList.contains("dealt") && inView(c)) c.classList.add("dealt"); });
+  }
+  function onScroll() { if (ticking) return; ticking=true; requestAnimationFrame(sweep); }
+  let seenScroll = false;
+  const onScrollSeen = () => { seenScroll=true; onScroll(); };
+  window.addEventListener("scroll", onScrollSeen, { passive:true });
+  window.addEventListener("resize", onScroll, { passive:true });
+  if (typeof IntersectionObserver === "function") {
+    const io = new IntersectionObserver(entries => { entries.forEach(en => { if (en.isIntersecting) { seenScroll=true; sweep(); } }); }, { threshold:0.05 });
+    sections.forEach(s => io.observe(s));
+  }
+  setTimeout(() => { if (seenScroll) return; sections.forEach(s=>s.classList.add("revealed")); cards.forEach(c=>c.classList.add("dealt")); }, 3500);
+  requestAnimationFrame(() => requestAnimationFrame(sweep));
+
+  const tabs = Array.from(document.querySelectorAll(".tab[data-section]"));
+  function spy() {
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    let best=null, bestD=Infinity;
+    sections.forEach(sec => { const d=Math.abs(sec.getBoundingClientRect().top - vh*0.25); if (d<bestD) { bestD=d; best=sec; } });
+    if (best) tabs.forEach(t => t.classList.toggle("current", t.getAttribute("data-section")===best.id));
+  }
+  let spyTick = false;
+  function onSpy() { if (spyTick) return; spyTick=true; requestAnimationFrame(()=>{ spyTick=false; spy(); }); }
+  window.addEventListener("scroll", onSpy, { passive:true });
+  spy();
+})();
+
+// Give the panel a starting tint
+(function () {
+  const p = document.getElementById("facet-panel");
+  if (p) { p.style.setProperty("--fc", "#4ae88a"); p.style.setProperty("--fc-text", "#4ae88a"); tintVars("#4ae88a", p); }
+})();
+</script>
+
+</body>
+</html>

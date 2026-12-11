@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Treehouse Cut — 24-Facet GVRP Diamond</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-deep: #0a0b0f;
+  --bg-card: #12131a;
+  --bg-card-hover: #181a24;
+  --bg-surface: #1a1b26;
+  --border: #1e2030;
+  --border-glow: #2a3050;
+  --text-primary: #e8e6e1;
+  --text-secondary: #ffffff;
+  --text-muted: #55566a;
+  --accent-warm: #e8a44a; --accent-warm-soft: rgba(232,164,74,0.12);
+  --accent-green: #4ae88a; --accent-green-soft: rgba(74,232,138,0.1);
+  --accent-violet: #8a6ae8; --accent-violet-soft: rgba(138,106,232,0.1);
+  --accent-coral: #e86a5c; --accent-coral-soft: rgba(232,106,92,0.1);
+  --font-display: 'Instrument Serif', serif;
+  --font-body: 'DM Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--bg-deep); color:var(--text-secondary); font-family:var(--font-body); font-weight:300; line-height:1.7; overflow-x:hidden; }
+body::before {
+  content:''; position:fixed; top:-50%; left:-50%; width:200%; height:200%;
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(138,106,232,0.04) 0%, transparent 50%),
+    radial-gradient(ellipse at 70% 80%, rgba(232,164,74,0.03) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(74,232,138,0.02) 0%, transparent 60%);
+  pointer-events:none; z-index:0;
+}
+.container { max-width:1080px; margin:0 auto; padding:0 32px; position:relative; z-index:1; }
+
+.tab-nav { position:sticky; top:0; z-index:100; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); background:rgba(10,11,15,0.92); border-bottom:1px solid var(--border); padding:0 32px; }
+.tab-scroll { display:flex; overflow-x:auto; scrollbar-width:none; max-width:1080px; margin:0 auto; }
+.tab-scroll::-webkit-scrollbar { display:none; }
+.tab { font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); padding:16px 20px; cursor:pointer; white-space:nowrap; border-bottom:2px solid transparent; transition:border-color .3s ease; }
+.tab:hover { border-bottom-color:currentColor; }
+@media (max-width:700px){ .tab{ font-size:8px; padding:12px 14px; } }
+
+header { text-align:center; padding:64px 0 24px; animation:fadeUp .8s ease-out .2s both; }
+.header-eyebrow { font-family:var(--font-mono); font-size:11px; letter-spacing:3px; text-transform:uppercase; color:var(--accent-warm); margin-bottom:20px; }
+h1 { font-family:var(--font-display); font-size:clamp(2.2rem,5vw,3.4rem); font-weight:400; line-height:1.2; margin-bottom:16px; }
+h1 em { font-style:italic; color:var(--accent-warm); }
+.header-sub { font-size:15px; color:var(--text-secondary); max-width:620px; margin:0 auto; line-height:1.8; }
+
+/* Diamond canvas */
+.diamond-wrap { position:relative; height:62vh; min-height:440px; max-height:640px; animation:fadeUp .8s ease-out .35s both; }
+#diamond-canvas { width:100%; height:100%; display:block; cursor:grab; touch-action:none; }
+#diamond-canvas.dragging { cursor:grabbing; }
+.diamond-hint { position:absolute; bottom:6px; left:50%; transform:translateX(-50%); font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); pointer-events:none; }
+.tooltip { position:fixed; pointer-events:none; font-family:var(--font-mono); font-size:11px; letter-spacing:0.5px; padding:8px 14px; border-radius:6px; opacity:0; transition:opacity .15s ease; z-index:50; white-space:nowrap; }
+.tooltip.visible { opacity:1; }
+
+.legend { display:flex; justify-content:center; gap:28px; padding:8px 0 40px; flex-wrap:wrap; animation:fadeUp .8s ease-out .45s both; }
+.legend-item { display:flex; align-items:center; gap:8px; font-family:var(--font-mono); font-size:10px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); }
+.legend-dot { width:9px; height:9px; border-radius:2px; }
+
+section { padding:8px 0 48px; }
+.section-head { margin-bottom:28px; animation:fadeUp .8s ease-out .3s both; }
+.section-eyebrow { font-family:var(--font-mono); font-size:11px; letter-spacing:3px; text-transform:uppercase; margin-bottom:10px; }
+.section-title { font-family:var(--font-display); font-size:1.8rem; font-weight:400; }
+.section-desc { font-size:14.5px; color:var(--text-secondary); margin-top:8px; max-width:680px; line-height:1.85; }
+
+.facet-item { position:relative; background:var(--bg-card); border:1px solid var(--border); border-left:3px solid transparent; border-radius:12px; padding:28px 32px; margin-bottom:16px; transition:all .3s ease; scroll-margin-top:80px; }
+.facet-item:hover { background:var(--bg-card-hover); border-color:var(--border-glow); transform:translateY(-1px); }
+.facet-item.highlight-flash { animation:panelFlash 1.5s ease-out forwards; }
+@keyframes panelFlash { 0%{background:var(--bg-card-hover); transform:translateY(-2px);} 30%{background:var(--bg-card-hover);} 100%{background:var(--bg-card); transform:translateY(0);} }
+.facet-head { display:flex; gap:16px; align-items:flex-start; margin-bottom:14px; }
+.facet-badge { font-family:var(--font-mono); font-size:11px; font-weight:500; width:32px; height:32px; border-radius:9px; flex-shrink:0; display:flex; align-items:center; justify-content:center; }
+.facet-eyebrow { font-family:var(--font-mono); font-size:9px; letter-spacing:2px; text-transform:uppercase; color:var(--text-muted); margin-bottom:4px; }
+.facet-title { font-family:var(--font-display); font-size:1.3rem; font-weight:400; }
+.facet-text { font-size:14px; color:var(--text-secondary); line-height:1.8; }
+.facet-context { font-family:var(--font-mono); font-size:11.5px; color:var(--text-muted); padding:14px 20px; background:var(--bg-surface); border:1px solid var(--border); border-radius:8px; margin-top:14px; line-height:1.7; }
+.facet-context em { color:var(--text-secondary); font-style:italic; }
+.status-badge { display:inline-block; font-family:var(--font-mono); font-size:10px; letter-spacing:1.5px; text-transform:uppercase; padding:3px 10px; border-radius:4px; margin-top:14px; }
+.status-locked{background:var(--accent-green-soft);color:var(--accent-green);}
+.status-tbd{background:var(--accent-warm-soft);color:var(--accent-warm);}
+.status-placeholder{background:var(--accent-warm-soft);color:var(--accent-warm);}
+.status-flagged{background:var(--accent-coral-soft);color:var(--accent-coral);}
+
+.divider { height:1px; background:linear-gradient(90deg,transparent,var(--border-glow),transparent); margin:16px 0 0; }
+footer { border-top:1px solid var(--border); margin-top:24px; padding:48px 0; text-align:center; }
+.footer-text { font-family:var(--font-mono); font-size:11px; letter-spacing:2px; color:var(--accent-warm); text-transform:uppercase; }
+.footer-tagline { font-family:var(--font-display); font-size:1.3rem; font-style:italic; color:var(--text-secondary); margin-top:10px; }
+.footer-note { font-family:var(--font-mono); font-size:10px; color:var(--text-muted); margin-top:18px; letter-spacing:0.5px; }
+
+@keyframes fadeUp { from{opacity:0; transform:translateY(20px);} to{opacity:1; transform:translateY(0);} }
+</style>
+</head>
+<body>
+
+<nav class="tab-nav">
+  <div class="tab-scroll">
+    <span class="tab" style="color:var(--accent-warm)" onclick="document.getElementById('intro').scrollIntoView({behavior:'smooth'})">Overview</span>
+    <span class="tab" style="color:var(--accent-green)" onclick="document.getElementById('earn').scrollIntoView({behavior:'smooth'})">Earn</span>
+    <span class="tab" style="color:var(--accent-warm)" onclick="document.getElementById('spend').scrollIntoView({behavior:'smooth'})">Spend</span>
+    <span class="tab" style="color:var(--accent-violet)" onclick="document.getElementById('graduate').scrollIntoView({behavior:'smooth'})">Graduate</span>
+    <span class="tab" style="color:var(--accent-coral)" onclick="document.getElementById('facet-22').scrollIntoView({behavior:'smooth'})">Flagged Issue ↗</span>
+  </div>
+</nav>
+
+<div class="container">
+  <header id="intro">
+    <div class="header-eyebrow">MALOKA LABS — WYLDE TREEHOUSE · GVRP DIAMOND</div>
+    <h1>The Treehouse <em>Cut</em></h1>
+    <p class="header-sub">A 24-facet octagonal dipyramid — Earn on top, Spend at the belt, Graduate below. Drag to rotate, click a facet to jump to it.</p>
+  </header>
+</div>
+
+<div class="diamond-wrap">
+  <canvas id="diamond-canvas"></canvas>
+  <div class="diamond-hint">drag to rotate · scroll to zoom · click a facet</div>
+</div>
+<div class="tooltip" id="tooltip"></div>
+
+<div class="container">
+  <div class="legend">
+    <div class="legend-item"><span class="legend-dot" style="background:var(--accent-green)"></span>Earn · 01–08</div>
+    <div class="legend-item"><span class="legend-dot" style="background:var(--accent-warm)"></span>Spend · 09–16</div>
+    <div class="legend-item"><span class="legend-dot" style="background:var(--accent-violet)"></span>Graduate · 17–24</div>
+    <div class="legend-item"><span class="legend-dot" style="background:var(--accent-coral)"></span>Flagged / Weakest Link</div>
+  </div>
+
+  <section id="earn">
+    <div class="section-head">
+      <div class="section-eyebrow" style="color:var(--accent-green)">BAND ONE · 01–08</div>
+      <div class="section-title">Earn</div>
+      <div class="section-desc">Curriculum, community, wellbeing, governance and consent — every facet feeding the same savings account.</div>
+    </div>
+    <div id="earn-facets"></div>
+  </section>
+
+  <section id="spend">
+    <div class="section-head">
+      <div class="section-eyebrow" style="color:var(--accent-warm)">BAND TWO · 09–16</div>
+      <div class="section-title">Spend</div>
+      <div class="section-desc">What a denizen's saved GVRP can buy while she's still under 18, always above the free BRaiNERY floor.</div>
+    </div>
+    <div id="spend-facets"></div>
+  </section>
+
+  <section id="graduate">
+    <div class="section-head">
+      <div class="section-eyebrow" style="color:var(--accent-violet)">BAND THREE · 17–24</div>
+      <div class="section-title">Graduate</div>
+      <div class="section-desc">What happens on and around her eighteenth birthday, when four years of savings meets the real world.</div>
+    </div>
+    <div id="graduate-facets"></div>
+  </section>
+
+  <div class="divider"></div>
+  <footer>
+    <div class="footer-text">The Treehouse Cut · Maloka Labs · London · 2026</div>
+    <div class="footer-tagline">Alternative infrastructure for human flourishing.</div>
+    <div class="footer-note">Next mission: the adult Love Shack GVRP spend economy · Facet 22 requires a dedicated standalone session before resolution</div>
+  </footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+
+// ============================================
+// FACET DATA — 24 facets, 0-indexed
+// ============================================
+const facetData = [
+  // EARN 0-7 (facets 1-8)
+  {title:"Curriculum & Milestone Completion", eyebrow:"EARN", tier:"earn", status:"locked", statusLabel:"Locked",
+   text:"Progress through the BRaiNERY Honeycomb Curriculum earns GVRP at each completed milestone. Learning is always the free floor of the Treehouse — this facet rewards showing up for it, it never gates access to it."},
+  {title:"Campfire Circles Participation", eyebrow:"EARN", tier:"earn", status:"locked", statusLabel:"Locked",
+   text:"Active, verified participation in a denizen's Campfire Circles — up to eight, per the Rule of Eights — earns GVRP. Community isn't a backdrop to the Treehouse economy, it's one of its engines."},
+  {title:"Screen-Time Reduction", eyebrow:"EARN", tier:"earn", status:"locked", statusLabel:"Locked",
+   text:"Verified reduction in off-platform screen time, tracked via the screen-timer utility, converts directly into GVRP. The core Thumb Rebellion mechanic, ported into the Treehouse's own economy."},
+  {title:"Dharma Den Self-Actualisation", eyebrow:"EARN", tier:"earn", status:"locked", statusLabel:"Locked",
+   text:"Deep, reflective work inside the Dharma Den — journalling, creation, and octant-by-octant self-work — earns GVRP. Deliberately scoped to inner work; general wellness practice sits in its own facet."},
+  {title:"Wellness Activity Engagement", eyebrow:"EARN", tier:"earn", status:"locked", statusLabel:"Locked",
+   text:"Practice across the Treehouse's wellness spaces — movement, breathwork, creative and physical practice — earns GVRP. Split from Dharma Den so reflection and doing are both recognised, separately."},
+  {title:"Teen Council & Governance Participation", eyebrow:"EARN", tier:"earn", status:"locked", statusLabel:"Locked",
+   text:"Participation in Teen Council and other governance touchpoints earns GVRP. The Treehouse teaches financial citizenship and civic citizenship side by side."},
+  {title:"UBWI Baseline Allowance", eyebrow:"EARN", tier:"earn", status:"locked", statusLabel:"Locked",
+   text:"A Universal Basic Wellness Income — a monthly baseline GVRP allowance for enrolled denizens, partly funded by the adult ecosystem's recycled Good Vybes. Nobody starts the month at zero."},
+  {title:"Data-Sharing Multiplier Tier", eyebrow:"EARN", tier:"earn", status:"locked", statusLabel:"Locked",
+   text:"Opt-in consent to research participation unlocks a multiplier on GVRP earn rate across all other facets. Consent is rewarded, never required."},
+
+  // SPEND 8-15 (facets 9-16)
+  {title:"Premium Wellness Offerings", eyebrow:"SPEND", tier:"spend", status:"locked", statusLabel:"Locked",
+   text:"A paid tier of wellness content and experiences sitting above the always-free BRaiNERY curriculum floor."},
+  {title:"Extended Guru / AI-Twin Time", eyebrow:"SPEND", tier:"spend", status:"tbd", statusLabel:"TBD",
+   text:"Every denizen gets one free hour a day with her Good Vybe Guru's AI-Twin. GVRP buys additional time beyond that baseline.",
+   context:"Exchange rate (Vybes per extra minute) — <em>not yet defined</em>."},
+  {title:"UGC Purchases", eyebrow:"SPEND", tier:"spend", status:"locked", statusLabel:"Locked",
+   text:"Vybed apps, vybed games, and any other vybed content built by fellow denizens. A peer creator economy, not just a content shop."},
+  {title:"Wellness-Skewed Special Offers", eyebrow:"SPEND", tier:"spend", status:"locked", statusLabel:"Locked",
+   text:"Seasonal and partner one-off offers, wellness-skewed by design — headroom for future promotions without touching the core economy."},
+  {title:"One-on-One Session with a Favourite Human Practitioner", eyebrow:"SPEND", tier:"spend", status:"flagged", statusLabel:"Placeholder — Needs Rebuild", flagged:true,
+   text:"Placeholder only — a video session with her favourite real human wellness practitioner, distinct from the AI-Twin. Flagged as the weakest link: same safeguarding shape as two rejected ideas before it.",
+   context:"Rejected in this slot: real-life adult mentorship (safeguarding); paid certification (bad optics)."},
+  {title:"Village-Level Pooling for Real-World Wellness Giving", eyebrow:"SPEND", tier:"spend", status:"locked", statusLabel:"Locked — Mechanism TBD",
+   text:"A Campfire Circle, or an entire Village of up to eight circles, pools its GVRP to commission a real WIP to deliver an in-person wellness service outside the Treehouse.",
+   context:"Flagged as one of the strongest institutional stories in the whole diamond — ties directly into the <em>Eight Streams</em> thesis."},
+  {title:"Charitable Giving", eyebrow:"SPEND", tier:"spend", status:"locked", statusLabel:"Locked",
+   text:"Any cause, any scale, entirely her choice — solo, via her Circle, or via her Village. Distinct from Village pooling, which is about the service, not the cause."},
+  {title:"Gifting", eyebrow:"SPEND", tier:"spend", status:"locked", statusLabel:"Locked",
+   text:"An individual spend on behalf of one named family member or friend, who can be outside the Treehouse entirely."},
+
+  // GRADUATE 16-23 (facets 17-24)
+  {title:"The One-for-One Match", eyebrow:"GRADUATE", tier:"graduate", status:"locked", statusLabel:"Locked",
+   text:"Every Vybe saved across her years here — on her eighteenth birthday, the Treehouse matches it, pound for pound. Whatever she built, she just doubled."},
+  {title:"Charter Partner Hardware Gifts", eyebrow:"GRADUATE", tier:"graduate", status:"locked", statusLabel:"Locked",
+   text:"The matched pot converts into real hardware through a Charter Partner — the standing example an Apple laptop or iPad, with Apple as a potential Charter Founder."},
+  {title:"Native Currency Conversion", eyebrow:"GRADUATE", tier:"graduate", status:"locked", statusLabel:"Locked",
+   text:"Her Vybes convert into the native token of the wider Wylde ecosystem, spendable across the Love Shack from day one.",
+   context:"Tradable on a marketplace, but on a three-year vesting schedule, released quarterly, matched to the length of a university degree."},
+  {title:"Bursaries & Grants", eyebrow:"GRADUATE", tier:"graduate", status:"placeholder", statusLabel:"Placeholder",
+   text:"On top of the match, graduates from greater need can apply for a discretionary top-up, drawn from the Charter Partner and institutional pool."},
+  {title:"Financial Literacy & the Staking Parallel", eyebrow:"GRADUATE", tier:"graduate", status:"locked", statusLabel:"Locked",
+   text:"At graduation she's handed a genuine staking choice on her own native currency — her first real tokenomics decision, with real stakes attached.",
+   context:"Liquid now · a longer voluntary stake via a <em>liquid-staking</em> model (tradable receipt token, compounding underneath) · or a split of both."},
+  {title:"Alumni Transition", eyebrow:"GRADUATE", tier:"graduate", status:"flagged", statusLabel:"Flagged — Standalone Discussion Required", flagged:true,
+   text:"Pulled out of the diamond entirely — an identity and safeguarding question, not a points mechanic.",
+   context:"Working direction: severance as an active member, softened by standing permission to reconnect once old circle-mates graduate themselves, and the option to hand her old circle's hosting on to a capable teen member as a legacy."},
+  {title:"Data Legacy & Research Continuation", eyebrow:"GRADUATE", tier:"graduate", status:"locked", statusLabel:"Locked",
+   text:"At 18, parental consent auto-expires. A one-time retrospective choice over her Treehouse-era data only, never her adult data.",
+   context:"Tier 1 — full privacy, no bonus (default) · Tier ×2 — future/aggregated only, 2× bonus · Tier ×3 — full contribution, pseudonymised, 3× bonus. Graduation gift is unconditional regardless of tier."},
+  {title:"Graduation Ceremony & Recognition", eyebrow:"GRADUATE", tier:"graduate", status:"placeholder", statusLabel:"Placeholder",
+   text:"A real, marked rite of passage inside the Treehouse itself — the one facet in this band that's purely emotional rather than transactional.",
+   context:"Potential to loop Charter Partners into the moment publicly — an Apple representative symbolically handing over the laptop."},
+];
+
+const facetLabels = facetData.map(f => f.title);
+
+// Hex colours per facet — green (earn), warm (spend), violet (graduate), coral overrides for flagged
+const facetHexColors = [
+  '#4ae88a','#3ed890','#52f098','#3ac882','#5af0a0','#44d090','#60e8a8','#38c078', // earn
+  '#e8a44a','#e8944a','#d9a862','#eab868','#e86a5c','#e8b45a','#f0c078','#e89860', // spend (idx4 flagged coral)
+  '#8a6ae8','#7c5cd6','#a88bf0','#9070e0','#8668d8','#e86a5c','#7055c8','#b09af0', // graduate (idx5 flagged coral = facet 22)
+];
+facetHexColors[12] = '#e86a5c'; // facet 13 flagged
+facetHexColors[21] = '#e86a5c'; // facet 22 flagged
+
+// ============================================
+// SCENE SETUP
+// ============================================
+const canvas = document.getElementById('diamond-canvas');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setClearColor(0x000000, 0);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, canvas.clientWidth / canvas.clientHeight, 0.1, 100);
+camera.position.set(0, 1.6, 6.2);
+camera.lookAt(0,0,0);
+
+function resize(){
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+resize();
+window.addEventListener('resize', resize);
+
+scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+const dl = new THREE.DirectionalLight(0xffffff, 0.65);
+dl.position.set(3, 5, 4);
+scene.add(dl);
+
+// ============================================
+// GEOMETRY: 24-faceted octagonal dipyramid, single BufferGeometry
+// ============================================
+const N = 8;
+const radius = 1.5;
+const beltHalfHeight = 0.5;
+const apexHeight = 2.1;
+
+function ringVertices(y){
+  const verts = [];
+  for (let i=0;i<N;i++){
+    const angle = (i/N)*Math.PI*2 - Math.PI/2;
+    verts.push(new THREE.Vector3(Math.cos(angle)*radius, y, Math.sin(angle)*radius));
+  }
+  return verts;
+}
+const topApex = new THREE.Vector3(0, apexHeight, 0);
+const botApex = new THREE.Vector3(0, -apexHeight, 0);
+const topRing = ringVertices(beltHalfHeight);
+const botRing = ringVertices(-beltHalfHeight);
+
+const positions = [];
+const colors = [];
+const facetIndices = [];
+
+function pushTri(a, b, c, facetIdx){
+  const col = new THREE.Color(facetHexColors[facetIdx]);
+  [a,b,c].forEach(v => {
+    positions.push(v.x, v.y, v.z);
+    colors.push(col.r, col.g, col.b);
+    facetIndices.push(facetIdx);
+  });
+}
+
+// Top pyramid: facets 0-7
+for (let i=0;i<N;i++){
+  const next=(i+1)%N;
+  pushTri(topApex, topRing[i], topRing[next], i);
+}
+// Belt: facets 8-15 (2 tris each)
+for (let i=0;i<N;i++){
+  const next=(i+1)%N;
+  const fi = N+i;
+  pushTri(topRing[i], botRing[i], botRing[next], fi);
+  pushTri(topRing[i], botRing[next], topRing[next], fi);
+}
+// Bottom pyramid: facets 16-23
+for (let i=0;i<N;i++){
+  const next=(i+1)%N;
+  pushTri(botApex, botRing[next], botRing[i], N*2+i);
+}
+
+const geometry = new THREE.BufferGeometry();
+geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+geometry.computeVertexNormals();
+
+const material = new THREE.MeshStandardMaterial({
+  vertexColors: true, flatShading:true, metalness:0.15, roughness:0.55,
+  side: THREE.DoubleSide
+});
+const diamond = new THREE.Mesh(geometry, material);
+scene.add(diamond);
+
+// Wireframe overlay for crispness
+const wireGeo = new THREE.WireframeGeometry(geometry);
+const wireMat = new THREE.LineBasicMaterial({ color:0x0a0b0f, transparent:true, opacity:0.35 });
+const wireframe = new THREE.LineSegments(wireGeo, wireMat);
+diamond.add(wireframe);
+
+diamond.rotation.set(0.35, 0.6, 0);
+
+// ============================================
+// INTERACTION: drag rotate, scroll zoom, double-click reset, hover/click raycast
+// ============================================
+let isDragging = false;
+let prevMouse = {x:0,y:0};
+let targetRotX = 0.35, targetRotY = 0.6;
+let hoveredFacet = -1;
+const pointerStart = {x:0,y:0};
+
+const raycaster = new THREE.Raycaster();
+const mouse = new THREE.Vector2();
+const tooltip = document.getElementById('tooltip');
+
+function setMouseFromEvent(e){
+  const rect = canvas.getBoundingClientRect();
+  mouse.x = ((e.clientX-rect.left)/rect.width)*2-1;
+  mouse.y = -((e.clientY-rect.top)/rect.height)*2+1;
+}
+
+function positionTooltip(x,y){
+  tooltip.style.left = (x+16)+'px';
+  tooltip.style.top = (y+16)+'px';
+}
+
+function showTooltip(facetId, x, y){
+  const hex = facetHexColors[facetId];
+  const r=parseInt(hex.slice(1,3),16), g=parseInt(hex.slice(3,5),16), b=parseInt(hex.slice(5,7),16);
+  tooltip.style.color = hex;
+  tooltip.style.background = `rgba(${r},${g},${b},0.14)`;
+  tooltip.style.border = `1px solid ${hex}`;
+  tooltip.innerHTML = `<span style="opacity:0.6">${String(facetId+1).padStart(2,'0')}.</span> ${facetLabels[facetId]}`;
+  tooltip.classList.add('visible');
+  positionTooltip(x,y);
+}
+function hideTooltip(){ tooltip.classList.remove('visible'); }
+
+function handleHover(e){
+  setMouseFromEvent(e);
+  raycaster.setFromCamera(mouse, camera);
+  const hits = raycaster.intersectObject(diamond, false);
+  if (hits.length > 0){
+    const faceIdx = hits[0].faceIndex;
+    const facetId = facetIndices[faceIdx*3];
+    hoveredFacet = facetId;
+    canvas.style.cursor = isDragging ? 'grabbing' : 'pointer';
+    showTooltip(facetId, e.clientX, e.clientY);
+  } else {
+    hoveredFacet = -1;
+    canvas.style.cursor = isDragging ? 'grabbing' : 'grab';
+    hideTooltip();
+  }
+}
+
+function scrollToFacetPanel(facetId){
+  const panel = document.getElementById('facet-'+(facetId+1));
+  if (!panel) return;
+  const navHeight = document.querySelector('.tab-nav').offsetHeight;
+  const panelTop = panel.getBoundingClientRect().top + window.pageYOffset - navHeight - 20;
+  window.scrollTo({ top: panelTop, behavior:'smooth' });
+  panel.classList.remove('highlight-flash');
+  void panel.offsetWidth;
+  panel.classList.add('highlight-flash');
+  const hex = facetHexColors[facetId];
+  panel.style.borderColor = hex;
+  panel.style.borderLeftColor = hex;
+  setTimeout(()=>{ panel.style.borderColor=''; panel.style.borderLeftColor=''; }, 1500);
+}
+
+canvas.addEventListener('pointerdown', (e)=>{
+  isDragging = true;
+  canvas.classList.add('dragging');
+  prevMouse = {x:e.clientX, y:e.clientY};
+  pointerStart.x = e.clientX; pointerStart.y = e.clientY;
+  canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener('pointermove', (e)=>{
+  handleHover(e);
+  if (!isDragging) return;
+  const dx = e.clientX - prevMouse.x, dy = e.clientY - prevMouse.y;
+  targetRotY += dx*0.006;
+  targetRotX += dy*0.006;
+  targetRotX = Math.max(-Math.PI/2, Math.min(Math.PI/2, targetRotX));
+  prevMouse = {x:e.clientX, y:e.clientY};
+});
+canvas.addEventListener('pointerup', (e)=>{
+  isDragging = false;
+  canvas.classList.remove('dragging');
+  const dist = Math.hypot(e.clientX-pointerStart.x, e.clientY-pointerStart.y);
+  if (dist < 5 && hoveredFacet !== -1){
+    scrollToFacetPanel(hoveredFacet);
+  }
+});
+canvas.addEventListener('pointerleave', ()=>{ hideTooltip(); hoveredFacet=-1; });
+canvas.addEventListener('wheel', (e)=>{
+  e.preventDefault();
+  camera.position.z += e.deltaY*0.003;
+  camera.position.z = Math.max(3.2, Math.min(9, camera.position.z));
+}, { passive:false });
+canvas.addEventListener('dblclick', ()=>{
+  targetRotX = 0.35; targetRotY = 0.6;
+  camera.position.set(0,1.6,6.2);
+});
+
+function animate(){
+  requestAnimationFrame(animate);
+  if (!isDragging){ targetRotY += 0.0018; }
+  diamond.rotation.x += (targetRotX - diamond.rotation.x)*0.08;
+  diamond.rotation.y += (targetRotY - diamond.rotation.y)*0.08;
+  renderer.render(scene, camera);
+}
+animate();
+
+// ============================================
+// RENDER FACET PANELS
+// ============================================
+function tierColorVar(tier){
+  return tier === 'earn' ? 'var(--accent-green)' : tier === 'spend' ? 'var(--accent-warm)' : 'var(--accent-violet)';
+}
+function badgeClass(tier, flagged){
+  if (flagged) return 'coral';
+  return tier === 'earn' ? 'green' : tier === 'spend' ? 'warm' : 'violet';
+}
+
+function renderFacets(containerId, startIdx, endIdx){
+  const container = document.getElementById(containerId);
+  let html = '';
+  for (let i=startIdx; i<=endIdx; i++){
+    const f = facetData[i];
+    const num = i+1;
+    const accentVar = f.flagged ? 'var(--accent-coral)' : tierColorVar(f.tier);
+    const badge = badgeClass(f.tier, f.flagged);
+    html += `
+    <div class="facet-item" id="facet-${num}" style="border-left-color:${accentVar}22">
+      <div class="facet-head">
+        <div class="facet-badge" style="background:${accentVar}22;color:${accentVar}">${String(num).padStart(2,'0')}</div>
+        <div>
+          <div class="facet-eyebrow">${f.eyebrow}</div>
+          <div class="facet-title">${f.title}</div>
+        </div>
+      </div>
+      <div class="facet-text">${f.text}</div>
+      ${f.context ? `<div class="facet-context">${f.context}</div>` : ''}
+      <span class="status-badge status-${f.status}">${f.statusLabel}</span>
+    </div>`;
+  }
+  container.innerHTML = html;
+}
+renderFacets('earn-facets', 0, 7);
+renderFacets('spend-facets', 8, 15);
+renderFacets('graduate-facets', 16, 23);
+
+})();
+</script>
+</body>
+</html>

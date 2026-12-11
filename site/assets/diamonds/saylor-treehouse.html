@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Saylor Treehouse Diamond v1.8 · Maloka Labs</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root { box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); }
+html { scroll-padding-top:env(safe-area-inset-top,0px); }
+
+:root {
+  --bg-deep: #0a0b0f;
+  --bg-card: #12131a;
+  --bg-card-hover: #181a24;
+  --bg-surface: #1a1b26;
+  --border: #1e2030;
+  --border-glow: #2a3050;
+  --text-primary: #e8e6e1;
+  --text-secondary: #ffffff;
+  --text-muted: #9b9db8;
+  --accent-warm: #e8a44a; --accent-warm-soft: rgba(232,164,74,0.12);
+  --accent-green: #4ae88a; --accent-green-soft: rgba(74,232,138,0.1);
+  --accent-violet: #8a6ae8; --accent-violet-soft: rgba(138,106,232,0.1);
+  --accent-coral: #e86a5c; --accent-coral-soft: rgba(232,106,92,0.1);
+  --accent-cyan: #4ac8e8; --accent-cyan-soft: rgba(74,200,232,0.1);
+  --accent-rose: #e84a8a; --accent-rose-soft: rgba(232,74,138,0.1);
+  --font-display: 'Instrument Serif', serif;
+  --font-body: 'DM Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--bg-deep); color:var(--text-secondary); font-family:var(--font-body); font-weight:300; line-height:1.7; overflow-x:hidden; }
+body::before {
+  content:''; position:fixed; top:-50%; left:-50%; width:200%; height:200%;
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(138,106,232,0.04) 0%, transparent 50%),
+    radial-gradient(ellipse at 70% 80%, rgba(232,164,74,0.03) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(74,232,138,0.02) 0%, transparent 60%);
+  pointer-events:none; z-index:0;
+}
+.container { max-width:1080px; margin:0 auto; padding:0 32px 40px; position:relative; z-index:1; }
+
+.tab-nav { position:sticky; top:env(safe-area-inset-top,0px); z-index:100; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); background:rgba(10,11,15,0.92); border-bottom:1px solid var(--border); padding:0 32px; }
+.tab-scroll { display:flex; overflow-x:auto; scrollbar-width:none; max-width:1080px; margin:0 auto; }
+.tab-scroll::-webkit-scrollbar { display:none; }
+.tab { opacity:0.62; font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); padding:16px 20px; cursor:pointer; white-space:nowrap; border-bottom:2px solid transparent; transition:opacity .3s ease, border-color .3s ease; }
+.tab:hover { opacity:1; border-bottom-color:currentColor; }
+.tab.current { opacity:1; border-bottom-color:currentColor; }
+@media (max-width:700px){ .tab{ font-size:8px; padding:12px 14px; } .container{ padding:0 20px 32px; } }
+
+header { text-align:center; padding:44px 0 14px; opacity:0; animation:fadeUp .8s ease-out .2s forwards; }
+.header-eyebrow { font-family:var(--font-mono); font-size:11px; letter-spacing:3px; color:var(--accent-warm); margin-bottom:20px; }
+header h1 { font-family:var(--font-display); font-size:clamp(2.4rem,5vw,3.6rem); font-weight:400; line-height:1.2; color:var(--text-primary); margin-bottom:20px; }
+header h1 em { font-style:italic; color:var(--accent-warm); }
+.header-sub { font-size:16px; color:var(--text-secondary); max-width:680px; margin:0 auto 10px; line-height:1.8; }
+
+.guide-section { padding:48px 0 8px; opacity:0; transform:translateY(26px); transition:opacity .7s ease-out, transform .7s cubic-bezier(.22,1,.36,1); }
+.guide-section.revealed { opacity:1; transform:translateY(0); }
+#s-diamond { padding-top:4px; }
+.section-label { font-family:var(--font-mono); font-size:11px; letter-spacing:3px; text-transform:uppercase; margin-bottom:12px; }
+.section-title { font-family:var(--font-display); font-size:2rem; font-weight:400; color:var(--text-primary); margin-bottom:14px; }
+.section-title em { font-style:italic; }
+.section-desc { font-size:15px; line-height:1.85; color:var(--text-secondary); max-width:760px; margin-bottom:32px; }
+.divider { height:1px; background:linear-gradient(90deg,transparent,var(--border-glow),transparent); margin:40px 0 0; }
+.stat-badge { display:inline-block; font-family:var(--font-mono); font-size:13px; font-weight:500; padding:2px 8px; border-radius:4px; }
+.stat-badge.warm{background:var(--accent-warm-soft);color:var(--accent-warm);}
+.stat-badge.violet{background:var(--accent-violet-soft);color:var(--accent-violet);}
+.stat-badge.green{background:var(--accent-green-soft);color:var(--accent-green);}
+.stat-badge.coral{background:var(--accent-coral-soft);color:var(--accent-coral);}
+
+/* Diamond stage */
+.diamond-stage { display:grid; grid-template-columns:1.55fr 1fr; gap:24px; align-items:stretch; }
+.canvas-wrap { position:relative; background:var(--bg-card); border:1px solid var(--border); border-radius:16px; overflow:hidden; height:630px; cursor:grab; touch-action:none; }
+.canvas-wrap:active { cursor:grabbing; }
+.canvas-wrap canvas { display:block; }
+#tip { position:absolute; pointer-events:none; font-family:var(--font-mono); font-size:10px; letter-spacing:1px; color:var(--text-primary); background:rgba(10,11,15,0.9); border:1px solid var(--border-glow); border-radius:6px; padding:6px 10px; opacity:0; transition:opacity .15s ease; white-space:nowrap; z-index:5; }
+.canvas-controls { position:absolute; top:14px; left:0; right:0; display:flex; justify-content:center; flex-wrap:wrap; gap:6px; z-index:4; padding:0 12px; }
+.ctrl-btn { --ctrl:var(--text-primary); font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); background:rgba(18,19,26,0.85); border:1px solid var(--border); border-radius:6px; padding:7px 13px; cursor:pointer; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); transition:all .3s ease; user-select:none; }
+.ctrl-btn:hover { color:var(--ctrl); border-color:var(--ctrl); }
+.ctrl-btn.active { color:var(--ctrl); border-color:var(--ctrl); }
+.canvas-wrap::after { content:''; position:absolute; bottom:0; left:0; right:0; height:64px; background:linear-gradient(to top, rgba(18,19,26,0.92), rgba(18,19,26,0)); pointer-events:none; z-index:3; }
+.canvas-hint { position:absolute; bottom:16px; left:0; right:0; text-align:center; font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; color:#a8aac2; pointer-events:none; padding:0 14px; line-height:1.6; z-index:4; }
+
+/* Facet panel */
+.facet-panel { cursor:pointer; -webkit-tap-highlight-color:transparent; background:var(--bg-card); border:1px solid var(--border); border-radius:16px; padding:36px 32px; position:relative; display:flex; flex-direction:column; transition:all .3s ease; }
+.facet-panel::before { content:''; position:absolute; top:0; left:10%; right:10%; height:1px; z-index:2; background:linear-gradient(90deg,transparent,var(--fc,var(--accent-warm)),transparent); transition:background .6s ease; }
+.facet-panel::after { content:''; position:absolute; inset:0; z-index:0; pointer-events:none; border-radius:16px; opacity:.55; transition:opacity .4s ease, background .6s ease;
+  background:radial-gradient(120% 85% at 82% -14%, var(--t1,rgba(138,106,232,0.72)) 0%, var(--t2,rgba(138,106,232,0.32)) 32%, var(--t3,rgba(138,106,232,0.10)) 62%, transparent 90%); }
+.facet-panel > * { position:relative; z-index:1; }
+#fp-eyebrow { font-family:var(--font-mono); font-size:10px; letter-spacing:2.5px; margin-bottom:14px; color:var(--text-muted); }
+#fp-title { font-family:var(--font-display); font-size:1.7rem; font-weight:400; color:var(--text-primary); line-height:1.25; margin-bottom:10px; }
+#fp-sub { font-family:var(--font-mono); font-size:9.5px; letter-spacing:1.5px; color:var(--text-muted); margin-bottom:18px; }
+#fp-desc { font-size:14px; line-height:1.85; color:var(--text-secondary); flex:1; }
+#fp-context { font-family:var(--font-mono); font-size:11px; color:var(--text-muted); padding:12px 16px; background:var(--bg-surface); border:1px solid var(--border); border-radius:8px; margin-top:16px; line-height:1.7; display:none; }
+#fp-context em { color:var(--text-secondary); font-style:italic; }
+#fp-action { margin-top:24px; display:flex; flex-wrap:wrap; gap:8px; }
+.fp-btn { font-family:var(--font-mono); font-size:10px; letter-spacing:2px; text-transform:uppercase; padding:12px 18px; border-radius:8px; border:1px solid var(--border-glow); background:var(--bg-surface); color:var(--text-muted); cursor:default; display:inline-block; transition:all .3s ease; }
+.fp-btn.status { border-color:var(--fc,var(--accent-green)); background:var(--t3,rgba(74,232,138,0.14)); color:var(--fc-text,var(--accent-green)); }
+.fp-btn.ghost { border-color:var(--border); background:transparent; color:var(--text-muted); cursor:pointer; }
+.fp-btn.ghost:hover { color:var(--text-primary); border-color:var(--border-glow); }
+#fp-hint { font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; color:var(--text-muted); margin-top:12px; }
+
+/* Legend */
+.legend { display:flex; flex-wrap:wrap; gap:12px; margin-top:20px; font-family:var(--font-mono); font-size:9.5px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); align-items:center; }
+.legend .dot { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:7px; vertical-align:middle; transform:rotate(45deg); }
+
+/* Ledger grid */
+.facet-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.facet-item { opacity:0; transform:translateY(18px); transition:opacity .6s ease-out, transform .6s cubic-bezier(.22,1,.36,1), background .3s ease, border-color .3s ease, box-shadow .3s ease; display:flex; gap:16px; background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:22px; cursor:pointer; position:relative; overflow:hidden; border-left:3px solid var(--fc,var(--border)); scroll-margin-top:80px; }
+.facet-item.dealt { opacity:1; transform:translateY(0); }
+.facet-item.dealt:hover, .facet-item.dealt.active { transform:none; }
+.facet-item::after { content:''; position:absolute; inset:0; z-index:0; pointer-events:none; opacity:.42; transition:opacity .45s ease;
+  background:linear-gradient(100deg, var(--t1,rgba(138,106,232,0.55)) 0%, var(--t2,rgba(138,106,232,0.22)) 32%, var(--t3,rgba(138,106,232,0.07)) 60%, transparent 86%); }
+.facet-item.t-spend::after { opacity:.68; }
+.facet-item > * { position:relative; z-index:1; }
+@media (hover:hover) and (pointer:fine) {
+  .facet-item:hover { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--fc,var(--border-glow)), 0 0 34px var(--t2,rgba(138,106,232,0.46)), 0 14px 40px rgba(0,0,0,0.5); }
+  .facet-item:hover::after { opacity:1; }
+  .facet-item:hover .facet-name { color:#ffffff; }
+  .facet-item:hover .facet-num { background:var(--fc,var(--border-glow)) !important; color:#0a0b0f !important; }
+}
+.facet-item.flash { animation:cardFlash 1.6s ease-out forwards; }
+@keyframes cardFlash { 0%{background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 3px var(--t2,rgba(138,106,232,0.46));} 35%{background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--t3,rgba(138,106,232,0.18));} 100%{background:var(--bg-card); border-color:var(--border); box-shadow:none;} }
+.facet-item.active { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--fc,var(--border-glow)), 0 0 34px var(--t2,rgba(138,106,232,0.46)), 0 14px 40px rgba(0,0,0,0.5); }
+.facet-item.active::after { opacity:1; }
+.facet-item.active .facet-name { color:#ffffff; }
+.facet-item.active .facet-num { background:var(--fc,var(--border-glow)) !important; color:#0a0b0f !important; }
+.facet-num { transition:background .35s ease, color .35s ease; font-family:var(--font-mono); font-size:12px; font-weight:500; min-width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.facet-num.green{background:var(--accent-green-soft);color:var(--accent-green);}
+.facet-num.warm{background:var(--accent-warm-soft);color:var(--accent-warm);}
+.facet-num.violet{background:var(--accent-violet-soft);color:var(--accent-violet);}
+.facet-num.coral{background:var(--accent-coral-soft);color:var(--accent-coral);}
+.facet-body { flex:1; min-width:0; }
+.facet-top { display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:4px; }
+.facet-name { transition:color .35s ease; font-family:var(--font-display); font-size:1.15rem; color:var(--text-primary); line-height:1.3; }
+.facet-sub { font-family:var(--font-mono); font-size:8.5px; letter-spacing:1.2px; color:var(--text-muted); margin-bottom:8px; }
+.facet-desc { font-size:13px; line-height:1.7; color:var(--text-secondary); }
+.facet-context { font-family:var(--font-mono); font-size:11px; color:var(--text-muted); padding:10px 14px; background:var(--bg-surface); border:1px solid var(--border); border-radius:7px; margin-top:10px; line-height:1.65; }
+.facet-context em { color:var(--text-secondary); font-style:italic; }
+.chip { font-family:var(--font-mono); font-size:8.5px; letter-spacing:1px; padding:3px 8px; border-radius:4px; white-space:nowrap; flex-shrink:0; }
+.chip.canon { background:var(--accent-green-soft); color:var(--accent-green); }
+.chip.draft { background:transparent; color:var(--accent-cyan); border:1px solid rgba(74,200,232,0.35); }
+.fp-tag { font-family:var(--font-mono); font-size:9.5px; letter-spacing:2px; color:var(--accent-cyan); padding:6px 10px; border:1px solid rgba(74,200,232,0.35); border-radius:6px; align-self:center; }
+.chip.locked { background:var(--accent-green-soft); color:var(--accent-green); }
+.chip.tbd { background:var(--accent-cyan-soft); color:var(--accent-cyan); }
+.chip.placeholder { background:var(--accent-warm-soft); color:var(--accent-warm); }
+.chip.flagged { background:var(--accent-coral-soft); color:var(--accent-coral); border:1px solid var(--accent-coral); }
+
+footer { border-top:1px solid var(--border); margin-top:40px; padding:48px 0; text-align:center; }
+.footer-text { font-family:var(--font-mono); font-size:11px; letter-spacing:2px; color:var(--accent-warm); margin-bottom:12px; }
+.footer-tagline { font-family:var(--font-display); font-size:1.3rem; font-style:italic; color:var(--text-secondary); }
+.footer-note { font-family:var(--font-mono); font-size:10px; color:var(--text-muted); margin-top:18px; letter-spacing:.5px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
+  .guide-section { opacity:1; transform:none; }
+  .facet-item { opacity:1; transform:none; }
+  header { opacity:1; }
+}
+@keyframes fadeUp { from{opacity:0; transform:translateY(20px);} to{opacity:1; transform:translateY(0);} }
+
+@media (max-width:700px) {
+  .diamond-stage { grid-template-columns:1fr; }
+  .canvas-wrap { height:468px; }
+  .ctrl-btn { font-size:8px; padding:6px 9px; letter-spacing:1px; }
+  .canvas-controls { gap:4px; top:10px; }
+  .facet-grid { grid-template-columns:1fr; }
+  .facet-item { padding:18px; }
+  header { padding:64px 0 36px; }
+}
+
+/* Touch tone — every panel answers a press the way it answers a hover */
+.facet-item, .facet-panel, .md-card { -webkit-tap-highlight-color:transparent; }
+.md-card { transition:background .3s ease, border-color .3s ease, box-shadow .3s ease; }
+.facet-item:active, .facet-panel:active { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--fc,var(--border-glow)), 0 0 34px var(--t2,rgba(138,106,232,0.46)); }
+.facet-item:active::after, .facet-panel:active::after { opacity:1; }
+.facet-item:active .facet-name { color:#ffffff; }
+.facet-item:active .facet-num { background:var(--fc,var(--border-glow)) !important; color:#0a0b0f !important; }
+.md-card:active, .md-card.lit { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 1px var(--fc,var(--border-glow)), 0 0 26px var(--t2,rgba(138,106,232,0.3)); }
+
+/* FAQs */
+.faq-group-label { font-family:var(--font-mono); font-size:10px; letter-spacing:2.5px; text-transform:uppercase; color:var(--accent-cyan); margin:30px 0 12px; }
+.faq-list { display:flex; flex-direction:column; gap:10px; }
+.faq-item { --fc:#4ac8e8; background:var(--bg-card); border:1px solid var(--border); border-left:3px solid var(--fc); border-radius:12px; overflow:hidden; transition:background .3s ease, border-color .3s ease, box-shadow .3s ease; }
+.faq-item:hover, .faq-item.open { background:var(--bg-card-hover); border-color:var(--fc); }
+.faq-item.open { box-shadow:0 0 0 1px var(--fc), 0 0 26px rgba(74,200,232,0.22); }
+.faq-q { width:100%; display:flex; align-items:center; gap:14px; padding:16px 18px; background:none; border:0; color:var(--text-primary); font-family:var(--font-body); font-size:15px; font-weight:500; line-height:1.5; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.faq-q:active { background:rgba(74,200,232,0.08); }
+.faq-num { font-family:var(--font-mono); font-size:11px; font-weight:500; min-width:34px; height:30px; padding:0 6px; border-radius:8px; display:flex; align-items:center; justify-content:center; flex-shrink:0; background:rgba(74,200,232,0.12); color:var(--fc); transition:background .3s ease, color .3s ease; }
+.faq-item.open .faq-num { background:var(--fc); color:#0a0b0f; }
+.faq-qtext { flex:1; min-width:0; }
+.faq-chev { width:18px; height:18px; flex-shrink:0; color:var(--fc); transition:transform .35s ease; }
+.faq-item.open .faq-chev { transform:rotate(180deg); }
+.faq-a { display:grid; grid-template-rows:0fr; transition:grid-template-rows .4s ease; }
+.faq-item.open .faq-a { grid-template-rows:1fr; }
+.faq-a-inner { overflow:hidden; }
+.faq-a-body { padding:2px 20px 20px 66px; font-size:15px; line-height:1.85; color:var(--text-secondary); }
+.faq-a-body p { margin-bottom:12px; }
+.faq-a-body p:last-child { margin-bottom:0; }
+.faq-a-body ul { margin:0 0 4px 18px; }
+.faq-a-body li { margin-bottom:8px; }
+@media (max-width:700px) { .faq-a-body { padding:2px 18px 18px 18px; } .faq-q { padding:14px 14px; gap:12px; } }
+@media (prefers-reduced-motion: reduce) { .faq-a, .faq-chev { transition:none; } }
+
+/* Drawer — "more below" cue */
+.dr-more { position:absolute; left:50%; bottom:calc(20px + env(safe-area-inset-bottom,0px)); transform:translate(-50%,10px); z-index:5; display:flex; align-items:center; justify-content:center; gap:8px; padding:11px 16px; min-height:44px; border-radius:999px; border:1px solid var(--fc,var(--border-glow)); background:rgba(18,19,26,0.94); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); color:var(--fc-text,var(--text-primary)); font-family:var(--font-mono); font-size:10px; letter-spacing:2px; cursor:pointer; opacity:0; pointer-events:none; transition:opacity .3s ease, transform .3s ease, background .25s ease, color .25s ease; box-shadow:0 8px 28px rgba(0,0,0,.55), 0 0 22px var(--t2,rgba(138,106,232,.3)); -webkit-tap-highlight-color:transparent; }
+.dr-more:not(.has-label) { width:44px; padding:11px; }
+.dr-more.show { opacity:1; transform:translate(-50%,0); pointer-events:auto; }
+.dr-more:active { background:var(--fc,var(--border-glow)); color:#0a0b0f; }
+.dr-more svg { width:16px; height:16px; flex-shrink:0; animation:drBob 1.8s ease-in-out infinite; }
+@keyframes drBob { 0%,100% { transform:translateY(-2px); } 50% { transform:translateY(3px); } }
+@media (prefers-reduced-motion: reduce) { .dr-more svg { animation:none; } }
+
+.md-card a { color:var(--fc-text,var(--accent-warm)); text-decoration:underline; text-decoration-color:color-mix(in srgb, var(--fc,#e8a44a) 45%, transparent); text-underline-offset:3px; -webkit-tap-highlight-color:transparent; }
+.md-card a:hover { text-decoration-color:currentColor; }
+a.tab { text-decoration:none; }
+
+/* Drawer */
+#drawer-backdrop { position:fixed; inset:0; background:rgba(10,11,15,0.72); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); opacity:0; pointer-events:none; transition:opacity .35s ease; z-index:200; }
+#drawer-backdrop.open { opacity:1; pointer-events:auto; }
+#drawer { position:fixed; top:0; right:0; bottom:0; width:min(640px, 94vw); background:var(--bg-deep); border-left:1px solid var(--border-glow); transform:translateX(104%); transition:transform .42s cubic-bezier(.22,1,.36,1); z-index:201; display:flex; flex-direction:column; box-shadow:-30px 0 80px rgba(0,0,0,.6); }
+#drawer.open { transform:translateX(0); }
+#drawer::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,transparent,var(--fc,var(--accent-warm)),transparent); z-index:2; }
+.drawer-head { padding:calc(28px + env(safe-area-inset-top,0px)) 32px 20px; border-bottom:1px solid var(--border); position:relative; flex-shrink:0; }
+.drawer-head::after { content:''; position:absolute; inset:0; pointer-events:none; opacity:.5; background:radial-gradient(120% 90% at 90% -20%, var(--t2,rgba(138,106,232,0.3)) 0%, transparent 70%); }
+.drawer-head > * { position:relative; z-index:1; }
+.drawer-eyebrow { font-family:var(--font-mono); font-size:9.5px; letter-spacing:2.5px; color:var(--fc-text,var(--text-muted)); margin-bottom:10px; }
+.drawer-title { font-family:var(--font-display); font-size:1.7rem; font-weight:400; color:var(--text-primary); line-height:1.2; padding-right:56px; }
+.drawer-meta { font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; color:var(--text-muted); margin-top:10px; }
+.drawer-close { position:absolute; top:calc(20px + env(safe-area-inset-top,0px)); right:18px; z-index:3; width:44px; height:44px; border-radius:12px; border:1px solid var(--border-glow); background:var(--bg-surface); color:var(--text-primary); font-family:var(--font-mono); font-size:20px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all .25s ease; -webkit-tap-highlight-color:transparent; }
+.drawer-close:hover { color:var(--text-primary); border-color:var(--border-glow); }
+.drawer-body { overflow-y:auto; padding:24px 32px calc(56px + env(safe-area-inset-bottom,0px)); flex:1; scrollbar-width:thin; scrollbar-color:var(--border-glow) transparent; }
+.md-notice { font-family:var(--font-body); font-size:13.5px; line-height:1.75; color:var(--text-secondary); background:var(--accent-coral-soft); border:1px solid var(--accent-coral); border-left:3px solid var(--accent-coral); border-radius:10px; padding:16px 20px; margin-bottom:22px; }
+.md-notice strong { color:var(--accent-coral); }
+.md-card { background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:22px 24px; margin-bottom:14px; }
+.md-card h2 { font-family:var(--font-mono); font-size:10px; letter-spacing:2.5px; text-transform:uppercase; color:var(--fc-text,var(--accent-warm)); margin-bottom:12px; font-weight:500; }
+.md-card p { font-size:14px; line-height:1.8; color:var(--text-secondary); margin-bottom:12px; }
+.md-card p:last-child { margin-bottom:0; }
+.md-card ul, .md-card ol { padding-left:20px; margin:4px 0 12px; }
+.md-card li { font-size:13.5px; line-height:1.75; color:var(--text-secondary); margin-bottom:6px; }
+.md-card strong { color:var(--text-primary); font-weight:500; }
+.md-card em { color:var(--text-primary); }
+.md-card code { font-family:var(--font-mono); font-size:12px; background:var(--bg-surface); padding:1px 5px; border-radius:4px; }
+.md-card table { width:100%; border-collapse:collapse; margin:8px 0 14px; font-size:12.5px; }
+.md-card th { font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); text-align:left; padding:8px 10px; border-bottom:1px solid var(--border-glow); }
+.md-card td { padding:9px 10px; border-bottom:1px solid var(--border); color:var(--text-secondary); vertical-align:top; line-height:1.55; }
+.md-card tr:last-child td { border-bottom:none; }
+.read-more { font-family:var(--font-mono); font-size:8.5px; letter-spacing:1.5px; text-transform:uppercase; color:var(--fc-text,var(--text-muted)); margin-top:12px; display:inline-block; cursor:pointer; border-bottom:1px solid transparent; transition:border-color .25s ease; }
+.read-more:hover { border-bottom-color:currentColor; }
+.fp-btn.primary { border-color:var(--fc,var(--accent-green)); background:var(--fc,var(--accent-green)); color:#0a0b0f; cursor:pointer; font-weight:500; }
+.fp-btn.primary:hover { filter:brightness(1.1); }
+@media (max-width:700px){ .drawer-head{padding:calc(22px + env(safe-area-inset-top,0px)) 20px 16px;} .drawer-body{padding:18px 20px calc(48px + env(safe-area-inset-bottom,0px));} .drawer-title{font-size:1.4rem;} .drawer-close{right:12px;} }
+</style>
+</head>
+<body>
+
+<nav class="tab-nav">
+  <div class="tab-scroll">
+    <span class="tab" data-section="s-diamond" style="color:var(--accent-coral)" onclick="jumpToSection('s-diamond')">The Diamond</span>
+    <span class="tab" data-section="s-preamble" style="color:var(--accent-cyan)" onclick="jumpToSection('s-preamble')">Preamble</span>
+    <span class="tab" data-section="s-earn" style="color:var(--accent-green)" onclick="jumpToSection('s-earn')">Proposal 01–08</span>
+    <span class="tab" data-section="s-spend" style="color:var(--accent-warm)" onclick="jumpToSection('s-spend')">Journey 09–16</span>
+    <span class="tab" data-section="s-graduate" style="color:var(--accent-violet)" onclick="jumpToSection('s-graduate')">Charter 17–24</span>
+    <span class="tab" data-section="s-faq" style="color:var(--accent-cyan)" onclick="jumpToSection('s-faq')">FAQs</span>
+    <a class="tab" href="https://notebooklm.google.com/notebook/e892bdca-8feb-4d10-a0ea-be1b39fd0daf" target="_blank" rel="noopener noreferrer" style="color:var(--accent-cyan)">Notebook ↗</a>
+  </div>
+</nav>
+
+<div class="container">
+
+  <header>
+    <div class="header-eyebrow">MALOKA LABS — THE SAYLOR TREEHOUSE CONCEPT NOTE · PREPARED FOR MICHAEL SAYLOR</div>
+    <h1>The Saylor <em>Treehouse Diamond</em></h1>
+    <p class="header-sub">Twenty-four facets of the Saylor Treehouse Concept Note — the Proposal, the Journey and the People, and the Charter — in the note’s own order and words.</p>
+  </header>
+
+  <!-- ════ THE DIAMOND ════ -->
+  <section class="guide-section" id="s-diamond">
+    <div class="diamond-stage">
+      <div class="canvas-wrap" id="canvas-wrap">
+        <div id="tip"></div>
+        <div class="canvas-controls">
+          <span class="ctrl-btn active" data-view="free" onclick="setView('free',this)">All</span>
+          <span class="ctrl-btn" data-view="earn" style="--ctrl:var(--accent-green)" onclick="setView('earn',this)">Proposal</span>
+          <span class="ctrl-btn" data-view="spend" style="--ctrl:var(--accent-warm)" onclick="setView('spend',this)">Journey</span>
+          <span class="ctrl-btn" data-view="graduate" style="--ctrl:var(--accent-violet)" onclick="setView('graduate',this)">Charter</span>
+          <span class="ctrl-btn active" id="spin-btn" onclick="toggleSpin(this)">Spin</span>
+        </div>
+        <div class="canvas-hint">DRAG TO ROTATE · TAP A NUMBERED FACET · READ FACET’S CONTENT IN POP-UP PANEL</div>
+      </div>
+      <div class="facet-panel" id="facet-panel">
+        <div id="fp-eyebrow">THE SAYLOR TREEHOUSE DIAMOND</div>
+        <div id="fp-title">Choose a facet</div>
+        <div id="fp-sub">24 FACETS · 3 BANDS</div>
+        <div id="fp-desc">Start at 01 and follow the numbers engraved on the stone — or tap any facet to see what it carries, then read it in full in the drawer.</div>
+        <div id="fp-context"></div>
+        <div id="fp-action"></div>
+        <div id="fp-hint"></div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <span><span class="dot" style="background:linear-gradient(135deg,#78f0b8,#2ab868)"></span>THE PROPOSAL · CROWN</span>
+      <span><span class="dot" style="background:linear-gradient(135deg,#f0c078,#c8842a)"></span>THE JOURNEY &amp; THE PEOPLE · BELT</span>
+      <span><span class="dot" style="background:linear-gradient(135deg,#b0a0f0,#5b4abf)"></span>THE CHARTER · PAVILION</span>
+    </div>
+    <div class="section-desc" style="margin-top:20px;">Three bands of eight. The top ‘crown’ tier of the diamond’s facets carries the thesis of the concept note spanning its three bridges and blueprinting its funding architecture; the middle band carries Emma’s three acts, the Charter’s two forms and its amendment doctrine, the team and the invitation; the pavilion holds the eight articles of the Children’s Bitcoin Charter. In a cut diamond it is the pavilion facets that return the light entering through the crown; the structure is the argument.</div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ PREAMBLE ════ -->
+  <section class="guide-section" id="s-preamble">
+    <div class="section-label" style="color:var(--accent-cyan);">Preamble — From the cover</div>
+    <div class="section-title">Securing the Future of <em style="color:var(--accent-cyan);">Generational Wellness</em></div>
+    <div class="section-desc">The Saylor Treehouse Concept Note, prepared for Michael Saylor — the cover and the opening that sit before the first facet.</div>
+    <div class="facet-item dealt" style="--fc:#4ac8e8;cursor:default;">
+      <div class="facet-num" style="background:var(--accent-cyan-soft);color:var(--accent-cyan)">00</div>
+      <div class="facet-body">
+        <div class="facet-top"><span class="facet-name">Securing the Future of Generational Wellness</span></div>
+        <div class="facet-sub">FROM THE COVER</div>
+        <div class="facet-desc">Boosting the next generation’s emotional intelligence while preparing it for the Age of artificial intelligence, the Treehouse’s mission is to restore what social media has eroded: the capacity to collaborate, learn and grow.</div>
+        <div class="facet-context">Prepared for Michael Saylor · Mission: Wellness Intelligence · Stage: Blueprinted · Ready to Build</div>
+        <span class="read-more" style="--fc-text:#4ac8e8" onclick="openDrawer('P')">Read the preamble ↗</span>
+      </div>
+    </div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ EARN ════ -->
+  <section class="guide-section" id="s-earn">
+    <div class="section-label" style="color:var(--accent-green);">01 · Crown — Facets 01–08 · The Proposal</div>
+    <div class="section-title">The <em style="color:var(--accent-green);">Proposal</em></div>
+    <div class="section-desc">The thesis carried through the three bridges — curriculum, Good Vibes and the graduate pipeline — to the funding architecture: a Bitcoin Endowment that can never be forced to sell, and an Operational Reserve that operates.</div>
+    <div class="facet-grid" id="grid-earn"></div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ SPEND ════ -->
+  <section class="guide-section" id="s-spend">
+    <div class="section-label" style="color:var(--accent-warm);">02 · The Belt — Facets 09–16 · The Journey &amp; the People</div>
+    <div class="section-title">The Journey &amp; <em style="color:var(--accent-warm);">the People</em></div>
+    <div class="section-desc">Emma’s three acts, the Charter’s two forms and its amendment doctrine, the team, the About and the invitation.</div>
+    <div class="facet-grid" id="grid-spend"></div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ GRADUATE ════ -->
+  <section class="guide-section" id="s-graduate">
+    <div class="section-label" style="color:var(--accent-violet);">03 · Pavilion — Facets 17–24 · The Charter</div>
+    <div class="section-title">The <em style="color:var(--accent-violet);">Charter</em></div>
+    <div class="section-desc">The eight articles of the Children’s Bitcoin Charter, set out in full — the foundation facets of the stone, closing on the first-signatory invitation.</div>
+    <div class="facet-grid" id="grid-graduate"></div>
+    <div class="divider"></div>
+  </section>
+
+    <!-- ════ FAQS ════ -->
+  <section class="guide-section" id="s-faq">
+    <div class="section-label" style="color:var(--accent-cyan);">Appendix — FAQs</div>
+    <div class="section-title">Questions <em style="color:var(--accent-cyan);">we expect</em></div>
+    <div class="section-desc">The questions most worth asking of this proposal, with our answers. Tap a question to open it.</div>
+    <div class="faq-group-label">The token layer</div>
+    <div class="faq-list">
+      <div class="faq-item">
+        <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-1" id="faq-q-1"><span class="faq-num">Q1</span><span class="faq-qtext">Why do TON and USDT exist at all?</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
+        <div class="faq-a" id="faq-a-1" role="region" aria-labelledby="faq-q-1"><div class="faq-a-inner"><div class="faq-a-body"><p>Bitcoin is the treasure; TON and Tether are plumbing. We use TON because that is where a billion Telegram users already hang out, and the base layer shouldn’t do that job. We use USDT because our running costs are fiat-denominated, and the Operational Reserve exists so that no invoice can ever force a sale of the Endowment.</p><p>Engagement in the reward ecosystem triggers the one-for-one allocation. Allocations settle as spot Bitcoin purchases into cold storage under 3-of-5 multisignature custody, with proof-of-reserves published at least annually. TON and USDT sit upstream of the Endowment — never inside it, never collateral against it, never a claim on it. If the whole periphery burned down tomorrow, the Endowment wouldn’t lose a single sat.</p></div></div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-2" id="faq-q-2"><span class="faq-num">Q2</span><span class="faq-qtext">Why not use a Bitcoin-native rail for rewards?</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
+        <div class="faq-a" id="faq-a-2" role="region" aria-labelledby="faq-q-2"><div class="faq-a-inner"><div class="faq-a-body"><p>We go to the periphery because the base layer shouldn’t do this job — it has ossified, by design, and rightly so. The reward layer needs to feel instant, free and familiar, inside an app people already open dozens of times a day. Bitcoin’s base layer is not built for that, which is exactly why Bitcoin is the treasure and not the till.</p></div></div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-3" id="faq-q-3"><span class="faq-num">Q3</span><span class="faq-qtext">Why not Lightning for the reward layer?</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
+        <div class="faq-a" id="faq-a-3" role="region" aria-labelledby="faq-q-3"><div class="faq-a-inner"><div class="faq-a-body"><p>We evaluated it. Inside Telegram, the native wallet and one-tap checkout are on TON today; there is no equivalent for Lightning. The architecture is deliberately rail-agnostic: if a Bitcoin-native rail becomes native to our distribution surface, the periphery can migrate without the Endowment ever noticing. The plumbing is replaceable; the treasure is forever.</p></div></div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-4" id="faq-q-4"><span class="faq-num">Q4</span><span class="faq-qtext">Who carries the token risk?</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
+        <div class="faq-a" id="faq-a-4" role="region" aria-labelledby="faq-q-4"><div class="faq-a-inner"><div class="faq-a-body"><p>Maloka Labs, the operating company, carries the periphery. The Treehouse Foundation holds only Bitcoin. The separation between the treasure and the plumbing is mirrored at the legal layer, so the risk sits with the builders and the Endowment stays pure.</p></div></div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-5" id="faq-q-5"><span class="faq-num">Q5</span><span class="faq-qtext">Can the Reserve ever reach the Endowment?</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
+        <div class="faq-a" id="faq-a-5" role="region" aria-labelledby="faq-q-5"><div class="faq-a-inner"><div class="faq-a-body"><p>No. The work is paid for from the Reserve, and no obligation of the Reserve ever reaches across to the Endowment. No loan, lien, guarantee or promise of payment may be secured upon the Endowment, and it can never be forced to sell. The Children’s Bitcoin Charter inscribes this permanently, and no amendment may weaken it.</p></div></div></div>
+      </div>
+    </div>
+    <div class="faq-group-label">The Endowment and the Charter</div>
+    <div class="faq-list">
+      <div class="faq-item">
+        <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-6" id="faq-q-6"><span class="faq-num">Q6</span><span class="faq-qtext">How is the Bitcoin held, and how do we know it is there?</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
+        <div class="faq-a" id="faq-a-6" role="region" aria-labelledby="faq-q-6"><div class="faq-a-inner"><div class="faq-a-body"><p>The Endowment holds real cryptographic Bitcoin — never paper claims, never database entries managed by financial gatekeepers. It is never lent, never rehypothecated, never chased for yield. Keys are held in 3-of-5 multisignature custody by the Foundation’s five Trustees, so no single party can unilaterally move or encumber the reserve.</p><p>Proof-of-reserves is published publicly, on a fixed cadence never less often than once a year, where anyone may check it without asking permission. A missed proof is itself published.</p></div></div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-7" id="faq-q-7"><span class="faq-num">Q7</span><span class="faq-qtext">Who controls the keys?</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
+        <div class="faq-a" id="faq-a-7" role="region" aria-labelledby="faq-q-7"><div class="faq-a-inner"><div class="faq-a-body"><p>Five Foundation Trustees hold the five keys, and any movement needs three of them. Two Trustees are nominated by Michael Saylor, two by the Treehouse’s founder, Tim de Brus, and a fifth, independent Trustee is agreed by both. No single party, and neither side alone, can ever move the reserve.</p><p>The keys may be used only for re-keying, security upgrades, proof-of-reserves signing and a Charter-governed wind-up. Never to sell, lend or pledge. Not even we can move it alone — and neither can you.</p></div></div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-8" id="faq-q-8"><span class="faq-num">Q8</span><span class="faq-qtext">What happens if the Foundation is ever wound up?</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
+        <div class="faq-a" id="faq-a-8" role="region" aria-labelledby="faq-q-8"><div class="faq-a-inner"><div class="faq-a-body"><p>The Endowment passes whole and unsold to a successor charity, or charities, whose purposes are the same as the Foundation’s or, where the law requires, as close to them as it allows. The trustees choose the successor under the Foundation’s constitution and the law that governs it, and the successor takes the Endowment on the same terms, bound by every article of the Charter.</p><p>No wind-up sells, lends or pledges any part of the Endowment, and its costs are met from the Reserve. The wind-up is announced before it begins and proven when it is done, and no amendment may weaken this clause.</p></div></div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-9" id="faq-q-9"><span class="faq-num">Q9</span><span class="faq-qtext">How is the work funded over time?</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
+        <div class="faq-a" id="faq-a-9" role="region" aria-labelledby="faq-q-9"><div class="faq-a-inner"><div class="faq-a-body"><p>The one-for-one mechanism grows the Endowment as the reward ecosystem grows, and the Operational Reserve pays for the work. As the ecosystem matures, operational revenue from licensing the Good Vibe Reward Program to enterprise employee wellness programmes will be donated by Maloka to progressively replace Charter Partner funding of the Reserve and reduce dependency on Charter Partner contributions.</p></div></div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-10" id="faq-q-10"><span class="faq-num">Q10</span><span class="faq-qtext">What if the cryptography changes?</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
+        <div class="faq-a" id="faq-a-10" role="region" aria-labelledby="faq-q-10"><div class="faq-a-inner"><div class="faq-a-body"><p>Keys may move once per cryptographic era, under trustee governance, to whatever signature scheme keeps the promise safe. An era ends only when the best available evidence shows that the present scheme can no longer protect the Endowment. The move is announced before it is made and proven after it is made, and it alters nothing else in the Charter.</p></div></div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-11" id="faq-q-11"><span class="faq-num">Q11</span><span class="faq-qtext">Can the Charter ever be changed?</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
+        <div class="faq-a" id="faq-a-11" role="region" aria-labelledby="faq-q-11"><div class="faq-a-inner"><div class="faq-a-body"><p>Nothing in the Charter is ever edited or erased. An amendment is a new inscription that names the one before it, so the history of the Charter is as public and as permanent as the Charter itself. No amendment may weaken any article: an amendment may add to it, clarify it or strengthen it, and nothing more.</p><p>The Charter exists in two forms that verify each other — the full text inscribed on Bitcoin, and the same text as a schedule to the Foundation’s constitution. If they ever differ, the inscription is the promise, and the schedule is brought into line with it.</p></div></div></div>
+      </div>
+    </div>
+    <div class="faq-group-label">The partnership</div>
+    <div class="faq-list">
+      <div class="faq-item">
+        <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-12" id="faq-q-12"><span class="faq-num">Q12</span><span class="faq-qtext">What would Saylor University gain?</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
+        <div class="faq-a" id="faq-a-12" role="region" aria-labelledby="faq-q-12"><div class="faq-a-inner"><div class="faq-a-body"><ul><li>A ready-made reward and engagement layer for its students, redeemable for premium wellness content, products and experiences.</li><li>A natural introduction to the Treehouse for its members’ teenage children.</li><li>A feeder pipeline the University doesn’t currently have — a credible next step for Treehouse graduates into business and Bitcoin literacy.</li><li>A complete learner lifecycle: Treehouse → MAI programme → Saylor University. Each graduating cohort becomes the next freshman year of Saylor University members, creating lifetime value for both.</li></ul></div></div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-13" id="faq-q-13"><span class="faq-num">Q13</span><span class="faq-qtext">What are you asking of Saylor University and Michael Saylor?</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
+        <div class="faq-a" id="faq-a-13" role="region" aria-labelledby="faq-q-13"><div class="faq-a-inner"><div class="faq-a-body"><p>Three firsts.</p><ul><li>Sign — be the first signatory of the Children’s Bitcoin Charter.</li><li>Seed — become the first Founding Charter Partner, contributing Bitcoin to the Endowment and a matching contribution to the Operational Reserve.</li><li>Steward — make Saylor University the Treehouse’s first institutional partner, and nominate two of the Foundation’s five Trustees and keyholders.</li></ul></div></div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-14" id="faq-q-14"><span class="faq-num">Q14</span><span class="faq-qtext">What is the number?</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
+        <div class="faq-a" id="faq-a-14" role="region" aria-labelledby="faq-q-14"><div class="faq-a-inner"><div class="faq-a-body"><p>The Endowment ask is 60 BTC over three years: 30 BTC on signing the Charter, 20 BTC at the start of Year 2 and 10 BTC at the start of Year 3. The second and third tranches are released against clear milestones or, if those are not met, on your satisfaction with the Treehouse’s progress.</p><p>Alongside it, a matching contribution to the Operational Reserve of $3m, $2m and $1m in USDT over the same three years, released on the same milestones, funding practitioners, curriculum, safeguarding, bursaries and platform delivery. The Bitcoin is held forever; the reserve is put to work. Your Bitcoin plants the Endowment; as your commitment steps down, the community’s own flow steps up.</p><p>The detailed pilot-to-launch budget and the Endowment flow model are available on request.</p></div></div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-15" id="faq-q-15"><span class="faq-num">Q15</span><span class="faq-qtext">Who writes the code?</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
+        <div class="faq-a" id="faq-a-15" role="region" aria-labelledby="faq-q-15"><div class="faq-a-inner"><div class="faq-a-body"><p>Six engineering leaders, each owning a layer:</p><ul><li>Maksim Vialykh — Chief Technology Officer</li><li>Yasmin Urrego — Chief Platform Architect</li><li>Aldo Camargo — Head of AI Engineering (GaiA and constitutional governance)</li><li>Ezi Ozoani — Head of Agentic Experience Engineering</li><li>Talha Wahid — Head of Rewards, including the one-for-one flow into the Endowment</li><li>Subham Singh — Head of AI-Twinning</li></ul><p>We would welcome a technical walkthrough of the rewards-to-Endowment pipeline with your engineers.</p></div></div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-16" id="faq-q-16"><span class="faq-num">Q16</span><span class="faq-qtext">How is the Treehouse kept safe for teenagers?</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
+        <div class="faq-a" id="faq-a-16" role="region" aria-labelledby="faq-q-16"><div class="faq-a-inner"><div class="faq-a-body"><p>The Treehouse is an ad-free, non-profit retreat platform governed by the Treehouse Doxa — Maloka’s constitutional AI framework of eight inviolable laws — prioritising dignity, consent and safety at every touchpoint. Clinical governance is baked in from day one.</p><p>Every rule governing the room a teenager stands in is public, and every amendment is timestamped where it cannot be quietly revised, so every parent, partner and regulator can read exactly what governs it.</p></div></div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-17" id="faq-q-17"><span class="faq-num">Q17</span><span class="faq-qtext">What happens to our name if something goes wrong?</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
+        <div class="faq-a" id="faq-a-17" role="region" aria-labelledby="faq-q-17"><div class="faq-a-inner"><div class="faq-a-body"><p>Three things protect it, all written into the Patron’s Covenant and published from the day the Foundation is incorporated.</p><ul><li>An Independent Safety Board, with no employees, shareholders or consultants of Maloka Labs and no one nominated by any patron, reporting to the Trustees and not to us.</li><li>Notice before the press: a serious (Tier I) incident reaches you within 24 hours of classification and always before we say anything to the press or a regulator, with a joint statement offered and a prepared form of words ready on the first day.</li><li>A right to leave: you may withdraw your name at any time, for any reason or none, on thirty days’ notice. You cannot veto our work, and we cannot hold your name hostage.</li></ul><p>Every quarter we publish a safety report, and every year a full independent audit that also covers our compliance with the Charter.</p></div></div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-18" id="faq-q-18"><span class="faq-num">Q18</span><span class="faq-qtext">What happens to my name if I sign the Charter and later withdraw?</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
+        <div class="faq-a" id="faq-a-18" role="region" aria-labelledby="faq-q-18"><div class="faq-a-inner"><div class="faq-a-body"><p>You choose how to sign. Inscribed: your signature is written beneath the Charter on Bitcoin and is permanent. Nobody can remove it, including you and including us. If you withdraw, we inscribe a short notice that names your signature and records that you have withdrawn, and both stay on the record, side by side. Schedule: you sign the schedule to the Foundation’s constitution alone, nothing is inscribed in your name, and withdrawal removes it like any other mark.</p><p>You can move from the schedule form to the inscribed form at any time, but never back. In both forms your name and marks come off our website, materials and premises within thirty days of notice. The Bitcoin you have already contributed stays in the Endowment, which is never returned to anyone.</p></div></div></div>
+      </div>
+    </div>
+    <div class="divider"></div>
+  </section>
+
+  <footer>
+    <div class="footer-text">The Saylor Treehouse Diamond v1.8 · Maloka Labs · London · 17 October 2026</div>
+    <div class="footer-tagline">Alternative Education for Human Flourishing.</div>
+    <div class="footer-note" style="margin-top:14px;color:var(--text-secondary);">Rough cut by deBrus &amp; Zen Skunkworks Dept.</div>
+  </footer>
+
+</div>
+
+
+<div id="drawer-backdrop" onclick="closeDrawer()"></div>
+<aside id="drawer" aria-hidden="true">
+  <div class="drawer-head">
+    <button class="drawer-close" onclick="closeDrawer()" aria-label="Close">×</button>
+    <div class="drawer-eyebrow" id="dr-eyebrow"></div>
+    <div class="drawer-title" id="dr-title"></div>
+    <div class="drawer-meta" id="dr-meta"></div>
+  </div>
+  <div class="drawer-body" id="dr-body"></div>
+  <button class="dr-more" id="dr-more" type="button" onclick="drawerMore()" aria-label="Scroll down for more"><span class="dr-more-label"></span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
+</aside>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ══ Facet colours — tonal variation within each band ═══════════════
+const FACET_COLOURS = {
+  // The table — facet 00, the preamble
+  0:"#4ac8e8",
+  // Earn — green spectrum (crown)
+  1:"#5af0a0", 2:"#3ec880", 3:"#78f0b8", 4:"#2ab868",
+  5:"#60e8a8", 6:"#48d090", 7:"#88f0c0", 8:"#34c078",
+  // Spend — gold spectrum (belt)
+  9:"#f0c078", 10:"#e2ae52", 11:"#f7d68e", 12:"#caa136",
+  13:"#ecc470", 14:"#dab146", 15:"#f2ce66", 16:"#e8bc5e",
+  // Graduate — violet spectrum (foundation)
+  17:"#9f8fef", 18:"#7660ce", 19:"#b0a0f0", 20:"#6a5acd",
+  21:"#8a78e0", 22:"#9b8af0", 23:"#7050c0", 24:"#a892f0"
+};
+const hexInt = h => parseInt(h.slice(1), 16);
+function textTone(hex, bg) {
+  bg = bg || [0x12,0x13,0x1a];
+  const rgb = [1,3,5].map(i => parseInt(hex.slice(i,i+2),16));
+  const lum = c => { const s = c.map(v => { v/=255; return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4); }); return 0.2126*s[0]+0.7152*s[1]+0.0722*s[2]; };
+  const bgL = lum(bg);
+  const ratio = c => { const a=lum(c), hi=Math.max(a,bgL), lo=Math.min(a,bgL); return (hi+0.05)/(lo+0.05); };
+  let out = rgb;
+  for (let m=0; m<=1.001 && ratio(out)<4.5; m+=0.04) out = rgb.map(v => Math.round(v+(255-v)*m));
+  return "#"+out.map(v=>v.toString(16).padStart(2,"0")).join("");
+}
+
+const TIERS = {
+  table:    { label:"THE TABLE",        css:"var(--accent-cyan)"   },
+  earn:     { label:"THE PROPOSAL",     css:"var(--accent-green)"  },
+  spend:    { label:"THE JOURNEY & THE PEOPLE",         css:"var(--accent-warm)"   },
+  graduate: { label:"THE CHARTER",    css:"var(--accent-violet)" }
+};
+
+// ══ Facet data ══════════════════════════════════════════════════════
+const FACETS = [
+ {
+  "n": 0,
+  "tier": "table",
+  "name": "The Preamble",
+  "sub": "FROM THE COVER",
+  "status": "canon",
+  "desc": "Boosting the next generation’s emotional intelligence while preparing it for the Age of artificial intelligence, the Treehouse’s mission is to restore what social media has eroded: the capacity to collaborate, learn and grow.",
+  "context": "Prepared for Michael Saylor · Mission: Wellness Intelligence · Stage: Blueprinted · Ready to Build"
+ },
+ {
+  "n": 1,
+  "tier": "earn",
+  "name": "The Thesis",
+  "sub": "THE SAYLOR ↔ MALOKA THESIS",
+  "status": "canon",
+  "desc": "The Saylor thesis is that Bitcoin is the preeminent store for preserving generational wealth. The Maloka thesis is that the Treehouse will become the preeminent store for preserving generational wellness.",
+  "context": "The world is building its financial superstructure on Bitcoin. The Treehouse builds its denizens on it."
+ },
+ {
+  "n": 2,
+  "tier": "earn",
+  "name": "The Layering",
+  "sub": "GUARDIANS & GARDENERS",
+  "status": "canon",
+  "desc": "We built our stack on the same conviction, applied one layer up. GaiA — Maloka’s wellness intelligence — wraps a neutral, swappable foundation model in a constitutional harness.",
+  "context": "Not purity enforced from below. Principle tended from above. Neutral rails beneath; principled rooms built upon them."
+ },
+ {
+  "n": 3,
+  "tier": "earn",
+  "name": "Shared Mission",
+  "sub": "TWO MINDS, ONE CONVICTION",
+  "status": "canon",
+  "desc": "Boosting emotional intelligence in the age of artificial intelligence, the Treehouse will offer teenagers a free social retreat platform, governed by the Treehouse Doxa — Maloka’s constitutional AI framework of eight inviolable laws — prioritising dignity, consent, and safety at every touchpoint.",
+  "context": "The same thesis, applied across generations."
+ },
+ {
+  "n": 4,
+  "tier": "earn",
+  "name": "Curriculum Bridge",
+  "sub": "CURRICULUM ADAPTATION",
+  "status": "canon",
+  "desc": "It is proposed that Saylor University’s adult programmes are adapted for teenage learners within the Treehouse by our Chief AltEd Officer, Dr. Santarvis Brown, Ed.D, J.D. — all delivered through age-appropriate frameworks with constitutional AI safeguarding and clinical governance baked in from day one by our Chief Wellness Officer, Kimberly Potter LBA CSM.",
+  "context": "In short, the Treehouse curriculum would integrate a teen-friendly iteration of the Saylor curriculum."
+ },
+ {
+  "n": 5,
+  "tier": "earn",
+  "name": "Reward Program Bridge",
+  "sub": "SHARING GOOD VIBES",
+  "status": "canon",
+  "desc": "As part of Maloka’s 1-2-3 pledge, for every ‘Good Vibe’ point distributed as part of our upcoming wellness reward program, a matching 1-for-1 reward point will be allocated to the Treehouse’s treasury for the benefit of teen mental health, redistributed in the form of a monthly allowance of Good Vibes to members who engage in the Brainery’s curriculum — we call this Universal Basic Wellness Income, or ‘UBWI’.",
+  "context": "Their children offer the Treehouse a new audience — compounding its projected reach of 500K+ teens in Year 1, scaling to 5M+ by Y3, each one a future Saylor candidate."
+ },
+ {
+  "n": 6,
+  "tier": "earn",
+  "name": "Graduate Pipeline Bridge",
+  "sub": "THE LEARNER LIFECYCLE",
+  "status": "canon",
+  "desc": "Thanks to the Treehouse Brainery’s “Mastering AI” framework (or ‘MAI’), teen members will graduate into digital literacy and AI sovereignty, enabling them to progress naturally into Saylor University’s adult programmes should they wish to seamlessly continue with their online education.",
+  "context": "A complete learner lifecycle: Treehouse → MAI program → Saylor University."
+ },
+ {
+  "n": 7,
+  "tier": "earn",
+  "name": "The Bitcoin Endowment",
+  "sub": "INDESTRUCTIBLE PROPERTY",
+  "status": "canon",
+  "desc": "The Treehouse has been architected and blueprinted to be registered as a constitutionally-governed charitable foundation for teen wellness. Its founding endowment needs to be permanent, incorruptible, and conceived to grow for generations to come.",
+  "context": "No fixed obligations are ever raised against the endowment — by design, it can never be forced to sell."
+ },
+ {
+  "n": 8,
+  "tier": "earn",
+  "name": "The Operational Reserve",
+  "sub": "THE RESERVE THAT OPERATES",
+  "status": "canon",
+  "desc": "While the Treehouse’s funding architecture has been conceived so the Bitcoin Endowment is never forced to liquidate for operational purposes, the platform will clearly need a reserve for day-to-day programme delivery — partner practitioner fees for content, educational programmes, bursary awards, safeguarding infrastructure and platform R&D.",
+  "context": "The endowment holds, the reserve operates, and no obligation ever reaches across from one to the other."
+ },
+ {
+  "n": 9,
+  "tier": "spend",
+  "name": "Emma’s Journey: Before",
+  "sub": "THE MEDIAN, NOT THE EDGE CASE",
+  "status": "canon",
+  "desc": "Emma is fifteen. She hasn’t skateboarded in a year. She doom-scrolls until 3am, sleeps through her alarm, and eats lunch alone with her phone.",
+  "context": "Emma is not an edge case. She is the median."
+ },
+ {
+  "n": 10,
+  "tier": "spend",
+  "name": "Emma’s Journey: Inside",
+  "sub": "THE GENERATIVE LOOP",
+  "status": "canon",
+  "desc": "Her father forwards a link. She rolls her eyes but clicks it at 3am because she’s too tired to resist. Something shifts. The Treehouse doesn’t ask for her attention — it asks what she’s curious about.",
+  "context": "Nobody rescued Emma. Nobody intervened."
+ },
+ {
+  "n": 11,
+  "tier": "spend",
+  "name": "Emma’s Journey: After",
+  "sub": "THE FIRST GRADUATE",
+  "status": "canon",
+  "desc": "Emma is now eighteen. She’s completed the Brainery’s Mastering AI framework. She understands how algos work, how data is harvested, how attention is monetised — and she knows how to protect herself.",
+  "context": "Emma’s younger brother just turned thirteen. He heard about the Treehouse from Emma. The cycle begins again."
+ },
+ {
+  "n": 12,
+  "tier": "spend",
+  "name": "The Charter: Two Forms",
+  "sub": "LEGAL FORM · PERMANENT FORM",
+  "status": "canon",
+  "desc": "The Children’s Bitcoin Charter is the covenant the endowment makes to the children it serves — a single, short document existing in two forms that verify each other. The legal form: a schedule to the foundation’s constitution, enforceable under UK charity law.",
+  "context": "No child ever touches the chain — only the promises made to them do. People are never inscribed. Covenants are."
+ },
+ {
+  "n": 13,
+  "tier": "spend",
+  "name": "Amendment as a Chain",
+  "sub": "NOTHING IS EVER UN-WRITTEN",
+  "status": "canon",
+  "desc": "Charter v1.0 is inscribed once, whole. Amendments are never edits — they are new inscriptions referencing the last, forming a public chain of versions. Nothing is ever un-written; the Charter’s history is as permanent as the Charter.",
+  "context": "The structural opposite of terms of service that mutate at an operator’s convenience."
+ },
+ {
+  "n": 14,
+  "tier": "spend",
+  "name": "The Team",
+  "sub": "THE 1-2-3 PLEDGE TEAM",
+  "status": "canon",
+  "desc": "Three Board Directors, seven Pledge Team Leaders and six Engineering Team Leaders — Maloka’s 1-2-3 Pledge Team, named and titled in the drawer."
+ },
+ {
+  "n": 15,
+  "tier": "spend",
+  "name": "About",
+  "sub": "MALOKA LABS & THE TREEHOUSE",
+  "status": "canon",
+  "desc": "Maloka Labs is a British AI startup building a wellness-first ecosystem made up of a suite of dignity-preserving platforms, AI guides and reward infrastructure — all designed to serve human flourishing and restore what social media has eroded: the creative capacity to collaborate, learn and grow.",
+  "context": "A Founding Non-Profit Alignment Concept · Maloka Labs · London · Autumn 2026"
+ },
+ {
+  "n": 16,
+  "tier": "spend",
+  "name": "Close",
+  "sub": "THE INVITATION",
+  "status": "canon",
+  "desc": "Let’s Talk Partnership and Bitcoin’s Incorruptible Role. The base layer will harden. The world will build on Bitcoin. We propose to build the next generation on it — guardians of neutrality at the protocol, gardeners of principle at the platform.",
+  "context": "Ends on an invitation. The Charter follows, 17–24."
+ },
+ {
+  "n": 17,
+  "tier": "graduate",
+  "name": "Article I — Permanence",
+  "sub": "HELD FOREVER",
+  "status": "draft",
+  "desc": "The Endowment is held across generations and can never be forced to sell; no obligation is ever raised against it.",
+  "context": "Mirrors Facet 07 — the endowment that can never be forced to sell."
+ },
+ {
+  "n": 18,
+  "tier": "graduate",
+  "name": "Article II — Restraint",
+  "sub": "NEVER CHASED FOR YIELD",
+  "status": "draft",
+  "desc": "Never lent, never rehypothecated, never chased for yield. Holding is the strategy.",
+  "context": "Mirrors Facet 07 — the Custody Doctrine."
+ },
+ {
+  "n": 19,
+  "tier": "graduate",
+  "name": "Article III — Proof",
+  "sub": "PROVEN IN PUBLIC",
+  "status": "draft",
+  "desc": "Reserves are proven publicly, on a fixed cadence, for every generation of members served.",
+  "context": "Mirrors Facet 07 — proof-of-reserves, published for every generation."
+ },
+ {
+  "n": 20,
+  "tier": "graduate",
+  "name": "Article IV — Dignity",
+  "sub": "PROMISES, NOT PEOPLE",
+  "status": "draft",
+  "desc": "No data about any child is ever written to any chain, ever. The ledger holds promises, not people.",
+  "context": "Mirrors Facet 12 — no child ever touches the chain."
+ },
+ {
+  "n": 21,
+  "tier": "graduate",
+  "name": "Article V — Legibility",
+  "sub": "RULES IN THE OPEN",
+  "status": "draft",
+  "desc": "Every rule governing the room a child stands in is public, and every amendment is timestamped where it cannot be quietly revised.",
+  "context": "Mirrors Facets 13 and 02 — the public chain of versions, and the Doxa’s legible laws."
+ },
+ {
+  "n": 22,
+  "tier": "graduate",
+  "name": "Article VI — The Layering",
+  "sub": "VALUES ONE LAYER UP",
+  "status": "draft",
+  "desc": "Values live at the constitutional layer, where they can be read and contested; the neutral substrate beneath is never asked to judge.",
+  "context": "Mirrors Facet 02 — Guardians of Neutrality. Gardeners of Principle."
+ },
+ {
+  "n": 23,
+  "tier": "graduate",
+  "name": "Article VII — Continuity",
+  "sub": "ONCE PER ERA",
+  "status": "draft",
+  "desc": "Keys may move once per cryptographic era, under trustee governance, to whatever signature scheme keeps the promise safe.",
+  "context": "Mirrors Facet 07 — 3-of-5 multisignature custody by the Foundation’s Trustees."
+ },
+ {
+  "n": 24,
+  "tier": "graduate",
+  "name": "Article VIII — Paying Forward",
+  "sub": "THE COMPOUNDING PROMISE",
+  "status": "draft",
+  "desc": "Each generation’s flourishing funds the next. The Endowment compounds; the mission compounds; both on the same timeline.",
+  "context": "Michael Saylor is invited to be its first signatory — the first guardian of the neutral chain’s most legible act of principle."
+ }
+];
+
+const STATUS_LABEL = { canon:"CANON", draft:"DRAFT COVENANT", locked:"LOCKED", tbd:"TBD", placeholder:"PLACEHOLDER", flagged:"FLAGGED" };
+const STATUS_HINT = {
+  canon:"CANON — AS IN THE CONCEPT NOTE",
+  draft:"DRAFT COVENANT — FULL TEXT DRAFTED, AWAITING COUNSEL",
+  locked:"LOCKED — FULLY RESOLVED",
+  tbd:"MECHANISM TO BE DEFINED",
+  placeholder:"PLACEHOLDER — NEEDS FULL DEVELOPMENT",
+  flagged:"FLAGGED — SEE NOTE BELOW"
+};
+
+// ══ Active surface — one panel/card lit at a time ═══════════════════
+const SURFACES = ".facet-panel, .facet-item";
+function setActiveSurface(el) {
+  document.querySelectorAll(SURFACES).forEach(s => { if (s !== el) s.classList.remove("active"); });
+  if (el) el.classList.add("active");
+}
+
+function tintVars(hex, el) {
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  const set = (k,a) => el.style.setProperty(k, `rgba(${r},${g},${b},${a})`);
+  set("--t1",0.92); set("--t2",0.46); set("--t3",0.18); set("--t4",0.07);
+}
+function paintCardTints() {
+  document.querySelectorAll(".facet-item[data-n]").forEach(el => {
+    const n = parseInt(el.getAttribute("data-n"),10);
+    const c = FACET_COLOURS[n];
+    if (c) { el.style.setProperty("--fc", c); el.style.setProperty("--fc-text", textTone(c)); tintVars(c, el); }
+  });
+}
+
+// ══ Helpers ══════════════════════════════════════════════════════
+const pad = n => String(n).padStart(2,"0");
+const clampNum = (v,a,b) => Math.max(a, Math.min(b,v));
+
+// ══ Three.js — the 24-facet diamond ══════════════════════════════
+const wrap = document.getElementById("canvas-wrap");
+const tip = document.getElementById("tip");
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+let camZ = 7.9;
+camera.position.set(0, -0.04, camZ);
+
+const renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setClearColor(0x000000, 0);
+wrap.appendChild(renderer.domElement);
+
+scene.add(new THREE.AmbientLight(0x8890aa, 0.42));
+const dl = new THREE.DirectionalLight(0xffffff, 0.55); dl.position.set(5,8,6); scene.add(dl);
+const pv = new THREE.PointLight(0x4ae88a, 0.55, 40); pv.position.set(-7,2,5); scene.add(pv);
+const pw = new THREE.PointLight(0xe8a44a, 0.5, 40); pw.position.set(6,-5,4); scene.add(pw);
+const orbitLight = new THREE.PointLight(0xffffff, 0.22, 30); orbitLight.position.set(5,0,5); scene.add(orbitLight);
+
+const R = 1.72, BH = 0.52, P = 1.55;
+const upper = [], lower = [];
+for (let i=0; i<8; i++){
+  const a = (i/8)*Math.PI*2 + Math.PI/8;
+  upper.push(new THREE.Vector3(Math.cos(a)*R, BH, -Math.sin(a)*R));
+  lower.push(new THREE.Vector3(Math.cos(a)*R, -BH, -Math.sin(a)*R));
+}
+// The table — a flat octagon in place of the crown's point
+const TH = BH + 0.62, RT = 0.95;
+const tableV = [];
+for (let i=0; i<8; i++){ const a = (i/8)*Math.PI*2 + Math.PI/8; tableV.push(new THREE.Vector3(Math.cos(a)*RT, TH, -Math.sin(a)*RT)); }
+const apexBot = new THREE.Vector3(0, -BH-P, 0);
+
+const diamond = new THREE.Group();
+const meshByN = {};
+const facetMeshes = [];
+
+function triGeom(points) {
+  let tri;
+  if (points.length === 3) tri = points;
+  else if (points.length === 4) tri = [points[0],points[1],points[2],points[0],points[2],points[3]];
+  else { tri = []; for (let k=1; k<points.length-1; k++) tri.push(points[0], points[k], points[k+1]); }
+  const pos = new Float32Array(tri.length*3);
+  tri.forEach((p,i) => { pos[i*3]=p.x; pos[i*3+1]=p.y; pos[i*3+2]=p.z; });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(pos,3));
+  g.computeVertexNormals();
+  return g;
+}
+function buildFacet(points, facet) {
+  const geom = triGeom(points);
+  const own = hexInt(FACET_COLOURS[facet.n]);
+  const mat = new THREE.MeshPhongMaterial({
+    color:own, emissive:own, emissiveIntensity:0.12, flatShading:true,
+    transparent:false, opacity:1, side:THREE.DoubleSide, shininess:80, specular:0x333344, depthWrite:true
+  });
+  const mesh = new THREE.Mesh(geom, mat);
+  mesh.userData.facet = facet;
+  diamond.add(mesh);
+  meshByN[facet.n] = mesh;
+  facetMeshes.push(mesh);
+}
+FACETS.forEach(f => {
+  if (f.n === 0) { buildFacet(tableV.slice(), f); }
+  else if (f.n <= 8) { const i=f.n-1, j=(i+1)%8; buildFacet([tableV[i], upper[i], upper[j], tableV[j]], f); }
+  else if (f.n <= 16) { const i=(f.n-2)%8, j=(i+1)%8; buildFacet([upper[i], upper[j], lower[j], lower[i]], f); }
+  else { const i=(f.n-11)%8, j=(i+1)%8; buildFacet([apexBot, lower[j], lower[i]], f); }
+});
+// ══ Engraved facet numbers — flush on each facet, read upright from the front ══
+function facetPoints(n) {
+  if (n === 0) return tableV.slice();
+  if (n <= 8) { const i=n-1, j=(i+1)%8; return [tableV[i], upper[i], upper[j], tableV[j]]; }
+  if (n <= 16) { const i=(n-2)%8, j=(i+1)%8; return [upper[i], upper[j], lower[j], lower[i]]; }
+  const i=(n-11)%8, j=(i+1)%8; return [apexBot, lower[j], lower[i]];
+}
+function drawEngraving(ctx, text, hex) {
+  const S = 256;
+  ctx.clearRect(0,0,S,S);
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.font = '500 124px "JetBrains Mono", monospace';
+  const x = S/2, y = S/2 + 6;
+  const rgb = [1,3,5].map(i => parseInt(hex.slice(i,i+2),16));
+  const deep = rgb.map(v => Math.round(v*0.62));
+  ctx.fillStyle = "rgba(255,255,255,0.16)"; ctx.fillText(text, x+2, y+2);                       // faint lit lip
+  ctx.fillStyle = "rgba("+deep[0]+","+deep[1]+","+deep[2]+",0.55)"; ctx.fillText(text, x, y);   // the cut: a deeper tone of the facet
+}
+const engravings = [];
+facetMeshes.forEach(mesh => {
+  const f = mesh.userData.facet;
+  const pts = facetPoints(f.n);
+  const c = new THREE.Vector3(); pts.forEach(p => c.add(p)); c.divideScalar(pts.length);
+  const nrm = new THREE.Vector3().subVectors(pts[1], pts[0]).cross(new THREE.Vector3().subVectors(pts[2], pts[0])).normalize();
+  if (nrm.dot(c) < 0) nrm.negate();
+  let up;
+  if (f.n === 0) { const fa = Math.PI/4; up = new THREE.Vector3(-Math.cos(fa), 0, Math.sin(fa)).normalize(); }   // the table reads upright from facet 01's side
+  else up = new THREE.Vector3(0,1,0).addScaledVector(nrm, -nrm.y).normalize();
+  const right = new THREE.Vector3().crossVectors(up, nrm).normalize();
+  const cv = document.createElement("canvas"); cv.width = cv.height = 256;
+  const ctx = cv.getContext("2d");
+  const tex = new THREE.CanvasTexture(cv);
+  drawEngraving(ctx, pad(f.n), FACET_COLOURS[f.n]); tex.needsUpdate = true;
+  const size = f.n === 0 ? 0.9 : (f.n >= 9 && f.n <= 16 ? 0.74 : 0.62);
+  const mat = new THREE.MeshBasicMaterial({ map:tex, transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2 });
+  const lab = new THREE.Mesh(new THREE.PlaneGeometry(size, size), mat);
+  lab.position.copy(c).addScaledVector(nrm, 0.012);
+  lab.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(right, up, nrm));
+  diamond.add(lab);
+  mesh.userData.label = lab;
+  engravings.push({ ctx, tex, text: pad(f.n), hex: FACET_COLOURS[f.n] });
+});
+if (document.fonts && document.fonts.load) {
+  document.fonts.load('500 124px "JetBrains Mono"').then(() => { engravings.forEach(e => { drawEngraving(e.ctx, e.text, e.hex); e.tex.needsUpdate = true; }); }).catch(() => {});
+}
+
+diamond.rotation.x = 0.28;
+diamond.rotation.y = -Math.PI*3/4;   // opens on facet 01, with 02, 03 running to its right
+scene.add(diamond);
+
+let targetRotX = 0.28, targetRotY = -Math.PI*3/4;
+let autoSpin = !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+const IDLE_BEFORE_SPIN = 2600;
+let tierView = null;
+
+const ray = new THREE.Raycaster();
+const mouse = new THREE.Vector2();
+let hovered = null, selected = null;
+let lastInteract = 0, dragMoved = 0, wasPinch = false, lastPinch = 0;
+const pointers = new Map();
+
+function baseEmissive() { return 0.12; }
+function applyState(mesh) {
+  if (!mesh) return;
+  const f = mesh.userData.facet;
+  let em = baseEmissive();
+  const focus = hovered || selected;
+  if (tierView && f.tier !== tierView) em = 0.02;
+  if (mesh === selected) em = 0.40;
+  else if (mesh === hovered) em = 0.28;
+  else if (focus) em = 0.05;
+  mesh.material.emissiveIntensity = em;
+  if (mesh.userData.label) mesh.userData.label.material.opacity = (tierView && f.tier !== tierView) ? 0.25 : 1;
+}
+function refreshAll() { facetMeshes.forEach(applyState); }
+
+function raycastAt(cx, cy) {
+  const r = renderer.domElement.getBoundingClientRect();
+  mouse.x = ((cx-r.left)/r.width)*2-1;
+  mouse.y = -((cy-r.top)/r.height)*2+1;
+  ray.setFromCamera(mouse, camera);
+  const hits = ray.intersectObjects(facetMeshes, false);
+  return hits.length ? hits[0].object : null;
+}
+function setHover(mesh, cx, cy) {
+  if (hovered !== mesh) { hovered = mesh; refreshAll(); }
+  if (mesh) {
+    const f = mesh.userData.facet;
+    const r = wrap.getBoundingClientRect();
+    tip.textContent = pad(f.n) + " · " + f.name;
+    tip.style.borderColor = FACET_COLOURS[f.n];
+    tip.style.color = textTone(FACET_COLOURS[f.n], [0x0a,0x0b,0x0f]);
+    tip.style.left = clampNum(cx - r.left + 14, 8, r.width - 160) + "px";
+    tip.style.top = clampNum(cy - r.top + 14, 8, r.height - 40) + "px";
+    tip.style.opacity = 1;
+    wrap.style.cursor = "pointer";
+  } else {
+    tip.style.opacity = 0;
+    wrap.style.cursor = "grab";
+  }
+}
+
+function renderPanel(f) {
+  const tier = TIERS[f.tier];
+  const fc = FACET_COLOURS[f.n];
+  const panel = document.getElementById("facet-panel");
+  panel.style.setProperty("--fc", fc);
+  panel.style.setProperty("--fc-text", textTone(fc));
+  tintVars(fc, panel);
+  document.getElementById("fp-eyebrow").innerHTML = '<span style="color:'+textTone(fc)+'">FACET '+pad(f.n)+' · '+tier.label+'</span>';
+  document.getElementById("fp-title").textContent = f.name;
+  document.getElementById("fp-sub").textContent = f.sub;
+  document.getElementById("fp-desc").textContent = f.desc;
+  const ctx = document.getElementById("fp-context");
+  if (f.context) { ctx.innerHTML = f.context; ctx.style.display = "block"; } else { ctx.style.display = "none"; }
+  document.getElementById("fp-action").innerHTML =
+    '<span class="fp-btn primary" id="fp-open">'+(f.n===0?'READ THE PREAMBLE ↗':'READ THE FACET ↗')+'</span>'
+    
+    + '<span class="fp-btn ghost" id="fp-jump">FIND IN LIST ↓</span>';
+  document.getElementById("fp-hint").textContent = "";
+  document.getElementById("fp-open").onclick = (e) => { e.stopPropagation(); openDrawer(f.n===0 ? 'P' : f.n); };
+  document.getElementById("fp-jump").onclick = (e) => { e.stopPropagation(); jumpToCard(f.n); };
+}
+function selectMesh(mesh) {
+  selected = mesh;
+  refreshAll();
+  if (mesh) renderPanel(mesh.userData.facet);
+}
+function handleTap(cx, cy) {
+  const mesh = raycastAt(cx, cy);
+  if (!mesh) return;
+  if (mesh === selected) jumpToCard(mesh.userData.facet.n);
+  else selectMesh(mesh);
+}
+function scrollWithNavOffset(el) {
+  const nav = document.querySelector(".tab-nav");
+  // The nav sticks at env(safe-area-inset-top), so what it covers is that inset plus its own height.
+  const navTop = nav ? (parseFloat(getComputedStyle(nav).top) || 0) : 0;
+  const navCover = nav ? navTop + nav.offsetHeight : 0;
+  // Sections and cards slide up into place as they reveal; measure where the target will END UP, not where it is mid-slide.
+  let slide = 0;
+  try {
+    for (let e = el; e && e !== document.body; e = e.parentElement) {
+      const tr = getComputedStyle(e).transform;
+      if (tr && tr !== "none") slide += new DOMMatrix(tr).m42;
+    }
+  } catch (err) {}
+  const top = el.getBoundingClientRect().top - slide + window.pageYOffset - navCover - 12;
+  window.scrollTo({ top: Math.max(0, top), behavior:"smooth" });
+}
+function focusFacet(n) {
+  const mesh = meshByN[n];
+  if (mesh) { selectMesh(mesh); faceFacet(n); }
+  const card = n===0 ? document.querySelector('#s-preamble .facet-item') : document.querySelector('.facet-item[data-n="'+n+'"]');
+  if (!card) { scrollWithNavOffset(document.getElementById("s-diamond")); return; }
+  scrollWithNavOffset(card);
+  setActiveSurface(card);
+  card.classList.remove("flash");
+  void card.offsetWidth;
+  card.classList.add("flash");
+}
+function jumpToCard(n) { focusFacet(n); }
+window.jumpToSection = function(id) {
+  const el = document.getElementById(id);
+  if (el) scrollWithNavOffset(el);
+};
+
+const el = renderer.domElement;
+el.addEventListener("pointerdown", e => {
+  el.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, { x:e.clientX, y:e.clientY });
+  dragMoved = 0;
+  lastInteract = performance.now();
+  if (pointers.size === 2) {
+    wasPinch = true;
+    const p = [...pointers.values()];
+    lastPinch = Math.hypot(p[0].x-p[1].x, p[0].y-p[1].y);
+  }
+});
+el.addEventListener("pointermove", e => {
+  if (pointers.has(e.pointerId)) {
+    const p = pointers.get(e.pointerId);
+    const dx = e.clientX - p.x, dy = e.clientY - p.y;
+    p.x = e.clientX; p.y = e.clientY;
+    lastInteract = performance.now();
+    if (pointers.size === 1) {
+      targetRotY += dx*0.0055;
+      targetRotX = clampNum(targetRotX + dy*0.0035, -1.45, 1.45);
+      dragMoved += Math.abs(dx)+Math.abs(dy);
+    } else if (pointers.size === 2) {
+      const pts = [...pointers.values()];
+      const d = Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y);
+      camZ = clampNum(camZ - (d-lastPinch)*0.012, 5.4, 11.5);
+      lastPinch = d;
+    }
+  } else {
+    setHover(raycastAt(e.clientX, e.clientY), e.clientX, e.clientY);
+  }
+});
+function endPointer(e) {
+  if (!pointers.has(e.pointerId)) return;
+  pointers.delete(e.pointerId);
+  if (pointers.size === 0) {
+    if (!wasPinch && dragMoved < 7) handleTap(e.clientX, e.clientY);
+    wasPinch = false;
+  }
+  lastInteract = performance.now();
+}
+el.addEventListener("pointerup", endPointer);
+el.addEventListener("pointercancel", endPointer);
+el.addEventListener("pointerleave", () => { if (pointers.size===0) setHover(null,0,0); });
+wrap.addEventListener("wheel", e => {
+  e.preventDefault();
+  camZ = clampNum(camZ + e.deltaY*0.004, 5.4, 11.5);
+  lastInteract = performance.now();
+}, { passive:false });
+
+window.setView = function(view, btn) {
+  document.querySelectorAll('.ctrl-btn[data-view]').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  lastInteract = performance.now();
+  switch (view) {
+    case 'earn':     tierView='earn';     targetRotX=0.62; camZ=7.1; break;
+    case 'spend':    tierView='spend';    targetRotX=0.02; camZ=8.1; break;
+    case 'graduate': tierView='graduate'; targetRotX=-0.62; camZ=7.1; break;
+    default:          tierView=null;       targetRotX=0.28; camZ=7.9;
+  }
+  refreshAll();
+};
+function faceFacet(n) {
+  const i = n===0 ? 0 : n<=8 ? n-1 : n<=16 ? (n-2)%8 : (n-11)%8;
+  const centre = (i/8)*Math.PI*2 + Math.PI/8 + Math.PI/8;
+  let want = -centre - Math.PI/2;
+  const turns = Math.round((targetRotY - want) / (Math.PI*2));
+  targetRotY = want + turns*Math.PI*2;
+  targetRotX = n===0 ? 1.05 : n<=8 ? 0.52 : n<=16 ? 0.06 : -0.52;
+  lastInteract = performance.now();
+}
+window.toggleSpin = function(btn) {
+  autoSpin = !autoSpin;
+  btn.classList.toggle('active', autoSpin);
+  if (autoSpin) lastInteract = performance.now() - IDLE_BEFORE_SPIN;
+};
+
+function fit() {
+  const w = wrap.clientWidth, h = wrap.clientHeight;
+  renderer.setSize(w, h);
+  camera.aspect = w/h;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener("resize", fit);
+fit();
+
+function animate(t) {
+  requestAnimationFrame(animate);
+  if (autoSpin && pointers.size===0 && performance.now()-lastInteract > IDLE_BEFORE_SPIN) targetRotY -= 0.0028;
+  diamond.rotation.x += (targetRotX - diamond.rotation.x)*0.09;
+  diamond.rotation.y += (targetRotY - diamond.rotation.y)*0.09;
+  diamond.position.y = Math.sin(t*0.0006)*0.05;
+  camera.position.z += (camZ - camera.position.z)*0.15;
+  const ot = t*0.0004;
+  orbitLight.position.set(Math.cos(ot)*5, Math.sin(ot*0.6)*3, Math.sin(ot)*5);
+  renderer.render(scene, camera);
+}
+requestAnimationFrame(animate);
+
+
+// ══ Drawer content (parsed from the drawer-content .md) ═══════════
+const DRAWER = {"1": {"title": "The Thesis", "meta": "THE PROPOSAL · THE SAYLOR ↔ MALOKA THESIS · FACET 01", "md": "## The Thesis\nThe Saylor thesis is that Bitcoin is the preeminent store for preserving generational wealth. The Maloka thesis is that the Treehouse will become the preeminent store for preserving generational wellness. Saylor University offers free online education to adults. The Treehouse will offer the same for teens within a wellness-first space, governed by Maloka’s constitutional AI. As Bitcoin’s base layer hardens into the constitution of money, the Treehouse Doxa stands as the constitution of care — both immutable by design, both built to outlive their founders. And both are honest about where judgement belongs: Bitcoin validates rules, not motives — the question of what serves a human life is answered one layer up. The Treehouse is that answer. The world is building its financial superstructure on Bitcoin. The Treehouse builds its denizens on it."}, "2": {"title": "The Layering", "meta": "THE PROPOSAL · GUARDIANS & GARDENERS · FACET 02", "md": "## Guardians of Neutrality. Gardeners of Principle.\n*“Bitcoin does not need guardians of purity. It needs guardians of neutrality.”*\n\n— Michael Saylor, July 2026\n\nWe built our stack on the same conviction, applied one layer up. GaiA — Maloka’s wellness intelligence — wraps a neutral, swappable foundation model in a constitutional harness. We never ask the substrate to judge intent, just as consensus should never be taught to judge a transaction’s purpose. Values belong at the layer where they can be read, contested and amended in the open — and that is precisely where the Treehouse keeps them, in the Doxa’s eight legible laws. Not purity enforced from below. Principle tended from above. Neutral rails beneath; principled rooms built upon them.\n\n## NB\nThis is why the Treehouse can promise both permanence and care without compromising either. Permanence is inherited from the neutral layers beneath — Bitcoin for the endowment, the foundation model for the intelligence. Care is engineered at the constitutional layer above, where every parent, partner and regulator can read exactly what governs the room their teenager stands in."}, "3": {"title": "Shared Mission", "meta": "THE PROPOSAL · TWO MINDS, ONE CONVICTION · FACET 03", "md": "## Two Minds, One Conviction.\n**Saylor University**\n\nFree online higher education for adults worldwide — congrats on university status! Bitcoin literacy, business fundamentals, digital sovereignty. Founded in 1999 and now serving over 2.8m learners with free courses. Built on conviction that knowledge, like Bitcoin, should be accessible to everyone, permanently.\n\n**The Teen Treehouse**\n\nBoosting emotional intelligence in the age of artificial intelligence, the Treehouse will offer teenagers a free social *retreat* platform, governed by the Treehouse Doxa — Maloka’s constitutional AI framework of eight inviolable laws — prioritising dignity, consent, and safety at every touchpoint.\n\n## NB\nFrom teen digital literacy through to adult Bitcoin and business education, the Treehouse and Saylor University could together create a complete — and genuinely unique — learner lifecycle that neither could easily build independently. The same thesis, applied across generations."}, "4": {"title": "Curriculum Bridge", "meta": "THE PROPOSAL · CURRICULUM ADAPTATION · FACET 04 · ONE OF THREE BRIDGES", "md": "## Curriculum Adaptation.\nIt is proposed that Saylor University’s adult programmes are adapted for teenage learners within the Treehouse by our Chief AltEd Officer, [Dr. Santarvis Brown, Ed.D, J.D.](https://www.linkedin.com/in/santarvis-brown-ed-d-j-d-0096a853) — all delivered through age-appropriate frameworks with constitutional AI safeguarding and clinical governance baked in from day one by our Chief Wellness Officer, [Kimberly Potter LBA CSM](https://www.linkedin.com/in/kimberly-potter-empress/).\n\nIn short, the Treehouse curriculum would integrate a teen-friendly iteration of the Saylor curriculum.\n\n## NB\nMaloka’s founding ‘1-2-3’ pledge to the Treehouse (1% of our equity, 2% of our technical resources, and 3% of our team’s time) would ensure the adapted Saylor curriculum is ‘tree-housed’ in a space with safe, constitutional AI governance and wellness-first infrastructure. A space that the Treehouse calls the Brainery."}, "5": {"title": "Reward Program Bridge", "meta": "THE PROPOSAL · SHARING GOOD VIBES · FACET 05 · ONE OF THREE BRIDGES", "md": "## Sharing Good Vibes with University Members.\nAs part of Maloka’s 1-2-3 pledge, for every ‘Good Vibe’ point distributed as part of our upcoming wellness reward program, a matching 1-for-1 reward point will be allocated to the Treehouse’s treasury for the benefit of teen mental health, redistributed in the form of a monthly allowance of Good Vibes to members who engage in the Brainery’s curriculum — we call this Universal Basic Wellness Income, or ‘UBWI’. Equally, with Saylor University’s support, the 1-for-1 system could be extended to its own community, whereby members would earn Good Vibe wellness rewards for course completions, further feeding the 1-for-1 allocation, and creating a natural introduction to the Treehouse for the members’ teenage children.\n\n## NB\nThis effectively offers Saylor University a ready-made reward and engagement layer for its students (redeemable for premium wellness content, products & experiences), while their children offer the Treehouse a new audience — compounding its projected reach of 500K+ teens in Year 1, scaling to 5M+ by Y3, each one a future Saylor candidate."}, "6": {"title": "Graduate Pipeline Bridge", "meta": "THE PROPOSAL · THE LEARNER LIFECYCLE · FACET 06 · ONE OF THREE BRIDGES", "md": "## The Graduate Pipeline.\nThanks to the Treehouse Brainery’s “Mastering AI” framework (or ‘MAI’), teen members will graduate into digital literacy and AI sovereignty, enabling them to progress naturally into Saylor University’s adult programmes should they wish to seamlessly continue with their online education. A complete learner lifecycle: Treehouse → MAI program → Saylor University. A feeder pipeline the University doesn’t currently have, and a credible next step for Treehouse graduates into business and Bitcoin literacy.\n\n## NB\nThe relationship compounds here — each graduating cohort from the Treehouse becomes the next freshman year of Saylor University members, creating lifetime value for both."}, "7": {"title": "The Bitcoin Endowment", "meta": "THE PROPOSAL · INDESTRUCTIBLE PROPERTY · FACET 07 · THE ENDOWMENT", "md": "## Indestructible Property for a Permanent Cause.\n**The Bitcoin Endowment**\n\nThe Treehouse has been architected and blueprinted to be registered as a constitutionally-governed charitable foundation for teen wellness. Its founding endowment needs to be permanent, incorruptible, and conceived to grow for generations to come. That means rooting it in the richest soil on earth. Bitcoin gave the world money that cannot be debased. It also gave the world a promise that cannot be un-made. The endowment stands on both. As such, the Treehouse’s Founding Charter Partners will be invited to contribute Bitcoin directly into a long-term endowment designed to compound over decades. This permanent reserve will be supplemented by the 1-for-1 Good Vibe mechanism, whereby every interaction within Maloka’s wellness reward ecosystem will trigger an allocation that flows via our TON-based token launch into spot Bitcoin purchases, settled to cold storage. Not trading. Not speculation. Holding. And the doctrine at the heart of the architecture: **no fixed obligations are ever raised against the endowment — by design, it can never be forced to sell.**\n\n**The Custody Doctrine**\n\nThe endowment holds real cryptographic Bitcoin — never paper claims, never database entries managed by financial gatekeepers. It is never lent, never rehypothecated, never chased for yield. Keys are held in 3-of-5 multisignature custody by the Foundation’s five Trustees — two nominated by Saylor, two by the Treehouse’s founder, and a fifth, independent Trustee agreed by both — so no single party, and neither side alone, can unilaterally move or encumber the reserve, and proof-of-reserves is published for every generation of members it serves.\n\nThe endowment doesn’t only draw on Bitcoin’s permanence; it returns something rarer — a promise-shaped answer to the question of what Bitcoin is for. That promise has a name: the Children’s Bitcoin Charter (see the Charter tier of facets).\n\n## NB\nThe 1-for-1 mechanism means the Bitcoin Endowment grows organically as the reward ecosystem grows. By engaging with wellness content, services and experiences, every adult who earns Good Vibes also contributes to youth wellness. The endowment compounds. The mission compounds. Both on the same timeline. We ask as Bitcoin’s late winter turns into very early spring — the first thaw after a bear-market freeze — [having moved from a bottoming phase into an initial recovery](https://www.coinbase.com/en-es/institutional/research-insights/research/insights-reports/charting-crypto-q4-2026)."}, "8": {"title": "The Operational Reserve", "meta": "THE PROPOSAL · THE RESERVE THAT OPERATES · FACET 08", "md": "## Funding a Foundation That Never Compromises.\n**The Operational Reserve**\n\nWhile the Treehouse’s funding architecture has been conceived so the Bitcoin Endowment is never forced to liquidate for operational purposes, the platform will clearly need a reserve for day-to-day programme delivery — partner practitioner fees for content, educational programmes, bursary awards, safeguarding infrastructure and platform R&D. As such, Founding Charter Partners will be invited to also fund the Reserve alongside the Endowment, with a matching contribution in USDT on the same schedule. As the ecosystem matures, operational revenue from the licensing of the Good Vibe Reward Program to enterprise employee wellness programmes will be donated by Maloka to progressively replace Charter Partner funding of the Reserve and reduce dependency on Charter Partner contributions. The whole architecture is designed for the post-MiCA regulatory era, under UK charitable-foundation governance — the endowment holds, the reserve operates, and no obligation ever reaches across from one to the other.\n\n## NB\nEach Founding Charter Partner funds both: Bitcoin into the Endowment, held forever, and a matching contribution in USDT into the Operational Reserve, put to work."}, "9": {"title": "Emma’s Journey: Before", "meta": "THE JOURNEY & THE PEOPLE · THE MEDIAN, NOT THE EDGE CASE · FACET 09 · EMMA’S JOURNEY · PART 1 OF 3", "md": "## Before the Treehouse.\nEmma is fifteen. She hasn’t skateboarded in a year. She doom-scrolls until 3am, sleeps through her alarm, and eats lunch alone with her phone. Her parents exchange worried glances across the dinner table. Her old friend Tom texts — she types “busy, sorry” and immediately regrets it. She opens Instagram, scrolls through photos of people living lives she can’t reach, and catches her own reflection in the dark screen when it locks. “I’m not that person anymore,” she tells her mother when asked about skating. But lying in bed at 3am, exhausted and hollow, she whispers something different to herself: “Remind me who I am.”\n\n## NB\nEmma is not an edge case. She is the median. More than half of US high-school girls report persistent sadness. The platforms were recently ruled defective products. Emma is what a defective product produces."}, "10": {"title": "Emma’s Journey: Inside", "meta": "THE JOURNEY & THE PEOPLE · THE GENERATIVE LOOP · FACET 10 · EMMA’S JOURNEY · PART 2 OF 3", "md": "## Inside the Treehouse.\nHer father forwards a link. She rolls her eyes but clicks it at 3am because she’s too tired to resist. Something shifts. The Treehouse doesn’t ask for her attention — it asks what she’s curious about. Her AI guide doesn’t optimise for engagement. It listens. It remembers what she said last week about feeling invisible. It gently connects that feeling to something she wrote in her journal. She didn’t expect that. She joins a fire-pit circle — eight members, nobody performing, nobody curating. She starts a Brainery module on emotional intelligence. She earns her first UBWI allocation — not for getting the right answer, but for showing up. The tightness in her chest begins to loosen. Colour seeps back into her world. She picks up her old skateboard.\n\n## NB\nNobody rescued Emma. Nobody intervened. The Treehouse simply replaced the extractive loop — scroll, compare, despair, repeat — with a generative one: learn, create, connect, grow. Authentically. Healthily."}, "11": {"title": "Emma’s Journey: After", "meta": "THE JOURNEY & THE PEOPLE · THE FIRST GRADUATE · FACET 11 · EMMA’S JOURNEY · PART 3 OF 3", "md": "## After the Treehouse.\nEmma is now eighteen. She’s completed the Brainery’s Mastering AI framework. She understands how algos work, how data is harvested, how attention is monetised — and she knows how to protect herself. She’s digitally sovereign, emotionally intelligent, and ready for what comes next. Her Treehouse data is hers to share for our LLM training purposes if she wishes to pay it forward for the community — no pressure. She enrols at Saylor University. Business literacy. Bitcoin fundamentals. The same conviction that protected her as a teenager now equips her as an adult. She is the first graduate of a learner lifecycle that didn’t exist before — Treehouse through the MAI program to Saylor University. She won’t be the last.\n\n## NB\nEmma’s younger brother just turned thirteen. He heard about the Treehouse from Emma. The cycle begins again. The endowment that funded Emma’s journey compounds. The mission compounds. Both on the same timeline."}, "12": {"title": "The Charter: Two Forms", "meta": "THE JOURNEY & THE PEOPLE · LEGAL FORM · PERMANENT FORM · FACET 12 · APPENDIX — THE CHARTER", "md": "## The Promise the Endowment Makes.\nEvery Founding Charter Partner founds something. This is it. The Children’s Bitcoin Charter is the covenant the endowment makes to the children it serves — a single, short document existing in two forms that verify each other. The legal form: a schedule to the foundation’s constitution, enforceable under UK charity law. The permanent form: the full text inscribed on Bitcoin — not a hash pointing at a document on somebody’s server, but the whole promise, written into the most replicated ledger on earth, needing no other medium to survive. And one line drawn in stone before all others: **no child ever touches the chain — only the promises made to them do.** People are never inscribed. Covenants are.\n\n## The covenant’s own words: Two forms\nThis Charter exists in two forms that verify each other: the full text inscribed on Bitcoin, and the same text as a schedule to the Foundation’s constitution, enforceable under the law that governs it. Each carries the whole. If they ever differ, the inscription is the promise, and the schedule is brought into line with it."}, "13": {"title": "Amendment as a Chain", "meta": "THE JOURNEY & THE PEOPLE · NOTHING IS EVER UN-WRITTEN · FACET 13", "md": "## Amendment as a Chain, Not an Edit\nCharter v1.0 is inscribed once, whole. Amendments are never edits — they are new inscriptions referencing the last, forming a public chain of versions. Nothing is ever un-written; the Charter’s history is as permanent as the Charter. The structural opposite of terms of service that mutate at an operator’s convenience — and the exhibit we hand to every parent, partner and regulator who asks what governs the room their teenager stands in.\n\n## The covenant’s own words: Amendment as a chain\nNothing in this Charter is ever edited or erased. An amendment is a new inscription that names the one before it, so that the history of the Charter is as public and as permanent as the Charter. No amendment may weaken any article of this Charter: an amendment may add to it, clarify it or strengthen it, and nothing more."}, "14": {"title": "The Team", "meta": "THE JOURNEY & THE PEOPLE · THE 1-2-3 PLEDGE TEAM · FACET 14 · THE MALOKA TEAM", "md": "## The Maloka Team\n**Maloka’s 1-2-3 Pledge Team.**\n\n## Board Directors\n- **[Craig Ferguson](https://www.linkedin.com/in/craig-ferguson-hockey/)** — Non-Exec Chair & Community Advisor. National Hockey Team Captain. 6yrs Business & Finance at Disney, CFO & Chief Strategy Officer at Esports Tower.\n- **[Charlie Phippen](https://www.linkedin.com/in/charlesphippen/)** — Non-Exec Director & Financial Advisor. Ex-Goldman Sachs, UBS, BNP Paribas. Managed revenues to $100m, operations to $45m, P&L to $100m.\n- **[Timothy de Brus](https://www.linkedin.com/in/debrus)** — Founder & Chief Imagineer. Masters in Film Producing & Business Administration. Former Educator. Author of [*Hippiedom 2.0: The Maloka Manifesto*](https://notebooklm.google.com/notebook/35aab891-d672-4c9f-b064-cc1d6f51bbd9).\n\n## Maloka’s ‘1-2-3’ Pledge Team Leaders\n- **[Kimberly Potter](https://www.linkedin.com/in/kimberly-potter-empress/)** — Chief Wellness Officer & Platform Program Leader\n- **[Dr. Santarvis Brown](https://www.linkedin.com/in/santarvis-brown-ed-d-j-d-0096a853)** — Chief AltEd Officer\n- **[Julio Rodriguez Martino](https://www.linkedin.com/in/jrodriguezmartino)** — Chief Partnership Officer\n- **[Robert Cipolla](https://www.linkedin.com/in/robert-cipolla)** — Chief WellFi Officer & Interim Treasurer\n- **[Mick Wiskerchen](https://www.linkedin.com/in/mickwiskerchen)** — Chief Growth Officer\n- **[Wisnu Mandala](https://www.linkedin.com/in/wisnu-mandala)** — Chief Brand Officer & Interim Head of Interns\n- **[Dinda Chrisanty](https://www.linkedin.com/in/dinda-chrisanty-57036568)** — Head of Operations (Designate)\n\n## Engineering Team Leaders\n- **[Maksim Vialykh](https://www.linkedin.com/in/vialyx)** — Chief Technology Officer\n- **[Yasmin Urrego](https://www.linkedin.com/in/yasmin-urrego-a50472b1)** — Chief Platform Architect\n- **[Aldo Camargo](https://www.linkedin.com/in/aldo-camargo-4b095013)** — Head of AI Engineering\n- **[Ezi Ozoani](https://www.linkedin.com/in/ezi-ozoani)** — Head of Agentic Experience Engineering\n- **[Talha Wahid](https://www.linkedin.com/in/talhawahid)** — Head of Rewards\n- **[Subham Singh](https://www.linkedin.com/in/subham121singh)** — Head of AI-Twinning"}, "15": {"title": "About", "meta": "THE JOURNEY & THE PEOPLE · MALOKA LABS & THE TREEHOUSE · FACET 15 · APPENDIX — ABOUT", "md": "## About Maloka Labs\nMaloka Labs is a British AI startup building a wellness-first ecosystem made up of a suite of dignity-preserving platforms, AI guides and reward infrastructure — all designed to serve human flourishing and restore what social media has eroded: the creative capacity to collaborate, learn and grow. Headquartered in London, Maloka is still in semi-stealth mode, currently focused on the development of a specialised wellness framework to harness today’s frontier LLMs, pioneering constitutional governance founded on human-centred principles rather than work-centred productivity.\n\n## About the Treehouse\nConceived by British AI startup, Maloka Labs, the Teen Treehouse has been blueprinted to operate as an ad-free, non-profit social retreat platform for 13–17yr-olds, governed by its own Doxa constitution: eight human-centred laws that prioritise dignity, consent and safety at every touchpoint. Combining Youth AltEd with group collaboration and EQ development, all aided by native AI wellness guides, the Treehouse will offer an online space designed to restore what social media has eroded — the capacity to collaborate, learn and grow — while preparing the next generation for the Age of Intelligence.\n\n## [Treehouse Media Kit ↗](https://drive.google.com/drive/folders/1QD_TE18SWHHRPhZuMye-lABto8dLLWT-?usp=sharing)\n- [Intro Video](https://drive.google.com/file/d/1lyeLZkLTk9k4oarD_6KiZsw5Pr9HGNAR/view?usp=sharing)\n- [Audio Brief](https://drive.google.com/file/d/1kgdHnITqWrh8jcegyFxHw5TfOzHZmAmd/view?usp=sharing)\n- [Slide Deck](https://drive.google.com/file/d/1dYju6Vg0dpOS48ie3hdMyMUWndO0dxZ3/view?usp=sharing)\n- [One-Pager](https://drive.google.com/file/d/16d56QLitpv8v-Z9aTW7_JhFoFk9rAk5y/view?usp=sharing)\n\nA Founding Non-Profit Alignment Concept · Maloka Labs · London · Autumn 2026"}, "16": {"title": "Close", "meta": "THE JOURNEY & THE PEOPLE · THE INVITATION · FACET 16 · THE SAYLOR TREEHOUSE CONCEPT", "md": "## We’re Building for Incorruptible\n***Generational Wellness.***\n\nLet’s Talk Partnership and Bitcoin’s Incorruptible Role. The base layer will harden. The world will build on Bitcoin. We propose to build the next generation on it — guardians of neutrality at the protocol, gardeners of principle at the platform.\n\n## Talk to us\n- **[Dr. Santarvis Brown](https://www.linkedin.com/in/santarvis-brown-ed-d-j-d-0096a853)** — Chief AltEd Officer · Santarvis [at] malokalabs.xyz\n- **[Julio Rodriguez Martino](https://www.linkedin.com/in/jrodriguezmartino)** — Chief Partnership Officer · Julio [at] malokalabs.xyz\n\n## The Wellness Intelligence Company\nGot a question? Our [Treehouse Notebook](https://notebooklm.google.com/notebook/e892bdca-8feb-4d10-a0ea-be1b39fd0daf) can answer it now."}, "17": {"title": "Article I — Permanence", "meta": "THE CHARTER · HELD FOREVER · FACET 17 · DRAFT COVENANT", "md": "## Preamble\nThis Charter is a promise made to children by those who hold property in trust for them. It is written once, in the open, so that every generation can read exactly what was promised and hold its keepers to it. It names no child who is served and no product that serves them. It binds the Endowment, and it binds all who steward it.\n\nIn this Charter, the **Foundation** is the charitable body that holds the Endowment; the **Endowment** is the Bitcoin the Foundation holds, and all that is later added to it; and the **Reserve** is the separate fund that pays for the work.\n\n## Article I — Permanence\n**I. Permanence** — The Endowment is held across generations and can never be forced to sell; no obligation is ever raised against it. No loan, lien, guarantee or promise of payment may be secured upon it. The work is paid for from the Reserve, and no obligation of the Reserve ever reaches across to the Endowment."}, "18": {"title": "Article II — Restraint", "meta": "THE CHARTER · NEVER CHASED FOR YIELD · FACET 18 · DRAFT COVENANT", "md": "## Article II — Restraint\n**II. Restraint** — Never lent, never rehypothecated, never chased for yield. Holding is the strategy. The Endowment holds Bitcoin itself, never a claim on Bitcoin held by another, in custody where no single party can move or encumber it. Not trading. Not speculation. Holding."}, "19": {"title": "Article III — Proof", "meta": "THE CHARTER · PROVEN IN PUBLIC · FACET 19 · DRAFT COVENANT", "md": "## Article III — Proof\n**III. Proof** — Reserves are proven publicly, on a fixed cadence, for every generation of members served. The cadence is fixed in the Foundation’s constitution and is never less often than once a year. Proof is published where anyone may check it without asking permission, and a missed proof is itself published."}, "20": {"title": "Article IV — Dignity", "meta": "THE CHARTER · PROMISES, NOT PEOPLE · FACET 20 · DRAFT COVENANT", "md": "## Article IV — Dignity\n**IV. Dignity** — No data about any child is ever written to any chain, ever. The ledger holds promises, not people. No name, image, word, act, place or identity of any child, nor anything from which one could be derived, is ever inscribed, hashed or referenced on any chain. No child ever touches the chain; only the promises made to them do."}, "21": {"title": "Article V — Legibility", "meta": "THE CHARTER · RULES IN THE OPEN · FACET 21 · DRAFT COVENANT", "md": "## Article V — Legibility\n**V. Legibility** — Every rule governing the room a child stands in is public, and every amendment is timestamped where it cannot be quietly revised. Those rules are written to be read by a parent, a partner and a regulator alike. A change is published before it takes effect, together with the rule it replaces."}, "22": {"title": "Article VI — The Layering", "meta": "THE CHARTER · VALUES ONE LAYER UP · FACET 22 · DRAFT COVENANT", "md": "## Article VI — The Layering\n**VI. The Layering** — Values live at the constitutional layer, where they can be read and contested; the neutral substrate beneath is never asked to judge. The Endowment rests on rails that take no side. Principle is tended above them, in the open, where anyone it affects may read it, question it and ask for it to be amended."}, "23": {"title": "Article VII — Continuity", "meta": "THE CHARTER · ONCE PER ERA · FACET 23 · DRAFT COVENANT", "md": "## Article VII — Continuity\n**VII. Continuity** — Keys may move once per cryptographic era, under trustee governance, to whatever signature scheme keeps the promise safe. An era ends only when the best available evidence shows that the present scheme can no longer protect the Endowment. The move is announced before it is made and proven after it is made, and it alters nothing else in this Charter.\n\n## The covenant’s own words: Wind-up\nIf the Foundation is ever wound up, the Endowment passes whole and unsold to a successor charity, or charities, whose purposes are the same as the Foundation’s or, where the law requires, as close to them as it allows, chosen by the trustees under the Foundation’s constitution and the law that governs it. The successor takes the Endowment on the same terms, bound by every article of this Charter. No wind-up sells, lends or pledges any part of the Endowment, and its costs are met from the Reserve. The wind-up is announced before it begins and proven when it is done, and it is the only transfer of the Endowment that this Charter permits. No amendment may weaken this clause."}, "24": {"title": "Article VIII — Paying Forward", "meta": "THE CHARTER · THE COMPOUNDING PROMISE · FACET 24 · DRAFT COVENANT", "md": "## Article VIII — Paying Forward\n**VIII. Paying Forward** — Each generation’s flourishing funds the next. The Endowment compounds; the mission compounds; both on the same timeline. For every reward the mission gives in the name of the children it serves, a matching allocation is made to the Endowment, one for one, so that those who come after stand on more than those who came before.\n\n## Reading this Charter\nWhere it is silent, or its words can be read two ways, it is read for the children it serves, and against any keeper’s convenience.\n\n## Signature\nKeepers sign this Charter in one of two forms, of their own choosing: by inscribing their signature beneath it, each referring to its text, or by signing the schedule to the Foundation’s constitution alone. An inscribed signature is permanent: a keeper who later withdraws is recorded by a new inscription that names the signature and does not remove it. A keeper may move from the schedule form to the inscribed form, never back. In either form, in signing, a keeper takes its promises as their own. Only keepers sign. A child never does, and is never named.\n\nPermanent things are planted in winters.\n\n## NB\nSatoshi’s first act on Bitcoin was to publish — a headline, written into block zero, indicting the bailout economy. The Charter is the answering act seventeen years on: not an indictment but a promise, published on the same press. Michael Saylor is invited to be its first signatory — the first guardian of the neutral chain’s most legible act of principle."}, "P": {"title": "Securing the Future of Generational Wellness", "meta": "PREAMBLE · FROM THE COVER", "md": "## The Saylor Treehouse Concept Note\n***Securing the Future of Generational Wellness***\n\nCompiled in the wake of the US courts’ condemnation of social media platforms as defective products, and the 2026 World Happiness Report warning that over half of US high-school girls live in persistent sadness, this concept note proposes to align Saylor University as a Founding Charter Partner of the Teen Treehouse — an ad-free social *retreat* platform blueprinted by British Wellness startup, Maloka Labs, as a non-profit branch for leveraging its LLM-governance technology to offer the world’s safest and healthiest Youth AltEd space. Boosting the next generation’s emotional intelligence while preparing it for the Age of artificial intelligence, the Treehouse’s mission is to restore what social media has eroded: the capacity to collaborate, learn and grow. All demonstrating that while the world takes its first steps with AI to improve man’s productivity, the giant leap for mankind will be in its use to improve education and wellness for the next generation and beyond.\n\n- **Prepared for** — Michael Saylor\n- **Mission** — Wellness Intelligence\n- **Stage** — Blueprinted · Ready to Build"}};
+
+function mdInline(t){
+  t = t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  t = t.replace(/`([^`]+)`/g,"<code>$1</code>");
+  t = t.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  t = t.replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>");
+  t = t.replace(/\*([^*]+)\*/g,"<em>$1</em>");
+  return t;
+}
+function mdToHtml(md){
+  const lines = md.split("\n");
+  let out = [], card = null, list = null, listType = null, para = [], notice = [], table = [];
+  const flushPara = () => { if (para.length){ (card||out).push("<p>"+mdInline(para.join(" "))+"</p>"); para=[]; } };
+  const flushList = () => { if (list){ (card||out).push("<"+listType+">"+list.map(l=>"<li>"+mdInline(l)+"</li>").join("")+"</"+listType+">"); list=null; listType=null; } };
+  const flushNotice = () => { if (notice.length){ out.push('<div class="md-notice">'+mdInline(notice.join(" "))+'</div>'); notice=[]; } };
+  const flushTable = () => {
+    if (!table.length) return;
+    const rows = table.filter(r => !/^\|\s*-/.test(r)).map(r => r.replace(/^\||\|$/g,"").split("|").map(c=>c.trim()));
+    let html = "<table><thead><tr>"+rows[0].map(c=>"<th>"+mdInline(c)+"</th>").join("")+"</tr></thead><tbody>";
+    rows.slice(1).forEach(r => { html += "<tr>"+r.map(c=>"<td>"+mdInline(c)+"</td>").join("")+"</tr>"; });
+    html += "</tbody></table>";
+    (card||out).push(html); table=[];
+  };
+  const closeCard = () => { flushPara(); flushList(); flushTable(); if (card){ out.push('<div class="md-card">'+card.join("")+'</div>'); card=null; } };
+  for (let raw of lines){
+    const ln = raw.replace(/\s+$/,"");
+    if (/^## /.test(ln)) { closeCard(); flushNotice(); card=["<h2>"+mdInline(ln.slice(3))+"</h2>"]; continue; }
+    if (/^> ?/.test(ln)) { flushPara(); flushList(); notice.push(ln.replace(/^> ?/,"")); continue; }
+    if (/^---+$/.test(ln)) { flushPara(); flushList(); continue; }
+    if (/^\|/.test(ln)) { flushPara(); flushList(); table.push(ln); continue; }
+    if (/^- /.test(ln)) { flushPara(); flushTable(); if (listType!=="ul"){ flushList(); list=[]; listType="ul"; } list.push(ln.slice(2)); continue; }
+    if (/^\d+\. /.test(ln)) { flushPara(); flushTable(); if (listType!=="ol"){ flushList(); list=[]; listType="ol"; } list.push(ln.replace(/^\d+\. /,"")); continue; }
+    if (ln.trim()==="") { flushPara(); flushList(); flushTable(); flushNotice(); continue; }
+    if (/^  /.test(ln) && list) { list[list.length-1] += " "+ln.trim(); continue; }
+    para.push(ln);
+  }
+  closeCard(); flushNotice();
+  return out.join("");
+}
+
+window.openDrawer = function(key){
+  const d = DRAWER[String(key)];
+  if (!d) return;
+  const isFacet = /^\d+$/.test(String(key));
+  const fc = isFacet ? FACET_COLOURS[parseInt(key,10)] : (key==="P" ? "#4ac8e8" : key==="A" ? "#4ac8e8" : key==="B" ? "#e86a5c" : key==="D" ? "#e8a44a" : key==="E" ? "#5cc98a" : "#8a6ae8");
+  const dr = document.getElementById("drawer");
+  dr.style.setProperty("--fc", fc);
+  dr.style.setProperty("--fc-text", textTone(fc, [0x0a,0x0b,0x0f]));
+  tintVars(fc, dr);
+  const eyebrow = isFacet ? ("FACET "+pad(parseInt(key,10))+" · "+TIERS[FACETS.find(x => x.n===parseInt(key,10)).tier].label) : (key==="P" ? "PREAMBLE · FROM THE COVER" : "APPENDIX "+key+" · HELD OFF THE STONE");
+  document.getElementById("dr-eyebrow").textContent = eyebrow;
+  document.getElementById("dr-title").textContent = d.title;
+  document.getElementById("dr-meta").textContent = d.meta;
+  document.getElementById("dr-body").innerHTML = mdToHtml(d.md);
+  document.getElementById("dr-body").scrollTop = 0;
+  dr.classList.add("open"); dr.setAttribute("aria-hidden","false");
+  document.getElementById("drawer-backdrop").classList.add("open");
+  document.body.style.overflow = "hidden";
+};
+window.closeDrawer = function(){
+  const dr = document.getElementById("drawer");
+  dr.classList.remove("open"); dr.setAttribute("aria-hidden","true");
+  document.getElementById("drawer-backdrop").classList.remove("open");
+  document.body.style.overflow = "";
+};
+document.addEventListener("keydown", e => { if (e.key==="Escape") closeDrawer(); });
+
+// ══ Ledger render ════════════════════════════════════════════════
+function chipFor(f) { return ''; }
+function renderTier(tierKey, gridId) {
+  const grid = document.getElementById(gridId);
+  grid.innerHTML = FACETS.filter(f => f.tier===tierKey).map(f =>
+    '<div class="facet-item t-'+tierKey+(f.status==='flagged'?' is-flagged':'')+'" data-n="'+f.n+'" style="--fc:'+FACET_COLOURS[f.n]+'">'+
+      '<div class="facet-num '+(f.status==='flagged'?'coral':(tierKey==='earn'?'green':tierKey==='spend'?'warm':'violet'))+'">'+pad(f.n)+'</div>'+
+      '<div class="facet-body">'+
+        '<div class="facet-top"><span class="facet-name">'+f.name+'</span>'+chipFor(f)+'</div>'+
+        '<div class="facet-sub">'+f.sub+'</div>'+
+        '<div class="facet-desc">'+f.desc+'</div>'+
+        (f.context ? '<div class="facet-context">'+f.context+'</div>' : '')+
+        '<span class="read-more" data-open="'+f.n+'">Read the facet ↗</span>'+
+      '</div>'+
+    '</div>'
+  ).join("");
+  grid.querySelectorAll(".read-more").forEach(rm => {
+    rm.addEventListener("click", e => { e.stopPropagation(); openDrawer(rm.getAttribute("data-open")); });
+  });
+  grid.querySelectorAll(".facet-item").forEach(item => {
+    item.addEventListener("click", () => {
+      const n = parseInt(item.getAttribute("data-n"),10);
+      const mesh = meshByN[n];
+      if (mesh) selectMesh(mesh);
+      faceFacet(n);
+      setActiveSurface(item);
+      scrollWithNavOffset(document.getElementById("s-diamond"));
+    });
+  });
+}
+renderTier("earn", "grid-earn");
+renderTier("spend", "grid-spend");
+renderTier("graduate", "grid-graduate");
+paintCardTints();
+
+// ══ Scroll reveal + nav spy ══════════════════════════════════════
+(function () {
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const sections = Array.from(document.querySelectorAll(".guide-section"));
+  const cards = Array.from(document.querySelectorAll(".facet-item"));
+  if (reduced) { sections.forEach(s=>s.classList.add("revealed")); cards.forEach(c=>c.classList.add("dealt")); return; }
+  const TRIGGER = 0.86;
+  let ticking = false;
+  function inView(elm) { const r=elm.getBoundingClientRect(); const vh=window.innerHeight||document.documentElement.clientHeight; return r.top<vh*TRIGGER && r.bottom>0; }
+  function sweep() {
+    ticking = false;
+    sections.forEach(sec => {
+      if (sec.classList.contains("revealed") || !inView(sec)) return;
+      sec.classList.add("revealed");
+      const own = Array.from(sec.querySelectorAll(".facet-item"));
+      own.forEach((c,i) => setTimeout(()=>c.classList.add("dealt"), 120+i*60));
+    });
+    cards.forEach(c => { if (!c.classList.contains("dealt") && inView(c)) c.classList.add("dealt"); });
+  }
+  function onScroll() { if (ticking) return; ticking=true; requestAnimationFrame(sweep); }
+  let seenScroll = false;
+  const onScrollSeen = () => { seenScroll=true; onScroll(); };
+  window.addEventListener("scroll", onScrollSeen, { passive:true });
+  window.addEventListener("resize", onScroll, { passive:true });
+  if (typeof IntersectionObserver === "function") {
+    const io = new IntersectionObserver(entries => { entries.forEach(en => { if (en.isIntersecting) { seenScroll=true; sweep(); } }); }, { threshold:0.05 });
+    sections.forEach(s => io.observe(s));
+  }
+  setTimeout(() => { if (seenScroll) return; sections.forEach(s=>s.classList.add("revealed")); cards.forEach(c=>c.classList.add("dealt")); }, 3500);
+  requestAnimationFrame(() => requestAnimationFrame(sweep));
+
+  const tabs = Array.from(document.querySelectorAll(".tab[data-section]"));
+  function spy() {
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    let best=null, bestD=Infinity;
+    sections.forEach(sec => { const d=Math.abs(sec.getBoundingClientRect().top - vh*0.25); if (d<bestD) { bestD=d; best=sec; } });
+    if (best) tabs.forEach(t => t.classList.toggle("current", t.getAttribute("data-section")===best.id));
+  }
+  let spyTick = false;
+  function onSpy() { if (spyTick) return; spyTick=true; requestAnimationFrame(()=>{ spyTick=false; spy(); }); }
+  window.addEventListener("scroll", onSpy, { passive:true });
+  spy();
+})();
+
+// ══ Drawer: a down-arrow cue so the NB card is never missed ══════
+(function () {
+  const dr = document.getElementById("drawer"), body = document.getElementById("dr-body");
+  const more = document.getElementById("dr-more"), lab = more.querySelector(".dr-more-label");
+  function nbCard() {
+    return Array.from(body.querySelectorAll(".md-card")).find(c => { const h = c.querySelector("h2"); return h && h.textContent.trim() === "NB"; }) || null;
+  }
+  function update() {
+    const left = body.scrollHeight - body.clientHeight - body.scrollTop;
+    const nb = nbCard();
+    let show = left > 28, text = "";
+    if (nb) {
+      if (nb.getBoundingClientRect().top < body.getBoundingClientRect().bottom - 56) show = false;
+      else text = "NB";
+    }
+    lab.textContent = text;
+    more.classList.toggle("has-label", !!text);
+    more.classList.toggle("show", show && dr.classList.contains("open"));
+  }
+  window.drawerMore = function () {
+    const nb = nbCard();
+    if (nb) body.scrollBy({ top: nb.getBoundingClientRect().top - body.getBoundingClientRect().top - 16, behavior: "smooth" });
+    else body.scrollBy({ top: Math.round(body.clientHeight * 0.8), behavior: "smooth" });
+  };
+  body.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", update);
+  const origOpen = window.openDrawer, origClose = window.closeDrawer;
+  window.openDrawer = function (k) { origOpen(k); setTimeout(update, 60); setTimeout(update, 500); };
+  window.closeDrawer = function () { origClose(); more.classList.remove("show"); };
+})();
+
+// ══ FAQs: one answer open at a time ═══════════════════════════════
+(function () {
+  const items = Array.from(document.querySelectorAll(".faq-item"));
+  items.forEach(item => {
+    const btn = item.querySelector(".faq-q");
+    btn.addEventListener("click", () => {
+      const willOpen = !item.classList.contains("open");
+      items.forEach(o => { o.classList.remove("open"); o.querySelector(".faq-q").setAttribute("aria-expanded", "false"); });
+      if (willOpen) {
+        item.classList.add("open"); btn.setAttribute("aria-expanded", "true");
+        setTimeout(() => { if (item.getBoundingClientRect().top < 90) scrollWithNavOffset(item); }, 420);
+      }
+    });
+  });
+})();
+
+// ══ Touch tone ═══════════════════════════════════════════════════
+// iOS only reports :active when a touch listener exists on the page
+document.addEventListener("touchstart", function(){}, { passive:true });
+// Static cards (preamble, appendix) light up on tap like the ledger cards do
+document.querySelectorAll(".facet-item:not([data-n])").forEach(el => {
+  const c = el.style.getPropertyValue("--fc").trim();
+  if (!c) return;
+  el.style.setProperty("--fc-text", textTone(c)); tintVars(c, el);
+  el.addEventListener("click", e => { if (e.target.closest(".read-more")) return; setActiveSurface(el); });
+});
+// Drawer cards hold a lit tone once touched; touch again to release
+document.getElementById("dr-body").addEventListener("click", e => {
+  const c = e.target.closest(".md-card"); if (!c) return;
+  document.querySelectorAll("#dr-body .md-card.lit").forEach(x => { if (x !== c) x.classList.remove("lit"); });
+  c.classList.toggle("lit");
+});
+
+// Give the panel a starting tint
+(function () {
+  const p = document.getElementById("facet-panel");
+  if (p) { p.style.setProperty("--fc", "#4ae88a"); p.style.setProperty("--fc-text", "#4ae88a"); tintVars("#4ae88a", p); }
+})();
+</script>
+
+</body>
+</html>

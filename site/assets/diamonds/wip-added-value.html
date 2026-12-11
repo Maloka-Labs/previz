@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The WIP Added-Value Benefits Diamond v0.1 · Maloka Labs</title>
+<meta name="claude:search" content="An interactive 3D diamond with a flat table on top and 24 numbered facets in three bands, setting out eight added-value benefits for wellness practitioners who work with AI-twin guides. Drag to rotate, tap a facet and read its full text in a pop-up panel. Sources, numbers, open questions with recommended answers, FAQs and a watch list sit below. Dark editorial style, like an illustrated field guide.">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root { box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); }
+html { scroll-padding-top:env(safe-area-inset-top,0px); }
+
+:root {
+  --bg-deep: #0a0b0f;
+  --bg-card: #12131a;
+  --bg-card-hover: #181a24;
+  --bg-surface: #1a1b26;
+  --border: #1e2030;
+  --border-glow: #2a3050;
+  --text-primary: #e8e6e1;
+  --text-secondary: #ffffff;
+  --text-muted: #9b9db8;
+  --accent-warm: #e8a44a; --accent-warm-soft: rgba(232,164,74,0.12);
+  --accent-green: #4ae88a; --accent-green-soft: rgba(74,232,138,0.1);
+  --accent-violet: #8a6ae8; --accent-violet-soft: rgba(138,106,232,0.1);
+  --accent-coral: #e86a5c; --accent-coral-soft: rgba(232,106,92,0.1);
+  --accent-cyan: #4ac8e8; --accent-cyan-soft: rgba(74,200,232,0.1);
+  --accent-rose: #e84a8a; --accent-rose-soft: rgba(232,74,138,0.1);
+  --font-display: 'Instrument Serif', serif;
+  --font-body: 'DM Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--bg-deep); color:var(--text-secondary); font-family:var(--font-body); font-weight:300; line-height:1.7; overflow-x:hidden; }
+body::before {
+  content:''; position:fixed; top:-50%; left:-50%; width:200%; height:200%;
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(138,106,232,0.04) 0%, transparent 50%),
+    radial-gradient(ellipse at 70% 80%, rgba(232,164,74,0.03) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(74,232,138,0.02) 0%, transparent 60%);
+  pointer-events:none; z-index:0;
+}
+.container { max-width:1080px; margin:0 auto; padding:0 32px 40px; position:relative; z-index:1; }
+
+.tab-nav { position:sticky; top:env(safe-area-inset-top,0px); z-index:100; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); background:rgba(10,11,15,0.92); border-bottom:1px solid var(--border); padding:0 32px; }
+.tab-scroll { display:flex; overflow-x:auto; scrollbar-width:none; max-width:1080px; margin:0 auto; }
+.tab-scroll::-webkit-scrollbar { display:none; }
+.tab { opacity:0.62; font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); padding:16px 20px; cursor:pointer; white-space:nowrap; border-bottom:2px solid transparent; transition:opacity .3s ease, border-color .3s ease; }
+.tab:hover { opacity:1; border-bottom-color:currentColor; }
+.tab.current { opacity:1; border-bottom-color:currentColor; }
+@media (max-width:700px){ .tab{ font-size:8px; padding:12px 14px; } .container{ padding:0 20px 32px; } }
+
+header { text-align:center; padding:44px 0 14px; opacity:0; animation:fadeUp .8s ease-out .2s forwards; }
+.header-eyebrow { font-family:var(--font-mono); font-size:11px; letter-spacing:3px; color:var(--accent-warm); margin-bottom:20px; }
+header h1 { font-family:var(--font-display); font-size:clamp(2.4rem,5vw,3.6rem); font-weight:400; line-height:1.2; color:var(--text-primary); margin-bottom:20px; }
+header h1 em { font-style:italic; color:var(--accent-warm); }
+.header-sub { font-size:16px; color:var(--text-secondary); max-width:680px; margin:0 auto 10px; line-height:1.8; }
+
+.guide-section { padding:48px 0 8px; opacity:0; transform:translateY(26px); transition:opacity .7s ease-out, transform .7s cubic-bezier(.22,1,.36,1); }
+.guide-section.revealed { opacity:1; transform:translateY(0); }
+#s-diamond { padding-top:4px; }
+.section-label { font-family:var(--font-mono); font-size:11px; letter-spacing:3px; text-transform:uppercase; margin-bottom:12px; }
+.section-title { font-family:var(--font-display); font-size:2rem; font-weight:400; color:var(--text-primary); margin-bottom:14px; }
+.section-title em { font-style:italic; }
+.section-desc { font-size:15px; line-height:1.85; color:var(--text-secondary); max-width:760px; margin-bottom:32px; }
+.divider { height:1px; background:linear-gradient(90deg,transparent,var(--border-glow),transparent); margin:40px 0 0; }
+
+/* Diamond stage */
+.diamond-stage { display:grid; grid-template-columns:1.55fr 1fr; gap:24px; align-items:stretch; }
+.canvas-wrap { position:relative; background:var(--bg-card); border:1px solid var(--border); border-radius:16px; overflow:hidden; height:630px; cursor:grab; touch-action:none; }
+.canvas-wrap:active { cursor:grabbing; }
+.canvas-wrap canvas { display:block; }
+#tip { position:absolute; pointer-events:none; font-family:var(--font-mono); font-size:10px; letter-spacing:1px; color:var(--text-primary); background:rgba(10,11,15,0.9); border:1px solid var(--border-glow); border-radius:6px; padding:6px 10px; opacity:0; transition:opacity .15s ease; white-space:nowrap; z-index:5; }
+.canvas-controls { position:absolute; top:14px; left:0; right:0; display:flex; justify-content:center; flex-wrap:wrap; gap:6px; z-index:4; padding:0 12px; }
+.ctrl-btn { --ctrl:var(--text-primary); font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); background:rgba(18,19,26,0.85); border:1px solid var(--border); border-radius:6px; padding:7px 13px; cursor:pointer; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); transition:all .3s ease; user-select:none; }
+.ctrl-btn:hover { color:var(--ctrl); border-color:var(--ctrl); }
+.ctrl-btn.active { color:var(--ctrl); border-color:var(--ctrl); }
+.canvas-wrap::after { content:''; position:absolute; bottom:0; left:0; right:0; height:64px; background:linear-gradient(to top, rgba(18,19,26,0.92), rgba(18,19,26,0)); pointer-events:none; z-index:3; }
+.canvas-hint { position:absolute; bottom:16px; left:0; right:0; text-align:center; font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; color:#a8aac2; pointer-events:none; padding:0 14px; line-height:1.6; z-index:4; }
+
+/* Facet panel */
+.facet-panel { cursor:pointer; -webkit-tap-highlight-color:transparent; background:var(--bg-card); border:1px solid var(--border); border-radius:16px; padding:36px 32px; position:relative; display:flex; flex-direction:column; transition:all .3s ease; }
+.facet-panel::before { content:''; position:absolute; top:0; left:10%; right:10%; height:1px; z-index:2; background:linear-gradient(90deg,transparent,var(--fc,var(--accent-warm)),transparent); transition:background .6s ease; }
+.facet-panel::after { content:''; position:absolute; inset:0; z-index:0; pointer-events:none; border-radius:16px; opacity:.55; transition:opacity .4s ease, background .6s ease;
+  background:radial-gradient(120% 85% at 82% -14%, var(--t1,rgba(138,106,232,0.72)) 0%, var(--t2,rgba(138,106,232,0.32)) 32%, var(--t3,rgba(138,106,232,0.10)) 62%, transparent 90%); }
+.facet-panel > * { position:relative; z-index:1; }
+#fp-eyebrow { font-family:var(--font-mono); font-size:10px; letter-spacing:2.5px; margin-bottom:14px; color:var(--text-muted); }
+#fp-title { font-family:var(--font-display); font-size:1.7rem; font-weight:400; color:var(--text-primary); line-height:1.25; margin-bottom:10px; }
+#fp-sub { font-family:var(--font-mono); font-size:9.5px; letter-spacing:1.5px; color:var(--text-muted); margin-bottom:18px; }
+#fp-desc { font-size:14px; line-height:1.85; color:var(--text-secondary); flex:1; }
+#fp-context { font-family:var(--font-mono); font-size:11px; color:var(--text-muted); padding:12px 16px; background:var(--bg-surface); border:1px solid var(--border); border-radius:8px; margin-top:16px; line-height:1.7; display:none; }
+#fp-context em { color:var(--text-secondary); font-style:italic; }
+#fp-action { margin-top:24px; display:flex; flex-wrap:wrap; gap:8px; }
+.fp-btn { font-family:var(--font-mono); font-size:10px; letter-spacing:2px; text-transform:uppercase; padding:12px 18px; border-radius:8px; border:1px solid var(--border-glow); background:var(--bg-surface); color:var(--text-muted); cursor:default; display:inline-block; transition:all .3s ease; }
+.fp-btn.ghost { border-color:var(--border); background:transparent; color:var(--text-muted); cursor:pointer; }
+.fp-btn.ghost:hover { color:var(--text-primary); border-color:var(--border-glow); }
+.fp-btn.primary { border-color:var(--fc,var(--accent-green)); background:var(--fc,var(--accent-green)); color:#0a0b0f; cursor:pointer; font-weight:500; }
+.fp-btn.primary:hover { filter:brightness(1.1); }
+#fp-hint { font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; color:var(--text-muted); margin-top:12px; }
+
+/* Legend */
+.legend { display:flex; flex-wrap:wrap; gap:12px; margin-top:20px; font-family:var(--font-mono); font-size:9.5px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); align-items:center; }
+.legend .dot { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:7px; vertical-align:middle; transform:rotate(45deg); }
+
+/* Ledger grid */
+.facet-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.facet-item { opacity:0; transform:translateY(18px); transition:opacity .6s ease-out, transform .6s cubic-bezier(.22,1,.36,1), background .3s ease, border-color .3s ease, box-shadow .3s ease; display:flex; gap:16px; background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:22px; cursor:pointer; position:relative; overflow:hidden; border-left:3px solid var(--fc,var(--border)); scroll-margin-top:80px; }
+.facet-item.dealt { opacity:1; transform:translateY(0); }
+.facet-item.dealt:hover, .facet-item.dealt.active { transform:none; }
+.facet-item::after { content:''; position:absolute; inset:0; z-index:0; pointer-events:none; opacity:.42; transition:opacity .45s ease;
+  background:linear-gradient(100deg, var(--t1,rgba(138,106,232,0.55)) 0%, var(--t2,rgba(138,106,232,0.22)) 32%, var(--t3,rgba(138,106,232,0.07)) 60%, transparent 86%); }
+.facet-item.t-spend::after { opacity:.68; }
+.facet-item > * { position:relative; z-index:1; }
+@media (hover:hover) and (pointer:fine) {
+  .facet-item:hover { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--fc,var(--border-glow)), 0 0 34px var(--t2,rgba(138,106,232,0.46)), 0 14px 40px rgba(0,0,0,0.5); }
+  .facet-item:hover::after { opacity:1; }
+  .facet-item:hover .facet-name { color:#ffffff; }
+  .facet-item:hover .facet-num { background:var(--fc,var(--border-glow)) !important; color:#0a0b0f !important; }
+}
+.facet-item.flash { animation:cardFlash 1.6s ease-out forwards; }
+@keyframes cardFlash { 0%{background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 3px var(--t2,rgba(138,106,232,0.46));} 35%{background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--t3,rgba(138,106,232,0.18));} 100%{background:var(--bg-card); border-color:var(--border); box-shadow:none;} }
+.facet-item.active { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--fc,var(--border-glow)), 0 0 34px var(--t2,rgba(138,106,232,0.46)), 0 14px 40px rgba(0,0,0,0.5); }
+.facet-item.active::after { opacity:1; }
+.facet-item.active .facet-name { color:#ffffff; }
+.facet-item.active .facet-num { background:var(--fc,var(--border-glow)) !important; color:#0a0b0f !important; }
+.facet-num { transition:background .35s ease, color .35s ease; font-family:var(--font-mono); font-size:12px; font-weight:500; min-width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.facet-num.green{background:var(--accent-green-soft);color:var(--accent-green);}
+.facet-num.warm{background:var(--accent-warm-soft);color:var(--accent-warm);}
+.facet-num.violet{background:var(--accent-violet-soft);color:var(--accent-violet);}
+.facet-body { flex:1; min-width:0; }
+.facet-top { display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:4px; }
+.facet-name { transition:color .35s ease; font-family:var(--font-display); font-size:1.15rem; color:var(--text-primary); line-height:1.3; }
+.facet-sub { font-family:var(--font-mono); font-size:8.5px; letter-spacing:1.2px; color:var(--text-muted); margin-bottom:8px; }
+.facet-desc { font-size:13px; line-height:1.7; color:var(--text-secondary); }
+.facet-context { font-family:var(--font-mono); font-size:11px; color:var(--text-muted); padding:10px 14px; background:var(--bg-surface); border:1px solid var(--border); border-radius:7px; margin-top:10px; line-height:1.65; }
+.facet-context em { color:var(--text-secondary); font-style:italic; }
+
+footer { border-top:1px solid var(--border); margin-top:40px; padding:48px 0; text-align:center; }
+.footer-text { font-family:var(--font-mono); font-size:11px; letter-spacing:2px; color:var(--accent-warm); margin-bottom:12px; }
+.footer-tagline { font-family:var(--font-display); font-size:1.3rem; font-style:italic; color:var(--text-secondary); }
+.footer-note { font-family:var(--font-mono); font-size:10px; color:var(--text-muted); margin-top:18px; letter-spacing:.5px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
+  .guide-section { opacity:1; transform:none; }
+  .facet-item { opacity:1; transform:none; }
+  header { opacity:1; }
+}
+@keyframes fadeUp { from{opacity:0; transform:translateY(20px);} to{opacity:1; transform:translateY(0);} }
+
+@media (max-width:700px) {
+  .diamond-stage { grid-template-columns:1fr; }
+  .canvas-wrap { height:468px; }
+  .ctrl-btn { font-size:8px; padding:6px 9px; letter-spacing:1px; }
+  .canvas-controls { gap:4px; top:10px; }
+  .facet-grid { grid-template-columns:1fr; }
+  .facet-item { padding:18px; }
+  header { padding:64px 0 36px; }
+}
+
+/* Touch tone — every panel answers a press the way it answers a hover */
+.facet-item, .facet-panel, .md-card { -webkit-tap-highlight-color:transparent; }
+.md-card { transition:background .3s ease, border-color .3s ease, box-shadow .3s ease; }
+.facet-item:active, .facet-panel:active { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--fc,var(--border-glow)), 0 0 34px var(--t2,rgba(138,106,232,0.46)); }
+.facet-item:active::after, .facet-panel:active::after { opacity:1; }
+.facet-item:active .facet-name { color:#ffffff; }
+.facet-item:active .facet-num { background:var(--fc,var(--border-glow)) !important; color:#0a0b0f !important; }
+.md-card:active, .md-card.lit { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 1px var(--fc,var(--border-glow)), 0 0 26px var(--t2,rgba(138,106,232,0.3)); }
+
+/* FAQs */
+.faq-group-label { font-family:var(--font-mono); font-size:10px; letter-spacing:2.5px; text-transform:uppercase; color:var(--accent-cyan); margin:30px 0 12px; }
+.faq-list { display:flex; flex-direction:column; gap:10px; }
+.faq-item { --fc:#4ac8e8; background:var(--bg-card); border:1px solid var(--border); border-left:3px solid var(--fc); border-radius:12px; overflow:hidden; transition:background .3s ease, border-color .3s ease, box-shadow .3s ease; }
+.faq-item:hover, .faq-item.open { background:var(--bg-card-hover); border-color:var(--fc); }
+.faq-item.open { box-shadow:0 0 0 1px var(--fc), 0 0 26px rgba(74,200,232,0.22); }
+.faq-q { width:100%; display:flex; align-items:center; gap:14px; padding:16px 18px; background:none; border:0; color:var(--text-primary); font-family:var(--font-body); font-size:15px; font-weight:500; line-height:1.5; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.faq-q:active { background:rgba(74,200,232,0.08); }
+.faq-num { font-family:var(--font-mono); font-size:11px; font-weight:500; min-width:34px; height:30px; padding:0 6px; border-radius:8px; display:flex; align-items:center; justify-content:center; flex-shrink:0; background:rgba(74,200,232,0.12); color:var(--fc); transition:background .3s ease, color .3s ease; }
+.faq-item.open .faq-num { background:var(--fc); color:#0a0b0f; }
+.faq-qtext { flex:1; min-width:0; }
+.faq-chev { width:18px; height:18px; flex-shrink:0; color:var(--fc); transition:transform .35s ease; }
+.faq-item.open .faq-chev { transform:rotate(180deg); }
+.faq-a { display:grid; grid-template-rows:0fr; transition:grid-template-rows .4s ease; }
+.faq-item.open .faq-a { grid-template-rows:1fr; }
+.faq-a-inner { overflow:hidden; }
+.faq-a-body { padding:2px 20px 20px 66px; font-size:15px; line-height:1.85; color:var(--text-secondary); }
+.faq-a-body p { margin-bottom:12px; }
+.faq-a-body p:last-child { margin-bottom:0; }
+.faq-a-body ul, .faq-a-body ol { margin:0 0 4px 18px; }
+.faq-a-body li { margin-bottom:8px; }
+@media (max-width:700px) { .faq-a-body { padding:2px 18px 18px 18px; } .faq-q { padding:14px 14px; gap:12px; } }
+@media (prefers-reduced-motion: reduce) { .faq-a, .faq-chev { transition:none; } }
+
+/* Drawer — "more below" cue */
+.dr-more { position:absolute; left:50%; bottom:calc(20px + env(safe-area-inset-bottom,0px)); transform:translate(-50%,10px); z-index:5; display:flex; align-items:center; justify-content:center; gap:8px; padding:11px 16px; min-height:44px; border-radius:999px; border:1px solid var(--fc,var(--border-glow)); background:rgba(18,19,26,0.94); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); color:var(--fc-text,var(--text-primary)); font-family:var(--font-mono); font-size:10px; letter-spacing:2px; cursor:pointer; opacity:0; pointer-events:none; transition:opacity .3s ease, transform .3s ease, background .25s ease, color .25s ease; box-shadow:0 8px 28px rgba(0,0,0,.55), 0 0 22px var(--t2,rgba(138,106,232,.3)); -webkit-tap-highlight-color:transparent; }
+.dr-more:not(.has-label) { width:44px; padding:11px; }
+.dr-more.show { opacity:1; transform:translate(-50%,0); pointer-events:auto; }
+.dr-more:active { background:var(--fc,var(--border-glow)); color:#0a0b0f; }
+.dr-more svg { width:16px; height:16px; flex-shrink:0; animation:drBob 1.8s ease-in-out infinite; }
+@keyframes drBob { 0%,100% { transform:translateY(-2px); } 50% { transform:translateY(3px); } }
+@media (prefers-reduced-motion: reduce) { .dr-more svg { animation:none; } }
+
+.md-card a { color:var(--fc-text,var(--accent-warm)); text-decoration:underline; text-decoration-color:color-mix(in srgb, var(--fc,#e8a44a) 45%, transparent); text-underline-offset:3px; -webkit-tap-highlight-color:transparent; }
+.md-card a:hover { text-decoration-color:currentColor; }
+a.tab { text-decoration:none; }
+
+/* Drawer */
+#drawer-backdrop { position:fixed; inset:0; background:rgba(10,11,15,0.72); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); opacity:0; pointer-events:none; transition:opacity .35s ease; z-index:200; }
+#drawer-backdrop.open { opacity:1; pointer-events:auto; }
+#drawer { position:fixed; top:0; right:0; bottom:0; width:min(640px, 94vw); background:var(--bg-deep); border-left:1px solid var(--border-glow); transform:translateX(104%); transition:transform .42s cubic-bezier(.22,1,.36,1); z-index:201; display:flex; flex-direction:column; box-shadow:-30px 0 80px rgba(0,0,0,.6); }
+#drawer.open { transform:translateX(0); }
+#drawer::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,transparent,var(--fc,var(--accent-warm)),transparent); z-index:2; }
+.drawer-head { padding:calc(28px + env(safe-area-inset-top,0px)) 32px 20px; border-bottom:1px solid var(--border); position:relative; flex-shrink:0; }
+.drawer-head::after { content:''; position:absolute; inset:0; pointer-events:none; opacity:.5; background:radial-gradient(120% 90% at 90% -20%, var(--t2,rgba(138,106,232,0.3)) 0%, transparent 70%); }
+.drawer-head > * { position:relative; z-index:1; }
+.drawer-eyebrow { font-family:var(--font-mono); font-size:9.5px; letter-spacing:2.5px; color:var(--fc-text,var(--text-muted)); margin-bottom:10px; }
+.drawer-title { font-family:var(--font-display); font-size:1.7rem; font-weight:400; color:var(--text-primary); line-height:1.2; padding-right:56px; }
+.drawer-meta { font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; color:var(--text-muted); margin-top:10px; }
+.drawer-close { position:absolute; top:calc(20px + env(safe-area-inset-top,0px)); right:18px; z-index:3; width:44px; height:44px; border-radius:12px; border:1px solid var(--border-glow); background:var(--bg-surface); color:var(--text-primary); font-family:var(--font-mono); font-size:20px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all .25s ease; -webkit-tap-highlight-color:transparent; }
+.drawer-close:hover { color:var(--text-primary); border-color:var(--border-glow); }
+.drawer-body { overflow-y:auto; padding:24px 32px calc(56px + env(safe-area-inset-bottom,0px)); flex:1; scrollbar-width:thin; scrollbar-color:var(--border-glow) transparent; }
+.md-notice { font-family:var(--font-body); font-size:13.5px; line-height:1.75; color:var(--text-secondary); background:var(--accent-coral-soft); border:1px solid var(--accent-coral); border-left:3px solid var(--accent-coral); border-radius:10px; padding:16px 20px; margin-bottom:22px; }
+.md-notice strong { color:var(--accent-coral); }
+.md-card { background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:22px 24px; margin-bottom:14px; }
+.md-card h2 { font-family:var(--font-mono); font-size:10px; letter-spacing:2.5px; text-transform:uppercase; color:var(--fc-text,var(--accent-warm)); margin-bottom:12px; font-weight:500; }
+.md-card p { font-size:14px; line-height:1.8; color:var(--text-secondary); margin-bottom:12px; }
+.md-card p:last-child { margin-bottom:0; }
+.md-card ul, .md-card ol { padding-left:20px; margin:4px 0 12px; }
+.md-card li { font-size:13.5px; line-height:1.75; color:var(--text-secondary); margin-bottom:6px; }
+.md-card strong { color:var(--text-primary); font-weight:500; }
+.md-card em { color:var(--text-primary); }
+.md-card code { font-family:var(--font-mono); font-size:12px; background:var(--bg-surface); padding:1px 5px; border-radius:4px; }
+.md-card table { width:100%; border-collapse:collapse; margin:8px 0 14px; font-size:12.5px; }
+.md-card th { font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); text-align:left; padding:8px 10px; border-bottom:1px solid var(--border-glow); }
+.md-card td { padding:9px 10px; border-bottom:1px solid var(--border); color:var(--text-secondary); vertical-align:top; line-height:1.55; }
+.md-card tr:last-child td { border-bottom:none; }
+.read-more { font-family:var(--font-mono); font-size:8.5px; letter-spacing:1.5px; text-transform:uppercase; color:var(--fc-text,var(--text-muted)); margin-top:12px; display:inline-block; cursor:pointer; border-bottom:1px solid transparent; transition:border-color .25s ease; }
+.read-more:hover { border-bottom-color:currentColor; }
+@media (max-width:700px){ .drawer-head{padding:calc(22px + env(safe-area-inset-top,0px)) 20px 16px;} .drawer-body{padding:18px 20px calc(48px + env(safe-area-inset-bottom,0px));} .drawer-title{font-size:1.4rem;} .drawer-close{right:12px;} }
+</style>
+</head>
+<body>
+
+<nav class="tab-nav">
+  <div class="tab-scroll">
+    <span class="tab" data-section="s-diamond" style="color:var(--accent-coral)" onclick="jumpToSection('s-diamond')">The Diamond</span>
+    <span class="tab" data-section="s-preamble" style="color:var(--accent-cyan)" onclick="jumpToSection('s-preamble')">Preamble</span>
+    <span class="tab" data-section="s-earn" style="color:var(--accent-green)" onclick="jumpToSection('s-earn')">The Splash 01–08</span>
+    <span class="tab" data-section="s-spend" style="color:var(--accent-warm)" onclick="jumpToSection('s-spend')">The Ripples 09–16</span>
+    <span class="tab" data-section="s-graduate" style="color:var(--accent-violet)" onclick="jumpToSection('s-graduate')">The Shore 17–24</span>
+    <span class="tab" data-section="s-sources" style="color:var(--accent-cyan)" onclick="jumpToSection('s-sources')">Sources</span>
+    <span class="tab" data-section="s-numbers" style="color:var(--accent-warm)" onclick="jumpToSection('s-numbers')">Numbers</span>
+    <span class="tab" data-section="s-open" style="color:var(--accent-warm)" onclick="jumpToSection('s-open')">Open Questions &amp; FAQs</span>
+    <span class="tab" data-section="s-watch" style="color:var(--accent-coral)" onclick="jumpToSection('s-watch')">Watch List</span>
+    <span class="tab" data-section="s-beside" style="color:var(--accent-violet)" onclick="jumpToSection('s-beside')">Beside the Stone</span>
+  </div>
+</nav>
+
+<div class="container">
+
+  <header>
+    <div class="header-eyebrow">MALOKA LABS — GOOD VYBES GURUS · ADDED-VALUE BENEFITS · INTERNAL ROUGH CUT</div>
+    <h1>WIP Added-Value <em>Benefits</em></h1>
+    <p class="header-sub">Eight benefits for the practitioners behind our Good Vybes Gurus, each followed down three bands: what lands in their practice, what reaches their members, and what reaches the wider Wylde world. Every column reads down one benefit.</p>
+  </header>
+
+  <!-- ════ THE DIAMOND ════ -->
+  <section class="guide-section" id="s-diamond">
+    <div class="diamond-stage">
+      <div class="canvas-wrap" id="canvas-wrap">
+        <div id="tip"></div>
+        <div class="canvas-controls">
+          <span class="ctrl-btn active" data-view="free" onclick="setView('free',this)">All</span>
+          <span class="ctrl-btn" data-view="earn" style="--ctrl:var(--accent-green)" onclick="setView('earn',this)">The Splash</span>
+          <span class="ctrl-btn" data-view="spend" style="--ctrl:var(--accent-warm)" onclick="setView('spend',this)">The Ripples</span>
+          <span class="ctrl-btn" data-view="graduate" style="--ctrl:var(--accent-violet)" onclick="setView('graduate',this)">The Shore</span>
+          <span class="ctrl-btn active" id="spin-btn" onclick="toggleSpin(this)">Spin</span>
+        </div>
+        <div class="canvas-hint">DRAG TO ROTATE · TAP A NUMBERED FACET · READ FACET’S CONTENT IN POP-UP PANEL</div>
+      </div>
+      <div class="facet-panel" id="facet-panel">
+        <div id="fp-eyebrow">THE WIP ADDED-VALUE BENEFITS DIAMOND</div>
+        <div id="fp-title">Choose a facet</div>
+        <div id="fp-sub">THE TABLE · 24 FACETS · 3 BANDS</div>
+        <div id="fp-desc">Start at the table on top, 00, for the preamble, then follow the numbers engraved on the stone from 01, or tap any facet to see what it carries and read it in full in the drawer.</div>
+        <div id="fp-context"></div>
+        <div id="fp-action"></div>
+        <div id="fp-hint"></div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <span><span class="dot" style="background:linear-gradient(135deg,#78f0b8,#2ab868)"></span>THE SPLASH · CROWN</span>
+      <span><span class="dot" style="background:linear-gradient(135deg,#f0c078,#c8842a)"></span>THE RIPPLES · BELT</span>
+      <span><span class="dot" style="background:linear-gradient(135deg,#b0a0f0,#5b4abf)"></span>THE SHORE · PAVILION</span>
+    </div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ PREAMBLE ════ -->
+  <section class="guide-section" id="s-preamble">
+    <div class="section-label" style="color:var(--accent-cyan);">Preamble — Facet 00 · The Table</div>
+    <div class="section-title">What This <em style="color:var(--accent-cyan);">Stone Holds</em></div>
+    <div class="section-desc">Where the stone comes from, how to read it, and what it asks. The table on top of the stone opens the preamble.</div>
+    <div class="facet-item dealt" style="--fc:#4ac8e8;cursor:default;"><div class="facet-num" style="background:rgba(74,200,232,0.1);color:#4ac8e8">00</div><div class="facet-body"><div class="facet-top"><span class="facet-name">What this stone holds</span></div><div class="facet-sub">THE TABLE · FACET 00</div><div class="facet-desc">A rough cut of eight added-value benefits for the practitioners behind our Good Vybes Gurus, built from our memo of 2 December 2026: one thesis, eight columns and ten open questions, each with our recommendation.</div><div class="facet-context">Rough cut · nothing ruled · open questions in Appendix E</div><span class="read-more" style="--fc-text:#4ac8e8" onclick="openDrawer('0')">Read the preamble ↗</span></div></div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ THE SPLASH ════ -->
+  <section class="guide-section" id="s-earn">
+    <div class="section-label" style="color:var(--accent-green);">01 · Crown — Facets 01–08 · The Splash</div>
+    <div class="section-title">The <em style="color:var(--accent-green);">Splash</em></div>
+    <div class="section-desc">The eight benefits, one at the head of each column, and what each lands in the practitioner’s own practice. Each benefit’s column runs down through the Ripples and the Shore.</div>
+    <div class="facet-grid" id="grid-earn"></div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ THE RIPPLES ════ -->
+  <section class="guide-section" id="s-spend">
+    <div class="section-label" style="color:var(--accent-warm);">02 · The Belt — Facets 09–16 · The Ripples</div>
+    <div class="section-title">The <em style="color:var(--accent-warm);">Ripples</em></div>
+    <div class="section-desc">What each benefit brings the practitioner’s members, and the guards that protect them. Facet 09 sits under 08, and 10 to 16 under 01 to 07.</div>
+    <div class="facet-grid" id="grid-spend"></div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ THE SHORE ════ -->
+  <section class="guide-section" id="s-graduate">
+    <div class="section-label" style="color:var(--accent-violet);">03 · Pavilion — Facets 17–24 · The Shore</div>
+    <div class="section-title">The <em style="color:var(--accent-violet);">Shore</em></div>
+    <div class="section-desc">What each benefit brings the wider Wylde world: TreeHowz, our partners, the open-source stack and every other practitioner. Facet 17 sits under 16, 18 under 08, and 19 to 24 under 01 to 06.</div>
+    <div class="facet-grid" id="grid-graduate"></div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ SOURCES ════ -->
+  <section class="guide-section" id="s-sources">
+    <div class="section-label" style="color:var(--accent-cyan);">Appendix A — Sources</div>
+    <div class="section-title">What the stone <em style="color:var(--accent-cyan);">rests on</em></div>
+    <div class="section-desc">The memo, the video behind it, the sibling stones and our own notes, each marked read in full or excerpt.</div>
+    <div class="facet-item dealt" style="--fc:#4ac8e8;cursor:default;"><div class="facet-num" style="background:rgba(74,200,232,0.1);color:#4ac8e8">A</div><div class="facet-body"><div class="facet-top"><span class="facet-name">Sources</span></div><div class="facet-sub">WHAT EACH FACET DRAWS ON</div><div class="facet-desc">Our memo of 2 December, the video behind it, three sibling stones and fifteen of our own notes and documents.</div><div class="facet-context">Items marked excerpt need checking against the full documents.</div><span class="read-more" style="--fc-text:#4ac8e8" onclick="openDrawer('A')">Read the sources ↗</span></div></div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ NUMBERS ════ -->
+  <section class="guide-section" id="s-numbers">
+    <div class="section-label" style="color:var(--accent-warm);">Appendix B — The Numbers</div>
+    <div class="section-title">Every figure <em style="color:var(--accent-warm);">in one place</em></div>
+    <div class="section-desc">The memo’s count, the subscription, the split and the pledge. No benefit on this stone has a price yet.</div>
+    <div class="facet-item dealt" style="--fc:#e8a44a;cursor:default;"><div class="facet-num" style="background:rgba(232,164,74,0.1);color:#e8a44a">B</div><div class="facet-body"><div class="facet-top"><span class="facet-name">The Numbers</span></div><div class="facet-sub">EVERY FIGURE AND SUM</div><div class="facet-desc">Twenty projects, eight benefits, about $75 a month, and 72 of every 100 to the practitioner.</div><div class="facet-context">Every figure traces to our own documents. No benefit has a price yet.</div><span class="read-more" style="--fc-text:#e8a44a" onclick="openDrawer('B')">Read the numbers ↗</span></div></div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ FAQS ════ -->
+  <section class="guide-section" id="s-open">
+    <div class="section-label" style="color:var(--accent-warm);">Appendices D and E — Open Questions and FAQs</div>
+    <div class="section-title">What is <em style="color:var(--accent-warm);">still open</em>, and what we expect to be asked</div>
+    <div class="section-desc">Ten open questions first, Q1 to Q10, each with our recommended answer and the alternatives beneath it. Ten questions we expect follow, Q11 to Q20. Tap a question to open it. Appendix C, the Decisions &amp; Rulings register, is kept off the stone.</div>
+    <div class="faq-group-label">Open questions · decisions from the memo of 2 December</div>
+    <div class="faq-list">
+    <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-1" id="faq-q-1"><span class="faq-num">Q1</span><span class="faq-qtext">Which of the eight benefits do we take forward?</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button><div class="faq-a" id="faq-a-1" role="region" aria-labelledby="faq-q-1"><div class="faq-a-inner"><div class="faq-a-body"><p><strong>Recommended.</strong> All eight, in sequence. The three back-office benefits, Base Camp, Leaky Taps and the In-Tray, go first, through the stealth pilot, because they need only the Porch and a practitioner’s yes. Guru Samplers run alongside Dojo to the Mountain. Studio Mirror moves once Aldo has sized the vision model, and Dress Rehearsal runs alongside RoBox. The Ramp and the Mixtape are platform work.</p><p><strong>Alternatives.</strong> Take forward a first few only, naming which; or hold all eight until the Offerings stone is cut.</p><p><em>Facets 01 to 08</em></p></div></div></div></div>
+    <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-2" id="faq-q-2"><span class="faq-num">Q2</span><span class="faq-qtext">Does a money check-in earn Vybes?</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button><div class="faq-a" id="faq-a-2" role="region" aria-labelledby="faq-q-2"><div class="faq-a-inner"><div class="faq-a-body"><p><strong>Recommended.</strong> No. Vybes are given only for wellness activities, and the standing rule ties them to phygital engagement. A money check is useful, but it is not a wellness activity under that rule, and the member already keeps the saving.</p><p><strong>Alternatives.</strong> Rule that financial wellbeing counts as a wellness activity, as part of WellFi, and award Vybes for a completed check.</p><p><em>Facet 12</em></p></div></div></div></div>
+    </div>
+    <div class="faq-group-label">Open questions · raised by the stone</div>
+    <div class="faq-list">
+    <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-3" id="faq-q-3"><span class="faq-num">Q3</span><span class="faq-qtext">What reaches the Shore from Base Camp?</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button><div class="faq-a" id="faq-a-3" role="region" aria-labelledby="faq-q-3"><div class="faq-a-inner"><div class="faq-a-body"><p><strong>Recommended.</strong> The habit of form, then delete, made the standard for every Porch task that touches health data.</p><p><strong>Alternatives.</strong> Venues and event insurance through partners, which the GVG Cut already asks about; or leave the facet empty and say so.</p><p><em>Facet 20</em></p></div></div></div></div>
+    <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-4" id="faq-q-4"><span class="faq-num">Q4</span><span class="faq-qtext">What reaches members from the In-Tray?</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button><div class="faq-a" id="faq-a-4" role="region" aria-labelledby="faq-q-4"><div class="faq-a-inner"><div class="faq-a-body"><p><strong>Recommended.</strong> A badge kept true. Credentials already show on a Directory listing as a badge, never as a filter, and the In-Tray keeps the cover and accreditation behind that badge current.</p><p><strong>Alternatives.</strong> Leave the facet empty, and say that the In-Tray serves the practitioner alone.</p><p><em>Facet 14</em></p></div></div></div></div>
+    <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-5" id="faq-q-5"><span class="faq-num">Q5</span><span class="faq-qtext">What does the Ramp bring a practitioner?</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button><div class="faq-a" id="faq-a-5" role="region" aria-labelledby="faq-q-5"><div class="faq-a-inner"><div class="faq-a-body"><p><strong>Recommended.</strong> Reach. Their Guru can serve clients who can’t type or tap, with no extra work from the practitioner.</p><p><strong>Alternatives.</strong> Treat the Ramp as a platform benefit only, move it off the crown and give its column to another benefit.</p><p><em>Facet 07</em></p></div></div></div></div>
+    <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-6" id="faq-q-6"><span class="faq-num">Q6</span><span class="faq-qtext">Is the Porch a separate agent beside the Guru?</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button><div class="faq-a" id="faq-a-6" role="region" aria-labelledby="faq-q-6"><div class="faq-a-inner"><div class="faq-a-body"><p><strong>Recommended.</strong> Yes. The Offerings structure draws the line this way: a teammate works for you; a Guru works as you. Base Camp, Leaky Taps and the In-Tray then sit with the Porch, and the Guru stays with members. This question is carried from the Offerings structure, where it awaits DeBrus’s ruling.</p><p><strong>Alternatives.</strong> No separate agent. The three become Guru Skills under the same names, and the stone stands.</p><p><em>Facets 02, 03, 05, 11, 20</em></p></div></div></div></div>
+    <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-7" id="faq-q-7"><span class="faq-num">Q7</span><span class="faq-qtext">Which benefits come inside the subscription, and who prices the rest?</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button><div class="faq-a" id="faq-a-7" role="region" aria-labelledby="faq-q-7"><div class="faq-a-inner"><div class="faq-a-body"><p><strong>Recommended.</strong> Follow the Pricing Policy Diamond’s own recommendations. Core benefits come inside the subscription, and compute-heavy ones are add-ons, each costed by Rob. On that rule Base Camp, Leaky Taps and the In-Tray come inside, and Dress Rehearsal is an add-on that Rob costs. A Studio Mirror review is priced by the practitioner, like everything else sold through their Guru.</p><p><strong>Alternatives.</strong> Everything inside the subscription; or a house price for a Studio Mirror review.</p><p><em>Facets 01, 04, 22</em></p></div></div></div></div>
+    <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-8" id="faq-q-8"><span class="faq-num">Q8</span><span class="faq-qtext">Which name does the money audit carry?</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button><div class="faq-a" id="faq-a-8" role="region" aria-labelledby="faq-q-8"><div class="faq-a-inner"><div class="faq-a-body"><p><strong>Recommended.</strong> Leaky Taps. It is a picture people already carry, and a practice usually has more than one. The Offerings structure calls it the Leaky Tap and the Pricing Policy Diamond calls it the Clear-out, and both would take the ruled name.</p><p><strong>Alternatives.</strong> The Leaky Tap; or the Clear-out.</p><p><em>Facets 03, 12, 21</em></p></div></div></div></div>
+    <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-9" id="faq-q-9"><span class="faq-num">Q9</span><span class="faq-qtext">How does this stone sit beside the Offerings stone?</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button><div class="faq-a" id="faq-a-9" role="region" aria-labelledby="faq-q-9"><div class="faq-a-inner"><div class="faq-a-body"><p><strong>Recommended.</strong> Beside it. The Offerings stone stays the catalogue of 24, and this stone follows eight benefits in depth, down to members and the wider Wylde world. Each of the seven shared benefits points to its facet there once that stone is cut.</p><p><strong>Alternatives.</strong> Fold these columns into the Offerings stone’s drawers; or recast this crown from the catalogue’s strongest eight, opening on the Launch Bundle, which is what a practitioner receives before doing anything.</p><p><em>Facets 01 to 24</em></p></div></div></div></div>
+    <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-10" id="faq-q-10"><span class="faq-num">Q10</span><span class="faq-qtext">Is the Ramp ever sold as an upgrade?</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button><div class="faq-a" id="faq-a-10" role="region" aria-labelledby="faq-q-10"><div class="faq-a-inner"><div class="faq-a-body"><p><strong>Recommended.</strong> Never. It comes with every Guru, every twin and every Campfire, and with every teen’s equal twin.</p><p><strong>Alternatives.</strong> Basic modes for everyone, with advanced modes on paid rungs.</p><p><em>Facets 07, 16, 17</em></p></div></div></div></div>
+    </div>
+    <div class="faq-group-label">FAQs · about the stone</div>
+    <div class="faq-list">
+    <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-11" id="faq-q-11"><span class="faq-num">Q11</span><span class="faq-qtext">Where did these eight benefits come from?</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button><div class="faq-a" id="faq-a-11" role="region" aria-labelledby="faq-q-11"><div class="faq-a-inner"><div class="faq-a-body"><p>From a video of twenty things people are doing with AI, which we reviewed on 2 December 2026. Eight were worth adopting. Three more strengthened ideas already on our list, and three we left on the shelf (Appendix G).</p></div></div></div></div>
+    <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-12" id="faq-q-12"><span class="faq-num">Q12</span><span class="faq-qtext">Is any of this built?</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button><div class="faq-a" id="faq-a-12" role="region" aria-labelledby="faq-q-12"><div class="faq-a-inner"><div class="faq-a-body"><p>No. All eight are ideas for discussion. Each facet’s header line says how firm it is, and three facets are marked as candidates because our sources had no idea for them.</p></div></div></div></div>
+    <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-13" id="faq-q-13"><span class="faq-num">Q13</span><span class="faq-qtext">Why does every benefit run down three bands?</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button><div class="faq-a" id="faq-a-13" role="region" aria-labelledby="faq-q-13"><div class="faq-a-inner"><div class="faq-a-body"><p>To test it against our non-extractive promise. A benefit should land in the practitioner’s practice, reach their members and reach the wider Wylde world. Where a facet stays empty, the benefit serves one party only, and the stone shows it.</p></div></div></div></div>
+    <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-14" id="faq-q-14"><span class="faq-num">Q14</span><span class="faq-qtext">How does this stone differ from the GVG Cut, the Offerings stone and the Pricing Policy Diamond?</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button><div class="faq-a" id="faq-a-14" role="region" aria-labelledby="faq-q-14"><div class="faq-a-inner"><div class="faq-a-body"><p>The GVG Cut covers a practitioner’s life on the platform. The Offerings stone is the catalogue of our 24 strongest offerings. The Pricing Policy Diamond covers what practitioners and members pay. This stone takes eight benefits and follows each one past the practitioner (Q9).</p></div></div></div></div>
+    </div>
+    <div class="faq-group-label">FAQs · members and teens</div>
+    <div class="faq-list">
+    <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-15" id="faq-q-15"><span class="faq-num">Q15</span><span class="faq-qtext">What happens to the clip a member films for Studio Mirror?</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button><div class="faq-a" id="faq-a-15" role="region" aria-labelledby="faq-q-15"><div class="faq-a-inner"><div class="faq-a-body"><p>It is deleted after the feedback unless the member keeps it. Studio Mirror is for adults only at launch, and any mention of pain or injury pauses the Guru and points the member to a professional.</p></div></div></div></div>
+    <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-16" id="faq-q-16"><span class="faq-num">Q16</span><span class="faq-qtext">Does Dress Rehearsal use members’ conversations?</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button><div class="faq-a" id="faq-a-16" role="region" aria-labelledby="faq-q-16"><div class="faq-a-inner"><div class="faq-a-body"><p>No. Panels draw on aggregates only. Members keep their own conversations, and a practitioner sees anonymised insights only.</p></div></div></div></div>
+    <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-17" id="faq-q-17"><span class="faq-num">Q17</span><span class="faq-qtext">Does a member’s bank statement leave their phone?</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button><div class="faq-a" id="faq-a-17" role="region" aria-labelledby="faq-q-17"><div class="faq-a-inner"><div class="faq-a-body"><p>No, as designed. For adult members the check runs on their own device, on Gemma-4 E2B. Aldo, our Head of AI Engineering, still has to confirm that the model can read a statement.</p></div></div></div></div>
+    <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-18" id="faq-q-18"><span class="faq-num">Q18</span><span class="faq-qtext">Which of these benefits reach teens in TreeHowz?</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button><div class="faq-a" id="faq-a-18" role="region" aria-labelledby="faq-q-18"><div class="faq-a-inner"><div class="faq-a-body"><p>The Ramp, which we propose comes with every teen’s equal twin. The Mixtape, where guardians approve the streams and teens tune within them. A TreeHowz edition of Studio Mirror would come only after its own safeguarding check. Nothing is sold to teens or to their guardians.</p></div></div></div></div>
+    </div>
+    <div class="faq-group-label">FAQs · practitioners</div>
+    <div class="faq-list">
+    <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-19" id="faq-q-19"><span class="faq-num">Q19</span><span class="faq-qtext">Does anything go out without the practitioner’s yes?</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button><div class="faq-a" id="faq-a-19" role="region" aria-labelledby="faq-q-19"><div class="faq-a-inner"><div class="faq-a-body"><p>No. Base Camp and the In-Tray only draft. Nothing is sent or filed without the practitioner’s yes, under the draft-and-approve default we proposed on 19 November 2026.</p></div></div></div></div>
+    <div class="faq-item"><button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a-20" id="faq-q-20"><span class="faq-num">Q20</span><span class="faq-qtext">What do these benefits cost a practitioner?</span><svg class="faq-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button><div class="faq-a" id="faq-a-20" role="region" aria-labelledby="faq-q-20"><div class="faq-a-inner"><div class="faq-a-body"><p>No price is set. The In-Tray is proposed as a Core skill inside the subscription, and a Studio Mirror review is a paid add-on for members. The rest depend on the Pricing Policy Diamond’s open question about which extras come inside the subscription (Q7).</p></div></div></div></div>
+    </div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ WATCH LIST ════ -->
+  <section class="guide-section" id="s-watch">
+    <div class="section-label" style="color:var(--accent-coral);">Appendix F — Watch List</div>
+    <div class="section-title">What would <em style="color:var(--accent-coral);">change the stone</em></div>
+    <div class="section-desc">The tripwires that would change this diamond, each with a watcher, so the stone never becomes a snapshot.</div>
+    <div class="facet-item dealt" style="--fc:#e86a5c;cursor:default;"><div class="facet-num" style="background:rgba(232,106,92,0.1);color:#e86a5c">F</div><div class="facet-body"><div class="facet-top"><span class="facet-name">Watch List</span></div><div class="facet-sub">TRIPWIRES THAT WOULD CHANGE THE STONE</div><div class="facet-desc">Fifteen tripwires, from DeBrus’s rulings and Aldo’s sizing to the day the Offerings stone is cut, each with someone watching for it.</div><div class="facet-context">Reviewed at every polish.</div><span class="read-more" style="--fc-text:#e86a5c" onclick="openDrawer('F')">Read the Watch List ↗</span></div></div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ BESIDE THE STONE ════ -->
+  <section class="guide-section" id="s-beside">
+    <div class="section-label" style="color:var(--accent-violet);">Appendix G — Beside the Stone</div>
+    <div class="section-title">What the video <em style="color:var(--accent-violet);">also showed</em></div>
+    <div class="section-desc">The examples from the same video that did not become columns: three that strengthen ideas already on our list, and three we left on the shelf.</div>
+    <div class="facet-item dealt" style="--fc:#b0a0f0;cursor:default;"><div class="facet-num" style="background:rgba(176,160,240,0.1);color:#b0a0f0">G</div><div class="facet-body"><div class="facet-top"><span class="facet-name">Beside the Stone</span></div><div class="facet-sub">WHAT THE VIDEO ALSO SHOWED</div><div class="facet-desc">Three examples that strengthen ideas already on our list, and three we left on the shelf.</div><div class="facet-context">From the memo of 2 December 2026.</div><span class="read-more" style="--fc-text:#b0a0f0" onclick="openDrawer('G')">Read the appendix ↗</span></div></div>
+    <div class="divider"></div>
+  </section>
+
+  <footer>
+    <div class="footer-text">The WIP Added-Value Benefits Diamond v0.1 · Maloka Labs · London · 10 December 2026</div>
+    <div class="footer-tagline">The Wellness Intelligence Company</div>
+    <div class="footer-note" style="margin-top:14px;color:var(--text-secondary);">Rough cut by deBrus &amp; Zen Skunkworks Dept.</div>
+  </footer>
+
+</div>
+
+
+<div id="drawer-backdrop" onclick="closeDrawer()"></div>
+<aside id="drawer" aria-hidden="true">
+  <div class="drawer-head">
+    <button class="drawer-close" onclick="closeDrawer()" aria-label="Close">×</button>
+    <div class="drawer-eyebrow" id="dr-eyebrow"></div>
+    <div class="drawer-title" id="dr-title"></div>
+    <div class="drawer-meta" id="dr-meta"></div>
+  </div>
+  <div class="drawer-body" id="dr-body"></div>
+  <button class="dr-more" id="dr-more" type="button" onclick="drawerMore()" aria-label="Scroll down for more"><span class="dr-more-label"></span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
+</aside>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ══ Facet colours — tonal variation within each band ═══════════════
+const FACET_COLOURS = {
+  0:"#4ac8e8",
+  1:"#5af0a0", 2:"#3ec880", 3:"#78f0b8", 4:"#2ab868",
+  5:"#60e8a8", 6:"#48d090", 7:"#88f0c0", 8:"#34c078",
+  9:"#f0c078", 10:"#e2ae52", 11:"#f7d68e", 12:"#caa136",
+  13:"#ecc470", 14:"#dab146", 15:"#f2ce66", 16:"#e8bc5e",
+  17:"#9f8fef", 18:"#7660ce", 19:"#b0a0f0", 20:"#6a5acd",
+  21:"#8a78e0", 22:"#9b8af0", 23:"#7050c0", 24:"#a892f0"
+};
+const hexInt = h => parseInt(h.slice(1), 16);
+function textTone(hex, bg) {
+  bg = bg || [0x12,0x13,0x1a];
+  const rgb = [1,3,5].map(i => parseInt(hex.slice(i,i+2),16));
+  const lum = c => { const s = c.map(v => { v/=255; return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4); }); return 0.2126*s[0]+0.7152*s[1]+0.0722*s[2]; };
+  const bgL = lum(bg);
+  const ratio = c => { const a=lum(c), hi=Math.max(a,bgL), lo=Math.min(a,bgL); return (hi+0.05)/(lo+0.05); };
+  let out = rgb;
+  for (let m=0; m<=1.001 && ratio(out)<4.5; m+=0.04) out = rgb.map(v => Math.round(v+(255-v)*m));
+  return "#"+out.map(v=>v.toString(16).padStart(2,"0")).join("");
+}
+
+const TIERS = {
+ "table": {
+  "label": "THE TABLE",
+  "css": "var(--accent-cyan)"
+ },
+ "earn": {
+  "label": "THE SPLASH",
+  "css": "var(--accent-green)"
+ },
+ "spend": {
+  "label": "THE RIPPLES",
+  "css": "var(--accent-warm)"
+ },
+ "graduate": {
+  "label": "THE SHORE",
+  "css": "var(--accent-violet)"
+ }
+};
+
+// ══ Facet data (00 is the table; built from the diamond mine) ═══
+const FACETS = [
+ {
+  "n": 0,
+  "tier": "table",
+  "name": "The Table",
+  "sub": "THE HIRE NOBODY COULD AFFORD",
+  "desc": "Start here. Each benefit is AI taking on work that a practitioner could never afford to hire anyone to do. Each one is then followed past the practitioner, to their members and to the wider Wylde world.",
+  "context": "Facet 00 · the preamble · then follow the numbers from 01"
+ },
+ {
+  "n": 1,
+  "tier": "earn",
+  "name": "Studio Mirror",
+  "sub": "A GURU’S NOTES ON A FEW SECONDS OF PRACTICE",
+  "desc": "A member films a few seconds of their practice, and the Guru gives notes in the practitioner’s own cues. Each review is a paid add-on, and the practitioner takes 80% of the net.",
+  "context": "Thread 1 · 01 → 10 → 19"
+ },
+ {
+  "n": 2,
+  "tier": "earn",
+  "name": "Base Camp",
+  "sub": "RETREAT AND WORKSHOP ADMIN, DRAFTED FOR A YES",
+  "desc": "The Porch, our proposed back-office agent, handles the admin for a practitioner’s retreat or workshop: the itinerary, attendee emails, reminders, room lists and payment chasers.",
+  "context": "Thread 2 · 02 → 11 → 20"
+ },
+ {
+  "n": 3,
+  "tier": "earn",
+  "name": "Leaky Taps",
+  "sub": "SAVINGS SET AGAINST THE SUBSCRIPTION",
+  "desc": "The Porch reads the practitioner’s business statements, finds the subscriptions quietly draining money and suggests cheaper or open-source swaps. A saving of $75 a month pays for the Guru.",
+  "context": "Thread 3 · 03 → 12 → 21"
+ },
+ {
+  "n": 4,
+  "tier": "earn",
+  "name": "Dress Rehearsal",
+  "sub": "TWO VERSIONS TRIED ON A SIMULATED AUDIENCE",
+  "desc": "Before launching a workshop, an offer or a post, the practitioner tries two versions on a panel of simulated members and sees the offer the way their audience will.",
+  "context": "Thread 4 · 04 → 13 → 22"
+ },
+ {
+  "n": 5,
+  "tier": "earn",
+  "name": "The In-Tray",
+  "sub": "THE PRACTITIONER’S PAPERWORK, DRAFTED",
+  "desc": "A Core skill for the practitioner’s paperwork: CPD and accreditation logs, insurance renewals, tax-return prep, venue licences and grant forms. It only drafts.",
+  "context": "Thread 5 · 05 → 14 → 23"
+ },
+ {
+  "n": 6,
+  "tier": "earn",
+  "name": "Guru Samplers",
+  "sub": "THE PRACTITIONER’S METHOD, MADE PLAYABLE",
+  "desc": "Each practitioner’s method becomes a short playable sampler in the Dojo Den, Thumb Fu style, such as a breathwork practitioner’s four-count game.",
+  "context": "Thread 6 · 06 → 15 → 24"
+ },
+ {
+  "n": 7,
+  "tier": "earn",
+  "name": "The Ramp",
+  "sub": "NO MEMBER SHUT OUT BY A KEYBOARD OR A SCREEN",
+  "desc": "Switch-access and voice-only modes across Gurus, twins and Campfire Circles. For the practitioner it is a candidate benefit: clients who can’t type or tap become reachable.",
+  "context": "Thread 7 · 07 → 16 → 17"
+ },
+ {
+  "n": 8,
+  "tier": "earn",
+  "name": "The Mixtape",
+  "sub": "A SHELF FOR THE PRACTITIONER’S VIDEOS",
+  "desc": "A video feed in which every item is vouched for by a member’s Gurus or their Campfire. Practitioners get a reason to curate, and a shelf where members find the practitioner’s own videos.",
+  "context": "Thread 8 · 08 → 09 → 18"
+ },
+ {
+  "n": 9,
+  "tier": "spend",
+  "name": "The Vouched Feed",
+  "sub": "NOTHING PICKED BY AN ALGORITHM",
+  "desc": "For a member, the Mixtape is a feed in which every item is vouched for by their Gurus or their Campfire. It carries the Dojo Den’s promise of an escape from the algorithm over to watching.",
+  "context": "Thread 8 · 08 → 09 → 18"
+ },
+ {
+  "n": 10,
+  "tier": "spend",
+  "name": "The Member’s Clip",
+  "sub": "NOTES GIVEN, CLIP DELETED",
+  "desc": "The member gets notes on a few seconds of film, in their practitioner’s own cues. The clip is deleted after the feedback unless the member keeps it.",
+  "context": "Thread 1 · 01 → 10 → 19"
+ },
+ {
+  "n": 11,
+  "tier": "spend",
+  "name": "The Attendee’s Form",
+  "sub": "ONE CLEAR ITINERARY, AND A FORM THAT FORGETS",
+  "desc": "An attendee gets one clear itinerary and timely reminders. Dietary and access needs count as health data, so they go on a form and are deleted when the retreat ends.",
+  "context": "Thread 2 · 02 → 11 → 20"
+ },
+ {
+  "n": 12,
+  "tier": "spend",
+  "name": "The Money Check",
+  "sub": "THE SAME AUDIT, ON THE MEMBER’S OWN PHONE",
+  "desc": "For adult members, the same check runs on their own device on Gemma-4 E2B, our on-device model, so the statement never leaves their phone.",
+  "context": "Thread 3 · 03 → 12 → 21"
+ },
+ {
+  "n": 13,
+  "tier": "spend",
+  "name": "Aggregates Only",
+  "sub": "NO MEMBER’S CONVERSATION FEEDS A PANEL",
+  "desc": "Dress Rehearsal panels draw on aggregates only, never on any one member’s conversations. Members keep their conversations, and practitioners see anonymised insights only.",
+  "context": "Thread 4 · 04 → 13 → 22"
+ },
+ {
+  "n": 14,
+  "tier": "spend",
+  "name": "The Current Badge",
+  "sub": "A PRACTITIONER WHOSE PAPERWORK IS IN ORDER",
+  "desc": "A candidate. Members find a practitioner whose insurance and accreditation are current, because the In-Tray keeps the renewals from lapsing.",
+  "context": "Thread 5 · 05 → 14 → 23"
+ },
+ {
+  "n": 15,
+  "tier": "spend",
+  "name": "The Free Taster",
+  "sub": "PLAY THE METHOD, EARN VYBES",
+  "desc": "A member plays a short sampler of a practitioner’s method in the Dojo Den. Playing is a wellness activity, so it earns Vybes under the standing rule.",
+  "context": "Thread 6 · 06 → 15 → 24"
+ },
+ {
+  "n": 16,
+  "tier": "spend",
+  "name": "Switch and Voice",
+  "sub": "TWO WAYS IN FOR MEMBERS WHO CAN’T TYPE OR TAP",
+  "desc": "Switch-access and voice-only modes across Gurus, twins and Campfire Circles. Like a kerb ramp, it ends up helping everyone, from tired eyes to full hands.",
+  "context": "Thread 7 · 07 → 16 → 17"
+ },
+ {
+  "n": 17,
+  "tier": "graduate",
+  "name": "Every Teen’s Twin",
+  "sub": "THE RAMP, BUILT IN FROM THE START",
+  "desc": "Every teen receives one equal twin, and we propose that the Ramp comes with it. The Ramp also speaks Apple’s own language for Different Thinkers, our patronage invitation to Apple.",
+  "context": "Thread 7 · 07 → 16 → 17"
+ },
+ {
+  "n": 18,
+  "tier": "graduate",
+  "name": "Choosing the Wells",
+  "sub": "THE MIXTAPE MEETS HOSEPIPE",
+  "desc": "The Mixtape plugs into HosePipe, our filtered feed, and its principle that the home hub chooses the wells. In TreeHowz, guardians approve the streams and teens tune within them.",
+  "context": "Thread 8 · 08 → 09 → 18"
+ },
+ {
+  "n": 19,
+  "tier": "graduate",
+  "name": "The Next Editions",
+  "sub": "ONE BUILD, THREE DISCIPLINES, ONE GUARDED DOOR",
+  "desc": "One Studio Mirror build serves yoga, pilates and fitness. A TreeHowz edition comes only after its own safeguarding check.",
+  "context": "Thread 1 · 01 → 10 → 19"
+ },
+ {
+  "n": 20,
+  "tier": "graduate",
+  "name": "Form, Then Delete",
+  "sub": "A STANDARD FOR EVERY TASK THAT TOUCHES HEALTH DATA",
+  "desc": "A candidate. Base Camp collects health details on a form and deletes them when the retreat ends. We propose that habit as the standard for every Porch task that touches health data.",
+  "context": "Thread 2 · 02 → 11 → 20"
+ },
+ {
+  "n": 21,
+  "tier": "graduate",
+  "name": "The Open-Source Shelf",
+  "sub": "SWAPS THAT POINT TO THE COMMONS",
+  "desc": "Leaky Taps suggests established open-source tools, from the same commons that feeds our own stack. It never suggests rebuilt copies of commercial apps.",
+  "context": "Thread 3 · 03 → 12 → 21"
+ },
+ {
+  "n": 22,
+  "tier": "graduate",
+  "name": "RoBox’s Second Job",
+  "sub": "A COMMERCIAL USE FOR OUR SAFETY SANDBOX",
+  "desc": "Dress Rehearsal could run in RoBox, our sandbox for testing twins against hard conversations with synthetic personas, giving RoBox a commercial job alongside its safety one.",
+  "context": "Thread 4 · 04 → 13 → 22"
+ },
+ {
+  "n": 23,
+  "tier": "graduate",
+  "name": "The Third Layer",
+  "sub": "PAPERWORK THAT RAISES TRUST IN EVERY GURU",
+  "desc": "The In-Tray fills the third layer of the WIP Pass: supervision, insurance and accreditation. Practitioners whose paperwork is in order raise trust in every Guru.",
+  "context": "Thread 5 · 05 → 14 → 23"
+ },
+ {
+  "n": 24,
+  "tier": "graduate",
+  "name": "Every Practitioner a Spoke",
+  "sub": "THE DOOR · DOJO TO THE MOUNTAIN",
+  "desc": "Each sampler makes its practitioner a spoke of Dojo to the Mountain, our eight-spoke plan for distributing samplers, and brings their followers in at the top of the funnel.",
+  "context": "Thread 6 · 06 → 15 → 24"
+ }
+];
+
+// ══ Drawer content (built from the diamond mine) ═══
+const DRAWER = {
+ "0": {
+  "title": "The Table",
+  "meta": "THE TABLE · THE HIRE NOBODY COULD AFFORD · FACET 00 · START HERE · ROUGH CUT, NOTHING RULED",
+  "md": "## The hire nobody could afford\n\nOur memo of 2 December 2026 reviewed a video of twenty things people are doing with AI, from a shop in Anthropic’s offices run by Claude to a man in Australia who won a court case with a team of AI agents. Most of the twenty show the same thing: AI taking on work that a small business or a family can’t afford to hire anyone to do. That is the thesis of our stealth pilot, the unbranded done-for-you back-office service we plan to test with practitioners under 50,000 followers.\n\nEight of the twenty were worth adopting. They are the crown of this stone, one at the head of each column.\n\n## What this stone is\n\nA rough cut of eight added-value benefits for our WIPs. A WIP is our internal word for a wellness practitioner who partners with us, and the rest of this stone says practitioner. Each practitioner has a Good Vybes Guru (GVG), the AI-Twin of their practice, and pays a monthly subscription for it. The GVG package is the Guru and the services around it.\n\n## What the memo found\n\nSix of the eight are benefits for practitioners, as part of the GVG package. Two are benefits for members, and one of the practitioner benefits, Leaky Taps, has a members’ version as well.\n\nThree more of the video’s examples strengthen ideas already on our list, and three we left on the shelf (Appendix G).\n\n## A stone dropped in water\n\nEach benefit is read like a stone dropped in water. The Splash is what lands in the practitioner’s own practice. The Ripples are what reaches their members. The Shore is what reaches the wider Wylde world: TreeHowz, our partners, the open-source stack and every other practitioner.\n\nThe three bands test each benefit against our non-extractive promise. If a column’s Ripples or Shore facet stays empty, that benefit serves one party only, and the stone shows it. Three facets (07, 14 and 20) are candidates for that reason. None of our sources had an idea for them, so each carries our proposal and an open question.\n\n## How to read the stone\n\nThree bands of eight. Each column is one benefit, read top to bottom: the practice, then the members, then the wider world. Facet 09 sits under 08 and facet 17 under 16, so a reader following the engraved numbers drops a band without leaving the thread.\n\n| Thread | The Splash | The Ripples | The Shore |\n|---|---|---|---|\n| 1 | 01 Studio Mirror | 10 The Member’s Clip | 19 The Next Editions |\n| 2 | 02 Base Camp | 11 The Attendee’s Form | 20 Form, Then Delete |\n| 3 | 03 Leaky Taps | 12 The Money Check | 21 The Open-Source Shelf |\n| 4 | 04 Dress Rehearsal | 13 Aggregates Only | 22 RoBox’s Second Job |\n| 5 | 05 The In-Tray | 14 The Current Badge | 23 The Third Layer |\n| 6 | 06 Guru Samplers | 15 The Free Taster | 24 Every Practitioner a Spoke |\n| 7 | 07 The Ramp | 16 Switch and Voice | 17 Every Teen’s Twin |\n| 8 | 08 The Mixtape | 09 The Vouched Feed | 18 Choosing the Wells |\n\n## Four mirrors\n\n- **01 ↔ 03 · Pays for itself, twice.** Studio Mirror earns towards the subscription, and Leaky Taps saves towards it.\n- **10 ↔ 12 · The member keeps the file.** The clip is deleted unless the member keeps it, and the statement never leaves their phone.\n- **17 ↔ 18 ↔ 19 · Three ways in for teens, each with its guard.** The Ramp comes with every teen’s twin, guardians approve the Mixtape’s streams, and a TreeHowz edition of Studio Mirror follows only after its own safeguarding check.\n- **22 ↔ 24 · Two engines we already have, given more work.** RoBox gains a commercial job, and Dojo to the Mountain gains spokes.\n\n## The ask\n\nThe memo asks for two decisions: which of the eight to take forward (Q1), and whether a money check-in earns Vybes (Q2). The stone raises eight more questions. Appendix E, below the stone, gives our recommended answer to each of the ten.\n\n## Three stones beside this one\n\n- **The GVG Cut** (rough cut, 9 December 2026) covers a practitioner’s life on the platform, in the bands Grow, Tend and Belong.\n- **The GVG Offerings stone** (structure of 6 December 2026, not yet cut) is the catalogue of our 24 strongest offerings, in the bands The Back Room, The Workbench and The Window. It was ruled on 9 December to stand beside the GVG Cut. Seven of this stone’s eight benefits are facets there, and the Ramp is the exception.\n- **The Pricing Policy Diamond** (rough cut, 9 December 2026) covers what practitioners and members pay.\n\nThis stone takes eight benefits and follows each one past the practitioner, to their members and to the wider Wylde world.\n\n## Two terms\n\nThe Porch is our proposed back-office agent. It sits beside the Guru and runs the practitioner’s practice admin while the Guru faces members. Vybes are the rewards of our Good Vybes Reward Program (GVRP), and they are given only for wellness activities.\n\n## NB\n\nThis is a rough cut and nothing on it has been ruled. All eight benefits are ideas for discussion, and none is built. Every open question has our recommended answer in Appendix E, below the stone.\n\nWhen the memo was written, its ideas had not been checked against the GVG Cut. For this cut we read the GVG Cut and the Pricing Policy Diamond in full. We know the Offerings stone from excerpts of its structure only."
+ },
+ "1": {
+  "title": "Studio Mirror",
+  "meta": "THE SPLASH · A GURU’S NOTES ON A FEW SECONDS OF PRACTICE · FACET 01 · THREAD 1 · 01 → 10 → 19 · TBD · TAKE FORWARD? (Q1) · WHO PRICES A REVIEW (Q7)",
+  "md": "## The benefit\n\nA member films a few seconds of their practice. The practitioner’s Guru, the AI-Twin of their practice, picks out the moments that matter and gives notes in the practitioner’s own cues. It suits yoga, pilates and fitness.\n\n## What lands in the practice\n\nEach review is a paid add-on for the member. Under our standard terms, 10% of revenue comes off for payment processing and an operating contribution, and the practitioner takes 80% of the rest.\n\nA review line helps a Guru cover its subscription sooner. That is what the proposed no-lose pledge is there to guarantee: if a Guru’s earnings haven’t covered the practitioner’s subscription by the end of six months, we make up the difference as a credit, provided the practitioner keeps their promotion commitment.\n\n## Where it comes from\n\nThe video’s AI sports coach, built for basketball. It takes a video, picks out moments and gives feedback on what the player should change.\n\n## The pain it answers\n\nThe GVG Cut, our stone for a practitioner’s life on the platform, names a pain it cannot fully close: the digital translation gap, the honest question of whether an embodied practice is diminished by the screen. Studio Mirror is one way to narrow that gap. Like the GVG Cut, we claim no more than narrowing.\n\n## Still open\n\n- Aldo, our Head of AI Engineering, to size the vision model and decide where it runs.\n- Whether the benefit goes forward (Q1), and who sets the price of a review (Q7).\n\n## NB\n\nThread 1 follows the review down to the member who films it (10) and to the editions that could follow (19)."
+ },
+ "2": {
+  "title": "Base Camp",
+  "meta": "THE SPLASH · RETREAT AND WORKSHOP ADMIN, DRAFTED FOR A YES · FACET 02 · THREAD 2 · 02 → 11 → 20 · TBD · TAKE FORWARD? (Q1) · THE PORCH (Q6)",
+  "md": "## The benefit\n\nThe Porch is our proposed back-office agent. It sits beside the Guru and runs the practitioner’s practice admin while the Guru faces members. For a retreat or workshop, the Porch handles the itinerary, attendee emails, reminders, room lists and payment chasers.\n\n## What lands in the practice\n\nRetreats bring a practitioner the most money per booking and the worst admin. Everything is drafted for the practitioner’s yes, under the draft-and-approve default we proposed on 19 November 2026.\n\n## Where it comes from\n\nThe video’s trip planner. One man used an always-on assistant to plan a three-week trip for fourteen people across Australia and New Zealand: it created the travel plans, emailed them to everybody and booked the flights.\n\n## The gap it fills\n\nThe GVG Cut keeps a facet for retreat and event logistics (its facet 13) and marks it open, because no service is designed yet. Base Camp is a first proposal for that facet.\n\n## Still open\n\n- Whether the Porch is a separate agent beside the Guru (Q6).\n- Whether the benefit goes forward (Q1).\n\n## NB\n\nThread 2 drops to the attendee (11), and then to the standard that Base Camp’s habit could set (20)."
+ },
+ "3": {
+  "title": "Leaky Taps",
+  "meta": "THE SPLASH · SAVINGS SET AGAINST THE SUBSCRIPTION · FACET 03 · THREAD 3 · 03 → 12 → 21 · TBD · TAKE FORWARD? (Q1) · ONE NAME (Q8)",
+  "md": "## The benefit\n\nThe Porch reads the practitioner’s business statements, finds the subscriptions quietly draining money and suggests cheaper or open-source swaps.\n\n## What lands in the practice\n\nIf Leaky Taps saves a practitioner $75 a month, our estimated average subscription for a Good Vybes Guru, the subscription has paid for itself. Rob, our Chief WellFi Architect, can model that line, and the practitioner landing page can use it.\n\n## Where it comes from\n\nTwo of the video’s examples: people giving AI their bank statements to find recurring charges and cheaper alternatives, and a developer who rebuilt the Adobe apps for himself.\n\n## One flaw to avoid\n\nPoint practitioners to established open-source tools, never to rebuilt copies of commercial apps, which carry IP risk.\n\n## Sibling facets\n\nThe same audit appears on two sibling stones under other names: the Clear-out on the Pricing Policy Diamond (its facet 18) and the Leaky Tap on the Offerings stone. One name has to win (Q8). The GVG Cut names the pain behind it: overlapping subscriptions and tool sprawl.\n\n## Still open\n\n- Rob to model the saving against the subscription.\n- The name (Q8), the Porch (Q6) and whether the benefit goes forward (Q1).\n\n## NB\n\nThread 3 drops to the member’s own money check (12), and then to the open-source tools that the swaps point towards (21)."
+ },
+ "4": {
+  "title": "Dress Rehearsal",
+  "meta": "THE SPLASH · TWO VERSIONS TRIED ON A SIMULATED AUDIENCE · FACET 04 · THREAD 4 · 04 → 13 → 22 · TBD · TAKE FORWARD? (Q1) · INCLUDED OR ADD-ON (Q7)",
+  "md": "## The benefit\n\nBefore launching a workshop, an offer or a post, the practitioner tries two versions on a panel of simulated members. It helps the practitioner see the offer the way their audience will.\n\n## How the panel is built\n\nFrom the practitioner’s anonymised audience insights. Under our ruling of 27 October 2026, those insights are all a practitioner sees of their members.\n\n## Where it comes from\n\nThe video’s market-research tool. It shows two alternative ads to thousands of made-up AI shoppers, each with opinions of their own, and reports what they think.\n\n## A rehearsal, never research\n\nThe video’s presenter says plainly that this is not real customer research. We should say the same to practitioners: a simulated panel gets an offer out of the practitioner’s head and in front of an audience, and it promises nothing about sales.\n\n## Still open\n\n- Whether the benefit goes forward (Q1).\n- Whether it comes inside the subscription or as a costed add-on (Q7).\n\n## NB\n\nThread 4 drops to the guard on members’ data (13), and then to RoBox (22)."
+ },
+ "5": {
+  "title": "The In-Tray",
+  "meta": "THE SPLASH · THE PRACTITIONER’S PAPERWORK, DRAFTED · FACET 05 · THREAD 5 · 05 → 14 → 23 · TBD · TAKE FORWARD? (Q1) · THE PORCH (Q6)",
+  "md": "## The benefit\n\nA Core skill, one we author and include in the subscription, for the practitioner’s paperwork: CPD and accreditation logs, insurance renewals, tax-return prep, venue licences and grant forms.\n\n## The rule\n\nIt only drafts. Nothing is filed without the practitioner’s yes.\n\n## Where it comes from\n\nAlbania’s appointment of an AI minister, and the presenter’s own aside that bureaucracy suits AI: the instructions are clear, the forms must be filled in exactly, and the procedures are precise.\n\n## Where it fits\n\nThe In-Tray fills the third layer of the WIP Pass we sketched in May 2026, the layer covering supervision, insurance and accreditation. On the GVG Cut it would serve three facets: insurance and compliance (12), credential tracking (14) and financial reporting (16).\n\n## A boundary from the GVG Cut\n\nOn tax, the GVG Cut’s rule is “refer, don’t advise”. The In-Tray’s tax-return prep stays inside that rule: it gathers and drafts, and a qualified adviser advises.\n\n## Still open\n\n- Whether the In-Tray runs in the Porch or as a Guru Skill (Q6).\n- Whether the benefit goes forward (Q1).\n\n## NB\n\nThread 5 drops to the member choosing a practitioner (14), and then to the trust that orderly paperwork builds (23)."
+ },
+ "6": {
+  "title": "Guru Samplers",
+  "meta": "THE SPLASH · THE PRACTITIONER’S METHOD, MADE PLAYABLE · FACET 06 · THREAD 6 · 06 → 15 → 24 · TBD · TAKE FORWARD? (Q1)",
+  "md": "## The benefit\n\nEach practitioner’s method becomes a short playable sampler in the Dojo Den, the space in our THUMB REBELLION mini-app where members do Thumb Fu, our phygital thumb exercises. A breathwork practitioner’s four-count game is one example.\n\n## What lands in the practice\n\nThe sampler brings the practitioner’s own followers in at the top of the funnel.\n\n## How to build one\n\nUse the fifteen-prompt build method shown in the video, not the one-shot, so the game holds up.\n\n## Where it comes from\n\nThe video’s two AI-made games. One is a shooter made from a single short prompt. The other was built with fifteen prompts, broken down into the parts a game needs, and it came out more solid and gave its maker more control.\n\n## Sibling facet\n\nThe Pricing Policy Diamond proposes that every Guru gives away one free item (its facet 10, the Free Sampler). A Guru Sampler could be that item.\n\n## Still open\n\n- Whether the benefit goes forward (Q1).\n\n## NB\n\nThread 6 drops to the member who plays (15) and ends at the door (24)."
+ },
+ "7": {
+  "title": "The Ramp",
+  "meta": "THE SPLASH · NO MEMBER SHUT OUT BY A KEYBOARD OR A SCREEN · FACET 07 · THREAD 7 · 07 → 16 → 17 · CANDIDATE · WHAT IT BRINGS A PRACTITIONER (Q5) · NEVER AN UPGRADE (Q10)",
+  "md": "## The benefit\n\nSwitch-access and voice-only modes across Gurus, twins and Campfire Circles, our collaboration community, so no member is shut out by a keyboard or a touchscreen.\n\n## What lands in the practice: a candidate\n\nOur memo of 2 December framed the Ramp as a benefit for members. Its Splash is a candidate. With the Ramp, a practitioner’s Guru can serve clients who can’t type or tap, with no extra work from the practitioner. None of our sources proposed this, so it stands as our proposal until it is ruled (Q5).\n\n## Where it comes from\n\nA family in the video used Claude Code to build communication software for a non-verbal family member. It relies on two switches. The cursor moves across the screen, one switch selects and the other goes back. The project is open source, and the presenter guesses that it cost a few dollars to make.\n\n## Still open\n\n- What the Ramp brings a practitioner (Q5).\n- Whether the Ramp is ever sold as an upgrade (Q10); we recommend never.\n- Whether the benefit goes forward (Q1).\n\n## NB\n\nThread 7 drops to the member (16) and then opens the Shore at facet 17, directly below."
+ },
+ "8": {
+  "title": "The Mixtape",
+  "meta": "THE SPLASH · A SHELF FOR THE PRACTITIONER’S VIDEOS · FACET 08 · THREAD 8 · 08 → 09 → 18 · TBD · TAKE FORWARD? (Q1)",
+  "md": "## The benefit\n\nA video feed made only of what a member’s Gurus and their Campfire vouch for, with nothing picked by an algorithm.\n\n## What lands in the practice\n\nPractitioners get a reason to curate, and a shelf where members find the practitioner’s own videos.\n\n## Where it comes from\n\nHackertube, Andrej Karpathy’s custom version of YouTube, built only from videos that people have recommended on Hacker News. The video’s point is how easy a filtered version of YouTube has become to build.\n\n## Still open\n\n- Whether the benefit goes forward (Q1).\n\n## NB\n\nFacet 09, directly below, opens the Ripples with the member’s side of the Mixtape."
+ },
+ "9": {
+  "title": "The Vouched Feed",
+  "meta": "THE RIPPLES · NOTHING PICKED BY AN ALGORITHM · FACET 09 · THREAD 8 · 08 → 09 → 18 · PLACEHOLDER",
+  "md": "## What a member gets\n\nA video feed made only of what their Gurus and their Campfire vouch for, with nothing picked by an algorithm.\n\n## The promise it keeps\n\nOur social strategy positions the Dojo Den as a social sanctuary, where a member swaps the scroll for a Thumb Fu exercise. The Mixtape applies the same promise of an escape from the algorithm to watching.\n\n## NB\n\nThread 8 ends at facet 18, where guardians and teens meet their own version of the feed."
+ },
+ "10": {
+  "title": "The Member’s Clip",
+  "meta": "THE RIPPLES · NOTES GIVEN, CLIP DELETED · FACET 10 · THREAD 1 · 01 → 10 → 19 · PLACEHOLDER",
+  "md": "## What a member gets\n\nNotes on their own practice, in the cues their practitioner would use, from a few seconds of film.\n\n## Guards\n\n- Adults only at launch.\n- Clips are deleted after the feedback unless the member keeps them.\n- Any mention of pain or injury pauses the Guru and points the member to a professional.\n\n## How a review is offered\n\nThe Pricing Policy Diamond proposes that a Guru names a paid offer only when it answers what the member asked, and never while a member is struggling. A review would be offered the same way.\n\n## NB\n\nThread 1 ends at facet 19, the editions that could follow."
+ },
+ "11": {
+  "title": "The Attendee’s Form",
+  "meta": "THE RIPPLES · ONE CLEAR ITINERARY, AND A FORM THAT FORGETS · FACET 11 · THREAD 2 · 02 → 11 → 20 · PLACEHOLDER · THE PORCH (Q6)",
+  "md": "## What a member gets\n\nA member who books a retreat or workshop gets the itinerary, the emails and the reminders in good order, because the Porch has drafted them and the practitioner has approved them.\n\n## The guard\n\nDietary and access needs count as health data. Attendees enter them on a form, and they are deleted when the retreat ends.\n\n## NB\n\nThread 2 ends at facet 20, where that habit is proposed as a standard."
+ },
+ "12": {
+  "title": "The Money Check",
+  "meta": "THE RIPPLES · THE SAME AUDIT, ON THE MEMBER’S OWN PHONE · FACET 12 · THREAD 3 · 03 → 12 → 21 · TBD · DOES IT EARN VYBES? (Q2)",
+  "md": "## What a member gets\n\nFor adult members, the same check a practitioner gets from Leaky Taps: recurring charges found, and cheaper options suggested.\n\n## Where it runs\n\nOn the member’s own device, on Gemma-4 E2B, our on-device model, so the statement never leaves their phone. The video’s workaround for privacy is to blank out names and details by hand before sharing a statement. Keeping the statement on the phone answers that worry better. It is WellFi, our wellness-finance work, at its simplest.\n\n## Still open\n\n- Aldo to confirm that Gemma-4 E2B can read a statement.\n- Whether a money check-in earns Vybes (Q2). Vybes are the rewards of our Good Vybes Reward Program (GVRP), and they are given only for wellness activities.\n\n## NB\n\nThread 3 ends at facet 21, the open-source shelf."
+ },
+ "13": {
+  "title": "Aggregates Only",
+  "meta": "THE RIPPLES · NO MEMBER’S CONVERSATION FEEDS A PANEL · FACET 13 · THREAD 4 · 04 → 13 → 22 · PLACEHOLDER · THE GUARD RESTS ON A RULING",
+  "md": "## The guard\n\nPanels draw on aggregates only, never on any one member’s conversations.\n\n## The ruling behind it\n\nUnder our ruling of 27 October 2026, members keep their own conversations and a practitioner receives anonymised usage insights only. The GVG Cut states the same rule: aggregate, anonymised insights, never transcripts.\n\n## What a member gets\n\nOffers and posts that have already been rehearsed before they arrive, with nothing taken from the member’s own conversations.\n\n## NB\n\nThread 4 ends at facet 22, where the panels could run."
+ },
+ "14": {
+  "title": "The Current Badge",
+  "meta": "THE RIPPLES · A PRACTITIONER WHOSE PAPERWORK IS IN ORDER · FACET 14 · THREAD 5 · 05 → 14 → 23 · CANDIDATE · WHAT REACHES MEMBERS (Q4)",
+  "md": "## The candidate\n\nNone of our sources gave the In-Tray a side that faces members. Our proposal: members find a practitioner whose insurance and accreditation are current.\n\n## How it could show\n\nThe GVG Cut already says that credentials show on a Directory listing as a badge, never as a filter, and that the Guru flags renewals before they lapse. The In-Tray would be what keeps that badge true.\n\n## Still open\n\n- What reaches members from the In-Tray (Q4).\n\n## NB\n\nThread 5 ends at facet 23."
+ },
+ "15": {
+  "title": "The Free Taster",
+  "meta": "THE RIPPLES · PLAY THE METHOD, EARN VYBES · FACET 15 · THREAD 6 · 06 → 15 → 24 · PLACEHOLDER · THE VYBES RULE IS STANDING",
+  "md": "## What a member gets\n\nA short playable taste of a practitioner’s method in the Dojo Den, such as a four-count breathing game.\n\n## The reward\n\nPlaying is a wellness activity, so it earns Vybes under the standing rule: Vybes are given only for wellness activities.\n\n## NB\n\nThread 6 ends at facet 24, the door."
+ },
+ "16": {
+  "title": "Switch and Voice",
+  "meta": "THE RIPPLES · TWO WAYS IN FOR MEMBERS WHO CAN’T TYPE OR TAP · FACET 16 · THREAD 7 · 07 → 16 → 17 · PLACEHOLDER · NEVER AN UPGRADE (Q10)",
+  "md": "## What a member gets\n\nSwitch-access and voice-only modes across Gurus, twins and Campfire Circles, so no member is shut out by a keyboard or a touchscreen.\n\n## Who else it helps\n\nLike a kerb ramp, it ends up helping everyone, from tired eyes to full hands.\n\n## Never an upgrade\n\nWe recommend that the Ramp is never sold as an upgrade (Q10).\n\n## NB\n\nDirectly below, facet 17 opens the Shore with the Ramp in every teen’s twin."
+ },
+ "17": {
+  "title": "Every Teen’s Twin",
+  "meta": "THE SHORE · THE RAMP, BUILT IN FROM THE START · FACET 17 · THREAD 7 · 07 → 16 → 17 · PLACEHOLDER · NEVER AN UPGRADE (Q10)",
+  "md": "## In TreeHowz\n\nEvery teen receives one equal twin, and no upgrades are sold to teens or to their guardians. We propose that the Ramp comes with every one of those twins.\n\n## For partners\n\nThe Ramp speaks Apple’s own language for Different Thinkers, our patronage invitation to Apple for the TreeHowz Foundation. The family’s open-source project in the video shows that the cost is small.\n\n## NB\n\nThread 7 ends here. Facet 18, next, closes thread 8."
+ },
+ "18": {
+  "title": "Choosing the Wells",
+  "meta": "THE SHORE · THE MIXTAPE MEETS HOSEPIPE · FACET 18 · THREAD 8 · 08 → 09 → 18 · PLACEHOLDER · HOSEPIPE IS AN IDEA, NOT YET A BUILD",
+  "md": "## The principle\n\nHosePipe is our filtered feed. Its principle was agreed for the FangzDen, our proposed home hub: other routers inspect the water, and the Den chooses the wells. The Mixtape plugs into that principle.\n\n## In TreeHowz\n\nGuardians approve whole streams, and teens tune their own taps within the streams approved for them.\n\n## A caution\n\nOn the GVG Cut, HosePipe is an idea and not yet a build, and the terms of access to its source feed are not settled. The Mixtape’s reach to the Shore depends on both.\n\n## NB\n\nThread 8 ends here."
+ },
+ "19": {
+  "title": "The Next Editions",
+  "meta": "THE SHORE · ONE BUILD, THREE DISCIPLINES, ONE GUARDED DOOR · FACET 19 · THREAD 1 · 01 → 10 → 19 · PLACEHOLDER · VISION MODEL TO BE SIZED",
+  "md": "## Across disciplines\n\nThe same build suits yoga, pilates and fitness, so one piece of engineering serves practitioners in each.\n\n## In TreeHowz\n\nStudio Mirror is for adults only at launch. A version for TreeHowz, our teens-only platform, needs its own safeguarding check before it exists.\n\n## The engineering question\n\nAldo to size the vision model and decide where it runs.\n\n## NB\n\nThread 1 ends here, with our mission in view: to set the highest safety benchmark for practitioners and members alike."
+ },
+ "20": {
+  "title": "Form, Then Delete",
+  "meta": "THE SHORE · A STANDARD FOR EVERY TASK THAT TOUCHES HEALTH DATA · FACET 20 · THREAD 2 · 02 → 11 → 20 · CANDIDATE · WHAT REACHES THE SHORE (Q3)",
+  "md": "## The candidate\n\nNone of our sources gave Base Camp a reach beyond the practitioner and their attendees. Our proposal: the way Base Camp handles dietary and access needs becomes the standard for every Porch task that touches health data. The person enters the details on a form, and the details are deleted when the job ends.\n\n## Why it belongs on the Shore\n\nA standard set once protects every practitioner’s members, and it gives a partner’s due-diligence team one rule to check.\n\n## Another candidate\n\nThe GVG Cut asks whether venues and event insurance should come through partners. That would also reach the Shore, and it is the alternative in Q3.\n\n## Still open\n\n- What reaches the Shore from Base Camp (Q3).\n\n## NB\n\nThread 2 ends here."
+ },
+ "21": {
+  "title": "The Open-Source Shelf",
+  "meta": "THE SHORE · SWAPS THAT POINT TO THE COMMONS · FACET 21 · THREAD 3 · 03 → 12 → 21 · PLACEHOLDER",
+  "md": "## Who else gains\n\nEach swap that Leaky Taps suggests sends a practitioner or a member towards an established open-source tool. Maloka is trying to build its own stack entirely on open source, so the swaps point to the same commons we draw on ourselves.\n\n## The guard\n\nNever rebuilt copies of commercial apps, which carry IP risk. The video shows a developer who rebuilt the Adobe apps with a reverse-engineering tool. We leave that method where we found it.\n\n## NB\n\nThread 3 ends here."
+ },
+ "22": {
+  "title": "RoBox’s Second Job",
+  "meta": "THE SHORE · A COMMERCIAL USE FOR OUR SAFETY SANDBOX · FACET 22 · THREAD 4 · 04 → 13 → 22 · PLACEHOLDER · COSTING (Q7)",
+  "md": "## Who else gains\n\nRoBox is our sandbox for testing twins against hard conversations, using synthetic personas. Dress Rehearsal could run there, which would give RoBox a commercial job alongside its safety one.\n\n## The guard carries over\n\nPanels draw on aggregates only (facet 13), wherever they run.\n\n## Still open\n\n- Whether RoBox hosts the panels, and what a panel costs to run (Q7).\n\n## NB\n\nThread 4 ends here."
+ },
+ "23": {
+  "title": "The Third Layer",
+  "meta": "THE SHORE · PAPERWORK THAT RAISES TRUST IN EVERY GURU · FACET 23 · THREAD 5 · 05 → 14 → 23 · PLACEHOLDER",
+  "md": "## Who else gains\n\nIn May 2026 we sketched a WIP Pass in three layers: infrastructure we build, tooling from partners, and a third layer for the practitioner’s own standing, covering supervision, insurance and accreditation. The In-Tray fills that third layer.\n\n## Why it reaches the Shore\n\nA member or a partner meets our Gurus one practitioner at a time. Each practitioner whose cover and credentials are current raises trust in all of them.\n\n## A boundary\n\nVybable carries the liability for its Gurus’ mistakes and insures against it. The practitioner keeps their own professional cover for their practice, and the In-Tray helps them keep that cover current.\n\n## NB\n\nThread 5 ends here."
+ },
+ "24": {
+  "title": "Every Practitioner a Spoke",
+  "meta": "THE SHORE · THE DOOR · DOJO TO THE MOUNTAIN · FACET 24 · THREAD 6 · 06 → 15 → 24 · PLACEHOLDER · THE DOOR",
+  "md": "## The door\n\nDojo to the Mountain is our eight-spoke plan for distributing samplers from the Dojo Den. With Guru Samplers, every practitioner becomes a spoke of their own and brings their own followers in at the top of the funnel.\n\n## Why it ends the stone\n\nThread 6 starts with one practitioner’s method and ends with more people finding the platform. It is the door from one practice to the whole Wylde world.\n\n## NB\n\nOur Dojo Den social strategy draws the road onwards from a sampler: a belt run, and then Campfire Circles."
+ },
+ "A": {
+  "title": "Sources",
+  "meta": "APPENDIX A · WHAT EACH FACET DRAWS ON",
+  "md": "## The source memo and its framework\n\n- Eight Added-Value Benefits from Twenty AI Use Cases: memo from deBrus & Zen Skunkworks Dept., 2 December 2026. Read in full.\n- The framework for this stone: bands, columns and the three candidate facets, proposed on 8 December 2026 and signed off on 10 December 2026. Read in full.\n\n## The video\n\n- Igor’s AI Advantage video on twenty things people are doing with AI. Transcript read in full, 2 December 2026.\n\n## Sibling stones\n\n- The GVG Cut, rough cut of 9 December 2026: its 24 facets, Pain Map and Watch List read in full. Its register was not reached.\n- The Pricing Policy Diamond v0.1, 9 December 2026: its facets, preamble, appendices, FAQs and open questions read in full. Its register was not reached.\n- The GVG Offerings stone, structure of 6 December 2026: excerpt.\n\n## Our notes and documents\n\n- Good Vybes Guru onboarding and agreement notes: the subscription, the split, the pledge and the rulings of 27 October 2026. Notes read in full.\n- Founding Partner Pledge notes, October 2026. Notes read in full.\n- Stealth pilot notes, November 2026. Notes read in full.\n- Guru Skills notes, covering Core skills, October and November 2026. Notes read in full.\n- Vybes earning rules, November 2026. Notes read in full.\n- Adult twin premium rulings, 4 November 2026, including one equal twin for every teen. Notes read in full.\n- Twin delegate notes, November 2026. Notes read in full.\n- The draft-and-approve default, proposed 19 November 2026: excerpt.\n- RoBox framework, November 2026: excerpt.\n- The WIP Pass, May 2026: excerpt.\n- Dojo Den social strategy, 21 November 2026: excerpt.\n- HosePipe and the FangzDen, October and November 2026: excerpt.\n- Different Thinkers, our invitation to Apple, September 2026: excerpt.\n- The Wyldly storefront, July 2026: excerpt.\n- The Guru Skill toolkit summary, with Video Studio, 25 October 2026: excerpt.\n\n## Not located\n\nThe working threads for the terms of 27 October, the no-lose pledge and the Vybes rule. Those three are taken from our notes.\n\n## NB\n\nItems marked excerpt were read in excerpt or summary only. Check them against the full documents before anything leaves the Skunkworks. The video’s presenter has an event to promote, and the examples are his own telling: we use them as prompts and lean on none of his figures."
+ },
+ "B": {
+  "title": "The Numbers",
+  "meta": "APPENDIX B · EVERY FIGURE AND SUM",
+  "md": "## The memo’s count\n\n| Item | Count |\n|---|---|\n| AI projects in the video | 20 |\n| Worth adopting | 8 |\n| For practitioners, in the GVG package | 6 |\n| For members | 2, plus a members’ version of Leaky Taps |\n| Strengthening ideas already on our list | 3 |\n| Left on the shelf | 3 |\n\n## Against the subscription (facets 01 and 03)\n\n| Item | Figure |\n|---|---|\n| Estimated average subscription | About $75 a month |\n| Leaky Taps pays for the Guru | At a saving of $75 a month |\n| The no-lose pledge (proposed) | A credit, once six months have passed without earnings covering the subscription |\n\n## The split (facet 01)\n\n| Step | On every 100 of revenue |\n|---|---|\n| Revenue | 100 |\n| Less the 10% deduction | −10 |\n| Net | 90 |\n| The practitioner’s 80% | 72 |\n| Our 20% | 18 |\n\n## Other figures\n\n| Figure | Where it applies |\n|---|---|\n| A few seconds of film | One Studio Mirror review (facets 01 and 10) |\n| Fifteen prompts | The build method for a Guru Sampler (facet 06) |\n| Under 50,000 followers | The practitioners in the stealth pilot (the table) |\n| Adults only | Studio Mirror at launch, and the members’ money check (facets 10 and 12) |\n\n## NB\n\nEvery figure here is from our own documents. No price is set for any benefit on this stone. Those questions sit with the Pricing Policy Diamond (Q7)."
+ },
+ "F": {
+  "title": "Watch List",
+  "meta": "APPENDIX F · TRIPWIRES THAT WOULD CHANGE THE STONE",
+  "md": "## Watch List\n\n| Tripwire | What it would change | Watcher |\n|---|---|---|\n| DeBrus rules on any open question | The facets that question names, and its status in Appendix E | Skunkworks |\n| Aldo sizes the vision model and says where it runs | Facets 01, 10 and 19 | Aldo |\n| Aldo confirms whether Gemma-4 E2B can read a statement | Facet 12 | Aldo |\n| Rob models the Leaky Taps saving against the subscription | Facet 03 and Appendix B | Rob |\n| The Porch is ruled in or out as a separate agent | Facets 02, 03, 05, 11 and 20; Q6 | Skunkworks |\n| The stealth pilot reports | Facets 02, 03 and 05; Q1 | Skunkworks |\n| The Pricing Policy Diamond’s questions on extras, and on who sets prices, are ruled | Facets 01, 04 and 22; Q7 | Rob |\n| The GVG Offerings stone is cut | Links from all eight columns; Q8 and Q9 | Skunkworks |\n| The GVG Cut designs its retreat facet (13) | Facets 02, 11 and 20 | Skunkworks |\n| RoBox is ready to host simulated panels | Facets 04 and 22 | Skunkworks |\n| HosePipe moves from idea to build | Facets 08, 09 and 18 | Skunkworks |\n| The Vybes earning rule changes | Facets 12 and 15; Q2 | Talha, our Head of Rewards |\n| A TreeHowz safeguarding check on Studio Mirror is commissioned | Facet 19 | Skunkworks |\n| The Different Thinkers invitation to Apple is updated | Facet 17 | Skunkworks |\n| Dojo to the Mountain’s spokes or season plan change | Facets 06, 15 and 24 | Skunkworks |\n\n## NB\n\nReviewed at every polish, so the stone never becomes a snapshot."
+ },
+ "G": {
+  "title": "Beside the Stone",
+  "meta": "APPENDIX G · WHAT THE VIDEO ALSO SHOWED",
+  "md": "## Already on our list, and the video strengthens them\n\n- The shop in Anthropic’s offices learned what sells. The monthly drop in the Wyldly storefront, our furnished storefront for practitioners, could learn from sales the same way.\n- The video-annotation tool fits Video Studio, the video skill proposed in October 2026.\n- The ad finder suggests a small addition to the stealth pilot: a monthly scan, from Meta’s public Ad Library, of the ads running in the practitioner’s vertical.\n\n## Left on the shelf\n\n- **The trading bot.** A Guru never moves a member’s money.\n- **The dating autopilot.** A possible line for the Doxa, our written constitution: a twin may take your seat at a Campfire, never your seat on a date.\n- **The AI-run court case.**\n\n## NB\n\nThe memo named sixteen of the video’s examples: ten behind the eight benefits, and the six above. It gave no view on the others, which were a social network, an app tester, a bakery’s order app, an AI-made song and AI voices for young children."
+ }
+};
+
+const SPECIAL = {
+ "A": {
+  "colour": "#4ac8e8",
+  "eyebrow": "APPENDIX A · SOURCES"
+ },
+ "B": {
+  "colour": "#e8a44a",
+  "eyebrow": "APPENDIX B · THE NUMBERS"
+ },
+ "F": {
+  "colour": "#e86a5c",
+  "eyebrow": "APPENDIX F · WATCH LIST"
+ },
+ "G": {
+  "colour": "#b0a0f0",
+  "eyebrow": "APPENDIX G · BESIDE THE STONE"
+ }
+};
+
+
+// ══ Active surface — one panel/card lit at a time ═══════════════════
+const SURFACES = ".facet-panel, .facet-item";
+function setActiveSurface(el) {
+  document.querySelectorAll(SURFACES).forEach(s => { if (s !== el) s.classList.remove("active"); });
+  if (el) el.classList.add("active");
+}
+
+function tintVars(hex, el) {
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  const set = (k,a) => el.style.setProperty(k, `rgba(${r},${g},${b},${a})`);
+  set("--t1",0.92); set("--t2",0.46); set("--t3",0.18); set("--t4",0.07);
+}
+function paintCardTints() {
+  document.querySelectorAll(".facet-item[data-n]").forEach(el => {
+    const n = parseInt(el.getAttribute("data-n"),10);
+    const c = FACET_COLOURS[n];
+    if (c) { el.style.setProperty("--fc", c); el.style.setProperty("--fc-text", textTone(c)); tintVars(c, el); }
+  });
+}
+
+// ══ Helpers ══════════════════════════════════════════════════════
+const pad = n => String(n).padStart(2,"0");
+const clampNum = (v,a,b) => Math.max(a, Math.min(b,v));
+
+// ══ Three.js — the 24-facet diamond ══════════════════════════════
+const wrap = document.getElementById("canvas-wrap");
+const tip = document.getElementById("tip");
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+let camZ = 7.9;
+camera.position.set(0, -0.04, camZ);
+
+const renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setClearColor(0x000000, 0);
+wrap.appendChild(renderer.domElement);
+
+scene.add(new THREE.AmbientLight(0x8890aa, 0.42));
+const dl = new THREE.DirectionalLight(0xffffff, 0.55); dl.position.set(5,8,6); scene.add(dl);
+const pv = new THREE.PointLight(0x4ae88a, 0.55, 40); pv.position.set(-7,2,5); scene.add(pv);
+const pw = new THREE.PointLight(0xe8a44a, 0.5, 40); pw.position.set(6,-5,4); scene.add(pw);
+const orbitLight = new THREE.PointLight(0xffffff, 0.22, 30); orbitLight.position.set(5,0,5); scene.add(orbitLight);
+
+const R = 1.72, BH = 0.52, P = 1.55;
+const upper = [], lower = [];
+for (let i=0; i<8; i++){
+  const a = (i/8)*Math.PI*2 + Math.PI/8;
+  upper.push(new THREE.Vector3(Math.cos(a)*R, BH, -Math.sin(a)*R));
+  lower.push(new THREE.Vector3(Math.cos(a)*R, -BH, -Math.sin(a)*R));
+}
+const apexTop = new THREE.Vector3(0, BH+P, 0);
+// The table — a flat octagon in place of the crown's point
+const TH = BH + 0.62, RT = 0.95;
+const tableV = [];
+for (let i=0; i<8; i++){ const a = (i/8)*Math.PI*2 + Math.PI/8; tableV.push(new THREE.Vector3(Math.cos(a)*RT, TH, -Math.sin(a)*RT)); }
+const apexBot = new THREE.Vector3(0, -BH-P, 0);
+
+const diamond = new THREE.Group();
+const meshByN = {};
+const facetMeshes = [];
+
+function triGeom(points) {
+  let tri;
+  if (points.length === 3) tri = points;
+  else if (points.length === 4) tri = [points[0],points[1],points[2],points[0],points[2],points[3]];
+  else { tri = []; for (let k=1; k<points.length-1; k++) tri.push(points[0], points[k], points[k+1]); }
+  const pos = new Float32Array(tri.length*3);
+  tri.forEach((p,i) => { pos[i*3]=p.x; pos[i*3+1]=p.y; pos[i*3+2]=p.z; });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(pos,3));
+  g.computeVertexNormals();
+  return g;
+}
+function buildFacet(points, facet) {
+  const geom = triGeom(points);
+  const own = hexInt(FACET_COLOURS[facet.n]);
+  const mat = new THREE.MeshPhongMaterial({
+    color:own, emissive:own, emissiveIntensity:0.12, flatShading:true,
+    transparent:false, opacity:1, side:THREE.DoubleSide, shininess:80, specular:0x333344, depthWrite:true
+  });
+  const mesh = new THREE.Mesh(geom, mat);
+  mesh.userData.facet = facet;
+  diamond.add(mesh);
+  meshByN[facet.n] = mesh;
+  facetMeshes.push(mesh);
+}
+FACETS.forEach(f => {
+  if (f.n === 0) { buildFacet(tableV.slice(), f); }
+  else if (f.n <= 8) { const i=f.n-1, j=(i+1)%8; buildFacet([tableV[i], upper[i], upper[j], tableV[j]], f); }
+  else if (f.n <= 16) { const i=(f.n-2)%8, j=(i+1)%8; buildFacet([upper[i], upper[j], lower[j], lower[i]], f); }
+  else { const i=(f.n-11)%8, j=(i+1)%8; buildFacet([apexBot, lower[j], lower[i]], f); }
+});
+// ══ Engraved facet numbers — flush on each facet, read upright from the front ══
+function facetPoints(n) {
+  if (n === 0) return tableV.slice();
+  if (n <= 8) { const i=n-1, j=(i+1)%8; return [tableV[i], upper[i], upper[j], tableV[j]]; }
+  if (n <= 16) { const i=(n-2)%8, j=(i+1)%8; return [upper[i], upper[j], lower[j], lower[i]]; }
+  const i=(n-11)%8, j=(i+1)%8; return [apexBot, lower[j], lower[i]];
+}
+function drawEngraving(ctx, text, hex) {
+  const S = 256;
+  ctx.clearRect(0,0,S,S);
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.font = '500 124px "JetBrains Mono", monospace';
+  const x = S/2, y = S/2 + 6;
+  const rgb = [1,3,5].map(i => parseInt(hex.slice(i,i+2),16));
+  const deep = rgb.map(v => Math.round(v*0.62));
+  ctx.fillStyle = "rgba(255,255,255,0.16)"; ctx.fillText(text, x+2, y+2);
+  ctx.fillStyle = "rgba("+deep[0]+","+deep[1]+","+deep[2]+",0.55)"; ctx.fillText(text, x, y);
+}
+const engravings = [];
+facetMeshes.forEach(mesh => {
+  const f = mesh.userData.facet;
+  const pts = facetPoints(f.n);
+  const c = new THREE.Vector3(); pts.forEach(p => c.add(p)); c.divideScalar(pts.length);
+  const nrm = new THREE.Vector3().subVectors(pts[1], pts[0]).cross(new THREE.Vector3().subVectors(pts[2], pts[0])).normalize();
+  if (nrm.dot(c) < 0) nrm.negate();
+  let up;
+  if (f.n === 0) { const fa = Math.PI/4; up = new THREE.Vector3(-Math.cos(fa), 0, Math.sin(fa)).normalize(); }   // table reads upright from facet 01's side
+  else up = new THREE.Vector3(0,1,0).addScaledVector(nrm, -nrm.y).normalize();
+  const right = new THREE.Vector3().crossVectors(up, nrm).normalize();
+  const cv = document.createElement("canvas"); cv.width = cv.height = 256;
+  const ctx = cv.getContext("2d");
+  const tex = new THREE.CanvasTexture(cv);
+  drawEngraving(ctx, pad(f.n), FACET_COLOURS[f.n]); tex.needsUpdate = true;
+  const size = f.n === 0 ? 0.9 : (f.n >= 9 && f.n <= 16 ? 0.74 : 0.62);
+  const mat = new THREE.MeshBasicMaterial({ map:tex, transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2 });
+  const lab = new THREE.Mesh(new THREE.PlaneGeometry(size, size), mat);
+  lab.position.copy(c).addScaledVector(nrm, 0.012);
+  lab.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(right, up, nrm));
+  diamond.add(lab);
+  mesh.userData.label = lab;
+  engravings.push({ ctx, tex, text: pad(f.n), hex: FACET_COLOURS[f.n] });
+});
+if (document.fonts && document.fonts.load) {
+  document.fonts.load('500 124px "JetBrains Mono"').then(() => { engravings.forEach(e => { drawEngraving(e.ctx, e.text, e.hex); e.tex.needsUpdate = true; }); }).catch(() => {});
+}
+
+diamond.rotation.x = 0.28;
+diamond.rotation.y = -Math.PI*3/4;   // opens on facet 01, with 02, 03 running to its right
+scene.add(diamond);
+
+let targetRotX = 0.28, targetRotY = -Math.PI*3/4;
+let autoSpin = !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+const IDLE_BEFORE_SPIN = 2600;
+let tierView = null;
+
+const ray = new THREE.Raycaster();
+const mouse = new THREE.Vector2();
+let hovered = null, selected = null;
+let lastInteract = 0, dragMoved = 0, wasPinch = false, lastPinch = 0;
+const pointers = new Map();
+
+function baseEmissive() { return 0.12; }
+function applyState(mesh) {
+  if (!mesh) return;
+  const f = mesh.userData.facet;
+  let em = baseEmissive();
+  const focus = hovered || selected;
+  if (tierView && f.tier !== tierView) em = 0.02;
+  if (mesh === selected) em = 0.40;
+  else if (mesh === hovered) em = 0.28;
+  else if (focus) em = 0.05;
+  mesh.material.emissiveIntensity = em;
+  if (mesh.userData.label) mesh.userData.label.material.opacity = (tierView && f.tier !== tierView) ? 0.25 : 1;
+}
+function refreshAll() { facetMeshes.forEach(applyState); }
+
+function raycastAt(cx, cy) {
+  const r = renderer.domElement.getBoundingClientRect();
+  mouse.x = ((cx-r.left)/r.width)*2-1;
+  mouse.y = -((cy-r.top)/r.height)*2+1;
+  ray.setFromCamera(mouse, camera);
+  const hits = ray.intersectObjects(facetMeshes, false);
+  return hits.length ? hits[0].object : null;
+}
+function setHover(mesh, cx, cy) {
+  if (hovered !== mesh) { hovered = mesh; refreshAll(); }
+  if (mesh) {
+    const f = mesh.userData.facet;
+    const r = wrap.getBoundingClientRect();
+    tip.textContent = pad(f.n) + " · " + f.name;
+    tip.style.borderColor = FACET_COLOURS[f.n];
+    tip.style.color = textTone(FACET_COLOURS[f.n], [0x0a,0x0b,0x0f]);
+    tip.style.left = clampNum(cx - r.left + 14, 8, r.width - 160) + "px";
+    tip.style.top = clampNum(cy - r.top + 14, 8, r.height - 40) + "px";
+    tip.style.opacity = 1;
+    wrap.style.cursor = "pointer";
+  } else {
+    tip.style.opacity = 0;
+    wrap.style.cursor = "grab";
+  }
+}
+
+function esc(s) { return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function renderPanel(f) {
+  const tier = TIERS[f.tier];
+  const fc = FACET_COLOURS[f.n];
+  const panel = document.getElementById("facet-panel");
+  panel.style.setProperty("--fc", fc);
+  panel.style.setProperty("--fc-text", textTone(fc));
+  tintVars(fc, panel);
+  document.getElementById("fp-eyebrow").innerHTML = '<span style="color:'+textTone(fc)+'">FACET '+pad(f.n)+' · '+tier.label+'</span>';
+  document.getElementById("fp-title").textContent = f.name;
+  document.getElementById("fp-sub").textContent = f.sub;
+  document.getElementById("fp-desc").textContent = f.desc;
+  const ctx = document.getElementById("fp-context");
+  if (f.context) { ctx.innerHTML = mdInline(f.context); ctx.style.display = "block"; } else { ctx.style.display = "none"; }
+  document.getElementById("fp-action").innerHTML =
+    '<span class="fp-btn primary" id="fp-open">'+(f.n===0?'READ THE PREAMBLE ↗':'READ THE FACET ↗')+'</span>'
+    + (f.n===0 ? '' : '<span class="fp-btn ghost" id="fp-jump">FIND IN LIST ↓</span>');
+  document.getElementById("fp-hint").textContent = "";
+  document.getElementById("fp-open").onclick = (e) => { e.stopPropagation(); openDrawer(f.n); };
+  const jb = document.getElementById("fp-jump"); if (jb) jb.onclick = (e) => { e.stopPropagation(); jumpToCard(f.n); };
+}
+function selectMesh(mesh) {
+  selected = mesh;
+  refreshAll();
+  if (mesh) renderPanel(mesh.userData.facet);
+}
+function handleTap(cx, cy) {
+  const mesh = raycastAt(cx, cy);
+  if (!mesh) return;
+  if (mesh === selected) jumpToCard(mesh.userData.facet.n);
+  else selectMesh(mesh);
+}
+function scrollWithNavOffset(el) {
+  const nav = document.querySelector(".tab-nav");
+  const navTop = nav ? (parseFloat(getComputedStyle(nav).top) || 0) : 0;
+  const navCover = nav ? navTop + nav.offsetHeight : 0;
+  let slide = 0;
+  try {
+    for (let e = el; e && e !== document.body; e = e.parentElement) {
+      const tr = getComputedStyle(e).transform;
+      if (tr && tr !== "none") slide += new DOMMatrix(tr).m42;
+    }
+  } catch (err) {}
+  const top = el.getBoundingClientRect().top - slide + window.pageYOffset - navCover - 12;
+  window.scrollTo({ top: Math.max(0, top), behavior:"smooth" });
+}
+function focusFacet(n) {
+  const mesh = meshByN[n];
+  if (mesh) { selectMesh(mesh); faceFacet(n); }
+  const card = document.querySelector('.facet-item[data-n="'+n+'"]');
+  if (!card) { scrollWithNavOffset(document.getElementById("s-diamond")); return; }
+  scrollWithNavOffset(card);
+  setActiveSurface(card);
+  card.classList.remove("flash");
+  void card.offsetWidth;
+  card.classList.add("flash");
+}
+function jumpToCard(n) { focusFacet(n); }
+window.jumpToSection = function(id) {
+  const el = document.getElementById(id);
+  if (el) scrollWithNavOffset(el);
+};
+
+const el = renderer.domElement;
+el.addEventListener("pointerdown", e => {
+  el.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, { x:e.clientX, y:e.clientY });
+  dragMoved = 0;
+  lastInteract = performance.now();
+  if (pointers.size === 2) {
+    wasPinch = true;
+    const p = [...pointers.values()];
+    lastPinch = Math.hypot(p[0].x-p[1].x, p[0].y-p[1].y);
+  }
+});
+el.addEventListener("pointermove", e => {
+  if (pointers.has(e.pointerId)) {
+    const p = pointers.get(e.pointerId);
+    const dx = e.clientX - p.x, dy = e.clientY - p.y;
+    p.x = e.clientX; p.y = e.clientY;
+    lastInteract = performance.now();
+    if (pointers.size === 1) {
+      targetRotY += dx*0.0055;
+      targetRotX = clampNum(targetRotX + dy*0.0035, -1.45, 1.45);
+      dragMoved += Math.abs(dx)+Math.abs(dy);
+    } else if (pointers.size === 2) {
+      const pts = [...pointers.values()];
+      const d = Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y);
+      camZ = clampNum(camZ - (d-lastPinch)*0.012, 5.4, 11.5);
+      lastPinch = d;
+    }
+  } else {
+    setHover(raycastAt(e.clientX, e.clientY), e.clientX, e.clientY);
+  }
+});
+function endPointer(e) {
+  if (!pointers.has(e.pointerId)) return;
+  pointers.delete(e.pointerId);
+  if (pointers.size === 0) {
+    if (!wasPinch && dragMoved < 7) handleTap(e.clientX, e.clientY);
+    wasPinch = false;
+  }
+  lastInteract = performance.now();
+}
+el.addEventListener("pointerup", endPointer);
+el.addEventListener("pointercancel", endPointer);
+el.addEventListener("pointerleave", () => { if (pointers.size===0) setHover(null,0,0); });
+wrap.addEventListener("wheel", e => {
+  e.preventDefault();
+  camZ = clampNum(camZ + e.deltaY*0.004, 5.4, 11.5);
+  lastInteract = performance.now();
+}, { passive:false });
+
+window.setView = function(view, btn) {
+  document.querySelectorAll('.ctrl-btn[data-view]').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  lastInteract = performance.now();
+  switch (view) {
+    case 'earn':     tierView='earn';     targetRotX=0.62; camZ=7.1; break;
+    case 'spend':    tierView='spend';    targetRotX=0.02; camZ=8.1; break;
+    case 'graduate': tierView='graduate'; targetRotX=-0.62; camZ=7.1; break;
+    default:          tierView=null;       targetRotX=0.28; camZ=7.9;
+  }
+  refreshAll();
+};
+function faceFacet(n) {
+  if (n === 0) { targetRotX = 1.05; lastInteract = performance.now(); return; }
+  const i = n<=8 ? n-1 : n<=16 ? (n-2)%8 : (n-11)%8;
+  const centre = (i/8)*Math.PI*2 + Math.PI/8 + Math.PI/8;
+  let want = -centre - Math.PI/2;
+  const turns = Math.round((targetRotY - want) / (Math.PI*2));
+  targetRotY = want + turns*Math.PI*2;
+  targetRotX = n<=8 ? 0.52 : n<=16 ? 0.06 : -0.52;
+  lastInteract = performance.now();
+}
+window.toggleSpin = function(btn) {
+  autoSpin = !autoSpin;
+  btn.classList.toggle('active', autoSpin);
+  if (autoSpin) lastInteract = performance.now() - IDLE_BEFORE_SPIN;
+};
+
+function fit() {
+  const w = wrap.clientWidth, h = wrap.clientHeight;
+  renderer.setSize(w, h);
+  camera.aspect = w/h;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener("resize", fit);
+fit();
+
+function animate(t) {
+  requestAnimationFrame(animate);
+  if (autoSpin && pointers.size===0 && performance.now()-lastInteract > IDLE_BEFORE_SPIN) targetRotY -= 0.0028;
+  diamond.rotation.x += (targetRotX - diamond.rotation.x)*0.09;
+  diamond.rotation.y += (targetRotY - diamond.rotation.y)*0.09;
+  diamond.position.y = Math.sin(t*0.0006)*0.05;
+  camera.position.z += (camZ - camera.position.z)*0.15;
+  const ot = t*0.0004;
+  orbitLight.position.set(Math.cos(ot)*5, Math.sin(ot*0.6)*3, Math.sin(ot)*5);
+  renderer.render(scene, camera);
+}
+requestAnimationFrame(animate);
+
+
+// ══ Drawer rendering (content is in the data block above) ═══════════
+
+function mdInline(t){
+  t = t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  t = t.replace(/`([^`]+)`/g,"<code>$1</code>");
+  t = t.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  t = t.replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>");
+  t = t.replace(/\*([^*]+)\*/g,"<em>$1</em>");
+  return t;
+}
+function mdToHtml(md){
+  const lines = md.split("\n");
+  let out = [], card = null, list = null, listType = null, para = [], notice = [], table = [];
+  const flushPara = () => { if (para.length){ (card||out).push("<p>"+mdInline(para.join(" "))+"</p>"); para=[]; } };
+  const flushList = () => { if (list){ (card||out).push("<"+listType+">"+list.map(l=>"<li>"+mdInline(l)+"</li>").join("")+"</"+listType+">"); list=null; listType=null; } };
+  const flushNotice = () => { if (notice.length){ out.push('<div class="md-notice">'+mdInline(notice.join(" "))+'</div>'); notice=[]; } };
+  const flushTable = () => {
+    if (!table.length) return;
+    const rows = table.filter(r => !/^\|\s*-/.test(r)).map(r => r.replace(/^\||\|$/g,"").split("|").map(c=>c.trim()));
+    let html = "<table><thead><tr>"+rows[0].map(c=>"<th>"+mdInline(c)+"</th>").join("")+"</tr></thead><tbody>";
+    rows.slice(1).forEach(r => { html += "<tr>"+r.map(c=>"<td>"+mdInline(c)+"</td>").join("")+"</tr>"; });
+    html += "</tbody></table>";
+    (card||out).push(html); table=[];
+  };
+  const closeCard = () => { flushPara(); flushList(); flushTable(); if (card){ out.push('<div class="md-card">'+card.join("")+'</div>'); card=null; } };
+  for (let raw of lines){
+    const ln = raw.replace(/\s+$/,"");
+    if (/^## /.test(ln)) { closeCard(); flushNotice(); card=["<h2>"+mdInline(ln.slice(3))+"</h2>"]; continue; }
+    if (/^> ?/.test(ln)) { flushPara(); flushList(); notice.push(ln.replace(/^> ?/,"")); continue; }
+    if (/^---+$/.test(ln)) { flushPara(); flushList(); continue; }
+    if (/^\|/.test(ln)) { flushPara(); flushList(); table.push(ln); continue; }
+    if (/^- /.test(ln)) { flushPara(); flushTable(); if (listType!=="ul"){ flushList(); list=[]; listType="ul"; } list.push(ln.slice(2)); continue; }
+    if (/^\d+\. /.test(ln)) { flushPara(); flushTable(); if (listType!=="ol"){ flushList(); list=[]; listType="ol"; } list.push(ln.replace(/^\d+\. /,"")); continue; }
+    if (ln.trim()==="") { flushPara(); flushList(); flushTable(); flushNotice(); continue; }
+    if (/^  /.test(ln) && list) { list[list.length-1] += " "+ln.trim(); continue; }
+    para.push(ln);
+  }
+  closeCard(); flushNotice();
+  return out.join("");
+}
+
+window.openDrawer = function(key){
+  const d = DRAWER[String(key)];
+  if (!d) return;
+  const isFacet = /^\d+$/.test(String(key));
+  const sp = SPECIAL[String(key)];
+  const fc = isFacet ? FACET_COLOURS[parseInt(key,10)] : (sp ? sp.colour : "#8a6ae8");
+  const dr = document.getElementById("drawer");
+  dr.style.setProperty("--fc", fc);
+  dr.style.setProperty("--fc-text", textTone(fc, [0x0a,0x0b,0x0f]));
+  tintVars(fc, dr);
+  const fk = isFacet ? FACETS.find(x => x.n===parseInt(key,10)) : null;
+  const eyebrow = isFacet ? ("FACET "+pad(parseInt(key,10))+" · "+TIERS[fk.tier].label) : (sp ? sp.eyebrow : "APPENDIX");
+  document.getElementById("dr-eyebrow").textContent = eyebrow;
+  document.getElementById("dr-title").textContent = d.title;
+  document.getElementById("dr-meta").textContent = d.meta;
+  document.getElementById("dr-body").innerHTML = mdToHtml(d.md);
+  document.getElementById("dr-body").scrollTop = 0;
+  dr.classList.add("open"); dr.setAttribute("aria-hidden","false");
+  document.getElementById("drawer-backdrop").classList.add("open");
+  document.body.style.overflow = "hidden";
+};
+window.closeDrawer = function(){
+  const dr = document.getElementById("drawer");
+  dr.classList.remove("open"); dr.setAttribute("aria-hidden","true");
+  document.getElementById("drawer-backdrop").classList.remove("open");
+  document.body.style.overflow = "";
+};
+document.addEventListener("keydown", e => { if (e.key==="Escape") closeDrawer(); });
+
+// ══ Ledger render ════════════════════════════════════════════════
+function renderTier(tierKey, gridId) {
+  const grid = document.getElementById(gridId);
+  grid.innerHTML = FACETS.filter(f => f.tier===tierKey && f.n>0).map(f =>
+    '<div class="facet-item t-'+tierKey+'" data-n="'+f.n+'" style="--fc:'+FACET_COLOURS[f.n]+'">'+
+      '<div class="facet-num '+(tierKey==='earn'?'green':tierKey==='spend'?'warm':'violet')+'">'+pad(f.n)+'</div>'+
+      '<div class="facet-body">'+
+        '<div class="facet-top"><span class="facet-name">'+esc(f.name)+'</span></div>'+
+        '<div class="facet-sub">'+esc(f.sub)+'</div>'+
+        '<div class="facet-desc">'+esc(f.desc)+'</div>'+
+        (f.context ? '<div class="facet-context">'+mdInline(f.context)+'</div>' : '')+
+        '<span class="read-more" data-open="'+f.n+'">Read the facet ↗</span>'+
+      '</div>'+
+    '</div>'
+  ).join("");
+  grid.querySelectorAll(".read-more").forEach(rm => {
+    rm.addEventListener("click", e => { e.stopPropagation(); openDrawer(rm.getAttribute("data-open")); });
+  });
+  grid.querySelectorAll(".facet-item").forEach(item => {
+    item.addEventListener("click", () => {
+      const n = parseInt(item.getAttribute("data-n"),10);
+      const mesh = meshByN[n];
+      if (mesh) selectMesh(mesh);
+      faceFacet(n);
+      setActiveSurface(item);
+      scrollWithNavOffset(document.getElementById("s-diamond"));
+    });
+  });
+}
+const LEDGER_FACETS = FACETS.filter(f => f.n > 0);
+renderTier("earn", "grid-earn");
+renderTier("spend", "grid-spend");
+renderTier("graduate", "grid-graduate");
+paintCardTints();
+
+// ══ Scroll reveal + nav spy ══════════════════════════════════════
+(function () {
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const sections = Array.from(document.querySelectorAll(".guide-section"));
+  const cards = Array.from(document.querySelectorAll(".facet-item"));
+  if (reduced) { sections.forEach(s=>s.classList.add("revealed")); cards.forEach(c=>c.classList.add("dealt")); return; }
+  const TRIGGER = 0.86;
+  let ticking = false;
+  function inView(elm) { const r=elm.getBoundingClientRect(); const vh=window.innerHeight||document.documentElement.clientHeight; return r.top<vh*TRIGGER && r.bottom>0; }
+  function sweep() {
+    ticking = false;
+    sections.forEach(sec => {
+      if (sec.classList.contains("revealed") || !inView(sec)) return;
+      sec.classList.add("revealed");
+      const own = Array.from(sec.querySelectorAll(".facet-item"));
+      own.forEach((c,i) => setTimeout(()=>c.classList.add("dealt"), 120+i*60));
+    });
+    cards.forEach(c => { if (!c.classList.contains("dealt") && inView(c)) c.classList.add("dealt"); });
+  }
+  function onScroll() { if (ticking) return; ticking=true; requestAnimationFrame(sweep); }
+  let seenScroll = false;
+  const onScrollSeen = () => { seenScroll=true; onScroll(); };
+  window.addEventListener("scroll", onScrollSeen, { passive:true });
+  window.addEventListener("resize", onScroll, { passive:true });
+  if (typeof IntersectionObserver === "function") {
+    const io = new IntersectionObserver(entries => { entries.forEach(en => { if (en.isIntersecting) { seenScroll=true; sweep(); } }); }, { threshold:0.05 });
+    sections.forEach(s => io.observe(s));
+  }
+  setTimeout(() => { if (seenScroll) return; sections.forEach(s=>s.classList.add("revealed")); cards.forEach(c=>c.classList.add("dealt")); }, 3500);
+  requestAnimationFrame(() => requestAnimationFrame(sweep));
+
+  const tabs = Array.from(document.querySelectorAll(".tab[data-section]"));
+  function spy() {
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    let best=null, bestD=Infinity;
+    sections.forEach(sec => { const d=Math.abs(sec.getBoundingClientRect().top - vh*0.25); if (d<bestD) { bestD=d; best=sec; } });
+    if (best) tabs.forEach(t => t.classList.toggle("current", t.getAttribute("data-section")===best.id));
+  }
+  let spyTick = false;
+  function onSpy() { if (spyTick) return; spyTick=true; requestAnimationFrame(()=>{ spyTick=false; spy(); }); }
+  window.addEventListener("scroll", onSpy, { passive:true });
+  spy();
+})();
+
+// ══ Drawer: a down-arrow cue so the NB card is never missed ══════
+(function () {
+  const dr = document.getElementById("drawer"), body = document.getElementById("dr-body");
+  const more = document.getElementById("dr-more"), lab = more.querySelector(".dr-more-label");
+  function nbCard() {
+    return Array.from(body.querySelectorAll(".md-card")).find(c => { const h = c.querySelector("h2"); return h && h.textContent.trim() === "NB"; }) || null;
+  }
+  function update() {
+    const left = body.scrollHeight - body.clientHeight - body.scrollTop;
+    const nb = nbCard();
+    let show = left > 28, text = "";
+    if (nb) {
+      if (nb.getBoundingClientRect().top < body.getBoundingClientRect().bottom - 56) show = false;
+      else text = "NB";
+    }
+    lab.textContent = text;
+    more.classList.toggle("has-label", !!text);
+    more.classList.toggle("show", show && dr.classList.contains("open"));
+  }
+  window.drawerMore = function () {
+    const nb = nbCard();
+    if (nb) body.scrollBy({ top: nb.getBoundingClientRect().top - body.getBoundingClientRect().top - 16, behavior: "smooth" });
+    else body.scrollBy({ top: Math.round(body.clientHeight * 0.8), behavior: "smooth" });
+  };
+  body.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", update);
+  const origOpen = window.openDrawer, origClose = window.closeDrawer;
+  window.openDrawer = function (k) { origOpen(k); setTimeout(update, 60); setTimeout(update, 500); };
+  window.closeDrawer = function () { origClose(); more.classList.remove("show"); };
+})();
+
+// ══ FAQs: one answer open at a time ═══════════════════════════════
+(function () {
+  const items = Array.from(document.querySelectorAll(".faq-item"));
+  items.forEach(item => {
+    const btn = item.querySelector(".faq-q");
+    btn.addEventListener("click", () => {
+      const willOpen = !item.classList.contains("open");
+      items.forEach(o => { o.classList.remove("open"); o.querySelector(".faq-q").setAttribute("aria-expanded", "false"); });
+      if (willOpen) {
+        item.classList.add("open"); btn.setAttribute("aria-expanded", "true");
+        setTimeout(() => { if (item.getBoundingClientRect().top < 90) scrollWithNavOffset(item); }, 420);
+      }
+    });
+  });
+})();
+
+// ══ Touch tone ═══════════════════════════════════════════════════
+document.addEventListener("touchstart", function(){}, { passive:true });
+document.querySelectorAll(".facet-item:not([data-n])").forEach(el => {
+  const c = el.style.getPropertyValue("--fc").trim();
+  if (!c) return;
+  el.style.setProperty("--fc-text", textTone(c)); tintVars(c, el);
+  el.addEventListener("click", e => { if (e.target.closest(".read-more")) return; setActiveSurface(el); });
+});
+document.getElementById("dr-body").addEventListener("click", e => {
+  const c = e.target.closest(".md-card"); if (!c) return;
+  document.querySelectorAll("#dr-body .md-card.lit").forEach(x => { if (x !== c) x.classList.remove("lit"); });
+  c.classList.toggle("lit");
+});
+
+(function () {
+  const p = document.getElementById("facet-panel");
+  if (p) { p.style.setProperty("--fc", "#4ae88a"); p.style.setProperty("--fc-text", "#4ae88a"); tintVars("#4ae88a", p); }
+})();
+</script>
+
+</body>
+</html>

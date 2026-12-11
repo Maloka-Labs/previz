@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The UGC Strategy Diamond · Maloka Labs</title>
+<meta name="claude:search" content="The UGC Strategy Diamond is an interactive 24-facet strategy presenter from Maloka Labs. A reader spins a 3D diamond, taps a numbered facet and reads its content in a pop-up panel, across three bands called Inspire, Enable and Reward. Dark editorial style with a sticky tab bar. Also known as a Wylde Diamond, a strategy map for user-generated content.">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root { box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); }
+html { scroll-padding-top:env(safe-area-inset-top,0px); }
+
+:root {
+  --bg-deep: #0a0b0f;
+  --bg-card: #12131a;
+  --bg-card-hover: #181a24;
+  --bg-surface: #1a1b26;
+  --border: #1e2030;
+  --border-glow: #2a3050;
+  --text-primary: #e8e6e1;
+  --text-secondary: #ffffff;
+  --text-muted: #9b9db8;
+  --accent-warm: #e8a44a; --accent-warm-soft: rgba(232,164,74,0.12);
+  --accent-green: #4ae88a; --accent-green-soft: rgba(74,232,138,0.1);
+  --accent-violet: #8a6ae8; --accent-violet-soft: rgba(138,106,232,0.1);
+  --accent-coral: #e86a5c; --accent-coral-soft: rgba(232,106,92,0.1);
+  --accent-cyan: #4ac8e8; --accent-cyan-soft: rgba(74,200,232,0.1);
+  --accent-rose: #e84a8a; --accent-rose-soft: rgba(232,74,138,0.1);
+  --font-display: 'Instrument Serif', serif;
+  --font-body: 'DM Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--bg-deep); color:var(--text-secondary); font-family:var(--font-body); font-weight:300; line-height:1.7; overflow-x:hidden; }
+body::before {
+  content:''; position:fixed; top:-50%; left:-50%; width:200%; height:200%;
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(138,106,232,0.04) 0%, transparent 50%),
+    radial-gradient(ellipse at 70% 80%, rgba(232,164,74,0.03) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(74,232,138,0.02) 0%, transparent 60%);
+  pointer-events:none; z-index:0;
+}
+.container { max-width:1080px; margin:0 auto; padding:0 32px 40px; position:relative; z-index:1; }
+
+.tab-nav { position:sticky; top:env(safe-area-inset-top,0px); z-index:100; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); background:rgba(10,11,15,0.92); border-bottom:1px solid var(--border); padding:0 32px; }
+.tab-scroll { display:flex; overflow-x:auto; scrollbar-width:none; max-width:1080px; margin:0 auto; }
+.tab-scroll::-webkit-scrollbar { display:none; }
+.tab { opacity:0.62; font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); padding:16px 20px; cursor:pointer; white-space:nowrap; border-bottom:2px solid transparent; transition:opacity .3s ease, border-color .3s ease; }
+.tab:hover { opacity:1; border-bottom-color:currentColor; }
+.tab.current { opacity:1; border-bottom-color:currentColor; }
+@media (max-width:700px){ .tab{ font-size:8px; padding:12px 14px; } .container{ padding:0 20px 32px; } }
+
+header { text-align:center; padding:44px 0 14px; opacity:0; animation:fadeUp .8s ease-out .2s forwards; }
+.header-eyebrow { font-family:var(--font-mono); font-size:11px; letter-spacing:3px; color:var(--accent-warm); margin-bottom:20px; }
+header h1 { font-family:var(--font-display); font-size:clamp(2.4rem,5vw,3.6rem); font-weight:400; line-height:1.2; color:var(--text-primary); margin-bottom:20px; }
+header h1 em { font-style:italic; color:var(--accent-warm); }
+.header-sub { font-size:16px; color:var(--text-secondary); max-width:680px; margin:0 auto 10px; line-height:1.8; }
+
+.guide-section { padding:48px 0 8px; opacity:0; transform:translateY(26px); transition:opacity .7s ease-out, transform .7s cubic-bezier(.22,1,.36,1); }
+.guide-section.revealed { opacity:1; transform:translateY(0); }
+#s-diamond { padding-top:4px; }
+.section-label { font-family:var(--font-mono); font-size:11px; letter-spacing:3px; text-transform:uppercase; margin-bottom:12px; }
+.section-title { font-family:var(--font-display); font-size:2rem; font-weight:400; color:var(--text-primary); margin-bottom:14px; }
+.section-title em { font-style:italic; }
+.section-desc { font-size:15px; line-height:1.85; color:var(--text-secondary); max-width:760px; margin-bottom:32px; }
+.divider { height:1px; background:linear-gradient(90deg,transparent,var(--border-glow),transparent); margin:40px 0 0; }
+
+/* Diamond stage */
+.diamond-stage { display:grid; grid-template-columns:1.55fr 1fr; gap:24px; align-items:stretch; }
+.canvas-wrap { position:relative; background:var(--bg-card); border:1px solid var(--border); border-radius:16px; overflow:hidden; height:630px; cursor:grab; touch-action:none; }
+.canvas-wrap:active { cursor:grabbing; }
+.canvas-wrap canvas { display:block; }
+#tip { position:absolute; pointer-events:none; font-family:var(--font-mono); font-size:10px; letter-spacing:1px; color:var(--text-primary); background:rgba(10,11,15,0.9); border:1px solid var(--border-glow); border-radius:6px; padding:6px 10px; opacity:0; transition:opacity .15s ease; white-space:nowrap; z-index:5; }
+.canvas-controls { position:absolute; top:14px; left:0; right:0; display:flex; justify-content:center; flex-wrap:wrap; gap:6px; z-index:4; padding:0 12px; }
+.ctrl-btn { --ctrl:var(--text-primary); font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); background:rgba(18,19,26,0.85); border:1px solid var(--border); border-radius:6px; padding:7px 13px; cursor:pointer; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); transition:all .3s ease; user-select:none; }
+.ctrl-btn:hover { color:var(--ctrl); border-color:var(--ctrl); }
+.ctrl-btn.active { color:var(--ctrl); border-color:var(--ctrl); }
+.canvas-wrap::after { content:''; position:absolute; bottom:0; left:0; right:0; height:64px; background:linear-gradient(to top, rgba(18,19,26,0.92), rgba(18,19,26,0)); pointer-events:none; z-index:3; }
+.canvas-hint { position:absolute; bottom:16px; left:0; right:0; text-align:center; font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; color:#a8aac2; pointer-events:none; padding:0 14px; line-height:1.6; z-index:4; }
+
+/* Facet panel */
+.facet-panel { cursor:pointer; -webkit-tap-highlight-color:transparent; background:var(--bg-card); border:1px solid var(--border); border-radius:16px; padding:36px 32px; position:relative; display:flex; flex-direction:column; transition:all .3s ease; }
+.facet-panel::before { content:''; position:absolute; top:0; left:10%; right:10%; height:1px; z-index:2; background:linear-gradient(90deg,transparent,var(--fc,var(--accent-warm)),transparent); transition:background .6s ease; }
+.facet-panel::after { content:''; position:absolute; inset:0; z-index:0; pointer-events:none; border-radius:16px; opacity:.55; transition:opacity .4s ease, background .6s ease;
+  background:radial-gradient(120% 85% at 82% -14%, var(--t1,rgba(138,106,232,0.72)) 0%, var(--t2,rgba(138,106,232,0.32)) 32%, var(--t3,rgba(138,106,232,0.10)) 62%, transparent 90%); }
+.facet-panel > * { position:relative; z-index:1; }
+#fp-eyebrow { font-family:var(--font-mono); font-size:10px; letter-spacing:2.5px; margin-bottom:14px; color:var(--text-muted); }
+#fp-title { font-family:var(--font-display); font-size:1.7rem; font-weight:400; color:var(--text-primary); line-height:1.25; margin-bottom:10px; }
+#fp-sub { font-family:var(--font-mono); font-size:9.5px; letter-spacing:1.5px; color:var(--text-muted); margin-bottom:18px; }
+#fp-desc { font-size:14px; line-height:1.85; color:var(--text-secondary); flex:1; }
+#fp-context { font-family:var(--font-mono); font-size:11px; color:var(--text-muted); padding:12px 16px; background:var(--bg-surface); border:1px solid var(--border); border-radius:8px; margin-top:16px; line-height:1.7; display:none; }
+#fp-context em { color:var(--text-secondary); font-style:italic; }
+#fp-action { margin-top:24px; display:flex; flex-wrap:wrap; gap:8px; }
+.fp-btn { font-family:var(--font-mono); font-size:10px; letter-spacing:2px; text-transform:uppercase; padding:12px 18px; border-radius:8px; border:1px solid var(--border-glow); background:var(--bg-surface); color:var(--text-muted); cursor:default; display:inline-block; transition:all .3s ease; }
+.fp-btn.ghost { border-color:var(--border); background:transparent; color:var(--text-muted); cursor:pointer; }
+.fp-btn.ghost:hover { color:var(--text-primary); border-color:var(--border-glow); }
+.fp-btn.primary { border-color:var(--fc,var(--accent-green)); background:var(--fc,var(--accent-green)); color:#0a0b0f; cursor:pointer; font-weight:500; }
+.fp-btn.primary:hover { filter:brightness(1.1); }
+#fp-hint { font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; color:var(--text-muted); margin-top:12px; }
+
+/* Legend */
+.legend { display:flex; flex-wrap:wrap; gap:12px; margin-top:20px; font-family:var(--font-mono); font-size:9.5px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); align-items:center; }
+.legend .dot { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:7px; vertical-align:middle; transform:rotate(45deg); }
+
+/* Ledger grid */
+.facet-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.facet-item { opacity:0; transform:translateY(18px); transition:opacity .6s ease-out, transform .6s cubic-bezier(.22,1,.36,1), background .3s ease, border-color .3s ease, box-shadow .3s ease; display:flex; gap:16px; background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:22px; cursor:pointer; position:relative; overflow:hidden; border-left:3px solid var(--fc,var(--border)); scroll-margin-top:80px; }
+.facet-item.dealt { opacity:1; transform:translateY(0); }
+.facet-item.dealt:hover, .facet-item.dealt.active { transform:none; }
+.facet-item::after { content:''; position:absolute; inset:0; z-index:0; pointer-events:none; opacity:.42; transition:opacity .45s ease;
+  background:linear-gradient(100deg, var(--t1,rgba(138,106,232,0.55)) 0%, var(--t2,rgba(138,106,232,0.22)) 32%, var(--t3,rgba(138,106,232,0.07)) 60%, transparent 86%); }
+.facet-item.t-spend::after { opacity:.68; }
+.facet-item > * { position:relative; z-index:1; }
+@media (hover:hover) and (pointer:fine) {
+  .facet-item:hover { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--fc,var(--border-glow)), 0 0 34px var(--t2,rgba(138,106,232,0.46)), 0 14px 40px rgba(0,0,0,0.5); }
+  .facet-item:hover::after { opacity:1; }
+  .facet-item:hover .facet-name { color:#ffffff; }
+  .facet-item:hover .facet-num { background:var(--fc,var(--border-glow)) !important; color:#0a0b0f !important; }
+}
+.facet-item.flash { animation:cardFlash 1.6s ease-out forwards; }
+@keyframes cardFlash { 0%{background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 3px var(--t2,rgba(138,106,232,0.46));} 35%{background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--t3,rgba(138,106,232,0.18));} 100%{background:var(--bg-card); border-color:var(--border); box-shadow:none;} }
+.facet-item.active { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--fc,var(--border-glow)), 0 0 34px var(--t2,rgba(138,106,232,0.46)), 0 14px 40px rgba(0,0,0,0.5); }
+.facet-item.active::after { opacity:1; }
+.facet-item.active .facet-name { color:#ffffff; }
+.facet-item.active .facet-num { background:var(--fc,var(--border-glow)) !important; color:#0a0b0f !important; }
+.facet-num { transition:background .35s ease, color .35s ease; font-family:var(--font-mono); font-size:12px; font-weight:500; min-width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.facet-num.green{background:var(--accent-green-soft);color:var(--accent-green);}
+.facet-num.warm{background:var(--accent-warm-soft);color:var(--accent-warm);}
+.facet-num.violet{background:var(--accent-violet-soft);color:var(--accent-violet);}
+.facet-body { flex:1; min-width:0; }
+.facet-top { display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:4px; }
+.facet-name { transition:color .35s ease; font-family:var(--font-display); font-size:1.15rem; color:var(--text-primary); line-height:1.3; }
+.facet-sub { font-family:var(--font-mono); font-size:8.5px; letter-spacing:1.2px; color:var(--text-muted); margin-bottom:8px; }
+.facet-desc { font-size:13px; line-height:1.7; color:var(--text-secondary); }
+.facet-context { font-family:var(--font-mono); font-size:11px; color:var(--text-muted); padding:10px 14px; background:var(--bg-surface); border:1px solid var(--border); border-radius:7px; margin-top:10px; line-height:1.65; }
+.facet-context em { color:var(--text-secondary); font-style:italic; }
+
+footer { border-top:1px solid var(--border); margin-top:40px; padding:48px 0; text-align:center; }
+.footer-text { font-family:var(--font-mono); font-size:11px; letter-spacing:2px; color:var(--accent-warm); margin-bottom:12px; }
+.footer-tagline { font-family:var(--font-display); font-size:1.3rem; font-style:italic; color:var(--text-secondary); }
+.footer-note { font-family:var(--font-mono); font-size:10px; color:var(--text-muted); margin-top:18px; letter-spacing:.5px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
+  .guide-section { opacity:1; transform:none; }
+  .facet-item { opacity:1; transform:none; }
+  header { opacity:1; }
+}
+@keyframes fadeUp { from{opacity:0; transform:translateY(20px);} to{opacity:1; transform:translateY(0);} }
+
+@media (max-width:700px) {
+  .diamond-stage { grid-template-columns:1fr; }
+  .canvas-wrap { height:468px; }
+  .ctrl-btn { font-size:8px; padding:6px 9px; letter-spacing:1px; }
+  .canvas-controls { gap:4px; top:10px; }
+  .facet-grid { grid-template-columns:1fr; }
+  .facet-item { padding:18px; }
+  header { padding:64px 0 36px; }
+}
+
+/* Touch tone — every panel answers a press the way it answers a hover */
+.facet-item, .facet-panel, .md-card { -webkit-tap-highlight-color:transparent; }
+.md-card { transition:background .3s ease, border-color .3s ease, box-shadow .3s ease; }
+.facet-item:active, .facet-panel:active { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--fc,var(--border-glow)), 0 0 34px var(--t2,rgba(138,106,232,0.46)); }
+.facet-item:active::after, .facet-panel:active::after { opacity:1; }
+.facet-item:active .facet-name { color:#ffffff; }
+.facet-item:active .facet-num { background:var(--fc,var(--border-glow)) !important; color:#0a0b0f !important; }
+.md-card:active, .md-card.lit { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 1px var(--fc,var(--border-glow)), 0 0 26px var(--t2,rgba(138,106,232,0.3)); }
+
+/* FAQs */
+.faq-group-label { font-family:var(--font-mono); font-size:10px; letter-spacing:2.5px; text-transform:uppercase; color:var(--accent-cyan); margin:30px 0 12px; }
+.faq-list { display:flex; flex-direction:column; gap:10px; }
+.faq-item { --fc:#4ac8e8; background:var(--bg-card); border:1px solid var(--border); border-left:3px solid var(--fc); border-radius:12px; overflow:hidden; transition:background .3s ease, border-color .3s ease, box-shadow .3s ease; }
+.faq-item:hover, .faq-item.open { background:var(--bg-card-hover); border-color:var(--fc); }
+.faq-item.open { box-shadow:0 0 0 1px var(--fc), 0 0 26px rgba(74,200,232,0.22); }
+.faq-q { width:100%; display:flex; align-items:center; gap:14px; padding:16px 18px; background:none; border:0; color:var(--text-primary); font-family:var(--font-body); font-size:15px; font-weight:500; line-height:1.5; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.faq-q:active { background:rgba(74,200,232,0.08); }
+.faq-num { font-family:var(--font-mono); font-size:11px; font-weight:500; min-width:34px; height:30px; padding:0 6px; border-radius:8px; display:flex; align-items:center; justify-content:center; flex-shrink:0; background:rgba(74,200,232,0.12); color:var(--fc); transition:background .3s ease, color .3s ease; }
+.faq-item.open .faq-num { background:var(--fc); color:#0a0b0f; }
+.faq-qtext { flex:1; min-width:0; }
+.faq-chev { width:18px; height:18px; flex-shrink:0; color:var(--fc); transition:transform .35s ease; }
+.faq-item.open .faq-chev { transform:rotate(180deg); }
+.faq-a { display:grid; grid-template-rows:0fr; transition:grid-template-rows .4s ease; }
+.faq-item.open .faq-a { grid-template-rows:1fr; }
+.faq-a-inner { overflow:hidden; }
+.faq-a-body { padding:2px 20px 20px 66px; font-size:15px; line-height:1.85; color:var(--text-secondary); }
+.faq-a-body p { margin-bottom:12px; }
+.faq-a-body p:last-child { margin-bottom:0; }
+@media (max-width:700px) { .faq-a-body { padding:2px 18px 18px 18px; } .faq-q { padding:14px 14px; gap:12px; } }
+@media (prefers-reduced-motion: reduce) { .faq-a, .faq-chev { transition:none; } }
+
+/* Drawer — "more below" cue */
+.dr-more { position:absolute; left:50%; bottom:calc(20px + env(safe-area-inset-bottom,0px)); transform:translate(-50%,10px); z-index:5; display:flex; align-items:center; justify-content:center; gap:8px; padding:11px 16px; min-height:44px; border-radius:999px; border:1px solid var(--fc,var(--border-glow)); background:rgba(18,19,26,0.94); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); color:var(--fc-text,var(--text-primary)); font-family:var(--font-mono); font-size:10px; letter-spacing:2px; cursor:pointer; opacity:0; pointer-events:none; transition:opacity .3s ease, transform .3s ease, background .25s ease, color .25s ease; box-shadow:0 8px 28px rgba(0,0,0,.55), 0 0 22px var(--t2,rgba(138,106,232,.3)); -webkit-tap-highlight-color:transparent; }
+.dr-more:not(.has-label) { width:44px; padding:11px; }
+.dr-more.show { opacity:1; transform:translate(-50%,0); pointer-events:auto; }
+.dr-more:active { background:var(--fc,var(--border-glow)); color:#0a0b0f; }
+.dr-more svg { width:16px; height:16px; flex-shrink:0; animation:drBob 1.8s ease-in-out infinite; }
+@keyframes drBob { 0%,100% { transform:translateY(-2px); } 50% { transform:translateY(3px); } }
+@media (prefers-reduced-motion: reduce) { .dr-more svg { animation:none; } }
+
+.md-card a { color:var(--fc-text,var(--accent-warm)); text-decoration:underline; text-decoration-color:color-mix(in srgb, var(--fc,#e8a44a) 45%, transparent); text-underline-offset:3px; -webkit-tap-highlight-color:transparent; }
+.md-card a:hover { text-decoration-color:currentColor; }
+a.tab { text-decoration:none; }
+
+/* Drawer */
+#drawer-backdrop { position:fixed; inset:0; background:rgba(10,11,15,0.72); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); opacity:0; pointer-events:none; transition:opacity .35s ease; z-index:200; }
+#drawer-backdrop.open { opacity:1; pointer-events:auto; }
+#drawer { position:fixed; top:0; right:0; bottom:0; width:min(640px, 94vw); background:var(--bg-deep); border-left:1px solid var(--border-glow); transform:translateX(104%); transition:transform .42s cubic-bezier(.22,1,.36,1); z-index:201; display:flex; flex-direction:column; box-shadow:-30px 0 80px rgba(0,0,0,.6); }
+#drawer.open { transform:translateX(0); }
+#drawer::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,transparent,var(--fc,var(--accent-warm)),transparent); z-index:2; }
+.drawer-head { padding:calc(28px + env(safe-area-inset-top,0px)) 32px 20px; border-bottom:1px solid var(--border); position:relative; flex-shrink:0; }
+.drawer-head::after { content:''; position:absolute; inset:0; pointer-events:none; opacity:.5; background:radial-gradient(120% 90% at 90% -20%, var(--t2,rgba(138,106,232,0.3)) 0%, transparent 70%); }
+.drawer-head > * { position:relative; z-index:1; }
+.drawer-eyebrow { font-family:var(--font-mono); font-size:9.5px; letter-spacing:2.5px; color:var(--fc-text,var(--text-muted)); margin-bottom:10px; }
+.drawer-title { font-family:var(--font-display); font-size:1.7rem; font-weight:400; color:var(--text-primary); line-height:1.2; padding-right:56px; }
+.drawer-meta { font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; color:var(--text-muted); margin-top:10px; }
+.drawer-close { position:absolute; top:calc(20px + env(safe-area-inset-top,0px)); right:18px; z-index:3; width:44px; height:44px; border-radius:12px; border:1px solid var(--border-glow); background:var(--bg-surface); color:var(--text-primary); font-family:var(--font-mono); font-size:20px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all .25s ease; -webkit-tap-highlight-color:transparent; }
+.drawer-close:hover { color:var(--text-primary); border-color:var(--border-glow); }
+.drawer-body { overflow-y:auto; padding:24px 32px calc(56px + env(safe-area-inset-bottom,0px)); flex:1; scrollbar-width:thin; scrollbar-color:var(--border-glow) transparent; }
+.md-notice { font-family:var(--font-body); font-size:13.5px; line-height:1.75; color:var(--text-secondary); background:var(--accent-coral-soft); border:1px solid var(--accent-coral); border-left:3px solid var(--accent-coral); border-radius:10px; padding:16px 20px; margin-bottom:22px; }
+.md-notice strong { color:var(--accent-coral); }
+.md-card { background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:22px 24px; margin-bottom:14px; }
+.md-card h2 { font-family:var(--font-mono); font-size:10px; letter-spacing:2.5px; text-transform:uppercase; color:var(--fc-text,var(--accent-warm)); margin-bottom:12px; font-weight:500; }
+.md-card p { font-size:14px; line-height:1.8; color:var(--text-secondary); margin-bottom:12px; }
+.md-card p:last-child { margin-bottom:0; }
+.md-card ul, .md-card ol { padding-left:20px; margin:4px 0 12px; }
+.md-card li { font-size:13.5px; line-height:1.75; color:var(--text-secondary); margin-bottom:6px; }
+.md-card strong { color:var(--text-primary); font-weight:500; }
+.md-card em { color:var(--text-primary); }
+.md-card code { font-family:var(--font-mono); font-size:12px; background:var(--bg-surface); padding:1px 5px; border-radius:4px; }
+.md-card table { width:100%; border-collapse:collapse; margin:8px 0 14px; font-size:12.5px; }
+.md-card th { font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); text-align:left; padding:8px 10px; border-bottom:1px solid var(--border-glow); }
+.md-card td { padding:9px 10px; border-bottom:1px solid var(--border); color:var(--text-secondary); vertical-align:top; line-height:1.55; }
+.md-card tr:last-child td { border-bottom:none; }
+.read-more { font-family:var(--font-mono); font-size:8.5px; letter-spacing:1.5px; text-transform:uppercase; color:var(--fc-text,var(--text-muted)); margin-top:12px; display:inline-block; cursor:pointer; border-bottom:1px solid transparent; transition:border-color .25s ease; }
+.read-more:hover { border-bottom-color:currentColor; }
+@media (max-width:700px){ .drawer-head{padding:calc(22px + env(safe-area-inset-top,0px)) 20px 16px;} .drawer-body{padding:18px 20px calc(48px + env(safe-area-inset-bottom,0px));} .drawer-title{font-size:1.4rem;} .drawer-close{right:12px;} }
+</style>
+</head>
+<body>
+
+<nav class="tab-nav">
+  <div class="tab-scroll">
+    <span class="tab" data-section="s-diamond" style="color:var(--accent-coral)" onclick="jumpToSection('s-diamond')">The Diamond</span>
+    <span class="tab" data-section="s-preamble" style="color:var(--accent-cyan)" onclick="jumpToSection('s-preamble')">Preamble</span>
+    <span class="tab" data-section="s-earn" style="color:var(--accent-green)" onclick="jumpToSection('s-earn')">Inspire 01–08</span>
+    <span class="tab" data-section="s-spend" style="color:var(--accent-warm)" onclick="jumpToSection('s-spend')">Enable 09–16</span>
+    <span class="tab" data-section="s-graduate" style="color:var(--accent-violet)" onclick="jumpToSection('s-graduate')">Reward 17–24</span>
+    <span class="tab" data-section="s-appendix" style="color:var(--accent-cyan)" onclick="jumpToSection('s-appendix')">Appendix</span>
+    <span class="tab" data-section="s-watch" style="color:var(--accent-coral)" onclick="jumpToSection('s-watch')">Watch List</span>
+    <a class="tab" id="tab-text" style="color:var(--accent-warm)" href="https://claude.ai/artifact/Fj79JBcLgATPMKpcmXWCsT" target="_blank" rel="noopener noreferrer">Text ↗</a>
+    
+  </div>
+</nav>
+
+<div class="container">
+
+  <header>
+    <div class="header-eyebrow">MALOKA LABS — UGC STRATEGY DIAMOND · ROUGH CUT v0.1</div>
+    <h1>The UGC <em>Strategy Diamond</em></h1>
+    <p class="header-sub">Twenty-four facets of how our community’s own work gets made, backed and seen, in three bands: Inspire, Enable and Reward. Read downwards, it is eight columns: an invitation, the means and what comes back.</p>
+  </header>
+
+  <!-- ════ THE DIAMOND ════ -->
+  <section class="guide-section" id="s-diamond">
+    <div class="diamond-stage">
+      <div class="canvas-wrap" id="canvas-wrap">
+        <div id="tip"></div>
+        <div class="canvas-controls">
+          <span class="ctrl-btn active" data-view="free" onclick="setView('free',this)">All</span>
+          <span class="ctrl-btn" data-view="earn" style="--ctrl:var(--accent-green)" onclick="setView('earn',this)">Inspire</span>
+          <span class="ctrl-btn" data-view="spend" style="--ctrl:var(--accent-warm)" onclick="setView('spend',this)">Enable</span>
+          <span class="ctrl-btn" data-view="graduate" style="--ctrl:var(--accent-violet)" onclick="setView('graduate',this)">Reward</span>
+          <span class="ctrl-btn active" id="spin-btn" onclick="toggleSpin(this)">Spin</span>
+        </div>
+        <div class="canvas-hint">DRAG TO ROTATE · TAP A NUMBERED FACET · READ FACET’S CONTENT IN POP-UP PANEL</div>
+      </div>
+      <div class="facet-panel" id="facet-panel">
+        <div id="fp-eyebrow">THE UGC STRATEGY DIAMOND</div>
+        <div id="fp-title">Choose a facet</div>
+        <div id="fp-sub">THE TABLE · 24 FACETS · 3 BANDS</div>
+        <div id="fp-desc">Start at the table on top, 00, for the preamble, then follow the numbers engraved on the stone from 01 — or tap any facet to see what it carries, then read it in the pop-up panel.</div>
+        <div id="fp-context"></div>
+        <div id="fp-action"></div>
+        <div id="fp-hint"></div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <span><span class="dot" style="background:linear-gradient(135deg,#78f0b8,#2ab868)"></span>INSPIRE — WHY A MEMBER MAKES · CROWN</span>
+      <span><span class="dot" style="background:linear-gradient(135deg,#f0c078,#c8842a)"></span>ENABLE — WHAT WE PUT IN THEIR HANDS · BELT</span>
+      <span><span class="dot" style="background:linear-gradient(135deg,#b0a0f0,#5b4abf)"></span>REWARD — WHAT COMES BACK · FOUNDATION</span>
+    </div>
+    <div class="section-desc" style="margin-top:20px;">Every facet is one part of how a member’s own work gets made, backed and seen. Colour marks its band. The crown, the belt and the foundation are simply where each band sits on the diamond, and no ranking. <strong style="color:var(--text-primary);">One facet is locked, sixteen are settled in shape with a detail open, five are placeholders and two are flagged for a known weakness.</strong> Each facet’s standing is given in the header line of its panel. The source register, the fences, the competition template, the evidence from other platforms and the Watch List sit in the appendices.</div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ PREAMBLE ════ -->
+  <section class="guide-section" id="s-preamble">
+    <div class="section-label" style="color:var(--accent-cyan);">Preamble — Before facet 01</div>
+    <div class="section-title">A Note <em style="color:var(--accent-cyan);">Before the Facets</em></div>
+    <div class="section-desc">The note that sits before the first facet. The table on top of the stone, facet 00, opens it.</div>
+    <div class="facet-item dealt" style="--fc:#4ac8e8;cursor:default;"><div class="facet-num" style="background:var(--accent-cyan-soft);color:#4ac8e8">00</div><div class="facet-body"><div class="facet-top"><span class="facet-name">A note before the facets</span></div><div class="facet-sub">THE TABLE · FACET 00 · BEFORE FACET 01</div><div class="facet-desc">This diamond is our strategy for user-generated content: how the work our members make themselves gets made, backed and seen, until it can travel beyond our own platforms.</div><div class="facet-context">Three bands of eight, read as eight columns, across five lanes of making and under five house rules.</div><span class="read-more" style="--fc-text:#4ac8e8" onclick="openDrawer('0')">Read the preamble ↗</span></div></div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ INSPIRE ════ -->
+  <section class="guide-section" id="s-earn">
+    <div class="section-label" style="color:var(--accent-green);">01 · Crown — Facets 01–08 · Why a member makes</div>
+    <div class="section-title">The <em style="color:var(--accent-green);">Inspire</em> band</div>
+    <div class="section-desc">Eight invitations to make, from the standing every member is given to the season the whole community may enter.</div>
+    <div class="facet-grid" id="grid-earn"></div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ ENABLE ════ -->
+  <section class="guide-section" id="s-spend">
+    <div class="section-label" style="color:var(--accent-warm);">02 · The Belt — Facets 09–16 · What we put in their hands</div>
+    <div class="section-title">The <em style="color:var(--accent-warm);">Enable</em> band</div>
+    <div class="section-desc">The means behind each invitation: a den, a kit, a clean title, a studio, a mentor, a stage, a fund and a season.</div>
+    <div class="facet-grid" id="grid-spend"></div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ REWARD ════ -->
+  <section class="guide-section" id="s-graduate">
+    <div class="section-label" style="color:var(--accent-violet);">03 · Foundation — Facets 17–24 · What comes back</div>
+    <div class="section-title">The <em style="color:var(--accent-violet);">Reward</em> band</div>
+    <div class="section-desc">What returns to a maker in each column, ending on the door out to VOD and television, and back in for the next maker.</div>
+    <div class="facet-grid" id="grid-graduate"></div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ APPENDIX ════ -->
+  <section class="guide-section" id="s-appendix">
+    <div class="section-label" style="color:var(--accent-cyan);">Appendix — Held off the stone</div>
+    <div class="section-title">Four things that are <em style="color:var(--accent-cyan);">not</em> facets</div>
+    <div class="section-desc">Four things that sit beside the diamond and never on it: where every claim comes from, how young makers are protected, the template for a season, and what other platforms teach.</div>
+    <div class="facet-item dealt" style="--fc:#4ac8e8;cursor:default;"><div class="facet-num" style="background:var(--accent-cyan-soft);color:#4ac8e8">A</div><div class="facet-body"><div class="facet-top"><span class="facet-name">Source register</span></div><div class="facet-sub">EVERY CLAIM TRACED · WHAT WAS READ, AND HOW FAR</div><div class="facet-desc">Each source is marked as read in full or in part, with the facets it supplies.</div><div class="facet-context">Open: six sources are still to be read in full, each named with the facet that waits on it.</div><span class="read-more" style="--fc-text:#4ac8e8" onclick="openDrawer('A')">Read the appendix ↗</span></div></div>
+    <div class="facet-item dealt" style="--fc:#e86a5c;cursor:default;"><div class="facet-num" style="background:var(--accent-coral-soft);color:#e86a5c">B</div><div class="facet-body"><div class="facet-top"><span class="facet-name">Teens, fences and house rules</span></div><div class="facet-sub">SAFEGUARDING · ARCHITECTURE, NOT A POLICY</div><div class="facet-desc">Young people make in every lane. Eight independent fences, each named with what it catches. Our aim is to set the highest safety benchmark for a community where young people make and publish.</div><div class="facet-context">Open: when a maker’s face may appear, and sponsors on anything a teen sees.</div><span class="read-more" style="--fc-text:#e86a5c" onclick="openDrawer('B')">Read the appendix ↗</span></div></div>
+    <div class="facet-item dealt" style="--fc:#e8a44a;cursor:default;"><div class="facet-num" style="background:var(--accent-warm-soft);color:#e8a44a">D</div><div class="facet-body"><div class="facet-top"><span class="facet-name">The Moonmaker competition template</span></div><div class="facet-sub">TWO PARTS OF EIGHT · THE COMPETITION, THEN THE WINNER’S DEAL</div><div class="facet-desc">The template for a Moonmaker season in two parts of eight sections: the competition, then the winner’s production deal. Each section says what is on record, what we propose and what is open.</div><div class="facet-context">Nothing in the template is ruled. It needs counsel before any season is announced.</div><span class="read-more" style="--fc-text:#e8a44a" onclick="openDrawer('D')">Read the appendix ↗</span></div></div>
+    <div class="facet-item dealt" style="--fc:#4ae88a;cursor:default;"><div class="facet-num" style="background:var(--accent-green-soft);color:#4ae88a">E</div><div class="facet-body"><div class="facet-top"><span class="facet-name">What other platforms teach</span></div><div class="facet-sub">EVIDENCE · EACH MARKED FOR HOW FAR IT IS CHECKED</div><div class="facet-desc">Five platforms and what each teaches a community that makes its own work: a film competition, a crowdfunding offer, Instagram, YouTube and Roblox.</div><div class="facet-context">Figures are the sources’ own and are unchecked. The Roblox report was read in summary only.</div><span class="read-more" style="--fc-text:#4ae88a" onclick="openDrawer('E')">Read the appendix ↗</span></div></div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ WATCH LIST ════ -->
+  <section class="guide-section" id="s-watch">
+    <div class="section-label" style="color:var(--accent-coral);">Appendix — Watch List</div>
+    <div class="section-title">What would <em style="color:var(--accent-coral);">change the stone</em></div>
+    <div class="section-desc">The tripwires that would change this diamond, each with a watcher, so the stone never becomes a snapshot.</div>
+    <div class="facet-item dealt" style="--fc:#e86a5c;cursor:default;"><div class="facet-num" style="background:var(--accent-coral-soft);color:#e86a5c">W</div><div class="facet-body"><div class="facet-top"><span class="facet-name">Watch List</span></div><div class="facet-sub">TRIPWIRES THAT WOULD CHANGE THE STONE</div><div class="facet-desc">Twelve things that would change this diamond, each with someone watching for it: our own rulings, the law, and what the first season teaches us.</div><div class="facet-context">Reviewed at every polish.</div><span class="read-more" style="--fc-text:#e86a5c" onclick="openDrawer('W')">Read the Watch List ↗</span></div></div>
+    <div class="divider"></div>
+  </section>
+
+  <footer>
+    <div class="footer-text">The UGC Strategy Diamond v0.1 · Maloka Labs · London · 10 December 2026</div>
+    <div class="footer-tagline">The Wellness Intelligence Company</div>
+    <div class="footer-note" style="margin-top:14px;color:var(--text-secondary);">Rough cut by deBrus &amp; Zen Skunkworks Dept.</div>
+    <div class="footer-note">Sources: seven of our own diamonds and memos, and two outside studies of 8 December 2026. Figures from outside sources are unchecked.</div>
+  </footer>
+
+</div>
+
+
+<div id="drawer-backdrop" onclick="closeDrawer()"></div>
+<aside id="drawer" aria-hidden="true">
+  <div class="drawer-head">
+    <button class="drawer-close" onclick="closeDrawer()" aria-label="Close">×</button>
+    <div class="drawer-eyebrow" id="dr-eyebrow"></div>
+    <div class="drawer-title" id="dr-title"></div>
+    <div class="drawer-meta" id="dr-meta"></div>
+  </div>
+  <div class="drawer-body" id="dr-body"></div>
+  <button class="dr-more" id="dr-more" type="button" onclick="drawerMore()" aria-label="Scroll down for more"><span class="dr-more-label"></span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
+</aside>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ══ Facet colours — tonal variation within each band ═══════════════
+const FACET_COLOURS = {
+  0:"#4ac8e8",
+  1:"#5af0a0", 2:"#3ec880", 3:"#78f0b8", 4:"#2ab868",
+  5:"#60e8a8", 6:"#48d090", 7:"#88f0c0", 8:"#34c078",
+  9:"#f0c078", 10:"#e2ae52", 11:"#f7d68e", 12:"#caa136",
+  13:"#ecc470", 14:"#dab146", 15:"#f2ce66", 16:"#e8bc5e",
+  17:"#9f8fef", 18:"#7660ce", 19:"#b0a0f0", 20:"#6a5acd",
+  21:"#8a78e0", 22:"#9b8af0", 23:"#7050c0", 24:"#a892f0"
+};
+const hexInt = h => parseInt(h.slice(1), 16);
+function textTone(hex, bg) {
+  bg = bg || [0x12,0x13,0x1a];
+  const rgb = [1,3,5].map(i => parseInt(hex.slice(i,i+2),16));
+  const lum = c => { const s = c.map(v => { v/=255; return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4); }); return 0.2126*s[0]+0.7152*s[1]+0.0722*s[2]; };
+  const bgL = lum(bg);
+  const ratio = c => { const a=lum(c), hi=Math.max(a,bgL), lo=Math.min(a,bgL); return (hi+0.05)/(lo+0.05); };
+  let out = rgb;
+  for (let m=0; m<=1.001 && ratio(out)<4.5; m+=0.04) out = rgb.map(v => Math.round(v+(255-v)*m));
+  return "#"+out.map(v=>v.toString(16).padStart(2,"0")).join("");
+}
+
+const TIERS = {
+  table:    { label:"THE TABLE",  css:"var(--accent-cyan)"   },
+  earn:     { label:"INSPIRE — THE CROWN",     css:"var(--accent-green)"  },
+  spend:    { label:"ENABLE — THE BELT",         css:"var(--accent-warm)"   },
+  graduate: { label:"REWARD — THE FOUNDATION",    css:"var(--accent-violet)" }
+};
+
+// ══ Facet data ══════════════════════════════════════════════════════
+const FACETS = [
+ {
+  "n": 0,
+  "tier": "table",
+  "name": "The Table",
+  "sub": "START HERE · THE PREAMBLE",
+  "status": "canon",
+  "desc": "This diamond is our strategy for user-generated content: how the work our members make themselves gets made, backed and seen, until it can travel beyond our own platforms.",
+  "context": "Facet 00 · the preamble · then follow the numbers from 01"
+ },
+ {
+  "n": 1,
+  "tier": "earn",
+  "name": "Everyone can create",
+  "sub": "THE MAKER · ASKED FOR NOTHING FIRST",
+  "status": "canon",
+  "desc": "Opens the stone with what a member is owed before they make anything: a seat, a den and the standing of a maker. Nothing has to be made, sold or shown for a member to belong.",
+  "context": "Dignity before effort. The principle is locked in the Campfire Diamond; its wording for makers is new. Mirrors: facets 09 and 17."
+ },
+ {
+  "n": 2,
+  "tier": "earn",
+  "name": "Formats anyone can pick up",
+  "sub": "THE FORMAT · AN EVENING'S WORK",
+  "status": "canon",
+  "desc": "The call that gets a first piece made: a brief small enough to answer in an evening. A post kit, a single scene, a reply video, a skill card.",
+  "context": "The post kits are ruled. The wider catalogue of formats is unset. Mirrors: facets 10 and 18."
+ },
+ {
+  "n": 3,
+  "tier": "earn",
+  "name": "A cast to make with",
+  "sub": "WHAT IS SHARED · OUR OWN CHARACTERS",
+  "status": "canon",
+  "desc": "Our own characters and world as shared material, so that work by many hands reads as one body of work.",
+  "context": "Placeholder: which characters members may make with, and on what terms, is unwritten. Mirrors: facets 11 and 19."
+ },
+ {
+  "n": 4,
+  "tier": "earn",
+  "name": "Something to make together",
+  "sub": "THE CIRCLE · BELONGING FIRST",
+  "status": "canon",
+  "desc": "The Campfire Circle is where eight people make one thing: belonging first, the project second.",
+  "context": "Locked in the Campfire Diamond. Mirrors: facets 12 and 20."
+ },
+ {
+  "n": 5,
+  "tier": "earn",
+  "name": "From guided to guide",
+  "sub": "THE CRAFT · THE GRASSHOPPER PATH",
+  "status": "canon",
+  "desc": "A Guru helps a member find the craft inside their own life. In time the member becomes a guide in turn.",
+  "context": "Five decisions on the Grasshopper programme await DeBrus. Mirrors: facets 13 and 21."
+ },
+ {
+  "n": 6,
+  "tier": "earn",
+  "name": "A stage with no adverts",
+  "sub": "THE STAGE · WELLTUBE'S PROMISE",
+  "status": "canon",
+  "desc": "WellTube's promise to a maker: their work is shown with no advertising, and their audience is never sold.",
+  "context": "No advertising is ruled. No follower count is proposed. Feed, faces and exclusivity are open. Mirrors: facets 14 and 22."
+ },
+ {
+  "n": 7,
+  "tier": "earn",
+  "name": "Make what matters",
+  "sub": "THE MONEY · THE MOONMAKER'S WAY",
+  "status": "canon",
+  "desc": "The Moonmaker's Way says what is worth making and worth backing: making over recognition, contribution over attention, and things that last.",
+  "context": "The name is ruled. The tagline and the Doxa draft await the C-Suite. Mirrors: facets 15 and 23."
+ },
+ {
+  "n": 8,
+  "tier": "earn",
+  "name": "The Moonmaker call",
+  "sub": "THE SEASON · AN OPEN INVITATION",
+  "status": "canon",
+  "desc": "The season's open invitation: a themed competition any member may enter free, where the entry is small and the prize is a production.",
+  "context": "Placeholder. The intent was stated on 8 December 2026 and nothing is designed. Mirrors: facets 16 and 24."
+ },
+ {
+  "n": 9,
+  "tier": "spend",
+  "name": "A den of one's own",
+  "sub": "THE MAKER · A STUDIO FOR ONE",
+  "status": "canon",
+  "desc": "The Dharma Den as a studio for one, with its Creation Station and a guide on hand, from Season 02.",
+  "context": "The Den's own making tools are unwritten. Mirrors: facets 01 and 17."
+ },
+ {
+  "n": 10,
+  "tier": "spend",
+  "name": "The briefing kit",
+  "sub": "THE FORMAT · EVERYTHING IN ONE PACK",
+  "status": "canon",
+  "desc": "What arrives with every format: the brief, the character guide and model sheets, and free workshops. The method is published openly.",
+  "context": "Kits exist in design for the patchwork scene and the post kit. Mirrors: facets 02 and 18."
+ },
+ {
+  "n": 11,
+  "tier": "spend",
+  "name": "A clean chain of title",
+  "sub": "WHAT IS SHARED · WHO OWNS WHAT",
+  "status": "canon",
+  "desc": "What lets work travel: a simple contribution licence, our own characters and music, licensed likenesses only, and a provenance record for every piece.",
+  "context": "Flagged: the teen licence, the likeness licences and the authorship of AI-assisted work are untested, and counsel is not yet appointed. Mirrors: facets 03 and 19."
+ },
+ {
+  "n": 12,
+  "tier": "spend",
+  "name": "The fire as a studio",
+  "sub": "THE CIRCLE · HOW EIGHT MAKE ONE THING",
+  "status": "canon",
+  "desc": "How eight make one thing: pages and chapters, agreed roles, a contribution ledger, and twins that scaffold and never complete a teen's work.",
+  "context": "The ledger and the charter await the Campfires Doxa. Mirrors: facets 04 and 20."
+ },
+ {
+  "n": 13,
+  "tier": "spend",
+  "name": "The Guru at the bench",
+  "sub": "THE CRAFT · HOW IT IS TAUGHT",
+  "status": "canon",
+  "desc": "How craft is taught: five pathways from the Skills Corner to BRaiNERY, with every Guru labelled as an AI-Twin and every practitioner's consent on file.",
+  "context": "Proposed in the Grasshopper framework. Mirrors: facets 05 and 21."
+ },
+ {
+  "n": 14,
+  "tier": "spend",
+  "name": "WellTube on ThumbPIN",
+  "sub": "THE STAGE · AND THE WAY THERE",
+  "status": "canon",
+  "desc": "The stage itself and the way there: YouTube as the proving ground, master files kept on our side, the Campfire Stories shelf, and post kits carried out to the socials.",
+  "context": "Placeholder: WellTube is thinly written. Mirrors: facets 06 and 22."
+ },
+ {
+  "n": 15,
+  "tier": "spend",
+  "name": "The Moonmaker Fund",
+  "sub": "THE MONEY · PROJECTS, NOT PEOPLE",
+  "status": "canon",
+  "desc": "The funding stack: grants now, sponsors who fund the work and take a credit, a ring-fenced pool later. Projects are funded and people are not.",
+  "context": "The Season 01 pilot is ruled. The later stages and the tithe are open. Mirrors: facets 07 and 23."
+ },
+ {
+  "n": 16,
+  "tier": "spend",
+  "name": "The season",
+  "sub": "THE SEASON · HOW IT RUNS",
+  "status": "canon",
+  "desc": "How a Moonmaker competition runs: the entry, the funnel, the judging, the partners, and who holds the rights while it runs.",
+  "context": "Placeholder. The template is Appendix D. Mirrors: facets 08 and 24."
+ },
+ {
+  "n": 17,
+  "tier": "graduate",
+  "name": "Credit that lasts",
+  "sub": "THE MAKER · PROOF FOR A CV",
+  "status": "canon",
+  "desc": "A name or handle on the work, a certificate with a record behind it, and proof a member can put on a CV.",
+  "context": "Automatic attestation is ruled. The certificate itself is proposed. Mirrors: facets 01 and 09."
+ },
+ {
+  "n": 18,
+  "tier": "graduate",
+  "name": "A place in the cut",
+  "sub": "THE FORMAT · THE FINISHED THING",
+  "status": "canon",
+  "desc": "The finished thing as its own reward: a scene in the film, a reply in the series, a kit out in the world. For the joy of making and the credit.",
+  "context": "Two lanes stand side by side: solo scenes and work made together. Mirrors: facets 02 and 10."
+ },
+ {
+  "n": 19,
+  "tier": "graduate",
+  "name": "The commons gives back",
+  "sub": "WHAT IS SHARED · WHEN OTHERS BUILD ON IT",
+  "status": "canon",
+  "desc": "What returns when others build on shared work: rewarded forks from the Ember Pot, and donations in the Skills Corner.",
+  "context": "Both are proposals, and their rates are unset. Mirrors: facets 03 and 11."
+ },
+ {
+  "n": 20,
+  "tier": "graduate",
+  "name": "The Harvest",
+  "sub": "THE CIRCLE · A CHAPTER COMPLETED",
+  "status": "canon",
+  "desc": "What a Circle receives for seeing a chapter through: the Harvest reward and a published chapter. A grant never pays members personally.",
+  "context": "The rule is locked. The Harvest and its rates are proposals. Mirrors: facets 04 and 12."
+ },
+ {
+  "n": 21,
+  "tier": "graduate",
+  "name": "A livelihood of one's own",
+  "sub": "THE CRAFT · WHERE MAKING BECOMES INCOME",
+  "status": "canon",
+  "desc": "Where making becomes income for an adult: the stall, the pebble, Seed to Canopy. A teen's stall opens at 18.",
+  "context": "Stage names are working names, and the rewards for milestones are proposed. Mirrors: facets 05 and 13."
+ },
+ {
+  "n": 22,
+  "tier": "graduate",
+  "name": "Seen, never ranked",
+  "sub": "THE STAGE · HOW A MAKER KNOWS IT LANDED",
+  "status": "canon",
+  "desc": "How a maker learns that their work landed: finished chapters, returning viewers and members' votes on the work. Never follower counts, likes or leaderboards.",
+  "context": "Flagged: a broadcaster will ask for proof of an audience, and this facet has to square with that request. Mirrors: facets 06 and 14."
+ },
+ {
+  "n": 23,
+  "tier": "graduate",
+  "name": "The first makers fund the next",
+  "sub": "THE MONEY · WHERE IT GOES",
+  "status": "canon",
+  "desc": "Where the money goes: licensing fees to the fund, capped and time-limited shares, and adult proceeds funding grants for teen projects.",
+  "context": "The teen tithe's rate is open. Mirrors: facets 07 and 15."
+ },
+ {
+  "n": 24,
+  "tier": "graduate",
+  "name": "The road out",
+  "sub": "THE SEASON · THE DOOR",
+  "status": "canon",
+  "desc": "Ends on a door: the winner's production deal in plain English, the route from our platforms to VOD and television, and the door back in for the next maker.",
+  "context": "Placeholder. Part two of the template in Appendix D. Mirrors: facets 08 and 16."
+ }
+];
+
+// ══ Active surface — one panel/card lit at a time ═══════════════════
+const SURFACES = ".facet-panel, .facet-item";
+function setActiveSurface(el) {
+  document.querySelectorAll(SURFACES).forEach(s => { if (s !== el) s.classList.remove("active"); });
+  if (el) el.classList.add("active");
+}
+
+function tintVars(hex, el) {
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  const set = (k,a) => el.style.setProperty(k, `rgba(${r},${g},${b},${a})`);
+  set("--t1",0.92); set("--t2",0.46); set("--t3",0.18); set("--t4",0.07);
+}
+function paintCardTints() {
+  document.querySelectorAll(".facet-item[data-n]").forEach(el => {
+    const n = parseInt(el.getAttribute("data-n"),10);
+    const c = FACET_COLOURS[n];
+    if (c) { el.style.setProperty("--fc", c); el.style.setProperty("--fc-text", textTone(c)); tintVars(c, el); }
+  });
+}
+
+// ══ Helpers ══════════════════════════════════════════════════════
+const pad = n => String(n).padStart(2,"0");
+const clampNum = (v,a,b) => Math.max(a, Math.min(b,v));
+
+// ══ Three.js — the 24-facet diamond ══════════════════════════════
+const wrap = document.getElementById("canvas-wrap");
+const tip = document.getElementById("tip");
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+let camZ = 7.9;
+camera.position.set(0, -0.04, camZ);
+
+const renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setClearColor(0x000000, 0);
+wrap.appendChild(renderer.domElement);
+
+scene.add(new THREE.AmbientLight(0x8890aa, 0.42));
+const dl = new THREE.DirectionalLight(0xffffff, 0.55); dl.position.set(5,8,6); scene.add(dl);
+const pv = new THREE.PointLight(0x4ae88a, 0.55, 40); pv.position.set(-7,2,5); scene.add(pv);
+const pw = new THREE.PointLight(0xe8a44a, 0.5, 40); pw.position.set(6,-5,4); scene.add(pw);
+const orbitLight = new THREE.PointLight(0xffffff, 0.22, 30); orbitLight.position.set(5,0,5); scene.add(orbitLight);
+
+const R = 1.72, BH = 0.52, P = 1.55;
+const upper = [], lower = [];
+for (let i=0; i<8; i++){
+  const a = (i/8)*Math.PI*2 + Math.PI/8;
+  upper.push(new THREE.Vector3(Math.cos(a)*R, BH, -Math.sin(a)*R));
+  lower.push(new THREE.Vector3(Math.cos(a)*R, -BH, -Math.sin(a)*R));
+}
+const apexTop = new THREE.Vector3(0, BH+P, 0);
+// The table — a flat octagon in place of the crown's point
+const TH = BH + 0.62, RT = 0.95;
+const tableV = [];
+for (let i=0; i<8; i++){ const a = (i/8)*Math.PI*2 + Math.PI/8; tableV.push(new THREE.Vector3(Math.cos(a)*RT, TH, -Math.sin(a)*RT)); }
+const apexBot = new THREE.Vector3(0, -BH-P, 0);
+
+const diamond = new THREE.Group();
+const meshByN = {};
+const facetMeshes = [];
+
+function triGeom(points) {
+  let tri;
+  if (points.length === 3) tri = points;
+  else if (points.length === 4) tri = [points[0],points[1],points[2],points[0],points[2],points[3]];
+  else { tri = []; for (let k=1; k<points.length-1; k++) tri.push(points[0], points[k], points[k+1]); }
+  const pos = new Float32Array(tri.length*3);
+  tri.forEach((p,i) => { pos[i*3]=p.x; pos[i*3+1]=p.y; pos[i*3+2]=p.z; });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(pos,3));
+  g.computeVertexNormals();
+  return g;
+}
+function buildFacet(points, facet) {
+  const geom = triGeom(points);
+  const own = hexInt(FACET_COLOURS[facet.n]);
+  const mat = new THREE.MeshPhongMaterial({
+    color:own, emissive:own, emissiveIntensity:0.12, flatShading:true,
+    transparent:false, opacity:1, side:THREE.DoubleSide, shininess:80, specular:0x333344, depthWrite:true
+  });
+  const mesh = new THREE.Mesh(geom, mat);
+  mesh.userData.facet = facet;
+  diamond.add(mesh);
+  meshByN[facet.n] = mesh;
+  facetMeshes.push(mesh);
+}
+FACETS.forEach(f => {
+  if (f.n === 0) { buildFacet(tableV.slice(), f); }
+  else if (f.n <= 8) { const i=f.n-1, j=(i+1)%8; buildFacet([tableV[i], upper[i], upper[j], tableV[j]], f); }
+  else if (f.n <= 16) { const i=(f.n-2)%8, j=(i+1)%8; buildFacet([upper[i], upper[j], lower[j], lower[i]], f); }
+  else { const i=(f.n-11)%8, j=(i+1)%8; buildFacet([apexBot, lower[j], lower[i]], f); }
+});
+// ══ Engraved facet numbers — flush on each facet, read upright from the front ══
+function facetPoints(n) {
+  if (n === 0) return tableV.slice();
+  if (n <= 8) { const i=n-1, j=(i+1)%8; return [tableV[i], upper[i], upper[j], tableV[j]]; }
+  if (n <= 16) { const i=(n-2)%8, j=(i+1)%8; return [upper[i], upper[j], lower[j], lower[i]]; }
+  const i=(n-11)%8, j=(i+1)%8; return [apexBot, lower[j], lower[i]];
+}
+function drawEngraving(ctx, text, hex) {
+  const S = 256;
+  ctx.clearRect(0,0,S,S);
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.font = '500 124px "JetBrains Mono", monospace';
+  const x = S/2, y = S/2 + 6;
+  const rgb = [1,3,5].map(i => parseInt(hex.slice(i,i+2),16));
+  const deep = rgb.map(v => Math.round(v*0.62));
+  ctx.fillStyle = "rgba(255,255,255,0.16)"; ctx.fillText(text, x+2, y+2);
+  ctx.fillStyle = "rgba("+deep[0]+","+deep[1]+","+deep[2]+",0.55)"; ctx.fillText(text, x, y);
+}
+const engravings = [];
+facetMeshes.forEach(mesh => {
+  const f = mesh.userData.facet;
+  const pts = facetPoints(f.n);
+  const c = new THREE.Vector3(); pts.forEach(p => c.add(p)); c.divideScalar(pts.length);
+  const nrm = new THREE.Vector3().subVectors(pts[1], pts[0]).cross(new THREE.Vector3().subVectors(pts[2], pts[0])).normalize();
+  if (nrm.dot(c) < 0) nrm.negate();
+  let up;
+  if (f.n === 0) { const fa = Math.PI/4; up = new THREE.Vector3(-Math.cos(fa), 0, Math.sin(fa)).normalize(); }   // table reads upright from facet 01's side
+  else up = new THREE.Vector3(0,1,0).addScaledVector(nrm, -nrm.y).normalize();
+  const right = new THREE.Vector3().crossVectors(up, nrm).normalize();
+  const cv = document.createElement("canvas"); cv.width = cv.height = 256;
+  const ctx = cv.getContext("2d");
+  const tex = new THREE.CanvasTexture(cv);
+  drawEngraving(ctx, pad(f.n), FACET_COLOURS[f.n]); tex.needsUpdate = true;
+  const size = f.n === 0 ? 0.9 : (f.n >= 9 && f.n <= 16 ? 0.74 : 0.62);
+  const mat = new THREE.MeshBasicMaterial({ map:tex, transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2 });
+  const lab = new THREE.Mesh(new THREE.PlaneGeometry(size, size), mat);
+  lab.position.copy(c).addScaledVector(nrm, 0.012);
+  lab.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(right, up, nrm));
+  diamond.add(lab);
+  mesh.userData.label = lab;
+  engravings.push({ ctx, tex, text: pad(f.n), hex: FACET_COLOURS[f.n] });
+});
+if (document.fonts && document.fonts.load) {
+  document.fonts.load('500 124px "JetBrains Mono"').then(() => { engravings.forEach(e => { drawEngraving(e.ctx, e.text, e.hex); e.tex.needsUpdate = true; }); }).catch(() => {});
+}
+
+diamond.rotation.x = 0.28;
+diamond.rotation.y = -Math.PI*3/4;   // opens on facet 01, with 02, 03 running to its right
+scene.add(diamond);
+
+let targetRotX = 0.28, targetRotY = -Math.PI*3/4;
+let autoSpin = !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+const IDLE_BEFORE_SPIN = 2600;
+let tierView = null;
+
+const ray = new THREE.Raycaster();
+const mouse = new THREE.Vector2();
+let hovered = null, selected = null;
+let lastInteract = 0, dragMoved = 0, wasPinch = false, lastPinch = 0;
+const pointers = new Map();
+
+function baseEmissive() { return 0.12; }
+function applyState(mesh) {
+  if (!mesh) return;
+  const f = mesh.userData.facet;
+  let em = baseEmissive();
+  const focus = hovered || selected;
+  if (tierView && f.tier !== tierView) em = 0.02;
+  if (mesh === selected) em = 0.40;
+  else if (mesh === hovered) em = 0.28;
+  else if (focus) em = 0.05;
+  mesh.material.emissiveIntensity = em;
+  if (mesh.userData.label) mesh.userData.label.material.opacity = (tierView && f.tier !== tierView) ? 0.25 : 1;
+}
+function refreshAll() { facetMeshes.forEach(applyState); }
+
+function raycastAt(cx, cy) {
+  const r = renderer.domElement.getBoundingClientRect();
+  mouse.x = ((cx-r.left)/r.width)*2-1;
+  mouse.y = -((cy-r.top)/r.height)*2+1;
+  ray.setFromCamera(mouse, camera);
+  const hits = ray.intersectObjects(facetMeshes, false);
+  return hits.length ? hits[0].object : null;
+}
+function setHover(mesh, cx, cy) {
+  if (hovered !== mesh) { hovered = mesh; refreshAll(); }
+  if (mesh) {
+    const f = mesh.userData.facet;
+    const r = wrap.getBoundingClientRect();
+    tip.textContent = pad(f.n) + " · " + f.name;
+    tip.style.borderColor = FACET_COLOURS[f.n];
+    tip.style.color = textTone(FACET_COLOURS[f.n], [0x0a,0x0b,0x0f]);
+    tip.style.left = clampNum(cx - r.left + 14, 8, r.width - 160) + "px";
+    tip.style.top = clampNum(cy - r.top + 14, 8, r.height - 40) + "px";
+    tip.style.opacity = 1;
+    wrap.style.cursor = "pointer";
+  } else {
+    tip.style.opacity = 0;
+    wrap.style.cursor = "grab";
+  }
+}
+
+function esc(s) { return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function renderPanel(f) {
+  const tier = TIERS[f.tier];
+  const fc = FACET_COLOURS[f.n];
+  const panel = document.getElementById("facet-panel");
+  panel.style.setProperty("--fc", fc);
+  panel.style.setProperty("--fc-text", textTone(fc));
+  tintVars(fc, panel);
+  document.getElementById("fp-eyebrow").innerHTML = '<span style="color:'+textTone(fc)+'">FACET '+pad(f.n)+' · '+tier.label+'</span>';
+  document.getElementById("fp-title").textContent = f.name;
+  document.getElementById("fp-sub").textContent = f.sub;
+  document.getElementById("fp-desc").textContent = f.desc;
+  const ctx = document.getElementById("fp-context");
+  if (f.context) { ctx.innerHTML = esc(f.context); ctx.style.display = "block"; } else { ctx.style.display = "none"; }
+  document.getElementById("fp-action").innerHTML =
+    '<span class="fp-btn primary" id="fp-open">'+(f.n===0?'READ THE INTRODUCTION ↗':'READ THE FACET ↗')+'</span>'
+    + (f.n===0 ? '' : '<span class="fp-btn ghost" id="fp-jump">FIND IN LIST ↓</span>');
+  document.getElementById("fp-hint").textContent = "";
+  document.getElementById("fp-open").onclick = (e) => { e.stopPropagation(); openDrawer(f.n); };
+  const jb = document.getElementById("fp-jump"); if (jb) jb.onclick = (e) => { e.stopPropagation(); jumpToCard(f.n); };
+}
+function selectMesh(mesh) {
+  selected = mesh;
+  refreshAll();
+  if (mesh) renderPanel(mesh.userData.facet);
+}
+function handleTap(cx, cy) {
+  const mesh = raycastAt(cx, cy);
+  if (!mesh) return;
+  if (mesh === selected) jumpToCard(mesh.userData.facet.n);
+  else selectMesh(mesh);
+}
+function scrollWithNavOffset(el) {
+  const nav = document.querySelector(".tab-nav");
+  const navTop = nav ? (parseFloat(getComputedStyle(nav).top) || 0) : 0;
+  const navCover = nav ? navTop + nav.offsetHeight : 0;
+  let slide = 0;
+  try {
+    for (let e = el; e && e !== document.body; e = e.parentElement) {
+      const tr = getComputedStyle(e).transform;
+      if (tr && tr !== "none") slide += new DOMMatrix(tr).m42;
+    }
+  } catch (err) {}
+  const top = el.getBoundingClientRect().top - slide + window.pageYOffset - navCover - 12;
+  window.scrollTo({ top: Math.max(0, top), behavior:"smooth" });
+}
+function focusFacet(n) {
+  const mesh = meshByN[n];
+  if (mesh) { selectMesh(mesh); faceFacet(n); }
+  const card = document.querySelector('.facet-item[data-n="'+n+'"]');
+  if (!card) { scrollWithNavOffset(document.getElementById("s-diamond")); return; }
+  scrollWithNavOffset(card);
+  setActiveSurface(card);
+  card.classList.remove("flash");
+  void card.offsetWidth;
+  card.classList.add("flash");
+}
+function jumpToCard(n) { focusFacet(n); }
+window.jumpToSection = function(id) {
+  const el = document.getElementById(id);
+  if (el) scrollWithNavOffset(el);
+};
+
+const el = renderer.domElement;
+el.addEventListener("pointerdown", e => {
+  el.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, { x:e.clientX, y:e.clientY });
+  dragMoved = 0;
+  lastInteract = performance.now();
+  if (pointers.size === 2) {
+    wasPinch = true;
+    const p = [...pointers.values()];
+    lastPinch = Math.hypot(p[0].x-p[1].x, p[0].y-p[1].y);
+  }
+});
+el.addEventListener("pointermove", e => {
+  if (pointers.has(e.pointerId)) {
+    const p = pointers.get(e.pointerId);
+    const dx = e.clientX - p.x, dy = e.clientY - p.y;
+    p.x = e.clientX; p.y = e.clientY;
+    lastInteract = performance.now();
+    if (pointers.size === 1) {
+      targetRotY += dx*0.0055;
+      targetRotX = clampNum(targetRotX + dy*0.0035, -1.45, 1.45);
+      dragMoved += Math.abs(dx)+Math.abs(dy);
+    } else if (pointers.size === 2) {
+      const pts = [...pointers.values()];
+      const d = Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y);
+      camZ = clampNum(camZ - (d-lastPinch)*0.012, 5.4, 11.5);
+      lastPinch = d;
+    }
+  } else {
+    setHover(raycastAt(e.clientX, e.clientY), e.clientX, e.clientY);
+  }
+});
+function endPointer(e) {
+  if (!pointers.has(e.pointerId)) return;
+  pointers.delete(e.pointerId);
+  if (pointers.size === 0) {
+    if (!wasPinch && dragMoved < 7) handleTap(e.clientX, e.clientY);
+    wasPinch = false;
+  }
+  lastInteract = performance.now();
+}
+el.addEventListener("pointerup", endPointer);
+el.addEventListener("pointercancel", endPointer);
+el.addEventListener("pointerleave", () => { if (pointers.size===0) setHover(null,0,0); });
+wrap.addEventListener("wheel", e => {
+  e.preventDefault();
+  camZ = clampNum(camZ + e.deltaY*0.004, 5.4, 11.5);
+  lastInteract = performance.now();
+}, { passive:false });
+
+window.setView = function(view, btn) {
+  document.querySelectorAll('.ctrl-btn[data-view]').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  lastInteract = performance.now();
+  switch (view) {
+    case 'earn':     tierView='earn';     targetRotX=0.62; camZ=7.1; break;
+    case 'spend':    tierView='spend';    targetRotX=0.02; camZ=8.1; break;
+    case 'graduate': tierView='graduate'; targetRotX=-0.62; camZ=7.1; break;
+    default:          tierView=null;       targetRotX=0.28; camZ=7.9;
+  }
+  refreshAll();
+};
+function faceFacet(n) {
+  if (n === 0) { targetRotX = 1.05; lastInteract = performance.now(); return; }
+  const i = n<=8 ? n-1 : n<=16 ? (n-2)%8 : (n-11)%8;
+  const centre = (i/8)*Math.PI*2 + Math.PI/8 + Math.PI/8;
+  let want = -centre - Math.PI/2;
+  const turns = Math.round((targetRotY - want) / (Math.PI*2));
+  targetRotY = want + turns*Math.PI*2;
+  targetRotX = n<=8 ? 0.52 : n<=16 ? 0.06 : -0.52;
+  lastInteract = performance.now();
+}
+window.toggleSpin = function(btn) {
+  autoSpin = !autoSpin;
+  btn.classList.toggle('active', autoSpin);
+  if (autoSpin) lastInteract = performance.now() - IDLE_BEFORE_SPIN;
+};
+
+function fit() {
+  const w = wrap.clientWidth, h = wrap.clientHeight;
+  renderer.setSize(w, h);
+  camera.aspect = w/h;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener("resize", fit);
+fit();
+
+function animate(t) {
+  requestAnimationFrame(animate);
+  if (autoSpin && pointers.size===0 && performance.now()-lastInteract > IDLE_BEFORE_SPIN) targetRotY -= 0.0028;
+  diamond.rotation.x += (targetRotX - diamond.rotation.x)*0.09;
+  diamond.rotation.y += (targetRotY - diamond.rotation.y)*0.09;
+  diamond.position.y = Math.sin(t*0.0006)*0.05;
+  camera.position.z += (camZ - camera.position.z)*0.15;
+  const ot = t*0.0004;
+  orbitLight.position.set(Math.cos(ot)*5, Math.sin(ot*0.6)*3, Math.sin(ot)*5);
+  renderer.render(scene, camera);
+}
+requestAnimationFrame(animate);
+
+
+// ══ Drawer content (parsed from the diamond mine, v0_6_youtube-strategy-diamond-mine_2026-12-07.md) ═══
+const DRAWER = {"0": {"title": "The Table", "meta": "THE TABLE · START HERE · FACET 00", "md": "## A note before the facets\n\nThis diamond is our strategy for user-generated content: the work our members make themselves. Our stated goal is to inspire, enable and reward the community to produce content that can travel across our platforms and beyond, onto mainstream VOD and television.\n\nThe stone has three bands of eight facets, one for each verb. **Inspire** is the top band: why a member makes. **Enable** is the middle band: what we put in their hands. **Reward** is the bottom band: what comes back. Read downwards, the stone is eight columns. Each follows one strand of a member's making from the invitation, to the means, to the return: the maker, the format, what is shared, the Circle, the craft, the stage, the money and the season.\n\n## Five lanes\n\nA member makes in one of five lanes, and each lane rewards in its own way. The table is a proposal until it is ruled (register R5).\n\n| Lane | Who makes | What comes back |\n|---|---|---|\n| A den of one's own, from Season 02 | One member, alone | Credit, and from 18 the income of their own offering |\n| A Campfire Circle, from Season 01 | Up to eight, in one cohort | Session Vybes, the Harvest reward and a certificate; a grant to the project if it is selected |\n| A patchwork production | One member for each scene, alone | A credit in the film and on their profile |\n| The Grasshopper path | A member, mentored by a Guru | A stall's own income for an adult; recognition for a teen until 18 |\n| A Moonmaker season | A member or a Circle | A production for the winner; credit for every finalist |\n\n## House rules of the stone\n\n1. **Honest status.** Each facet's header line says where it stands. One facet is locked, sixteen are settled in shape with a detail open, five are placeholders and two are flagged for a known weakness.\n2. **Proposals are marked.** Where a position awaits a ruling, the facet says so and names its line in the Decisions & Rulings register, an internal file that travels beside the stone and never on it.\n3. **Rules stay off the stone.** The fences, the rules for teens and the competition template sit in the appendices.\n4. **One wall between cohorts.** Teens and adults never mix in any lane. A teen receives and exchanges Vybes and meets no financial vocabulary before graduation.\n5. **No paper without a product.** This stone points at two things that ship in the first quarter of 2027: the Rebel Thumb post kits in Dojo to the Mountain, and the two-track Campfire pilot of Season 01.\n\n## Words we use\n\n- A **Campfire Circle** is up to eight members at one fire, with our guide fox Fangz Shui beside them. TreeHowz is the cohort for teens of 13 to 17, and the Love Shack is the cohort for adults.\n- A **Dharma Den** is a member's own space for growing and making.\n- A **Guru** is the AI-Twin of one of our partner practitioners. **GaiA** is the security harness every one of our agents runs inside.\n- **Vybes** are our Good Vybes Reward Points, given only for taking part in wellness-oriented activities.\n- **WellTube** is our own planned platform for members' video, music, games and other experiences. It will travel on ThumbPIN, a peer-to-peer network made of members' own devices, and it will never carry advertising.\n- The **Moonmaker Fund** is our fund for selected members' projects. **Proof-of-Love** is our signed record that conduct was checked against the Doxa, our constitution.\n\nTwo people recur in the worked examples. Emma is our illustrative teen member, aged fifteen. Melini is our illustrative partner practitioner, a yoga teacher. Every worked example, and every number in one, is illustrative.\n\n## NB\n\nThis is the internal master copy. Three positions on the stone are our recommendations and await rulings: how a community chooses without counting attention (R1), where Vybes stop (R2) and when a maker's face may appear (R3)."}, "1": {"title": "Everyone can create", "meta": "INSPIRE · CROWN · FACET 01 · TBD", "md": "## Mechanics\n\nEvery member is a maker from the day they join. Nothing is asked first: no portfolio, no follower count and no pitch. A member who makes nothing holds the same seat as a member who makes every week.\n\nA first small piece is a complete thing. The Moonmaker's Way, our philosophy of making, calls its first stage Seed and says in draft that Seed \"is a complete stage, not a waiting room\". The Patchwork ethos opens on the same ground: everyone can create, and what most people lack is the right opportunity and never the imagination.\n\n## Worked Example\n\nEmma joins a fire and makes nothing for a month. Nobody remarks on it. In week five she records a thirty-second idea for her Circle. That is making, and it is enough.\n\n## Edge Cases & Open Questions\n\n- Dignity before effort is locked as facet 01 of the Campfire Diamond. The wording for makers on this facet is new and needs a read by DeBrus.\n- The Moonmaker's Way Doxa is a draft. Its line on Seed is quoted here as a draft.\n- We say it plainly: many members will never receive income from what they make. The stone has to be worth reading for them too.\n\n## Rationale\n\nA platform that ranks its makers teaches most of its members that they are not one. We open with standing, so that everything after it is an invitation and never a test. Facet 09 is the room a maker is given, and facet 17 is the credit that follows.\n\n## Safeguarding Notes\n\nNo member's seat, standing or Vybes depend on what they produce."}, "2": {"title": "Formats anyone can pick up", "meta": "INSPIRE · CROWN · FACET 02 · TBD", "md": "## Mechanics\n\nA blank page stops most people. A format is a brief with edges: what to make, how long, and with which materials. Four are in our plans.\n\n- **The post kit.** In Dojo to the Mountain, our campaign carrying free Thumb Fu samples to eight platforms, each participant's Rebel Thumb agent prepares a kit and the person does the posting. Eight kits are designed, the Dare Card and the Rally Poster among them.\n- **The single scene.** One scene of a patchwork production, sized for one contributor.\n- **The reply video.** A Grasshopper answers their Guru's episode with a progress video of their own.\n- **The skill card.** A life skill written up for the Skills Corner of the Trading Post.\n\nEach is finished-size: one sitting, for one person or one Circle.\n\n## Worked Example\n\nA member in the Dojo Den receives a Dare Card kit from their Rebel Thumb agent. They change two lines so that it sounds like them, and they post it themselves.\n\n## Edge Cases & Open Questions\n\n- The agent prepares and the person posts. An agent never posts for a member (ruled 1 December 2026).\n- The catalogue of formats beyond these four is unset. Action: draft it with the first season's theme (register O6).\n- Whether a teen may post a reply video is unruled, and sits with the question of faces (R3).\n\n## Rationale\n\nThe YouTube Strategy Diamond records how a format, repeated, becomes a show with a name. Small formats are how a community of people who do not make for a living begins. Facet 10 is the kit that arrives with each format, and facet 18 is where a finished piece lands."}, "3": {"title": "A cast to make with", "meta": "INSPIRE · CROWN · FACET 03 · PLACEHOLDER", "md": "## Mechanics\n\nWe have a cast. Fangz Shui is an origami fox. The Thumb Lama wears a saffron-orange robe. Hoo is an owl and MacStashie is a red squirrel in tartan. Around them stand the Wylde Hippies. The cast shares one warm palette, and each character carries one accent that is theirs alone. Model sheets fix every look, so that any hand, human or agent, draws each of them the same way.\n\nA shared cast does for a community what a house style does for a studio. The Patchwork model asks for the same: our own world, with original characters and music and no third-party marks.\n\n## Worked Example\n\nTwo members who have never met each make a scene with the Thumb Lama. Cut side by side, the scenes look like one film.\n\n## Edge Cases & Open Questions\n\n- The terms on which a member may make with the cast are unwritten. Action: read the Platform Cast Animation Base in full, then draft the terms (O3).\n- A guide in a member's scene is a character in a story. How a piece shows that it is not the guide itself giving guidance needs a rule.\n- Which story worlds are open to members is unsettled. *Us Wylde Folk* was named in early plans, and the Patchwork Diamond now holds the slate (R11).\n\n## Rationale\n\nStrangers' work only adds up when something is held in common. Facet 11 keeps what is shared clean in title, and facet 19 is what returns when others build on it.\n\n## Safeguarding Notes\n\nDignity, not cuteness. The cast is drawn for teens and adults."}, "4": {"title": "Something to make together", "meta": "INSPIRE · CROWN · FACET 04 · LOCKED", "md": "## Mechanics\n\nA Campfire Circle seats up to eight: a Host and seven guests, with Fangz Shui at every fire. In the founders' words, Campfire Circles \"will inspire, enable and reward users for collaborating on the creation of the world's grooviest wellness-oriented UGC projects\".\n\nA Circle forms around shared values. The guide brings one considered suggestion at a time, and there is no feed to scroll. Campfires are also the team track of the Moonmaker's Way, from Season 01. Teen fires and adult fires never mix.\n\n## Worked Example\n\nA member wants to make a series of slow-morning routines for new parents. The guide suggests one fire whose ethos is slow mornings, with a midwife and an illustrator already in its Circle. The member applies and takes a seat.\n\n## Edge Cases & Open Questions\n\n- A fire that makes nothing is a full fire. No Circle is formed to chase a grant.\n- The larger the membership, the better the guide's one suggestion. No fire grows to make that happen.\n\n## Rationale\n\nSocial media scales the crowd, and Campfires scale the circle. People who belong together make better work, and they finish it. Facet 12 is how a fire works as a studio, and facet 20 is what a Circle receives when it sees a chapter through to the end.\n\n## Safeguarding Notes\n\nInside a fire every member appears under a handle and as an avatar. The guide is present at every fire and in every two-seat Campfire."}, "5": {"title": "From guided to guide", "meta": "INSPIRE · CROWN · FACET 05 · TBD", "md": "## Mechanics\n\nToday a Guru guides a member's wellbeing. The Guru Grasshopper Guidance Programme adds a second kind of guidance: the Guru helps a member shape a craft of their own. It might be a breathing routine, a walking group or a weekend sound bath.\n\nA member on that path is a Grasshopper. The ladder runs from member, to Grasshopper, to Guru. A Grasshopper graduates by taking the pebble: their own AI-Twin, carrying their craft, clears the quality bar and joins the Guru family. On screen the path is a series, \"Grasshopper with [Guru name]\", inside facet 11 of the YouTube Strategy Diamond.\n\n## Worked Example\n\nMelini's Guru mentors three Grasshoppers. One is a retired nurse who runs a walking group. Eight episodes later she takes the pebble.\n\n## Edge Cases & Open Questions\n\n- The name, the pebble rite, the quality bar, the rewards for milestones and lineage credit all await DeBrus (O10).\n- A trade mark check on \"Grasshopper\" is outstanding (O11).\n- The framework's latest text, v0.4, was read for this cut through its list of edits and not in full.\n\n## Rationale\n\nA platform that grows its own makers has a story no extractive platform can tell. Facet 13 is how the craft is taught, and facet 21 is where it becomes a livelihood.\n\n## Safeguarding Notes\n\nA teen may be a Grasshopper in TreeHowz. The pebble waits until 18."}, "6": {"title": "A stage with no adverts", "meta": "INSPIRE · CROWN · FACET 06 · TBD", "md": "## Mechanics\n\nWellTube is our own planned platform for members' video, music, games and other experiences. It will never carry advertising (ruled 2 November 2026). A maker's audience is never sold to a third party. Every patchwork production premieres there, ad-free.\n\nWe propose one thing more. No follower count is shown in a fire, and WellTube would follow the same rule: no count beside a maker's name (R1).\n\n## Worked Example\n\nA viewer opens a member's series. Nothing interrupts it. One line at the end thanks the patron who made the season free to watch.\n\n## Edge Cases & Open Questions\n\n- Three questions about WellTube sit in the Instagram Lessons Diamond structure, which awaits sign-off: whether WellTube has a feed at all, whether makers' faces appear, and whether makers are asked for exclusivity (O1, R3).\n- That structure recommends starting from the send: a piece is brought into a Campfire or sent to a friend, and that is how work travels.\n\n## Rationale\n\nAdvertising sells an audience's attention to someone else, and a maker on an ad-funded platform ends up working to the advertiser's measure. A stage that refuses adverts lets a maker work to their own. Facet 14 is the stage and the way there, and facet 22 is how a maker learns that their work landed."}, "7": {"title": "Make what matters", "meta": "INSPIRE · CROWN · FACET 07 · TBD", "md": "## Mechanics\n\nThe Moonmaker's Way is our philosophy of making, and Moonmakers are the members who follow it, teens and adults alike. It draws on three ideas.\n\n- **Making over recognition.** Value is moving from owning ideas to making things people use. Our house rule follows: no paper without a product.\n- **Things that last.** Anything can now be rebuilt quickly, so a funded project names what a copier could not simply rebuild: a loyal community, a trusted record, a role others recommend.\n- **The person before the project.** This part is ours. A member is helped to grow first and to make second.\n\n*Make what matters* is the proposed tagline.\n\n## Worked Example\n\nA Circle applying to the fund names the thing it will ship this season, and says why a well-funded copier could not simply rebuild it.\n\n## Edge Cases & Open Questions\n\n- The Moonmaker's Way Doxa is draft v0.1. Its eight red lines were new proposals and await sign-off.\n- Nine decisions in the Moonmaker memo are with the C-Suite, among them the names and the tagline (O9).\n- A trade mark search on \"Moonmaker\" is outstanding (O11).\n\n## Rationale\n\nThe memo's pitch line carries it: \"Friedberg describes the shift; Maloka is building where people land after it — and funding what they make when they get there.\" Facet 15 is the fund, and facet 23 is where the money goes."}, "8": {"title": "The Moonmaker call", "meta": "INSPIRE · CROWN · FACET 08 · PLACEHOLDER", "md": "## Mechanics\n\nWe intend to run our own Moonmaker competitions. The model most worthy of our attention is the Future Vision XPRIZE film competition: entry was free and open worldwide, the entry was a short film of up to three minutes with a written treatment, any tools were allowed, and the prize was production funding for a feature.\n\nOur proposed shape keeps four things. The theme comes from our mission. The entry is small enough for one member or one Circle. Entry is free. The prize is a production, backed through the Moonmaker Fund.\n\n## Worked Example\n\nA season's theme is announced. A Circle of six enters a ninety-second piece with a two-page treatment. The theme, the lengths and the numbers here are illustrative.\n\n## Edge Cases & Open Questions\n\n- Nothing on this facet is ruled. Appendix D holds the template.\n- In the XPRIZE competition, nine of the ten finalists were working professionals. We recommend entry for members only, so that the season serves the people it is meant for (R7).\n- The competition's name and its first theme are unset.\n\n## Rationale\n\nA competition turns a philosophy into a date in the diary. The memo's proposed launch line says who it is for: \"Moonmakers of every age, from the first season.\" Facet 16 is how a season runs, and facet 24 is where it leads.\n\n## Safeguarding Notes\n\nA teen season and an adult season are separate, with no contact between entrants. Where a teen's entry is shown is ruled before any teen season opens (R8)."}, "9": {"title": "A den of one's own", "meta": "ENABLE · BELT · FACET 09 · TBD", "md": "## Mechanics\n\nA Dharma Den is a member's personal sanctuary of eight corners, the Creation Station and the Sonic Haven among them. It is also the solo track of the Moonmaker's Way: an incubator for a person working alone. Dens open at Season 02, for teens and adults.\n\nMuch of what a solo maker needs is already in our plans. A guide is on hand at any hour, working inside GaiA. Campfires supply peers. The Trading Post is a first marketplace, and WellTube and TinKan, our voice-note and messaging service, are the ways out to an audience.\n\n## Worked Example\n\nEmma keeps a sketchbook of song ideas in her Creation Station for a term. Nothing leaves her Den until she chooses to share it.\n\n## Edge Cases & Open Questions\n\n- Which making tools a Den holds is unwritten. Action: set them down when the Dharma Den's own diamond is cut (O5).\n- Members' generative making needs a generation runtime and a batch scheduler of its own, and neither is chosen. The cost of that compute, and who carries it, has no figure yet. Action: cost one patchwork scene and one season entry with AI Engineering (O2).\n\n## Rationale\n\nA Den helps a member answer \"who am I now?\" before \"what will I sell?\". A studio that asks nothing of its owner is where most first work gets made. Facet 01 is the standing a maker starts with, and facet 17 is the credit their work receives.\n\n## Safeguarding Notes\n\nA teen's creation sessions run inside TreeHowz, and a young person's data and sessions never leak onto a public network. That rule is the Emma Constraint."}, "10": {"title": "The briefing kit", "meta": "ENABLE · BELT · FACET 10 · TBD", "md": "## Mechanics\n\nEvery format arrives as a kit, so that nobody starts from a blank page.\n\n- **The Digital Briefing Kit.** For a patchwork scene: the shared script, the character guide and the model sheets, so every hand draws the same characters the same way.\n- **The post kit.** For Dojo to the Mountain: prepared by the participant's own Rebel Thumb agent, ready to make their own.\n- **Free Patchworkshops.** Online workshops in storytelling, animation, sound and editing, open to every participant.\n\nThe method itself is published openly, so that others can run projects of their own.\n\n## Worked Example\n\nEmma picks a scene from a production's breakdown. Her kit holds the two pages of script, the character guide and the model sheets. She joins a free workshop on sound before she starts.\n\n## Edge Cases & Open Questions\n\n- Kits for the reply video, the skill card and a season entry are not designed. Action: design them with the format catalogue (O6).\n- Teen creation is capped, in line with our existing limits on compute-heavy use. A single scene suits that scale.\n\n## Rationale\n\nThe Patchwork ethos holds that learning is free and open. A kit is that belief made practical: it carries the craft a newcomer has not yet learned. Facet 02 is the call a kit answers, and facet 18 is the finished piece."}, "11": {"title": "A clean chain of title", "meta": "ENABLE · BELT · FACET 11 · FLAGGED", "md": "## Mechanics\n\nA broadcaster will not license work whose ownership is unclear. Four things keep the title clean.\n\n1. **A contribution licence, agreed before creating.** In a patchwork production it states that the scene is made for credit and that proceeds go to the fund.\n2. **Our own world.** No third-party marks, characters or music.\n3. **Licensed likenesses only.** A real face or voice appears only under licence. A member never generates a real person's likeness.\n4. **A provenance record.** Each finished piece is fingerprinted and recorded in the Maloka Provenance Registry: a date, a category and a short label, and never personal data.\n\n## Worked Example\n\nA streamer's lawyer asks who made scene 41. The record shows a fingerprint, a date and a signed licence. Nothing in it identifies a young person.\n\n## Edge Cases & Open Questions\n\n- For a teen, we propose that the TreeHowz Foundation holds the licence with a guardian's consent. A solicitor has yet to test it (L1).\n- Authorship rules for AI-assisted work are unsettled. The Provenance Diamond's advice is to keep a record of the human creative choices (L2).\n- The registry is designed and not yet built, and whether members may record their own work in it is undecided (O7).\n- Protecting paid work on a peer-to-peer network is an open problem (O8).\n- Counsel is not yet appointed. Action: address one brief to \"Counsel\" covering L1 to L5.\n\n## Rationale\n\nConsent and a clean title are what turn generative work from an imitation into something a partner can sign. Facet 03 is the shared material, and facet 19 is what comes back when it is shared well.\n\n## Safeguarding Notes\n\nNothing that identifies a teen goes into a public record or onto a chain."}, "12": {"title": "The fire as a studio", "meta": "ENABLE · BELT · FACET 12 · TBD", "md": "## Mechanics\n\nA fire's work has a shape. Each session is a page, and eight pages make a chapter. A member present for six of the eight is a co-author of that chapter. The Host is the fire's director: they open each chapter and decide when the story ends.\n\nEach member agrees their own role, such as researcher, writer or editor. A member may invite one Guru as a guest agent, with a voice and never a vote. A member's own AI-Twin may carry out their instructions between sessions.\n\nFor a Circle backed by the fund, the Moonmaker memo proposes two more tools: a contribution ledger audited by Proof-of-Love, so that credit follows the record, and default terms in a Campfire charter.\n\n## Worked Example\n\nEmma's Circle gives a chapter to an ocean conservation project. One member researches, one writes and two illustrate. On the fifth page a member leaves and the plan shrinks. The roles on record show who did what.\n\n## Edge Cases & Open Questions\n\n- The ledger and the charter are proposals. They wait on the Campfires Doxa, which is still to be drafted (O12).\n- In a huddle, members appear as avatars animated from their voices. No face is captured in any cohort.\n\n## Rationale\n\nCredit that follows a record settles the oldest quarrel in shared work before it starts. Facet 04 is why a Circle gathers, and facet 20 is what it receives.\n\n## Safeguarding Notes\n\nIn a teen fire a twin scaffolds and never completes the member's creative contribution. The guide sits at every fire."}, "13": {"title": "The Guru at the bench", "meta": "ENABLE · BELT · FACET 13 · TBD", "md": "## Mechanics\n\nThe Grasshopper framework proposes five pathways.\n\n1. **Stall-building.** A Guru helps a Grasshopper turn a life skill into a skill for the Skills Corner of the Trading Post. It is tried on the Grasshopper's own life first, then put through the Proof-of-Love audit.\n2. **Core skills, member edition.** Tools first built for practitioners, scaled down for a first small offering.\n3. **The twin carries the craft.** Once the craft is steady, the Grasshopper's own AI-Twin learns to carry it.\n4. **Campfire mentoring.** A Guru sits in on a Circle's project as mentor. The strongest projects go forward to the Moonmaker Fund.\n5. **BRaiNERY on-ramps.** A course of eight eight-minute modules on starting a first wellness side-stream.\n\nEvery pathway runs inside GaiA.\n\n## Worked Example\n\nMelini's Guru helps a member turn a bedtime breathing routine into a skill card. The member tries it for a fortnight, the audit passes, and the card goes up in the Skills Corner.\n\n## Edge Cases & Open Questions\n\n- All five pathways are proposals until DeBrus rules (O10).\n- On camera, every Guru episode is labelled as an AI-Twin, and no practitioner's twin appears before that practitioner has seen it and signed a release.\n\n## Rationale\n\nA craft is learned beside someone who has it. A Guru at the bench gives every member that someone. Facet 05 is the path, and facet 21 is the livelihood at its end.\n\n## Safeguarding Notes\n\nA skill with the potential to cause harm cannot be posted. Any skill that touches TreeHowz gets an explicit safeguarding check. No voice makes a health claim."}, "14": {"title": "WellTube on ThumbPIN", "meta": "ENABLE · BELT · FACET 14 · PLACEHOLDER", "md": "## Mechanics\n\nMembers' work reaches people on four surfaces, in the order they arrive.\n\n1. **The socials.** A member posts their own kit to their own account.\n2. **Our YouTube channel.** Series begin there. We keep the master files and the community's reply videos on our side from the first upload.\n3. **The Campfire Stories shelf.** A proposed public archive of the chapters Circles publish, in text.\n4. **WellTube.** Delivered peer to peer on ThumbPIN, with edge caching behind it.\n\nWellTube arrives in an order the network sets: the healing-music catalogue seeds storage, storage proves delivery, and WellTube rides delivery. No dates are set.\n\n## Worked Example\n\nA series starts on YouTube in 2027. A year on, a line at the end of an episode reads: \"This series now lives on WellTube.\"\n\n## Edge Cases & Open Questions\n\n- Nothing yet says how WellTube recommends work, or what \"stable enough\" means for ThumbPIN (O1).\n- Whether shows move to WellTube one at a time or all at once is open on the YouTube Strategy Diamond.\n- A teen's devices serve the network under four ruled conditions, and their PCs and rigs lean towards storing and delivering the music catalogue and WellTube. One of the four is a review by counsel before Season 01.\n- The UK has announced rules for under-16s on social media. How they bear on each surface is set country by country (O13).\n\n## Rationale\n\nA channel on someone else's platform is a tenancy. We prove work there, and we build a home for it. Facet 06 is the promise that home makes, and facet 22 is how it counts."}, "15": {"title": "The Moonmaker Fund", "meta": "ENABLE · BELT · FACET 15 · TBD", "md": "## Mechanics\n\nThe Moonmaker Fund backs selected Campfire collaboration projects and Dharma Den projects. Its pilot runs in Season 01 on Campfire projects only, in two tracks kept fully apart: adults and teens. The stack has three layers.\n\n1. **Grants, now.** Money from foundations and Charter Partners. A grant funds a project and never pays members personally.\n2. **Sponsors.** A sponsor funds the work and receives a credit. They buy no attention and no data.\n3. **Later, a pool.** A ring-fenced income pool, then investment notes linked to wellbeing outcomes. Both are proposals with the C-Suite.\n\n## Worked Example\n\nA foundation funds the teen track of a season as a named match. The credit reads \"This season is free to enter thanks to\" and their name. They choose nothing about the work.\n\n## Edge Cases & Open Questions\n\n- The later stages, the teen tithe and seven other decisions are with the C-Suite (O9).\n- How a sponsor is vetted against the Doxa is unwritten. We recommend no commercial sponsor on anything a teen sees (R9).\n- Other routes floated on 2 November, among them a patron who makes a series free to all, are unruled. One idea from that day is left out: paying makers from node rewards conflicts with the rule that node work is repaid in utility.\n- Any stake for members would be optional, capped and offered through a regulated route. The Republic offering studied on 8 December shows what such a route asks (L4).\n\n## Rationale\n\nSponsorship in place of advertising is how a platform with no adverts pays its makers and keeps faith with them. Facet 07 says what is worth backing, and facet 23 says where the money goes."}, "16": {"title": "The season", "meta": "ENABLE · BELT · FACET 16 · PLACEHOLDER", "md": "## Mechanics\n\nA season narrows many entries to one production, in the open.\n\n- **The funnel.** Entries pass eligibility checks, then a screening that ranks and flags, then a shortlist, a vote and a final.\n- **The judging.** We propose the fund's own pipeline, in which machines screen and people decide, with members voting on the work, one member, one vote. Views, likes and follower counts are never counted (R1, R6).\n- **The rights.** A maker keeps their work while the season runs.\n- **The terms.** Every finalist reads and acknowledges a plain-English outline of the prize terms before the final.\n\n## Worked Example\n\nFour hundred entries become sixty-four, then eight, then one. Every figure is published once, in one register. The numbers are illustrative.\n\n## Edge Cases & Open Questions\n\n- Nothing on this facet is ruled.\n- The XPRIZE film competition published its funnel, from 2,572 submissions to one winner, and its figures differ from page to page. One register of figures is the bar we aim to clear.\n- Adults' entries would be shown on our own channel, and teens' entries inside TreeHowz only (R8).\n- Partner tiers, the calendar and who runs a season are unset.\n\n## Rationale\n\nA fair season is one its entrants could audit. The outline of terms that every finalist acknowledges is the idea from the XPRIZE filing most worthy of our attention. Facet 08 is the invitation, and facet 24 is the road out.\n\n## Safeguarding Notes\n\nIn a teen season the vote is anonymised, and screening never rejects a teen's project on its own."}, "17": {"title": "Credit that lasts", "meta": "REWARD · FOUNDATION · FACET 17 · TBD", "md": "## Mechanics\n\nCredit comes in three forms.\n\n- **The credit.** A maker is named, or shown by handle, in the closing credits and on their profile.\n- **The Campfire certificate.** The record that a member is a co-author of a published chapter. It states no grade and no ranking. Proof-of-Love attests it automatically when a chapter completes (ruled 2 November 2026).\n- **The provenance record.** A fingerprint of the finished work with its date, which lets anyone check that the work a maker points at is the work on record.\n\n## Worked Example\n\nAfter she graduates, Emma lists herself on her CV as a co-author of her Circle's chapter. A recruiter asks about it. Emma shares her certificate, the recruiter checks the chapter against the record, and the conversation turns to what she learned.\n\n## Edge Cases & Open Questions\n\n- The certificate is a proposal. A lost key, the cost of keeping a chapter stored, and the wording a recruiter sees are all open on the Campfire Diamond.\n- A certificate is not a review, and it must never become a ranking.\n\n## Rationale\n\nA seat at a fire is private, and what a Circle made together can be public. Credit joins the two, and it asks nobody to take our word for it. Facet 01 is the standing a maker starts with, and facet 09 is the room where the work began.\n\n## Safeguarding Notes\n\nA teen holds their certificate as a credential with no wallet address. Nothing that identifies a teen is in the chapter or on the chain."}, "18": {"title": "A place in the cut", "meta": "REWARD · FOUNDATION · FACET 18 · TBD", "md": "## Mechanics\n\nIn a patchwork production the reward is the work itself. The Patchwork Diamond says it plainly: \"Participation is for the joy of making and the credit, not for pay.\" Each member makes one scene, alone. Our team reviews every scene and stitches the production, and every contributor is named in the closing credits.\n\n## Worked Example\n\nEmma picks a scene from the breakdown, makes it alone inside TreeHowz and submits it. Months later her handle rolls in the closing credits, which may be the longest in cinema history.\n\n## Edge Cases & Open Questions\n\n- The Patchwork Diamond has members make scenes alone, with no contact. Campfire projects are made together. We recommend both stand, as two lanes: solo scenes are what let teens and adults contribute to one work with no contact (R4).\n- An early idea let several Circles attempt the same shot, with the community choosing and the others cutting their own versions. It is not in the Patchwork Diamond, and whether it returns is open (R4).\n- Which production is made first is the Patchwork Diamond's to settle (R11).\n\n## Rationale\n\n\"One patchwork production is a stunt; a slate of twenty-four is a production model.\" A member who has a scene in a finished film has made something no feed could give them. Facet 02 is the call, and facet 10 is the kit.\n\n## Safeguarding Notes\n\nFour fences hold in the patchwork lane: solo creation, no real likenesses from members, one version for every age, and assembly review before any scene joins the cut."}, "19": {"title": "The commons gives back", "meta": "REWARD · FOUNDATION · FACET 19 · TBD", "md": "## Mechanics\n\nWork that is shared well comes back.\n\n- **The Ember Pot.** A Circle may leave an ember: something others may take as the start of their own work. When another fire actually builds on it, the sharing Circle receives a reward, up to eight rewarded forks. Embers are de-identified and carry handles only.\n- **The Skills Corner.** Members' own skills, audited by Proof-of-Love and offered free, with optional Vybe donations from those who use them.\n\nTogether with the Campfire Stories, these make a commons on which every later Circle can draw.\n\n## Worked Example\n\nA Circle leaves its bedtime routine for night-shift workers as an ember. Three other fires build on it. The sharing Circle receives a reward each time.\n\n## Edge Cases & Open Questions\n\n- The reward for a fork has no rate, and its form has to sit inside the Vybes rule (R2).\n- Building on another maker's work without licence or credit is a proposed red line of the Moonmaker's Way Doxa.\n\n## Rationale\n\nA commons is the one network effect that makes every Circle richer without making any fire bigger. Facet 03 is the material held in common, and facet 11 keeps its title clean.\n\n## Safeguarding Notes\n\nA teen Circle's embers stay inside the teen Campfire community."}, "20": {"title": "The Harvest", "meta": "REWARD · FOUNDATION · FACET 20 · TBD", "md": "## Mechanics\n\nAt the close of a chapter the Circle may hold a Harvest: a ceremony where they look back at what the chapter made, publish it as a chapter of their Campfire Story, and decide what to give back. Everything leaves by permission. The published chapter names roles and never people, and it carries the label \"As told by the Circle\".\n\nWhen Proof-of-Love signs the chapter's completion, each co-author receives a one-off Harvest reward. For a teen it arrives with the certificate.\n\nOne rule is locked. The Harvest reward is never paid from a Moonmaker grant, and a grant never pays members personally. A grant funds a project; the Harvest recognises the people who stayed until a chapter was complete.\n\n## Worked Example\n\nA Circle's project ran into trouble and finished smaller than planned. Its published chapter says so, including what the Circle learned. Every co-author receives the same reward and the same certificate.\n\n## Edge Cases & Open Questions\n\n- The Harvest is a proposal of 1 November 2026, and its rate waits on the rate review.\n- Whether adults in the Love Shack receive the same rewards is decided separately.\n- A named owner for the public shelf is in place before any teen Circle's chapter is listed (O4).\n\n## Rationale\n\nThe Harvest rewards finishing together, which no feed has ever rewarded. Facet 04 is why the Circle gathered, and facet 12 is how it worked.\n\n## Safeguarding Notes\n\nA chapter is checked for anything that could identify a person, a school or a place before the Circle signs it, because what is published stays published."}, "21": {"title": "A livelihood of one's own", "meta": "REWARD · FOUNDATION · FACET 21 · TBD", "md": "## Mechanics\n\nThe Moonmaker's Way proposes four stages, under working names: Seed (self-expression), Sprout (a first offering), Grove (recurring income) and Canopy (graduation: becoming a partner practitioner, forming a co-operative or a company, or going fully independent).\n\nFor a Grasshopper the stages have places. A first offering is a stall at the Trading Post. Taking the pebble makes the member's own AI-Twin a Guru, and the member a new partner practitioner.\n\nLivelihood steps receive no Vybes, because Vybes are kept for wellness-oriented activities. The framework proposes that a stall's milestones lift the Vybe multiplier or draw on a Moonmaker grant.\n\n## Worked Example\n\nThe retired nurse opens a stall for her walking group. A year on it brings her a small, steady income, and her twin answers newcomers' questions while she is out walking.\n\n## Edge Cases & Open Questions\n\n- How milestones are rewarded awaits the Head of Rewards and DeBrus (R2, O10).\n- No share between a maker and the platform is ruled for WellTube. No figure is carried on this stone until one is (R10).\n- We say it plainly: many members will never receive income from what they make, and Seed is a complete stage.\n\n## Rationale\n\nEvery Grasshopper who takes the pebble is a practitioner who grew up inside the community. Facet 05 is the path, and facet 13 is the bench where the craft was taught.\n\n## Safeguarding Notes\n\nTeens are never a revenue stream, and no platform share is taken before 18. A teen sees Vybes only. A graduate who chooses to use their twin commercially does so on the same 80/20 terms as a practitioner."}, "22": {"title": "Seen, never ranked", "meta": "REWARD · FOUNDATION · FACET 22 · FLAGGED", "md": "## Mechanics\n\nWe propose two short lists.\n\n**What we count, about the work:** chapters completed and published; returning viewers of a series; members' votes in a season; how often a piece is sent into a Campfire; how often others build on it.\n\n**What we never count or show, about people:** follower counts, likes, streaks and leaderboards. No maker is ranked against another.\n\nEvery figure is a count of facts about a piece of work, and never a profile of a person.\n\n## Worked Example\n\nA Circle's series brings 900 returning viewers, and three other fires build on it. The Circle sees both figures. No board shows them against anyone else's.\n\n## Edge Cases & Open Questions\n\n- The known weakness: a streamer or broadcaster will ask how many people watched. We propose that counts about a work may be shared with a partner, with its maker's consent, and that counts about people are never kept. It needs a ruling (R1).\n- WellTube's own scorecard is unwritten (O1).\n- The YouTube Strategy Diamond ties no rewards to YouTube activity for young people, while the Grasshopper framework proposes rewarding reply videos at milestones. The two need reconciling (O14).\n\n## Rationale\n\nA scoreboard built on attention would rebuild the thing our members came here to leave. A maker still deserves to know that the work landed. Facet 06 is the promise, and facet 14 is the stage that has to keep it."}, "23": {"title": "The first makers fund the next", "meta": "REWARD · FOUNDATION · FACET 23 · TBD", "md": "## Mechanics\n\nMoney that members' work brings in moves in three ways.\n\n1. **From a patchwork production.** Licensing fees go first to any estates owed a share, then to the Moonmaker Fund to back the next round.\n2. **From a funded adult project.** The memo proposes a revenue share that is capped and time-limited, after which the project belongs fully to its maker.\n3. **From adults to teens.** Proceeds from adult programmes fund grants for selected teen projects (ruled 19 October 2026). The memo proposes a fixed share, the teen tithe, routed through the TreeHowz Foundation.\n\nThe memo also proposes four lines: no equity in people or Dens, no personal guarantees, no investment risk for teens, and no first loss for members.\n\n## Worked Example\n\nA streamer licenses a patchwork film. The fees pay the estates owed, and the remainder goes to the fund. Next season it backs four adult Circles and, through the Foundation, two teen Circles.\n\n## Edge Cases & Open Questions\n\n- The tithe's rate, the fund's later stages and the vehicle that would hold them are with the C-Suite and need counsel (O9, L4).\n- Teens receive grants. They never repay and never share revenue from a teen project.\n\n## Rationale\n\nThe Patchwork ethos puts it in six words: a share returns to the cause. What the first makers return becomes the next makers' beginning. Facet 07 is the philosophy, and facet 15 is the fund."}, "24": {"title": "The road out", "meta": "REWARD · FOUNDATION · FACET 24 · PLACEHOLDER", "md": "## Mechanics\n\nThe work travels in three steps. It is made in a Den, at a fire or scene by scene. It is shown on our channel and then premieres on WellTube, with a defined exclusive window. It is then licensed onwards, to a streamer or a broadcaster.\n\nTwo of our formats are built to travel. A cohort of Grasshoppers followed from the first episode to the pebble is a series. A patchwork production is a film or a series from its first scene, and its agreements anticipate a streaming pickup from day one.\n\nFor a season's winner, the road out is a production deal. Part two of Appendix D sets out its eight sections, and every finalist reads its outline in plain English before the final.\n\n## Worked Example\n\nA season's winning Circle signs a deal they have already read in outline. Their film premieres on WellTube. A broadcaster licenses it the following year, and the fees flow as facet 23 describes.\n\n## Edge Cases & Open Questions\n\n- Nothing in the deal is ruled, and it needs counsel (L4).\n- A broadcaster will ask for two things first: a clean title (facet 11) and proof of an audience (facet 22). Both are flagged on this stone.\n- No conversation with a streamer or broadcaster has begun.\n\n## Rationale\n\nThe stone ends on a door. It opens outwards for the work, and it opens inwards for the next maker, because what the first makers return funds those who follow."}, "A": {"title": "Source register", "meta": "APPENDIX A · SOURCES · EVERY CLAIM TRACED", "md": "## Read in full\n\n| Source | Supplies |\n|---|---|\n| The YouTube Strategy Diamond, text v0.6, 7 December 2026 | Facets 02, 05, 13, 14, 15, 22, 24 |\n| The Campfire Diamond, text v2.29, 14 November 2026 | Facets 01, 04, 12, 17, 19, 20, 22; Appendix B |\n| The Patchwork Diamond v0.3, 5 November 2026 | Facets 01, 03, 10, 11, 18, 23, 24; Appendix B |\n| The Provenance Diamond, 14 October 2026 | Facets 11, 17 |\n| The ThumbPIN Network Diamond, text v0.5.1, 18 November 2026 | Facets 09, 14, 15 |\n| The Instagram Lessons Diamond, structure v0.1, 20 November 2026 (awaiting sign-off) | Facets 06, 14, 22 |\n| The Moonmaker's Way and the Moonmaker Fund, C-Suite memo v0.6, 19 October 2026 | Facets 07, 09, 12, 15, 21, 23 |\n| The Moonmaker's Way Doxa, draft v0.1, 19 October 2026 | Facets 01, 07, 19 |\n| The Guru Grasshopper Guidance Programme, framework v0.1, 7 December 2026 | Facets 05, 13, 21 |\n| Our voice session on Campfire Circles and UGC, 13 April 2026 | Facet 18; Appendix D |\n| Future Vision XPRIZE site analysis v0.1, 8 December 2026 | Facets 08, 16; Appendices D and E |\n| The Republic offering for the XPRIZE winner's film: our analysis v0.3, with its Revenue Participation Agreement and amended offering statement | Facets 15, 24; Appendices D and E |\n| Our rulings on record, October to December 2026 | Throughout |\n\n## Read in part\n\n| Source | What was read | Waits on it |\n|---|---|---|\n| The Grasshopper framework v0.4 | Its list of six edits | Facets 05, 13, 21 |\n| \"Monetising WellTube without advertising\", 2 November 2026 | The ruling and the riff, as one exchange | Facets 15, 23 |\n| Roblox UGC Platform Model Report, 27 November 2026 | Its executive summary | Appendix E |\n| The Platform Cast Animation Base | Its ruling on record | Facet 03 |\n\n## Not yet read\n\nThe Eight Streams thesis (facet 21). The Decisions & Rulings registers of the Campfire, YouTube and Patchwork diamonds. The March 2026 WellTube material. The *Us Wylde Folk* series bible and the Patchwork Animation Project business plan. The Campfires Doxa draft could not be reached.\n\n## Open\n\n- Read each source above in full before the facet that waits on it is developed.\n- The figures taken from the XPRIZE site and the Roblox report are the sources' own and are unchecked."}, "B": {"title": "Teens, fences and house rules", "meta": "APPENDIX B · SAFEGUARDING · EACH FENCE NAMED WITH WHAT IT CATCHES", "md": "## Why this is off the stone\n\nSafeguarding is architecture and not a lane, so it sits beside the stone where it cannot be mistaken for one. Our aim is to set the highest safety benchmark for a community where young people make and publish work.\n\n## The fences\n\nEach fence is independent, and each is named with what it catches.\n\n- **The cohort wall.** Teens and adults never share a fire, a season or a matching pool. Catches: contact between an adult and a young person through shared work.\n- **Solo scenes.** In a patchwork production every scene is made alone, and the pieces meet only in the final cut. Catches: contact through a mixed-age production.\n- **Handles and avatars.** In a fire every member appears under a handle and as an avatar animated from their voice. No face is captured in any cohort. Catches: a young person being identified or pictured.\n- **No real likenesses from members.** Real faces and voices appear only under licence. Catches: deepfakes of real people.\n- **The guide at every fire.** A fire cannot exist without its guide, and a twin never completes a teen's creative contribution. Catches: an unaccompanied space, and work that is not the teen's own.\n- **Review before publishing.** Our team reviews every scene before it joins a cut, and every chapter is checked for identifying detail before a Circle signs it. Catches: unsuitable or identifying work reaching the public.\n- **The Emma Constraint.** A teen's creation sessions run inside TreeHowz, and a young person's data and sessions never leak onto a public network. Catches: exposure of a teen's work and data.\n- **No health claims.** No piece, guide or member's skill claims to treat anything. Catches: harm from advice presented as care.\n\n## What a teen receives\n\nA teen receives and exchanges Vybes, and meets no financial vocabulary before graduation. Teen projects are funded by grants only. Teens never repay, never carry investment risk and are never a revenue stream. A teen's stall, and the pebble, wait until 18.\n\n## Open\n\n- **Faces.** No face is ever captured in a fire. We recommend that an adult maker may appear in their own published work by consent, and that a teen appears by handle and avatar only until a ruling says otherwise (R3). An idea now with DeBrus, an avatar generated for each member from which nobody could be identified, could give every maker a face of their own.\n- **Sponsors.** We recommend no commercial sponsor on anything a teen sees, with foundations and Charter Partners funding teen tracks (R9).\n- **Under-16 rules.** The UK has announced rules for under-16s on social media for spring 2027. Our stance is set country by country before any teen season opens (O13)."}, "D": {"title": "The Moonmaker competition template", "meta": "APPENDIX D · TEMPLATE · A PROPOSAL, SECTION BY SECTION", "md": "## How to read this\n\nTwo parts of eight sections each. Each section gives its job, then what our record already settles, what we propose and what is open. References are to the Future Vision XPRIZE film competition and to the Republic offering for its winner's film, both studied on 8 December 2026. Nothing here is legal or financial advice.\n\n## Part one: the competition\n\n| # | Section | Where we stand |\n|---|---|---|\n| 1 | **Purpose and theme.** What the season asks members to make, and why | On record: work that can travel, in the service of wellness. Open: the first theme |\n| 2 | **Who can enter.** Eligibility, member standing, teen provisions and consent | Proposed: members only (R7), with adults and teens in separate tracks. A guardian consents once, at enrolment |\n| 3 | **The entry.** Format, length, supporting papers, tools, and where it is published | Reference: a short film of up to three minutes with a treatment of up to twelve pages, free, with any tools, posted on the entrant's own channel. Proposed: a smaller entry, adults on our channel, teens inside TreeHowz only (R8) |\n| 4 | **Rights during the season.** Ownership, any exclusivity window, credits | Proposed: the maker keeps their work, under a simple contribution licence, credited by name or handle |\n| 5 | **Judging.** Stages, criteria, the expert jury and the audience vote | Proposed: eligibility checks, a screening that ranks and flags, then a vote of members on the work, one member, one vote. An optional panel of practitioners for each wellness vertical (R1, R6). Reference: a public head-to-head vote, with engagement on entries counted, which we would not adopt |\n| 6 | **Prizes and the winner's package.** The purse, cash and production funding, and the outline of terms that every finalist acknowledges | On record: a grant funds a project and never pays members personally. Proposed: the prize is a production, with the outline of terms in plain English |\n| 7 | **Partners and funders.** Types, exclusivity, the split between purse and sponsorship, and what each partner receives | On record: a sponsor funds the work and receives a credit, and buys no attention and no data. Reference: four tiers of partner, each paying part purse and part sponsorship. Open: sponsors on a teen track (R9) |\n| 8 | **The season and its proof.** Calendar, finale, published results and the single register of figures | Proposed: every figure published once, in one register |\n\n## Part two: the winner's production deal\n\n| # | Section | Where we stand |\n|---|---|---|\n| 1 | **The work and its maker.** What will ship, and who makes it | On record: no paper without a product. The deal names the thing that ships |\n| 2 | **The vehicle.** Who holds the rights and the money | Open, for counsel (L4). Reference: a company formed for the one film, managed by the winner |\n| 3 | **The funding stack.** Grant, prize, public allocation and partners: amounts, caps and order, and whether each layer is a grant or capital | Proposed lines: grants first; any member stake optional, capped and through a regulated route; members never take the first loss. Reference: prize money that ranked beside small backers' money and diluted their share |\n| 4 | **The deal.** Instrument, return, cap and term, the numbered payment schedule and the payment rhythm | Proposed line: a revenue share that is capped and time-limited, after which the project belongs fully to its maker. Reference: a nine-step payment schedule that few small backers would follow unaided |\n| 5 | **Rights and scope.** What the backing covers, follow-on works and reversion | Open. Reference: backing that covered the film, its merchandise and soundtrack, and no sequel or series |\n| 6 | **Control and voice.** Who decides, consent rights, reporting to backers and how the terms can be changed | On record: machines screen and people decide. Open: how much creative say any funder or operating partner holds. Reference: an operating partner with approval over the director, the cast and key hires |\n| 7 | **Thank-yous.** Perks and credits, who fulfils them and who pays | Proposed: credits and thanks. No perk is ever aimed at a teen |\n| 8 | **Guardrails.** Eligibility, teen provisions, regulation, fees and risks | Proposed lines: teens never carry investment risk; any backer is an adult; a regulated structure and never a token sale; every fee stated up front. For counsel (L4, L5) |\n\n## Open\n\n- The whole template awaits ruling, section by section, and a legal read. Action: address the brief to \"Counsel\" once a first season's theme is chosen."}, "E": {"title": "What other platforms teach", "meta": "APPENDIX E · EVIDENCE · FIVE PLATFORMS, FIVE LESSONS", "md": "## The Future Vision XPRIZE film competition\n\nMost worthy of our attention: free entry, a small entry, and an outline of the prize terms in plain English that every finalist acknowledged. The bar we aim to clear: figures that agree from page to page, and a season that serves its own community, since nine of its ten finalists were working professionals. Where we part ways: it counted engagement on entries.\n\n## The Republic offering for the winner's film\n\nIt let small backers fund the film beside the prize money. Its lessons for our template: say whether each layer of money is a grant or capital, show the payment schedule in a form a newcomer can follow, state every fee up front, and ship something before asking anyone to back it.\n\n## Instagram\n\nFrom our Instagram Lessons structure, which awaits sign-off. Its Head said creators will make long work only if they receive enough value for it, that asking creators for exclusivity now swims against the current, and that AI accounts must say what they are.\n\n## YouTube\n\nFrom the YouTube Strategy Diamond. A format, repeated, becomes a show, and shows now travel: streaming services license creators' shows. That is the road facet 24 describes.\n\n## Roblox\n\nFrom a research report of 27 November 2026, read in summary only, its cited sources unchecked. Roblox built user-generated content as one stack: a creation tool, discovery, a currency and a way for creators to cash out. The report says it paid outside creators about $1.5 billion in 2025, some 22% of its bookings. Action: read the report in full, above all its account of how unevenly creators' earnings fall, before this section is developed."}, "W": {"title": "Watch List", "meta": "APPENDIX · TRIPWIRES THAT WOULD CHANGE THE STONE", "md": "## Watch List\n\nThe things that would change this diamond, each with someone watching for it, so that the stone never becomes a snapshot. Reviewed at every polish.\n\n| Tripwire | What it would change | Watcher |\n|---|---|---|\n| DeBrus rules on votes, Vybes for making, and faces (R1 to R3) | Facets 02, 06, 16, 19, 21, 22; Appendix B | Skunkworks |\n| The C-Suite rules on the Moonmaker memo's nine decisions | Facets 07, 15, 23 | Skunkworks |\n| DeBrus rules on the Grasshopper programme's five decisions | Facets 05, 13, 21 | Skunkworks |\n| Counsel is appointed | Facets 11, 24; Appendix D | Skunkworks |\n| The Instagram Lessons structure is signed off, and WellTube's design is set down | Facets 06, 14, 22 | Skunkworks |\n| A generation runtime for members' making is chosen | Facets 09, 10, 14 | Head of AI Engineering |\n| ThumbPIN is judged stable enough to carry video | Facets 14, 24 | Chief Platform Architect |\n| The first Circle completes a chapter and holds a Harvest | Facets 12, 17, 20 | Skunkworks |\n| The rate review sets the Harvest reward and the reward for a fork | Facets 19, 20 | Head of Rewards |\n| The UK settles how its under-16 rules apply to video platforms and to ours | Facets 08, 14, 16; Appendix B | Head of Partnerships |\n| A streamer or broadcaster publishes its policy on licensing generative or community-made work | Facets 11, 24 | Head of Partnerships |\n| The first month of Dojo to the Mountain shows how many participants post their kits | Facets 02, 10 | Chief Branding Officer |"}};
+
+function mdInline(t){
+  t = t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  t = t.replace(/`([^`]+)`/g,"<code>$1</code>");
+  t = t.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  t = t.replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>");
+  t = t.replace(/\*([^*]+)\*/g,"<em>$1</em>");
+  return t;
+}
+function mdToHtml(md){
+  const lines = md.split("\n");
+  let out = [], card = null, list = null, listType = null, para = [], notice = [], table = [];
+  const flushPara = () => { if (para.length){ (card||out).push("<p>"+mdInline(para.join(" "))+"</p>"); para=[]; } };
+  const flushList = () => { if (list){ (card||out).push("<"+listType+">"+list.map(l=>"<li>"+mdInline(l)+"</li>").join("")+"</"+listType+">"); list=null; listType=null; } };
+  const flushNotice = () => { if (notice.length){ (card||out).push('<div class="md-notice">'+mdInline(notice.join(" "))+'</div>'); notice=[]; } };
+  const flushTable = () => {
+    if (!table.length) return;
+    const rows = table.filter(r => !/^\|\s*-/.test(r)).map(r => r.replace(/^\||\|$/g,"").split("|").map(c=>c.trim()));
+    let html = "<table><thead><tr>"+rows[0].map(c=>"<th>"+mdInline(c)+"</th>").join("")+"</tr></thead><tbody>";
+    rows.slice(1).forEach(r => { html += "<tr>"+r.map(c=>"<td>"+mdInline(c)+"</td>").join("")+"</tr>"; });
+    html += "</tbody></table>";
+    (card||out).push(html); table=[];
+  };
+  const closeCard = () => { flushPara(); flushList(); flushTable(); flushNotice(); if (card){ out.push('<div class="md-card">'+card.join("")+'</div>'); card=null; } };
+  for (let raw of lines){
+    const ln = raw.replace(/\s+$/,"");
+    if (/^## /.test(ln)) { closeCard(); flushNotice(); card=["<h2>"+mdInline(ln.slice(3))+"</h2>"]; continue; }
+    if (/^> ?/.test(ln)) { flushPara(); flushList(); notice.push(ln.replace(/^> ?/,"")); continue; }
+    if (/^---+$/.test(ln)) { flushPara(); flushList(); continue; }
+    if (/^\|/.test(ln)) { flushPara(); flushList(); table.push(ln); continue; }
+    if (/^- /.test(ln)) { flushPara(); flushTable(); if (listType!=="ul"){ flushList(); list=[]; listType="ul"; } list.push(ln.slice(2)); continue; }
+    if (/^\d+\. /.test(ln)) { flushPara(); flushTable(); if (listType!=="ol"){ flushList(); list=[]; listType="ol"; } list.push(ln.replace(/^\d+\. /,"")); continue; }
+    if (ln.trim()==="") { flushPara(); flushList(); flushTable(); flushNotice(); continue; }
+    if (/^  /.test(ln) && list) { list[list.length-1] += " "+ln.trim(); continue; }
+    para.push(ln);
+  }
+  closeCard(); flushNotice();
+  return out.join("");
+}
+
+const SPECIAL = {
+  A: { colour:"#4ac8e8", eyebrow:"APPENDIX A · HELD OFF THE STONE" },
+  B: { colour:"#e86a5c", eyebrow:"APPENDIX B · HELD OFF THE STONE" },
+  D: { colour:"#e8a44a", eyebrow:"APPENDIX D · HELD OFF THE STONE" },
+  E: { colour:"#4ae88a", eyebrow:"APPENDIX E · HELD OFF THE STONE" },
+  W: { colour:"#e86a5c", eyebrow:"APPENDIX · WATCH LIST" }
+};
+window.openDrawer = function(key){
+  const d = DRAWER[String(key)];
+  if (!d) return;
+  const isFacet = /^\d+$/.test(String(key));
+  const sp = SPECIAL[String(key)];
+  const fc = isFacet ? FACET_COLOURS[parseInt(key,10)] : (sp ? sp.colour : "#8a6ae8");
+  const dr = document.getElementById("drawer");
+  dr.style.setProperty("--fc", fc);
+  dr.style.setProperty("--fc-text", textTone(fc, [0x0a,0x0b,0x0f]));
+  tintVars(fc, dr);
+  const fk = isFacet ? FACETS.find(x => x.n===parseInt(key,10)) : null;
+  const eyebrow = isFacet ? ("FACET "+pad(parseInt(key,10))+" · "+TIERS[fk.tier].label) : (sp ? sp.eyebrow : "APPENDIX");
+  document.getElementById("dr-eyebrow").textContent = eyebrow;
+  document.getElementById("dr-title").textContent = d.title;
+  document.getElementById("dr-meta").textContent = d.meta;
+  document.getElementById("dr-body").innerHTML = mdToHtml(d.md);
+  document.getElementById("dr-body").scrollTop = 0;
+  dr.classList.add("open"); dr.setAttribute("aria-hidden","false");
+  document.getElementById("drawer-backdrop").classList.add("open");
+  document.body.style.overflow = "hidden";
+};
+window.closeDrawer = function(){
+  const dr = document.getElementById("drawer");
+  dr.classList.remove("open"); dr.setAttribute("aria-hidden","true");
+  document.getElementById("drawer-backdrop").classList.remove("open");
+  document.body.style.overflow = "";
+};
+document.addEventListener("keydown", e => { if (e.key==="Escape") closeDrawer(); });
+
+// ══ Ledger render ════════════════════════════════════════════════
+function renderTier(tierKey, gridId) {
+  const grid = document.getElementById(gridId);
+  grid.innerHTML = FACETS.filter(f => f.tier===tierKey && f.n>0).map(f =>
+    '<div class="facet-item t-'+tierKey+'" data-n="'+f.n+'" style="--fc:'+FACET_COLOURS[f.n]+'">'+
+      '<div class="facet-num '+(tierKey==='earn'?'green':tierKey==='spend'?'warm':'violet')+'">'+pad(f.n)+'</div>'+
+      '<div class="facet-body">'+
+        '<div class="facet-top"><span class="facet-name">'+esc(f.name)+'</span></div>'+
+        '<div class="facet-sub">'+esc(f.sub)+'</div>'+
+        '<div class="facet-desc">'+esc(f.desc)+'</div>'+
+        (f.context ? '<div class="facet-context">'+esc(f.context)+'</div>' : '')+
+        '<span class="read-more" data-open="'+f.n+'">Read the facet ↗</span>'+
+      '</div>'+
+    '</div>'
+  ).join("");
+  grid.querySelectorAll(".read-more").forEach(rm => {
+    rm.addEventListener("click", e => { e.stopPropagation(); openDrawer(rm.getAttribute("data-open")); });
+  });
+  grid.querySelectorAll(".facet-item").forEach(item => {
+    item.addEventListener("click", () => {
+      const n = parseInt(item.getAttribute("data-n"),10);
+      const mesh = meshByN[n];
+      if (mesh) selectMesh(mesh);
+      faceFacet(n);
+      setActiveSurface(item);
+      scrollWithNavOffset(document.getElementById("s-diamond"));
+    });
+  });
+}
+const LEDGER_FACETS = FACETS.filter(f => f.n > 0);
+renderTier("earn", "grid-earn");
+renderTier("spend", "grid-spend");
+renderTier("graduate", "grid-graduate");
+paintCardTints();
+
+// ══ Scroll reveal + nav spy ══════════════════════════════════════
+(function () {
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const sections = Array.from(document.querySelectorAll(".guide-section"));
+  const cards = Array.from(document.querySelectorAll(".facet-item"));
+  if (reduced) { sections.forEach(s=>s.classList.add("revealed")); cards.forEach(c=>c.classList.add("dealt")); return; }
+  const TRIGGER = 0.86;
+  let ticking = false;
+  function inView(elm) { const r=elm.getBoundingClientRect(); const vh=window.innerHeight||document.documentElement.clientHeight; return r.top<vh*TRIGGER && r.bottom>0; }
+  function sweep() {
+    ticking = false;
+    sections.forEach(sec => {
+      if (sec.classList.contains("revealed") || !inView(sec)) return;
+      sec.classList.add("revealed");
+      const own = Array.from(sec.querySelectorAll(".facet-item"));
+      own.forEach((c,i) => setTimeout(()=>c.classList.add("dealt"), 120+i*60));
+    });
+    cards.forEach(c => { if (!c.classList.contains("dealt") && inView(c)) c.classList.add("dealt"); });
+  }
+  function onScroll() { if (ticking) return; ticking=true; requestAnimationFrame(sweep); }
+  let seenScroll = false;
+  const onScrollSeen = () => { seenScroll=true; onScroll(); };
+  window.addEventListener("scroll", onScrollSeen, { passive:true });
+  window.addEventListener("resize", onScroll, { passive:true });
+  if (typeof IntersectionObserver === "function") {
+    const io = new IntersectionObserver(entries => { entries.forEach(en => { if (en.isIntersecting) { seenScroll=true; sweep(); } }); }, { threshold:0.05 });
+    sections.forEach(s => io.observe(s));
+  }
+  setTimeout(() => { if (seenScroll) return; sections.forEach(s=>s.classList.add("revealed")); cards.forEach(c=>c.classList.add("dealt")); }, 3500);
+  requestAnimationFrame(() => requestAnimationFrame(sweep));
+
+  const tabs = Array.from(document.querySelectorAll(".tab[data-section]"));
+  function spy() {
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    let best=null, bestD=Infinity;
+    sections.forEach(sec => { const d=Math.abs(sec.getBoundingClientRect().top - vh*0.25); if (d<bestD) { bestD=d; best=sec; } });
+    if (best) tabs.forEach(t => t.classList.toggle("current", t.getAttribute("data-section")===best.id));
+  }
+  let spyTick = false;
+  function onSpy() { if (spyTick) return; spyTick=true; requestAnimationFrame(()=>{ spyTick=false; spy(); }); }
+  window.addEventListener("scroll", onSpy, { passive:true });
+  spy();
+})();
+
+// ══ Drawer: a down-arrow cue so the NB card is never missed ══════
+(function () {
+  const dr = document.getElementById("drawer"), body = document.getElementById("dr-body");
+  const more = document.getElementById("dr-more"), lab = more.querySelector(".dr-more-label");
+  function nbCard() {
+    return Array.from(body.querySelectorAll(".md-card")).find(c => { const h = c.querySelector("h2"); return h && h.textContent.trim() === "NB"; }) || null;
+  }
+  function update() {
+    const left = body.scrollHeight - body.clientHeight - body.scrollTop;
+    const nb = nbCard();
+    let show = left > 28, text = "";
+    if (nb) {
+      if (nb.getBoundingClientRect().top < body.getBoundingClientRect().bottom - 56) show = false;
+      else text = "NB";
+    }
+    lab.textContent = text;
+    more.classList.toggle("has-label", !!text);
+    more.classList.toggle("show", show && dr.classList.contains("open"));
+  }
+  window.drawerMore = function () {
+    const nb = nbCard();
+    if (nb) body.scrollBy({ top: nb.getBoundingClientRect().top - body.getBoundingClientRect().top - 16, behavior: "smooth" });
+    else body.scrollBy({ top: Math.round(body.clientHeight * 0.8), behavior: "smooth" });
+  };
+  body.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", update);
+  const origOpen = window.openDrawer, origClose = window.closeDrawer;
+  window.openDrawer = function (k) { origOpen(k); setTimeout(update, 60); setTimeout(update, 500); };
+  window.closeDrawer = function () { origClose(); more.classList.remove("show"); };
+})();
+
+// ══ FAQs: one answer open at a time ═══════════════════════════════
+(function () {
+  const items = Array.from(document.querySelectorAll(".faq-item"));
+  items.forEach(item => {
+    const btn = item.querySelector(".faq-q");
+    btn.addEventListener("click", () => {
+      const willOpen = !item.classList.contains("open");
+      items.forEach(o => { o.classList.remove("open"); o.querySelector(".faq-q").setAttribute("aria-expanded", "false"); });
+      if (willOpen) {
+        item.classList.add("open"); btn.setAttribute("aria-expanded", "true");
+        setTimeout(() => { if (item.getBoundingClientRect().top < 90) scrollWithNavOffset(item); }, 420);
+      }
+    });
+  });
+})();
+
+// ══ Touch tone ═══════════════════════════════════════════════════
+document.addEventListener("touchstart", function(){}, { passive:true });
+document.querySelectorAll(".facet-item:not([data-n])").forEach(el => {
+  const c = el.style.getPropertyValue("--fc").trim();
+  if (!c) return;
+  el.style.setProperty("--fc-text", textTone(c)); tintVars(c, el);
+  el.addEventListener("click", e => { if (e.target.closest(".read-more")) return; setActiveSurface(el); });
+});
+document.getElementById("dr-body").addEventListener("click", e => {
+  const c = e.target.closest(".md-card"); if (!c) return;
+  document.querySelectorAll("#dr-body .md-card.lit").forEach(x => { if (x !== c) x.classList.remove("lit"); });
+  c.classList.toggle("lit");
+});
+
+(function () {
+  const p = document.getElementById("facet-panel");
+  if (p) { p.style.setProperty("--fc", "#4ae88a"); p.style.setProperty("--fc-text", "#4ae88a"); tintVars("#4ae88a", p); }
+})();
+</script>
+
+</body>
+</html>

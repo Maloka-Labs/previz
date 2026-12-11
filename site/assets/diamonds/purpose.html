@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Purpose Diamond · Maloka Labs</title>
+<meta name="claude:search" content="An interactive 3D diamond with a flat table on top and 24 numbered facets in three bands. Drag to rotate, tap a facet, and read its full text in a pop-up panel; any appendices, FAQs and watch list sit below. Dark editorial style, like an illustrated field guide.">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root { box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); }
+html { scroll-padding-top:env(safe-area-inset-top,0px); }
+
+:root {
+  --bg-deep: #0a0b0f;
+  --bg-card: #12131a;
+  --bg-card-hover: #181a24;
+  --bg-surface: #1a1b26;
+  --border: #1e2030;
+  --border-glow: #2a3050;
+  --text-primary: #e8e6e1;
+  --text-secondary: #ffffff;
+  --text-muted: #9b9db8;
+  --accent-warm: #e8a44a; --accent-warm-soft: rgba(232,164,74,0.12);
+  --accent-green: #4ae88a; --accent-green-soft: rgba(74,232,138,0.1);
+  --accent-violet: #8a6ae8; --accent-violet-soft: rgba(138,106,232,0.1);
+  --accent-coral: #e86a5c; --accent-coral-soft: rgba(232,106,92,0.1);
+  --accent-cyan: #4ac8e8; --accent-cyan-soft: rgba(74,200,232,0.1);
+  --accent-rose: #e84a8a; --accent-rose-soft: rgba(232,74,138,0.1);
+  --font-display: 'Instrument Serif', serif;
+  --font-body: 'DM Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--bg-deep); color:var(--text-secondary); font-family:var(--font-body); font-weight:300; line-height:1.7; overflow-x:hidden; }
+body::before {
+  content:''; position:fixed; top:-50%; left:-50%; width:200%; height:200%;
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(138,106,232,0.04) 0%, transparent 50%),
+    radial-gradient(ellipse at 70% 80%, rgba(232,164,74,0.03) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(74,232,138,0.02) 0%, transparent 60%);
+  pointer-events:none; z-index:0;
+}
+.container { max-width:1080px; margin:0 auto; padding:0 32px 40px; position:relative; z-index:1; }
+
+.tab-nav { position:sticky; top:env(safe-area-inset-top,0px); z-index:100; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); background:rgba(10,11,15,0.92); border-bottom:1px solid var(--border); padding:0 32px; }
+.tab-scroll { display:flex; overflow-x:auto; scrollbar-width:none; max-width:1080px; margin:0 auto; }
+.tab-scroll::-webkit-scrollbar { display:none; }
+.tab { opacity:0.62; font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); padding:16px 20px; cursor:pointer; white-space:nowrap; border-bottom:2px solid transparent; transition:opacity .3s ease, border-color .3s ease; }
+.tab:hover { opacity:1; border-bottom-color:currentColor; }
+.tab.current { opacity:1; border-bottom-color:currentColor; }
+@media (max-width:700px){ .tab{ font-size:8px; padding:12px 14px; } .container{ padding:0 20px 32px; } }
+
+header { text-align:center; padding:44px 0 14px; opacity:0; animation:fadeUp .8s ease-out .2s forwards; }
+.header-eyebrow { font-family:var(--font-mono); font-size:11px; letter-spacing:3px; color:var(--accent-warm); margin-bottom:20px; }
+header h1 { font-family:var(--font-display); font-size:clamp(2.4rem,5vw,3.6rem); font-weight:400; line-height:1.2; color:var(--text-primary); margin-bottom:20px; }
+header h1 em { font-style:italic; color:var(--accent-warm); }
+.header-sub { font-size:16px; color:var(--text-secondary); max-width:680px; margin:0 auto 10px; line-height:1.8; }
+
+.guide-section { padding:48px 0 8px; opacity:0; transform:translateY(26px); transition:opacity .7s ease-out, transform .7s cubic-bezier(.22,1,.36,1); }
+.guide-section.revealed { opacity:1; transform:translateY(0); }
+#s-diamond { padding-top:4px; }
+.section-label { font-family:var(--font-mono); font-size:11px; letter-spacing:3px; text-transform:uppercase; margin-bottom:12px; }
+.section-title { font-family:var(--font-display); font-size:2rem; font-weight:400; color:var(--text-primary); margin-bottom:14px; }
+.section-title em { font-style:italic; }
+.section-desc { font-size:15px; line-height:1.85; color:var(--text-secondary); max-width:760px; margin-bottom:32px; }
+.divider { height:1px; background:linear-gradient(90deg,transparent,var(--border-glow),transparent); margin:40px 0 0; }
+
+/* Diamond stage */
+.diamond-stage { display:grid; grid-template-columns:1.55fr 1fr; gap:24px; align-items:stretch; }
+.canvas-wrap { position:relative; background:var(--bg-card); border:1px solid var(--border); border-radius:16px; overflow:hidden; height:630px; cursor:grab; touch-action:none; }
+.canvas-wrap:active { cursor:grabbing; }
+.canvas-wrap canvas { display:block; }
+#tip { position:absolute; pointer-events:none; font-family:var(--font-mono); font-size:10px; letter-spacing:1px; color:var(--text-primary); background:rgba(10,11,15,0.9); border:1px solid var(--border-glow); border-radius:6px; padding:6px 10px; opacity:0; transition:opacity .15s ease; white-space:nowrap; z-index:5; }
+.canvas-controls { position:absolute; top:14px; left:0; right:0; display:flex; justify-content:center; flex-wrap:wrap; gap:6px; z-index:4; padding:0 12px; }
+.ctrl-btn { --ctrl:var(--text-primary); font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); background:rgba(18,19,26,0.85); border:1px solid var(--border); border-radius:6px; padding:7px 13px; cursor:pointer; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); transition:all .3s ease; user-select:none; }
+.ctrl-btn:hover { color:var(--ctrl); border-color:var(--ctrl); }
+.ctrl-btn.active { color:var(--ctrl); border-color:var(--ctrl); }
+.canvas-wrap::after { content:''; position:absolute; bottom:0; left:0; right:0; height:64px; background:linear-gradient(to top, rgba(18,19,26,0.92), rgba(18,19,26,0)); pointer-events:none; z-index:3; }
+.canvas-hint { position:absolute; bottom:16px; left:0; right:0; text-align:center; font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; color:#a8aac2; pointer-events:none; padding:0 14px; line-height:1.6; z-index:4; }
+
+/* Facet panel */
+.facet-panel { cursor:pointer; -webkit-tap-highlight-color:transparent; background:var(--bg-card); border:1px solid var(--border); border-radius:16px; padding:36px 32px; position:relative; display:flex; flex-direction:column; transition:all .3s ease; }
+.facet-panel::before { content:''; position:absolute; top:0; left:10%; right:10%; height:1px; z-index:2; background:linear-gradient(90deg,transparent,var(--fc,var(--accent-warm)),transparent); transition:background .6s ease; }
+.facet-panel::after { content:''; position:absolute; inset:0; z-index:0; pointer-events:none; border-radius:16px; opacity:.55; transition:opacity .4s ease, background .6s ease;
+  background:radial-gradient(120% 85% at 82% -14%, var(--t1,rgba(138,106,232,0.72)) 0%, var(--t2,rgba(138,106,232,0.32)) 32%, var(--t3,rgba(138,106,232,0.10)) 62%, transparent 90%); }
+.facet-panel > * { position:relative; z-index:1; }
+#fp-eyebrow { font-family:var(--font-mono); font-size:10px; letter-spacing:2.5px; margin-bottom:14px; color:var(--text-muted); }
+#fp-title { font-family:var(--font-display); font-size:1.7rem; font-weight:400; color:var(--text-primary); line-height:1.25; margin-bottom:10px; }
+#fp-sub { font-family:var(--font-mono); font-size:9.5px; letter-spacing:1.5px; color:var(--text-muted); margin-bottom:18px; }
+#fp-desc { font-size:14px; line-height:1.85; color:var(--text-secondary); flex:1; }
+#fp-context { font-family:var(--font-mono); font-size:11px; color:var(--text-muted); padding:12px 16px; background:var(--bg-surface); border:1px solid var(--border); border-radius:8px; margin-top:16px; line-height:1.7; display:none; }
+#fp-context em { color:var(--text-secondary); font-style:italic; }
+#fp-action { margin-top:24px; display:flex; flex-wrap:wrap; gap:8px; }
+.fp-btn { font-family:var(--font-mono); font-size:10px; letter-spacing:2px; text-transform:uppercase; padding:12px 18px; border-radius:8px; border:1px solid var(--border-glow); background:var(--bg-surface); color:var(--text-muted); cursor:default; display:inline-block; transition:all .3s ease; }
+.fp-btn.ghost { border-color:var(--border); background:transparent; color:var(--text-muted); cursor:pointer; }
+.fp-btn.ghost:hover { color:var(--text-primary); border-color:var(--border-glow); }
+.fp-btn.primary { border-color:var(--fc,var(--accent-green)); background:var(--fc,var(--accent-green)); color:#0a0b0f; cursor:pointer; font-weight:500; }
+.fp-btn.primary:hover { filter:brightness(1.1); }
+#fp-hint { font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; color:var(--text-muted); margin-top:12px; }
+
+/* Legend */
+.legend { display:flex; flex-wrap:wrap; gap:12px; margin-top:20px; font-family:var(--font-mono); font-size:9.5px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); align-items:center; }
+.legend .dot { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:7px; vertical-align:middle; transform:rotate(45deg); }
+
+/* Ledger grid */
+.facet-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.facet-item { opacity:0; transform:translateY(18px); transition:opacity .6s ease-out, transform .6s cubic-bezier(.22,1,.36,1), background .3s ease, border-color .3s ease, box-shadow .3s ease; display:flex; gap:16px; background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:22px; cursor:pointer; position:relative; overflow:hidden; border-left:3px solid var(--fc,var(--border)); scroll-margin-top:80px; }
+.facet-item.dealt { opacity:1; transform:translateY(0); }
+.facet-item.dealt:hover, .facet-item.dealt.active { transform:none; }
+.facet-item::after { content:''; position:absolute; inset:0; z-index:0; pointer-events:none; opacity:.42; transition:opacity .45s ease;
+  background:linear-gradient(100deg, var(--t1,rgba(138,106,232,0.55)) 0%, var(--t2,rgba(138,106,232,0.22)) 32%, var(--t3,rgba(138,106,232,0.07)) 60%, transparent 86%); }
+.facet-item.t-spend::after { opacity:.68; }
+.facet-item > * { position:relative; z-index:1; }
+@media (hover:hover) and (pointer:fine) {
+  .facet-item:hover { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--fc,var(--border-glow)), 0 0 34px var(--t2,rgba(138,106,232,0.46)), 0 14px 40px rgba(0,0,0,0.5); }
+  .facet-item:hover::after { opacity:1; }
+  .facet-item:hover .facet-name { color:#ffffff; }
+  .facet-item:hover .facet-num { background:var(--fc,var(--border-glow)) !important; color:#0a0b0f !important; }
+}
+.facet-item.flash { animation:cardFlash 1.6s ease-out forwards; }
+@keyframes cardFlash { 0%{background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 3px var(--t2,rgba(138,106,232,0.46));} 35%{background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--t3,rgba(138,106,232,0.18));} 100%{background:var(--bg-card); border-color:var(--border); box-shadow:none;} }
+.facet-item.active { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--fc,var(--border-glow)), 0 0 34px var(--t2,rgba(138,106,232,0.46)), 0 14px 40px rgba(0,0,0,0.5); }
+.facet-item.active::after { opacity:1; }
+.facet-item.active .facet-name { color:#ffffff; }
+.facet-item.active .facet-num { background:var(--fc,var(--border-glow)) !important; color:#0a0b0f !important; }
+.facet-num { transition:background .35s ease, color .35s ease; font-family:var(--font-mono); font-size:12px; font-weight:500; min-width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.facet-num.green{background:var(--accent-green-soft);color:var(--accent-green);}
+.facet-num.warm{background:var(--accent-warm-soft);color:var(--accent-warm);}
+.facet-num.violet{background:var(--accent-violet-soft);color:var(--accent-violet);}
+.facet-body { flex:1; min-width:0; }
+.facet-top { display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:4px; }
+.facet-name { transition:color .35s ease; font-family:var(--font-display); font-size:1.15rem; color:var(--text-primary); line-height:1.3; }
+.facet-sub { font-family:var(--font-mono); font-size:8.5px; letter-spacing:1.2px; color:var(--text-muted); margin-bottom:8px; }
+.facet-desc { font-size:13px; line-height:1.7; color:var(--text-secondary); }
+.facet-context { font-family:var(--font-mono); font-size:11px; color:var(--text-muted); padding:10px 14px; background:var(--bg-surface); border:1px solid var(--border); border-radius:7px; margin-top:10px; line-height:1.65; }
+.facet-context em { color:var(--text-secondary); font-style:italic; }
+
+footer { border-top:1px solid var(--border); margin-top:40px; padding:48px 0; text-align:center; }
+.footer-text { font-family:var(--font-mono); font-size:11px; letter-spacing:2px; color:var(--accent-warm); margin-bottom:12px; }
+.footer-tagline { font-family:var(--font-display); font-size:1.3rem; font-style:italic; color:var(--text-secondary); }
+.footer-note { font-family:var(--font-mono); font-size:10px; color:var(--text-muted); margin-top:18px; letter-spacing:.5px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
+  .guide-section { opacity:1; transform:none; }
+  .facet-item { opacity:1; transform:none; }
+  header { opacity:1; }
+}
+@keyframes fadeUp { from{opacity:0; transform:translateY(20px);} to{opacity:1; transform:translateY(0);} }
+
+@media (max-width:700px) {
+  .diamond-stage { grid-template-columns:1fr; }
+  .canvas-wrap { height:468px; }
+  .ctrl-btn { font-size:8px; padding:6px 9px; letter-spacing:1px; }
+  .canvas-controls { gap:4px; top:10px; }
+  .facet-grid { grid-template-columns:1fr; }
+  .facet-item { padding:18px; }
+  header { padding:64px 0 36px; }
+}
+
+/* Touch tone — every panel answers a press the way it answers a hover */
+.facet-item, .facet-panel, .md-card { -webkit-tap-highlight-color:transparent; }
+.md-card { transition:background .3s ease, border-color .3s ease, box-shadow .3s ease; }
+.facet-item:active, .facet-panel:active { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--fc,var(--border-glow)), 0 0 34px var(--t2,rgba(138,106,232,0.46)); }
+.facet-item:active::after, .facet-panel:active::after { opacity:1; }
+.facet-item:active .facet-name { color:#ffffff; }
+.facet-item:active .facet-num { background:var(--fc,var(--border-glow)) !important; color:#0a0b0f !important; }
+.md-card:active, .md-card.lit { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 1px var(--fc,var(--border-glow)), 0 0 26px var(--t2,rgba(138,106,232,0.3)); }
+
+/* FAQs */
+.faq-group-label { font-family:var(--font-mono); font-size:10px; letter-spacing:2.5px; text-transform:uppercase; color:var(--accent-cyan); margin:30px 0 12px; }
+.faq-list { display:flex; flex-direction:column; gap:10px; }
+.faq-item { --fc:#4ac8e8; background:var(--bg-card); border:1px solid var(--border); border-left:3px solid var(--fc); border-radius:12px; overflow:hidden; transition:background .3s ease, border-color .3s ease, box-shadow .3s ease; }
+.faq-item:hover, .faq-item.open { background:var(--bg-card-hover); border-color:var(--fc); }
+.faq-item.open { box-shadow:0 0 0 1px var(--fc), 0 0 26px rgba(74,200,232,0.22); }
+.faq-q { width:100%; display:flex; align-items:center; gap:14px; padding:16px 18px; background:none; border:0; color:var(--text-primary); font-family:var(--font-body); font-size:15px; font-weight:500; line-height:1.5; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.faq-q:active { background:rgba(74,200,232,0.08); }
+.faq-num { font-family:var(--font-mono); font-size:11px; font-weight:500; min-width:34px; height:30px; padding:0 6px; border-radius:8px; display:flex; align-items:center; justify-content:center; flex-shrink:0; background:rgba(74,200,232,0.12); color:var(--fc); transition:background .3s ease, color .3s ease; }
+.faq-item.open .faq-num { background:var(--fc); color:#0a0b0f; }
+.faq-qtext { flex:1; min-width:0; }
+.faq-chev { width:18px; height:18px; flex-shrink:0; color:var(--fc); transition:transform .35s ease; }
+.faq-item.open .faq-chev { transform:rotate(180deg); }
+.faq-a { display:grid; grid-template-rows:0fr; transition:grid-template-rows .4s ease; }
+.faq-item.open .faq-a { grid-template-rows:1fr; }
+.faq-a-inner { overflow:hidden; }
+.faq-a-body { padding:2px 20px 20px 66px; font-size:15px; line-height:1.85; color:var(--text-secondary); }
+.faq-a-body p { margin-bottom:12px; }
+.faq-a-body p:last-child { margin-bottom:0; }
+.faq-a-body ul, .faq-a-body ol { margin:0 0 4px 18px; }
+.faq-a-body li { margin-bottom:8px; }
+@media (max-width:700px) { .faq-a-body { padding:2px 18px 18px 18px; } .faq-q { padding:14px 14px; gap:12px; } }
+@media (prefers-reduced-motion: reduce) { .faq-a, .faq-chev { transition:none; } }
+
+/* Drawer — "more below" cue */
+.dr-more { position:absolute; left:50%; bottom:calc(20px + env(safe-area-inset-bottom,0px)); transform:translate(-50%,10px); z-index:5; display:flex; align-items:center; justify-content:center; gap:8px; padding:11px 16px; min-height:44px; border-radius:999px; border:1px solid var(--fc,var(--border-glow)); background:rgba(18,19,26,0.94); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); color:var(--fc-text,var(--text-primary)); font-family:var(--font-mono); font-size:10px; letter-spacing:2px; cursor:pointer; opacity:0; pointer-events:none; transition:opacity .3s ease, transform .3s ease, background .25s ease, color .25s ease; box-shadow:0 8px 28px rgba(0,0,0,.55), 0 0 22px var(--t2,rgba(138,106,232,.3)); -webkit-tap-highlight-color:transparent; }
+.dr-more:not(.has-label) { width:44px; padding:11px; }
+.dr-more.show { opacity:1; transform:translate(-50%,0); pointer-events:auto; }
+.dr-more:active { background:var(--fc,var(--border-glow)); color:#0a0b0f; }
+.dr-more svg { width:16px; height:16px; flex-shrink:0; animation:drBob 1.8s ease-in-out infinite; }
+@keyframes drBob { 0%,100% { transform:translateY(-2px); } 50% { transform:translateY(3px); } }
+@media (prefers-reduced-motion: reduce) { .dr-more svg { animation:none; } }
+
+.md-card a { color:var(--fc-text,var(--accent-warm)); text-decoration:underline; text-decoration-color:color-mix(in srgb, var(--fc,#e8a44a) 45%, transparent); text-underline-offset:3px; -webkit-tap-highlight-color:transparent; }
+.md-card a:hover { text-decoration-color:currentColor; }
+a.tab { text-decoration:none; }
+
+/* Drawer */
+#drawer-backdrop { position:fixed; inset:0; background:rgba(10,11,15,0.72); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); opacity:0; pointer-events:none; transition:opacity .35s ease; z-index:200; }
+#drawer-backdrop.open { opacity:1; pointer-events:auto; }
+#drawer { position:fixed; top:0; right:0; bottom:0; width:min(640px, 94vw); background:var(--bg-deep); border-left:1px solid var(--border-glow); transform:translateX(104%); transition:transform .42s cubic-bezier(.22,1,.36,1); z-index:201; display:flex; flex-direction:column; box-shadow:-30px 0 80px rgba(0,0,0,.6); }
+#drawer.open { transform:translateX(0); }
+#drawer::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,transparent,var(--fc,var(--accent-warm)),transparent); z-index:2; }
+.drawer-head { padding:calc(28px + env(safe-area-inset-top,0px)) 32px 20px; border-bottom:1px solid var(--border); position:relative; flex-shrink:0; }
+.drawer-head::after { content:''; position:absolute; inset:0; pointer-events:none; opacity:.5; background:radial-gradient(120% 90% at 90% -20%, var(--t2,rgba(138,106,232,0.3)) 0%, transparent 70%); }
+.drawer-head > * { position:relative; z-index:1; }
+.drawer-eyebrow { font-family:var(--font-mono); font-size:9.5px; letter-spacing:2.5px; color:var(--fc-text,var(--text-muted)); margin-bottom:10px; }
+.drawer-title { font-family:var(--font-display); font-size:1.7rem; font-weight:400; color:var(--text-primary); line-height:1.2; padding-right:56px; }
+.drawer-meta { font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; color:var(--text-muted); margin-top:10px; }
+.drawer-close { position:absolute; top:calc(20px + env(safe-area-inset-top,0px)); right:18px; z-index:3; width:44px; height:44px; border-radius:12px; border:1px solid var(--border-glow); background:var(--bg-surface); color:var(--text-primary); font-family:var(--font-mono); font-size:20px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all .25s ease; -webkit-tap-highlight-color:transparent; }
+.drawer-close:hover { color:var(--text-primary); border-color:var(--border-glow); }
+.drawer-body { overflow-y:auto; padding:24px 32px calc(56px + env(safe-area-inset-bottom,0px)); flex:1; scrollbar-width:thin; scrollbar-color:var(--border-glow) transparent; }
+.md-notice { font-family:var(--font-body); font-size:13.5px; line-height:1.75; color:var(--text-secondary); background:var(--accent-coral-soft); border:1px solid var(--accent-coral); border-left:3px solid var(--accent-coral); border-radius:10px; padding:16px 20px; margin-bottom:22px; }
+.md-notice strong { color:var(--accent-coral); }
+.md-card { background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:22px 24px; margin-bottom:14px; }
+.md-card h2 { font-family:var(--font-mono); font-size:10px; letter-spacing:2.5px; text-transform:uppercase; color:var(--fc-text,var(--accent-warm)); margin-bottom:12px; font-weight:500; }
+.md-card p { font-size:14px; line-height:1.8; color:var(--text-secondary); margin-bottom:12px; }
+.md-card p:last-child { margin-bottom:0; }
+.md-card ul, .md-card ol { padding-left:20px; margin:4px 0 12px; }
+.md-card li { font-size:13.5px; line-height:1.75; color:var(--text-secondary); margin-bottom:6px; }
+.md-card strong { color:var(--text-primary); font-weight:500; }
+.md-card em { color:var(--text-primary); }
+.md-card code { font-family:var(--font-mono); font-size:12px; background:var(--bg-surface); padding:1px 5px; border-radius:4px; }
+.md-card table { width:100%; border-collapse:collapse; margin:8px 0 14px; font-size:12.5px; }
+.md-card th { font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); text-align:left; padding:8px 10px; border-bottom:1px solid var(--border-glow); }
+.md-card td { padding:9px 10px; border-bottom:1px solid var(--border); color:var(--text-secondary); vertical-align:top; line-height:1.55; }
+.md-card tr:last-child td { border-bottom:none; }
+.read-more { font-family:var(--font-mono); font-size:8.5px; letter-spacing:1.5px; text-transform:uppercase; color:var(--fc-text,var(--text-muted)); margin-top:12px; display:inline-block; cursor:pointer; border-bottom:1px solid transparent; transition:border-color .25s ease; }
+.read-more:hover { border-bottom-color:currentColor; }
+@media (max-width:700px){ .drawer-head{padding:calc(22px + env(safe-area-inset-top,0px)) 20px 16px;} .drawer-body{padding:18px 20px calc(48px + env(safe-area-inset-bottom,0px));} .drawer-title{font-size:1.4rem;} .drawer-close{right:12px;} }
+</style>
+</head>
+<body>
+
+<nav class="tab-nav">
+  <div class="tab-scroll">
+    <span class="tab" data-section="s-diamond" style="color:var(--accent-coral)" onclick="jumpToSection('s-diamond')">The Diamond</span>
+    <span class="tab" data-section="s-preamble" style="color:var(--accent-cyan)" onclick="jumpToSection('s-preamble')">Preamble</span>
+    <span class="tab" data-section="s-earn" style="color:var(--accent-green)" onclick="jumpToSection('s-earn')">Purpose 01–08</span>
+    <span class="tab" data-section="s-spend" style="color:var(--accent-warm)" onclick="jumpToSection('s-spend')">Practice 09–16</span>
+    <span class="tab" data-section="s-graduate" style="color:var(--accent-violet)" onclick="jumpToSection('s-graduate')">Proof 17–24</span>
+    <a class="tab" href="https://notebooklm.google.com/notebook/35aab891-d672-4c9f-b064-cc1d6f51bbd9" target="_blank" rel="noopener noreferrer" style="color:var(--accent-cyan)">Notebook ↗</a>
+  </div>
+</nav>
+
+<div class="container">
+
+  <header>
+    <div class="header-eyebrow">MALOKA LABS — THE PURPOSE DIAMOND · ROUGH CUT</div>
+    <h1>AI-Powered <em>Flower Power</em></h1>
+    <p class="header-sub">Why Maloka exists, what we are aiming for, and how we will know we are getting there: the eight questions behind our mission, how each answer lives today, and the evidence that will prove it.</p>
+  </header>
+
+  <!-- ════ THE DIAMOND ════ -->
+  <section class="guide-section" id="s-diamond">
+    <div class="diamond-stage">
+      <div class="canvas-wrap" id="canvas-wrap">
+        <div id="tip"></div>
+        <div class="canvas-controls">
+          <span class="ctrl-btn active" data-view="free" onclick="setView('free',this)">All</span>
+          <span class="ctrl-btn" data-view="earn" style="--ctrl:var(--accent-green)" onclick="setView('earn',this)">Purpose</span>
+          <span class="ctrl-btn" data-view="spend" style="--ctrl:var(--accent-warm)" onclick="setView('spend',this)">Practice</span>
+          <span class="ctrl-btn" data-view="graduate" style="--ctrl:var(--accent-violet)" onclick="setView('graduate',this)">Proof</span>
+          <span class="ctrl-btn active" id="spin-btn" onclick="toggleSpin(this)">Spin</span>
+        </div>
+        <div class="canvas-hint">DRAG TO ROTATE · TAP A NUMBERED FACET · READ FACET’S CONTENT IN POP-UP PANEL</div>
+      </div>
+      <div class="facet-panel" id="facet-panel">
+        <div id="fp-eyebrow">THE PURPOSE DIAMOND</div>
+        <div id="fp-title">Choose a facet</div>
+        <div id="fp-sub">THE TABLE · 24 FACETS · 3 BANDS</div>
+        <div id="fp-desc">Start at the table on top, 00, for the preamble, then follow the numbers engraved on the stone from 01, or tap any facet to see what it carries and read it in full in the drawer.</div>
+        <div id="fp-context"></div>
+        <div id="fp-action"></div>
+        <div id="fp-hint"></div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <span><span class="dot" style="background:linear-gradient(135deg,#78f0b8,#2ab868)"></span>PURPOSE · CROWN</span>
+      <span><span class="dot" style="background:linear-gradient(135deg,#f0c078,#c8842a)"></span>PRACTICE · BELT</span>
+      <span><span class="dot" style="background:linear-gradient(135deg,#b0a0f0,#5b4abf)"></span>PROOF · FOUNDATION</span>
+    </div>
+    <div class="section-desc" style="margin-top:20px;">Three bands of eight, cut in eight columns. The first-tier ‘crown’ facets name the questions that the diamond has been cut to answer. The facet numbers align down the stone, so 09 follows 08 and 17 follows 16, and every question sits directly above its practice and its proof — each column reads top to bottom as a complete story: question, practice, proof. A teen or a Guru can read the belt as the lived experience; a provost or a partnership lead can go straight to the foundation, our due-diligence page. Where a proof is thin today, its read panel says so.</div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ PREAMBLE ════ -->
+  <section class="guide-section" id="s-preamble">
+    <div class="section-label" style="color:var(--accent-cyan);">Preamble — The Purpose Stack</div>
+    <div class="section-title">AI-Powered <em style="color:var(--accent-cyan);">Flower Power</em></div>
+    <div class="section-desc">The octave, the MTP and the mission in our own words, and the lines held in reserve — everything that sits before the first facet.</div>
+    <div class="facet-item dealt" style="--fc:#4ac8e8;cursor:default;"><div class="facet-num" style="background:rgba(74,200,232,0.1);color:#4ac8e8">00</div><div class="facet-body"><div class="facet-top"><span class="facet-name">The Purpose Stack</span></div><div class="facet-sub">WHY · WHAT · WHERE · WHEN · HOW · WHOM · WHOSE · WHO</div><div class="facet-desc">Our mission is to offer free personalised wellness guidance to everyone on earth, reconnecting humanity with its inner hippie along the way. In short, AI-powered flower power!</div><div class="facet-context">Free because it’s owned, not free because you’re the product.</div><span class="read-more" style="--fc-text:#4ac8e8" onclick="openDrawer('0')">Read the preamble ↗</span></div></div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ PURPOSE ════ -->
+  <section class="guide-section" id="s-earn">
+    <div class="section-label" style="color:var(--accent-green);">01 · Crown — Facets 01–08 · Purpose</div>
+    <div class="section-title">The <em style="color:var(--accent-green);">Purpose</em> band</div>
+    <div class="section-desc">Why, What, Where, When, How, Whom, Whose and Who — the eight questions every partner, team member and denizen will eventually ask.</div>
+    <div class="facet-grid" id="grid-earn"></div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ PRACTICE ════ -->
+  <section class="guide-section" id="s-spend">
+    <div class="section-label" style="color:var(--accent-warm);">02 · The Belt — Facets 09–16 · Practice</div>
+    <div class="section-title">The <em style="color:var(--accent-warm);">Practice</em> band</div>
+    <div class="section-desc">How each answer lives inside the Wylde ecosystem today — the tribe, the movement, the guide, the map, the seasons, the build, the journeys and the commons.</div>
+    <div class="facet-grid" id="grid-spend"></div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ PROOF ════ -->
+  <section class="guide-section" id="s-graduate">
+    <div class="section-label" style="color:var(--accent-violet);">03 · Foundation — Facets 17–24 · Proof</div>
+    <div class="section-title">The <em style="color:var(--accent-violet);">Proof</em> band</div>
+    <div class="section-desc">The evidence an institution would ask for — our due-diligence page, honest about where the proof is still thin, and ending on human flourishing.</div>
+    <div class="facet-grid" id="grid-graduate"></div>
+    <div class="divider"></div>
+  </section>
+
+  <footer>
+    <div class="footer-text">The Purpose Diamond v0.9 · Maloka Labs · London · 11 December 2026</div>
+    <div class="footer-tagline">The Wellness Intelligence Company</div>
+    <div class="footer-note" style="margin-top:14px;color:var(--text-secondary);">Rough cut by deBrus &amp; Zen Skunkworks Dept.</div>
+  </footer>
+
+</div>
+
+
+<div id="drawer-backdrop" onclick="closeDrawer()"></div>
+<aside id="drawer" aria-hidden="true">
+  <div class="drawer-head">
+    <button class="drawer-close" onclick="closeDrawer()" aria-label="Close">×</button>
+    <div class="drawer-eyebrow" id="dr-eyebrow"></div>
+    <div class="drawer-title" id="dr-title"></div>
+    <div class="drawer-meta" id="dr-meta"></div>
+  </div>
+  <div class="drawer-body" id="dr-body"></div>
+  <button class="dr-more" id="dr-more" type="button" onclick="drawerMore()" aria-label="Scroll down for more"><span class="dr-more-label"></span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
+</aside>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ══ Facet colours — tonal variation within each band ═══════════════
+const FACET_COLOURS = {
+  0:"#4ac8e8",
+  1:"#5af0a0", 2:"#3ec880", 3:"#78f0b8", 4:"#2ab868",
+  5:"#60e8a8", 6:"#48d090", 7:"#88f0c0", 8:"#34c078",
+  9:"#f0c078", 10:"#e2ae52", 11:"#f7d68e", 12:"#caa136",
+  13:"#ecc470", 14:"#dab146", 15:"#f2ce66", 16:"#e8bc5e",
+  17:"#9f8fef", 18:"#7660ce", 19:"#b0a0f0", 20:"#6a5acd",
+  21:"#8a78e0", 22:"#9b8af0", 23:"#7050c0", 24:"#a892f0"
+};
+const hexInt = h => parseInt(h.slice(1), 16);
+function textTone(hex, bg) {
+  bg = bg || [0x12,0x13,0x1a];
+  const rgb = [1,3,5].map(i => parseInt(hex.slice(i,i+2),16));
+  const lum = c => { const s = c.map(v => { v/=255; return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4); }); return 0.2126*s[0]+0.7152*s[1]+0.0722*s[2]; };
+  const bgL = lum(bg);
+  const ratio = c => { const a=lum(c), hi=Math.max(a,bgL), lo=Math.min(a,bgL); return (hi+0.05)/(lo+0.05); };
+  let out = rgb;
+  for (let m=0; m<=1.001 && ratio(out)<4.5; m+=0.04) out = rgb.map(v => Math.round(v+(255-v)*m));
+  return "#"+out.map(v=>v.toString(16).padStart(2,"0")).join("");
+}
+
+const TIERS = {
+ "table": {
+  "label": "THE TABLE",
+  "css": "var(--accent-cyan)"
+ },
+ "earn": {
+  "label": "PURPOSE",
+  "css": "var(--accent-green)"
+ },
+ "spend": {
+  "label": "PRACTICE",
+  "css": "var(--accent-warm)"
+ },
+ "graduate": {
+  "label": "PROOF",
+  "css": "var(--accent-violet)"
+ }
+};
+
+// ══ Facet data (00 is the table; built from the diamond mine) ═══
+const FACETS = [
+ {
+  "n": 0,
+  "tier": "table",
+  "name": "The Table",
+  "sub": "PREAMBLE · WHY, WHAT, WHERE, WHEN, HOW, WHOM, WHOSE, WHO",
+  "desc": "Our mission is to offer free personalised wellness guidance to everyone on earth, reconnecting humanity with its inner hippie along the way. In short, AI-powered flower power!",
+  "context": "Free because it’s owned, not free because you’re the product."
+ },
+ {
+  "n": 1,
+  "tier": "earn",
+  "name": "Hippiedom 2.0",
+  "sub": "WHY · THE MTP",
+  "desc": "Help humanity connect with its inner hippie by rebooting flower power with AI power — or what we call Hippiedom 2.0. Nobody earns an inner hippie; everyone already has one.",
+  "context": "Short form: *Flower power, rebooted.*"
+ },
+ {
+  "n": 2,
+  "tier": "earn",
+  "name": "The Gift",
+  "sub": "WHAT · THE BHAG",
+  "desc": "Gifting a personal wellness guide to every human on earth. A guide, not merely intelligence; gifted, never used as bait."
+ },
+ {
+  "n": 3,
+  "tier": "earn",
+  "name": "Between the Feed and the Clinic",
+  "sub": "WHERE · THE ARENA",
+  "desc": "The arena between the feed and the clinic; the 3am moment; the Wylde as destination — on the road to the beachfront."
+ },
+ {
+  "n": 4,
+  "tier": "earn",
+  "name": "While the Defaults Are Still Being Written",
+  "sub": "WHEN · WHY NOW",
+  "desc": "The Age of Intelligence is forming its habits this decade. Whoever shapes the first guides people grow up with shapes the century."
+ },
+ {
+  "n": 5,
+  "tier": "earn",
+  "name": "The Third-Eye Way",
+  "sub": "HOW · HOW WE WIN",
+  "desc": "Eight principles: constitutional, proven, communal, co-owned, open, decentralised, gifted and Wylde. Winning without anyone else having to lose."
+ },
+ {
+  "n": 6,
+  "tier": "earn",
+  "name": "The Teenager at 3am",
+  "sub": "WHOM · WHO WE SERVE",
+  "desc": "Everyone, starting where the feed does the most harm: teens in the Treehouse, then adults in the Love Shack, and the practitioners who become Gurus."
+ },
+ {
+  "n": 7,
+  "tier": "earn",
+  "name": "Owned by the People It Serves",
+  "sub": "WHOSE · OWNERSHIP",
+  "desc": "Gurus belong to their WIPs, value flows back through WellFi and GVRP, the Treehouse is held in trust.",
+  "context": "*Free because it's owned, not free because you're the product.*"
+ },
+ {
+  "n": 8,
+  "tier": "earn",
+  "name": "The Wellness Intelligence Company",
+  "sub": "WHO · IDENTITY",
+  "desc": "Maloka Labs builds GaiA, its own wellness model and harness, and uses her to power the Wylde ecosystem."
+ },
+ {
+  "n": 9,
+  "tier": "spend",
+  "name": "The Tribe",
+  "sub": "WHO, LIVED · THE PEOPLE BEHIND IT",
+  "desc": "A distributed, bootstrapped tribe working by the Friedberg approach: making and contribution matter more than recognition."
+ },
+ {
+  "n": 10,
+  "tier": "spend",
+  "name": "The Movement",
+  "sub": "WHY, LIVED · HIPPIEDOM 2.0 IN THE WILD",
+  "desc": "Elders (the Wylde Hippies), rituals (Campfire Circles) and a shared language. People join movements, not purposes."
+ },
+ {
+  "n": 11,
+  "tier": "spend",
+  "name": "The Guide",
+  "sub": "WHAT, LIVED · THE GIFT ITSELF",
+  "desc": "GaiA beneath every guide; Good Vybe Gurus as AI-Twins of real practitioners; the Wylde Hippies; Spirit Animal guides in the physical world."
+ },
+ {
+  "n": 12,
+  "tier": "spend",
+  "name": "The Map",
+  "sub": "WHERE, LIVED · THE SURFACES",
+  "desc": "From the Telegram front door through Campfire Circles, the Treehouse and the Love Shack, to the Wylde Riviera. Voice-first throughout."
+ },
+ {
+  "n": 13,
+  "tier": "spend",
+  "name": "The Seasons",
+  "sub": "WHEN, LIVED · THE ROADMAP",
+  "desc": "We build in seasons, each with a gift at its heart: the Campfire Circles MVP and GVRP S01 now; the Treehouse and Love Shack next; the Riviera later."
+ },
+ {
+  "n": 14,
+  "tier": "spend",
+  "name": "The Third-Eye Way in Practice",
+  "sub": "HOW, LIVED · PRINCIPLES IN THE BUILD",
+  "desc": "Each principle made concrete: the Doxa, the Proof-of-Love audit layer, Villages, Guru ownership, open code, ThumbPIN and DeFer, a free Treehouse, the lore."
+ },
+ {
+  "n": 15,
+  "tier": "spend",
+  "name": "The Journeys",
+  "sub": "WHOM, LIVED · THREE LIVES",
+  "desc": "The teen who graduates at eighteen, the adult seeker who finds a practice, and the practitioner who twins their method into a Guru."
+ },
+ {
+  "n": 16,
+  "tier": "spend",
+  "name": "The Commons",
+  "sub": "WHOSE, LIVED · OWNERSHIP MECHANICS",
+  "desc": "WellFi, GVRP, Guru ownership and the Foundation: the plumbing that makes ownership true. The gift is paid for by commerce, never by data."
+ },
+ {
+  "n": 17,
+  "tier": "graduate",
+  "name": "Value Returned",
+  "sub": "WHOSE, PROVEN · THE SHARE THAT FLOWS BACK",
+  "desc": "The share of value flowing back to practitioners, denizens and free guidance.",
+  "context": "Flagged: we are pre-revenue, so nothing has been returned yet. The weakest link on the stone, and the bar we are aiming to clear."
+ },
+ {
+  "n": 18,
+  "tier": "graduate",
+  "name": "Allies",
+  "sub": "WHO, PROVEN · THE DOOR",
+  "desc": "Who stands with us: partners, patrons, foundations and universities. The reader holding this diamond is the next ally."
+ },
+ {
+  "n": 19,
+  "tier": "graduate",
+  "name": "Proof-of-Love",
+  "sub": "WHY, PROVEN · DOES LOVE SCALE?",
+  "desc": "The wager: prove that love scales. Every guide is held against the LOVEval protocol's laws of AI, and the score is published."
+ },
+ {
+  "n": 20,
+  "tier": "graduate",
+  "name": "Reach",
+  "sub": "WHAT, PROVEN · GUIDES GIFTED",
+  "desc": "Counting the BHAG: humans holding an active guide, and proof that every guide is funded by the commons, never by its holder."
+ },
+ {
+  "n": 21,
+  "tier": "graduate",
+  "name": "Displacement",
+  "sub": "WHERE, PROVEN · HOURS RECLAIMED",
+  "desc": "The opposite of an engagement metric: hours given back from the feed, and 3am moments answered with care instead of content."
+ },
+ {
+  "n": 22,
+  "tier": "graduate",
+  "name": "Milestones",
+  "sub": "WHEN, PROVEN · DEFAULTS WE HELPED WRITE",
+  "desc": "Standards others adopt, constitutional primitives others reuse, safety benchmarks others measure themselves against."
+ },
+ {
+  "n": 23,
+  "tier": "graduate",
+  "name": "Audit",
+  "sub": "HOW, PROVEN · VERIFIABLE BY OUTSIDERS",
+  "desc": "Constitutional compliance, open code, red teams and evals. Not “trust us” but “check us”."
+ },
+ {
+  "n": 24,
+  "tier": "graduate",
+  "name": "Flourishing",
+  "sub": "WHOM, PROVEN · OUTCOMES FOR PEOPLE",
+  "desc": "Whether people are actually better off, alongside our record against the mission to set the highest safety benchmarks."
+ }
+];
+
+// ══ Drawer content (built from the diamond mine) ═══
+const DRAWER = {
+ "0": {
+  "title": "The Purpose Stack",
+  "meta": "THE TABLE · PREAMBLE · WHY, WHAT, WHERE, WHEN, HOW, WHOM, WHOSE, WHO · FACET 00",
+  "md": "## The octave\n\n| Question | Answer |\n|---|---|\n| **Why** | Hippiedom 2.0, reconnecting humanity with its inner hippie |\n| **What** | Gifting a personal wellness guide to every human on earth |\n| **Where** | Between the feed and the clinic, on the road to the beachfront |\n| **When** | Now, while the defaults are still being written |\n| **How** | The third-eye way |\n| **Whom** | Everyone, starting with the teenager at 3am |\n| **Whose** | Theirs, owned by the people it serves |\n| **Who** | The Wellness Intelligence Company |\n\n## The MTP, as written\n*\"Help humanity connect with its inner hippie by rebooting flower power with AI power — or what we call 'Hippiedom 2.0'.\"*\n\n## The mission, as written\n*\"Our mission is to offer free personalised wellness guidance to everyone on earth, reconnecting humanity with its inner hippie along the way. In short, AI-powered flower power!\"*\n\n## The inner hippie, defined\nThe part of every human that chooses love over fear, community over competition, presence over consumption, and nature over noise.\n\n## The answer to \"free\"\n*Free because it's owned, not free because you're the product.*\n\n## Lines held in reserve\n- **\"Prove that love scales.\"** The movement's first law: the wager Hippiedom 2.0 makes on the world's behalf. Lives in Facet 19.\n- **\"To make the Age of Intelligence an Age of Care.\"** The institutional register of the MTP, for rooms where \"hippie\" needs a translation.\n- **\"Flower power, rebooted.\"** The chant: T-shirts, walls, keynote slides.\n- **\"Governed by love, owned by the people it serves.\"** The how and the whose in one breath.\n\n## Questions held in reserve\n- **What if?** The Skunkworks question and the dreamer's licence; it would suit a BRaiNERY edition of this stone.\n- **Which side?** Love over extraction. Sharp, but already implied by Why and Whose.\n\n## Sister goals beneath the BHAG\n- **Proof-of-Love:** to become the most trusted Force For Good in the Age of Intelligence, proving that AI can be built with care, to help humanity flourish.\n- **Campfire Circles:** to set the highest safety benchmark for creative collaboration on the internet, a place where people belong first and make together, all for the benefit of humanity's wellness."
+ },
+ "1": {
+  "title": "Hippiedom 2.0",
+  "meta": "PURPOSE — CROWN · WHY · THE MTP · FACET 01 · LOCKED",
+  "md": "## Mechanics\nOur Massive Transformative Purpose: *\"Help humanity connect with its inner hippie by rebooting flower power with AI power — or what we call 'Hippiedom 2.0'.\"*\n\nThe inner hippie is the part of every human that chooses love over fear, community over competition, presence over consumption, and nature over noise. Nobody earns it and nobody is sold it. Everyone already has one; the feed buried it, and our work is to help it surface again. That makes the opening facet unconditional, as every diamond's opening facet should be.\n\nThe short form is *Flower power, rebooted.* The test for an MTP is that it outlives the BHAG. When every human on earth holds a guide, Hippiedom 2.0 will still be pulling us forward.\n\n\n## Worked Example\nEmma is fifteen and awake at 3am with a phone in her hand. The feed is selling her a version of herself. Her guide does not sell her anything. It asks what she loved doing before she started comparing herself with strangers, and suggests she take it to her Campfire Circle tomorrow. Nothing about that exchange is new to Emma. It was always in there.\n\n\n## Edge Cases & Open Questions\n- The MTP says \"connect\"; the mission says \"reconnecting\". Harmonising them is a decision held in the register.\n- \"Hippie\" can read as nostalgia to an institutional ear. The definition of the inner hippie above travels with the line wherever it goes, and the institutional register is held in the Preamble.\n\n\n## NB\nOf every purpose line we considered, this is the one nobody else could claim. It is also the name of a movement, and people join movements, not purposes. It gives the Wylde Hippies a reason to exist beyond branding: they are the movement's elders. Its mirror in the belt is The Movement (Facet 10); its proof in the foundation is Proof-of-Love (Facet 19)."
+ },
+ "2": {
+  "title": "The Gift",
+  "meta": "PURPOSE — CROWN · WHAT · THE BHAG · FACET 02 · LOCKED",
+  "md": "## Mechanics\nOur Big Hairy Audacious Goal, agreed in March 2026: *\"Gifting a personal wellness guide to every human on earth.\"*\n\nTwo words carry the weight. \"Guide\", not \"intelligence\": a guide walks beside a person, intelligence merely knows things. \"Gifting\", not \"offering\" or \"selling\": the guide is given, never used as bait. The BHAG is the huge \"what\"; the mission statement (see the Preamble) is the job we get up to do on Monday morning in its service.\n\n\n## Worked Example\nA night-shift nurse in Leeds finishes at 7am, too wired to sleep. They have never paid for a wellness app and never will. Their guide costs them nothing, remembers that mornings after nights are their hardest stretch, and suggests ten minutes of breathwork before the commute rather than another hour of scrolling.\n\n\n## Edge Cases & Open Questions\n- \"Every human\" includes people who are rarely online or who own only a basic phone. Voice-first surfaces and low-bandwidth messaging are how the gift reaches them; the full design is open (see the register).\n- Gifting at planetary scale depends on inference becoming cheap and decentralised. That is the work of the DeFer stack.\n\n\n## NB\nA BHAG should take decades and frighten us a little. This one does both. It is concrete enough to count (Facet 20 counts it) and generous enough that no extractive platform could adopt it without breaking its own business model. Its mirror in the belt is The Guide (Facet 11)."
+ },
+ "3": {
+  "title": "Between the Feed and the Clinic",
+  "meta": "PURPOSE — CROWN · WHERE · THE ARENA · FACET 03 · LOCKED",
+  "md": "## Mechanics\nOur \"where\" has three layers.\n\n1. **The arena: between the feed and the clinic.** Wellness outside medicine and outside the attention economy: the everyday inner life that Big Tech mines and healthcare never reaches.\n2. **The moment: the 3am moment.** Wherever a human is alone with a screen and needs a guide. It holds the founder's origin story, the Treehouse's reason to exist and the gap the Gurus fill.\n3. **The destination: the Wylde.** The Treehouse, the Love Shack and the Riviera, the beachfront of the Age of Intelligence. It is where the road ends, and it is also our lore.\n\nIn one line: *between the feed and the clinic, on the road to the beachfront.*\n\n\n## Worked Example\nA university provost asks where Maloka plays. The answer takes one sentence: not in the clinic, which we refer to and never replace, and not in the feed, which we exist to counter, but in the vast unattended space between the two, where most of a human life is actually lived.\n\n\n## Edge Cases & Open Questions\n- The arena borders the clinic. Where guidance ends and clinical care begins is a regulatory question held in the register.\n\n\n## Safeguarding Notes\nBecause this arena borders clinical care, three fences hold the line. The Doxa's scope rules catch any drift from guidance into diagnosis or treatment. Crisis routing catches a person in danger and hands them to human and clinical help. Human escalation catches whatever the first two miss. Each is designed as part of our mission to set the highest safety benchmarks.\n\n## NB\nNaming the arena tells partners what we will not do as clearly as what we will. Healthcare institutions can see we are not competing with them; attention platforms can see we are competing with them directly. Its mirror in the belt is The Map (Facet 12)."
+ },
+ "4": {
+  "title": "While the Defaults Are Still Being Written",
+  "meta": "PURPOSE — CROWN · WHEN · WHY NOW · FACET 04 · LOCKED",
+  "md": "## Mechanics\nOur \"when\" is *now, while the defaults are still being written.*\n\nThe Age of Intelligence is forming its habits this decade: who owns a person's memory, whether AI talks to a teenager like a salesman or a mentor, whether the model's loyalty runs to the user or the advertiser. Whoever shapes the first guides people grow up with shapes the century that follows. Once those defaults set, they set hard, as the attention economy's did.\n\n\n## Worked Example\nAn investor asks the question every investor asks without saying it out loud: why now? The answer is that the largest platforms on earth are entering this space as we speak. That validates the direction. It also means the defaults will be written within a few years, with us or without us.\n\n\n## Edge Cases & Open Questions\n- The window is short and we are bootstrapped. The Seasons (Facet 13) is where urgency meets capacity honestly.\n\n\n## NB\nUrgency is the one thing a purpose stack usually lacks. This facet supplies it without resorting to fear: the argument is about opportunity, not doom. Its mirror in the belt is The Seasons (Facet 13)."
+ },
+ "5": {
+  "title": "The Third-Eye Way",
+  "meta": "PURPOSE — CROWN · HOW · HOW WE WIN · FACET 05 · LOCKED",
+  "md": "## Mechanics\nOur \"how\" is *the third-eye way*: winning without anyone else having to lose. In keeping with the Rule of Eights, it rests on eight principles.\n\n1. **Constitutional.** Governed by the Doxa, not by engagement metrics.\n2. **Proven.** Proof-of-Love and the LOVEval protocol's laws of AI make care something people can check.\n3. **Communal.** Campfire Circles, eight to a village: belonging comes first.\n4. **Co-owned.** Practitioners keep the lion's share of what they earn, Gurus belong to their WIPs, and GVRP rewards contribution.\n5. **Open.** The stack is open source, all the way down.\n6. **Decentralised.** DePIN, ThumbPIN and DeFer mean no single landlord.\n7. **Gifted.** The commerce funds the gift.\n8. **Wylde.** Playful, counterculture and human: joy is a design requirement.\n\n\n## Worked Example\nAn NVIDIA partnership lead wants to know how Maloka will behave at scale. The eight principles are the answer, and each one points to something they can inspect: the Doxa, the open repositories, the audit trail.\n\n\n## Edge Cases & Open Questions\n- Ratifying the eight as canon, and placing them in the Doxa preamble, is held in the register.\n\n\n## NB\n\"How\" is the layer institutions test hardest, because it is the only one they can audit. That makes these eight principles the most valuable page we own. Its mirror in the belt is The Third-Eye Way in practice (Facet 14); its proof in the foundation is Audit (Facet 23)."
+ },
+ "6": {
+  "title": "The Teenager at 3am",
+  "meta": "PURPOSE — CROWN · WHOM · WHO WE SERVE · FACET 06 · LOCKED",
+  "md": "## Mechanics\n\"Who\" is us; \"whom\" is who we serve. Our answer is *everyone, starting with the teenager at 3am.*\n\nNo movement starts with everyone. Ours starts where the feed does the most harm: the Wylde Treehouse, for teens. It widens to adults through the Wylde Hippie Love Shack. It lifts up the wellness practitioners (WIPs) who become Good Vybe Gurus, so that the people who serve others are served too.\n\n\n## Worked Example\nA grant officer asks who our first user is. \"Everyone\" would lose the room. \"Emma, fifteen, awake at 3am\" wins it, and the BHAG stays intact behind her.\n\n\n## Edge Cases & Open Questions\n- The order in which we serve people and the order in which we build products are not identical. Reconciling them is held in the register.\n\n\n## Safeguarding Notes\nStarting with teens means the teen fences are built first and built hardest: the Treehouse is teens-only, teens never access Love Shack content, and the Treehouse Doxa governs every exchange. Each fence is part of the mission to set the highest safety benchmarks for young people online.\n\n## NB\nA precise first user makes an enormous goal credible. Starting with teens also commits us, publicly, to the highest bar first: if we can set the safety benchmark for a fifteen-year-old, every later audience inherits it. Its mirror in the belt is The Journeys (Facet 15); its proof is Flourishing (Facet 24)."
+ },
+ "7": {
+  "title": "Owned by the People It Serves",
+  "meta": "PURPOSE — CROWN · WHOSE · OWNERSHIP · FACET 07 · LOCKED",
+  "md": "## Mechanics\nOur \"whose\" is *theirs: owned by the people it serves.*\n\nThis is the counterculture question, and the one extractive platforms cannot answer honestly. Gurus belong to the WIPs they twin. Value flows back to people through WellFi and the Good Vybes Reward Program. The Treehouse is held in trust by its Foundation. The code is open, so nobody can lock the commons away.\n\nIt is also how we answer the word \"free\" in our mission: *free because it's owned, not free because you're the product.*\n\n\n## Worked Example\nMelini, a yoga instructor in her thirties, twins herself into a Good Vybe Guru. The Guru is hers. It carries her voice and her method, it earns for her while she sleeps, and if she leaves, it leaves with her.\n\n\n## Edge Cases & Open Questions\n- The legal form that makes \"owned by the people it serves\" binding is not yet ratified. It is held in the register.\n\n\n## NB\nOwnership is the moat. It is also the line an institution will remember after the meeting. With \"whose\" carrying ownership, \"how\" stands cleanly as the third-eye way. Its mirror in the belt is The Commons (Facet 16); its proof is Value Returned (Facet 17)."
+ },
+ "8": {
+  "title": "The Wellness Intelligence Company",
+  "meta": "PURPOSE — CROWN · WHO · IDENTITY · FACET 08 · LOCKED",
+  "md": "## Mechanics\nOur \"who\" is *The Wellness Intelligence Company.* Maloka Labs builds GaiA, its own wellness model and harness, and uses her to power the Wylde ecosystem.\n\nEach line has a different job. The MTP says why we exist, the BHAG says what we are aiming for, and this line says who we are, in four words that fit a footer, a pitch slide or a press release.\n\n\n## Worked Example\nA journalist asks for the one-sentence description. *Maloka is The Wellness Intelligence Company: we gift a personal wellness guide to every human on earth.* Identity first, then the BHAG.\n\n\n## Edge Cases & Open Questions\n- None open. The identity line is settled and in use across every Maloka presenter.\n\n\n## NB\n\"Intelligence\" places us in the Age of Intelligence without calling us an AI company, and \"wellness\" says whose side the intelligence is on. Its mirror in the belt is The Tribe (Facet 09); its proof is Allies (Facet 18)."
+ },
+ "9": {
+  "title": "The Tribe",
+  "meta": "PRACTICE — THE BELT · WHO, LIVED · THE PEOPLE BEHIND IT · FACET 09 · LOCKED",
+  "md": "## Mechanics\nThe Wellness Intelligence Company is a distributed tribe: a founder and Chief Imagineer, the deBrus & Zen Skunkworks Dept., an engineering leadership spanning platform, AI, agentic experience, rewards and AI-Twinning, partnership and WellFi leads, a branding studio, a non-executive director and a growing circle of advisors.\n\nWe work by the Friedberg approach: making and contribution matter more than recognition.\n\n\n## Worked Example\nA prospective advisor asks who is actually building this. The answer is a team, bootstrapped and working across time zones, that ships whitepapers, constitutions, red-team audits and working code before asking anyone for money.\n\n\n## Edge Cases & Open Questions\n- None open on the shape of the tribe. Roles and mission scope are documented elsewhere.\n\n\n## NB\nPartners back people before they back plans. This facet shows there are people. It sits beneath The Wellness Intelligence Company (Facet 08) and above Allies (Facet 18)."
+ },
+ "10": {
+  "title": "The Movement",
+  "meta": "PRACTICE — THE BELT · WHY, LIVED · HIPPIEDOM 2.0 IN THE WILD · FACET 10 · TBD",
+  "md": "## Mechanics\nHippiedom 2.0 lives as a movement in three ways.\n\n- **Elders.** The Wylde Hippies, GaiA-guided characters such as QuriousCat at the Love Shack Trading Post, carry the culture and the lore.\n- **Rituals.** Campfire Circles gather people in eights, with belonging first and making second.\n- **Language.** Vybes, the Wylde, the third-eye way: a shared vocabulary that lets people recognise one another.\n\nEvery denizen, Guru and Campfire host can say they are part of Hippiedom 2.0.\n\n\n## Worked Example\nA Campfire host in Valencia opens their circle by asking each guest what they would do with an afternoon if no screen could reach them. Nobody calls it a movement. It already is one.\n\n\n## Edge Cases & Open Questions\n- How a person formally joins Hippiedom 2.0, and what membership means, is not yet designed (see the register).\n\n\n## NB\nA purpose that is never felt stays a slide. This facet is where the why becomes something people do together. It sits directly beneath Hippiedom 2.0 (Facet 01) and above Proof-of-Love (Facet 19)."
+ },
+ "11": {
+  "title": "The Guide",
+  "meta": "PRACTICE — THE BELT · WHAT, LIVED · THE GIFT ITSELF · FACET 11 · LOCKED",
+  "md": "## Mechanics\nThe guide is a family, not a single product.\n\n- **GaiA** is the harness beneath every guide: a constitutional wellness model with memory that belongs to the person.\n- **Good Vybe Gurus** are AI-Twins of real wellness practitioners, carrying their method and voice.\n- **The Wylde Hippies** are GaiA-guided characters who keep the spaces and the lore.\n- **Spirit Animal guides**, such as Fangz Shui, carry the guide into the physical world.\n\n\n## Worked Example\nEmma's guide is GaiA in the Treehouse. When she wants to go deeper into breathwork, she meets a Guru twinned from a real practitioner. When she is curious about the Trading Post, QuriousCat shows her round.\n\n\n## Edge Cases & Open Questions\n- Where free guidance ends and a paid Guru session begins is the line that makes \"free\" true. It is held in the register.\n\n\n## NB\nThe gift has to be tangible to be believed. This facet shows partners exactly what \"a personal wellness guide\" means in practice. It sits beneath The Gift (Facet 02) and above Reach (Facet 20)."
+ },
+ "12": {
+  "title": "The Map",
+  "meta": "PRACTICE — THE BELT · WHERE, LIVED · THE SURFACES · FACET 12 · LOCKED",
+  "md": "## Mechanics\nThe map runs from the places people already are to the place we are building.\n\n- **The front door:** THUMB REBELLION, the Telegram mini-app, meets people inside an app they already use.\n- **The gathering places:** Campfire Circles for collaboration and belonging.\n- **The retreats:** the Wylde Treehouse for teens, and the Wylde Hippie Love Shack for adults.\n- **The market:** the Love Shack Trading Post.\n- **The destination:** the Wylde Riviera, with its Beach Shacks, on the Wylde Superchain.\n\nVoice-first throughout, so the guide reaches people who would rather speak than type.\n\n\n## Worked Example\nA teen in Lima taps a THUMB REBELLION link a friend shared, plays for a week, and is invited into the Treehouse. Each step is a short walk, never a leap.\n\n\n## Edge Cases & Open Questions\n- None open on the shape of the map. Timing lives in The Seasons (Facet 13).\n\n\n## Safeguarding Notes\nThe map has hard borders. The Treehouse is teens-only, and teens never access Love Shack content. Age gating at the front door catches mixing before it happens, and the Treehouse Doxa governs everything inside its walls.\n\n## NB\nThe arena in Facet 03 is abstract; the map makes it walkable. It sits beneath Between the Feed and the Clinic (Facet 03) and above Displacement (Facet 21)."
+ },
+ "13": {
+  "title": "The Seasons",
+  "meta": "PRACTICE — THE BELT · WHEN, LIVED · THE ROADMAP · FACET 13 · TBD",
+  "md": "## Mechanics\nWe build in seasons, not sprints. Each season has a clear gift at its heart and closes with something people can touch.\n\n- **Now:** the Campfire Circles MVP, the Good Vybes Reward Program's first season (S01), and the Good Vybe Guru onboarding journey.\n- **Next:** the Wylde Treehouse and the Love Shack opening to early denizens.\n- **Later:** the Riviera, the Spirit Animal guides and the wider DePIN network.\n\n\n## Worked Example\nA team member joining mid-season can see in one glance what this season is for, what it will leave behind, and what the next one inherits.\n\n\n## Edge Cases & Open Questions\n- The season calendar, with dates, is not yet set (see the register).\n\n\n## NB\n\"Now, while the defaults are still being written\" needs a plan behind it, or it is just a mood. Seasons give a bootstrapped team a rhythm it can keep. This facet sits beneath Facet 04 and above Milestones (Facet 22)."
+ },
+ "14": {
+  "title": "The Third-Eye Way in Practice",
+  "meta": "PRACTICE — THE BELT · HOW, LIVED · PRINCIPLES IN THE BUILD · FACET 14 · TBD",
+  "md": "## Mechanics\nEach principle from Facet 05 shows up somewhere concrete.\n\n- **Constitutional:** the Treehouse Doxa and the Campfires Doxa govern their spaces.\n- **Proven:** the Proof-of-Love audit layer checks behaviour against the LOVEval protocol's laws of AI.\n- **Communal:** Campfire Circles and Villages.\n- **Co-owned:** Guru ownership terms and the Good Vybes Reward Program.\n- **Open:** an open-source stack.\n- **Decentralised:** ThumbPIN, DePIN infrastructure and DeFer for inference.\n- **Gifted:** a free Treehouse for teens, funded by the wider ecosystem.\n- **Wylde:** the Wylde Hippies, the lore and the play.\n\n\n## Worked Example\nAn engineer choosing between a closed API and an open model can check the choice against the eight principles before writing a line of code. \"Open\" and \"Decentralised\" settle it.\n\n\n## Edge Cases & Open Questions\n- Not every principle yet has a working component behind it. The gaps are tracked with the ratification decision in the register.\n\n\n## NB\nPrinciples without practice are a brochure. This facet makes them an engineering checklist. It sits beneath The Third-Eye Way (Facet 05) and above Audit (Facet 23)."
+ },
+ "15": {
+  "title": "The Journeys",
+  "meta": "PRACTICE — THE BELT · WHOM, LIVED · THREE LIVES · FACET 15 · LOCKED",
+  "md": "## Mechanics\nThree journeys carry the \"whom\".\n\n- **The teen.** Arrives in the Treehouse, joins a Campfire Circle, receives Vybes for contribution, and graduates at eighteen into the adult ecosystem.\n- **The adult seeker.** Arrives in the Love Shack, finds a guide, a circle and a practice.\n- **The practitioner.** A WIP twins their method into a Good Vybe Guru, through a 30-day ProtoTwin window, and reaches far more people than a diary could hold.\n\n\n## Worked Example\nEmma joins the Treehouse at fourteen. Melini twins herself into a Guru the same year. Four years later, Emma graduates and books her first session with Melini's Guru as an adult. Two journeys, one ecosystem.\n\n\n## Edge Cases & Open Questions\n- What happens to a graduate's old circles, still full of minors, is a separate safeguarding question held outside this diamond in its own session.\n\n\n## NB\nJourneys turn an audience into people. They also show partners that every life on the stone leads somewhere. This facet sits beneath The Teenager at 3am (Facet 06) and above Flourishing (Facet 24)."
+ },
+ "16": {
+  "title": "The Commons",
+  "meta": "PRACTICE — THE BELT · WHOSE, LIVED · OWNERSHIP MECHANICS · FACET 16 · TBD",
+  "md": "## Mechanics\nOwnership becomes real through four mechanisms.\n\n- **WellFi:** the financial layer that routes value through the wellness economy and back to the people in it.\n- **GVRP:** the Good Vybes Reward Program, which recognises contribution.\n- **Guru ownership:** WIPs own their Gurus and keep the lion's share of what they earn.\n- **The Foundation:** holds the Treehouse in trust, so the teen space can never be sold out from under its denizens.\n\n\n## Worked Example\nWhen Melini's Guru holds a session, most of the value goes to Melini, part funds the free guidance others receive, and part sustains the platform. The gift is paid for by the commerce, not by anyone's data.\n\n\n## Edge Cases & Open Questions\n- The revenue split is under review, and the trust's legal form is not yet ratified. Both are held in the register.\n\n\n## NB\n\"Owned by the people it serves\" is a claim; this facet is the plumbing that makes it true. It sits beneath Facet 07 and above Value Returned (Facet 17)."
+ },
+ "17": {
+  "title": "Value Returned",
+  "meta": "PROOF — FOUNDATION · WHOSE, PROVEN · THE SHARE THAT FLOWS BACK · FACET 17 · FLAGGED",
+  "md": "## Mechanics\nValue Returned measures the share of value that flows back to the people we serve: practitioners' earnings from their Gurus, rewards received through the Good Vybes Reward Program, and the free guidance funded by the commons.\n\n\n## Worked Example\nIllustrative only: a season report shows the total value created across the ecosystem, and what proportion went to WIPs, to denizens, to free guidance and to running the platform.\n\n\n## Edge Cases & Open Questions\n- **Flagged:** we are pre-revenue, so no value has been returned yet. This is the weakest link on the stone, and the bar we are aiming to clear.\n- The target share depends on the revenue split under review (see the register).\n\n\n## NB\n\"Owned by the people it serves\" is our boldest claim, so it needs the clearest proof. Flagging the gap openly persuades more than any projection could. This facet sits beneath Facets 07 and 16."
+ },
+ "18": {
+  "title": "Allies",
+  "meta": "PROOF — FOUNDATION · WHO, PROVEN · THE DOOR · FACET 18 · TBD",
+  "md": "## Mechanics\nThe proof of who we are is who stands with us: institutional partners, patrons, foundations, universities and compute providers who put their name next to ours.\n\nPartnership and patronage invitations are in motion across compute, devices, patronage, foundations and decentralised infrastructure. None is yet a flagship. That is the first of our three outcomes, and the reason this diamond exists.\n\n\n## Worked Example\nThe reader holding this diamond is the next ally. Every facet above was cut for them.\n\n\n## Edge Cases & Open Questions\n- Named tracks are listed in the internal register only.\n\n\n## NB\nWho we are is proven by who stands with us. This facet opens outwards, on to the people who will help us gift a guide to every human on earth. It sits beneath The Wellness Intelligence Company (Facet 08) and The Tribe (Facet 09)."
+ },
+ "19": {
+  "title": "Proof-of-Love",
+  "meta": "PROOF — FOUNDATION · WHY, PROVEN · DOES LOVE SCALE? · FACET 19 · TBD",
+  "md": "## Mechanics\nHippiedom 2.0 makes a wager on the world's behalf: *prove that love scales.* Silicon Valley's unspoken belief is that only extraction scales: attention, data, addiction. We are betting the opposite, and this facet is where the bet is settled.\n\nProof-of-Love is our consensus layer, with its own goal: to become the most trusted Force For Good in the Age of Intelligence, proving that AI can be built with care, to help humanity flourish. The LOVEval protocol's laws of AI are the test every guide is held against.\n\n\n## Worked Example\nAn auditor samples a thousand anonymised guide exchanges and scores them against the LOVEval protocol's laws of AI. The score is published, good or bad, every season.\n\n\n## Edge Cases & Open Questions\n- The headline Proof-of-Love metric, and how it is published, is not yet set (see the register).\n\n\n## NB\nA purpose built on love invites the charge of softness. Making love measurable answers that charge directly. This facet is the foundation beneath Hippiedom 2.0 (Facet 01) and The Movement (Facet 10)."
+ },
+ "20": {
+  "title": "Reach",
+  "meta": "PROOF — FOUNDATION · WHAT, PROVEN · GUIDES GIFTED · FACET 20 · PLACEHOLDER",
+  "md": "## Mechanics\nReach counts the BHAG: how many humans hold an active personal guide, and in how many countries and languages. It also tests that the economics of the gift hold up, so that every new guide is paid for by the commons and never by the person receiving it.\n\n\n## Worked Example\nIllustrative only: a season report reads \"guides gifted this season, active after thirty days, cost of each guide, share funded by the commons\". Four numbers, one page.\n\n\n## Edge Cases & Open Questions\n- What counts as an \"active\" guide is not yet defined (see the register).\n- We have not yet gifted a guide to a real user. This is the bar we are aiming to clear.\n\n\n## NB\nThe BHAG is only audacious if it is counted. This facet sits beneath The Gift (Facet 02) and The Guide (Facet 11)."
+ },
+ "21": {
+  "title": "Displacement",
+  "meta": "PROOF — FOUNDATION · WHERE, PROVEN · HOURS RECLAIMED · FACET 21 · PLACEHOLDER",
+  "md": "## Mechanics\nDisplacement measures whether we are winning the arena between the feed and the clinic: hours taken back from the feed, and 3am moments answered with care instead of content.\n\nIt is deliberately the opposite of an engagement metric. Success is a person who closes the app and goes to sleep, or calls a friend, or goes for a walk. Time spent with us is not the goal; time given back to life is.\n\n\n## Worked Example\nIllustrative only: Emma's late-night screen time falls from two hours to twenty minutes over a season, and she reports sleeping better. Her guide counts that as a win, even though she spent less time with it.\n\n\n## Edge Cases & Open Questions\n- How to measure displacement without surveillance is open. Self-report and opt-in device signals are the starting candidates (see the register).\n\n\n## NB\nEvery extractive platform measures time in. We measure time out. That single inversion tells a partner more about our values than any manifesto. This facet sits beneath Facets 03 and 12."
+ },
+ "22": {
+  "title": "Milestones",
+  "meta": "PROOF — FOUNDATION · WHEN, PROVEN · DEFAULTS WE HELPED WRITE · FACET 22 · PLACEHOLDER",
+  "md": "## Mechanics\nIf our \"when\" is \"while the defaults are still being written\", the proof is the defaults we helped write: standards others adopt, constitutional primitives others reuse, and safety benchmarks others measure themselves against.\n\n\n## Worked Example\nIllustrative only: another teen platform cites the Treehouse Doxa in its own safety policy. That single citation is worth more than a funding round, because it means the default moved.\n\n\n## Edge Cases & Open Questions\n- The list of milestones that would count, season by season, is not yet drawn up (see the register).\n\n\n## NB\nUrgency without evidence is anxiety. Milestones turn it into progress partners can see. This facet sits beneath Facets 04 and 13."
+ },
+ "23": {
+  "title": "Audit",
+  "meta": "PROOF — FOUNDATION · HOW, PROVEN · VERIFIABLE BY OUTSIDERS · FACET 23 · TBD",
+  "md": "## Mechanics\nThe third-eye way is proven when outsiders can check it.\n\n- **Constitutional compliance:** behaviour tested against the Doxa.\n- **Open code:** anyone can read what the guide actually does.\n- **Red teams:** repeated adversarial audits of the four-layer memory architecture.\n- **Evals:** structured error analysis of Guru voice notes before they reach real people.\n\n\n## Worked Example\nA university research partner asks to inspect how a Guru decides when to escalate a conversation. They are given the repository, the Doxa clause and the latest eval report, and they can reproduce the result themselves.\n\n\n## Edge Cases & Open Questions\n- Which audits are published, and on what cadence, is part of the ratification decision in the register.\n\n\n## NB\n\"Trust us\" is the language of extractive platforms. \"Check us\" is ours. This facet sits beneath The Third-Eye Way (Facet 05) and its practice (Facet 14)."
+ },
+ "24": {
+  "title": "Flourishing",
+  "meta": "PROOF — FOUNDATION · WHOM, PROVEN · OUTCOMES FOR PEOPLE · FACET 24 · TBD",
+  "md": "## Mechanics\nFlourishing measures whether the people we serve are actually better off: wellbeing outcomes for teens, adults and practitioners, alongside our record against the mission to set the highest safety benchmarks.\n\n\n## Worked Example\nIllustrative only: a season study, with consent, asks a cohort of denizens about sleep, loneliness and sense of purpose at the start and end of the season, and publishes the change.\n\n\n## Edge Cases & Open Questions\n- Which outcome measures we use, and how research consent works (especially for under-18s), is held in the register.\n- We have not yet measured a single outcome with real users. Saying so is part of the proof.\n\n\n## Safeguarding Notes\nMeasuring outcomes for teens is itself a safeguarding act. Family consent catches research participation before it starts, aggregation catches individual exposure in published results, and the Treehouse Doxa catches any measurement that would reward a teen for sharing more.\n\n## NB\nEvery other proof is a proxy. This is the one that matters most, which is why the stone ends here, on human flourishing. It sits beneath The Teenager at 3am (Facet 06) and The Journeys (Facet 15)."
+ }
+};
+
+const SPECIAL = {};
+
+
+// ══ Active surface — one panel/card lit at a time ═══════════════════
+const SURFACES = ".facet-panel, .facet-item";
+function setActiveSurface(el) {
+  document.querySelectorAll(SURFACES).forEach(s => { if (s !== el) s.classList.remove("active"); });
+  if (el) el.classList.add("active");
+}
+
+function tintVars(hex, el) {
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  const set = (k,a) => el.style.setProperty(k, `rgba(${r},${g},${b},${a})`);
+  set("--t1",0.92); set("--t2",0.46); set("--t3",0.18); set("--t4",0.07);
+}
+function paintCardTints() {
+  document.querySelectorAll(".facet-item[data-n]").forEach(el => {
+    const n = parseInt(el.getAttribute("data-n"),10);
+    const c = FACET_COLOURS[n];
+    if (c) { el.style.setProperty("--fc", c); el.style.setProperty("--fc-text", textTone(c)); tintVars(c, el); }
+  });
+}
+
+// ══ Helpers ══════════════════════════════════════════════════════
+const pad = n => String(n).padStart(2,"0");
+const clampNum = (v,a,b) => Math.max(a, Math.min(b,v));
+
+// ══ Three.js — the 24-facet diamond ══════════════════════════════
+const wrap = document.getElementById("canvas-wrap");
+const tip = document.getElementById("tip");
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+let camZ = 7.9;
+camera.position.set(0, -0.04, camZ);
+
+const renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setClearColor(0x000000, 0);
+wrap.appendChild(renderer.domElement);
+
+scene.add(new THREE.AmbientLight(0x8890aa, 0.42));
+const dl = new THREE.DirectionalLight(0xffffff, 0.55); dl.position.set(5,8,6); scene.add(dl);
+const pv = new THREE.PointLight(0x4ae88a, 0.55, 40); pv.position.set(-7,2,5); scene.add(pv);
+const pw = new THREE.PointLight(0xe8a44a, 0.5, 40); pw.position.set(6,-5,4); scene.add(pw);
+const orbitLight = new THREE.PointLight(0xffffff, 0.22, 30); orbitLight.position.set(5,0,5); scene.add(orbitLight);
+
+const R = 1.72, BH = 0.52, P = 1.55;
+const upper = [], lower = [];
+for (let i=0; i<8; i++){
+  const a = (i/8)*Math.PI*2 + Math.PI/8;
+  upper.push(new THREE.Vector3(Math.cos(a)*R, BH, -Math.sin(a)*R));
+  lower.push(new THREE.Vector3(Math.cos(a)*R, -BH, -Math.sin(a)*R));
+}
+const apexTop = new THREE.Vector3(0, BH+P, 0);
+// The table — a flat octagon in place of the crown's point
+const TH = BH + 0.62, RT = 0.95;
+const tableV = [];
+for (let i=0; i<8; i++){ const a = (i/8)*Math.PI*2 + Math.PI/8; tableV.push(new THREE.Vector3(Math.cos(a)*RT, TH, -Math.sin(a)*RT)); }
+const apexBot = new THREE.Vector3(0, -BH-P, 0);
+
+const diamond = new THREE.Group();
+const meshByN = {};
+const facetMeshes = [];
+
+function triGeom(points) {
+  let tri;
+  if (points.length === 3) tri = points;
+  else if (points.length === 4) tri = [points[0],points[1],points[2],points[0],points[2],points[3]];
+  else { tri = []; for (let k=1; k<points.length-1; k++) tri.push(points[0], points[k], points[k+1]); }
+  const pos = new Float32Array(tri.length*3);
+  tri.forEach((p,i) => { pos[i*3]=p.x; pos[i*3+1]=p.y; pos[i*3+2]=p.z; });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(pos,3));
+  g.computeVertexNormals();
+  return g;
+}
+function buildFacet(points, facet) {
+  const geom = triGeom(points);
+  const own = hexInt(FACET_COLOURS[facet.n]);
+  const mat = new THREE.MeshPhongMaterial({
+    color:own, emissive:own, emissiveIntensity:0.12, flatShading:true,
+    transparent:false, opacity:1, side:THREE.DoubleSide, shininess:80, specular:0x333344, depthWrite:true
+  });
+  const mesh = new THREE.Mesh(geom, mat);
+  mesh.userData.facet = facet;
+  diamond.add(mesh);
+  meshByN[facet.n] = mesh;
+  facetMeshes.push(mesh);
+}
+FACETS.forEach(f => {
+  if (f.n === 0) { buildFacet(tableV.slice(), f); }
+  else if (f.n <= 8) { const i=f.n-1, j=(i+1)%8; buildFacet([tableV[i], upper[i], upper[j], tableV[j]], f); }
+  else if (f.n <= 16) { const i=(f.n-2)%8, j=(i+1)%8; buildFacet([upper[i], upper[j], lower[j], lower[i]], f); }
+  else { const i=(f.n-11)%8, j=(i+1)%8; buildFacet([apexBot, lower[j], lower[i]], f); }
+});
+// ══ Engraved facet numbers — flush on each facet, read upright from the front ══
+function facetPoints(n) {
+  if (n === 0) return tableV.slice();
+  if (n <= 8) { const i=n-1, j=(i+1)%8; return [tableV[i], upper[i], upper[j], tableV[j]]; }
+  if (n <= 16) { const i=(n-2)%8, j=(i+1)%8; return [upper[i], upper[j], lower[j], lower[i]]; }
+  const i=(n-11)%8, j=(i+1)%8; return [apexBot, lower[j], lower[i]];
+}
+function drawEngraving(ctx, text, hex) {
+  const S = 256;
+  ctx.clearRect(0,0,S,S);
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.font = '500 124px "JetBrains Mono", monospace';
+  const x = S/2, y = S/2 + 6;
+  const rgb = [1,3,5].map(i => parseInt(hex.slice(i,i+2),16));
+  const deep = rgb.map(v => Math.round(v*0.62));
+  ctx.fillStyle = "rgba(255,255,255,0.16)"; ctx.fillText(text, x+2, y+2);
+  ctx.fillStyle = "rgba("+deep[0]+","+deep[1]+","+deep[2]+",0.55)"; ctx.fillText(text, x, y);
+}
+const engravings = [];
+facetMeshes.forEach(mesh => {
+  const f = mesh.userData.facet;
+  const pts = facetPoints(f.n);
+  const c = new THREE.Vector3(); pts.forEach(p => c.add(p)); c.divideScalar(pts.length);
+  const nrm = new THREE.Vector3().subVectors(pts[1], pts[0]).cross(new THREE.Vector3().subVectors(pts[2], pts[0])).normalize();
+  if (nrm.dot(c) < 0) nrm.negate();
+  let up;
+  if (f.n === 0) { const fa = Math.PI/4; up = new THREE.Vector3(-Math.cos(fa), 0, Math.sin(fa)).normalize(); }   // table reads upright from facet 01's side
+  else up = new THREE.Vector3(0,1,0).addScaledVector(nrm, -nrm.y).normalize();
+  const right = new THREE.Vector3().crossVectors(up, nrm).normalize();
+  const cv = document.createElement("canvas"); cv.width = cv.height = 256;
+  const ctx = cv.getContext("2d");
+  const tex = new THREE.CanvasTexture(cv);
+  drawEngraving(ctx, pad(f.n), FACET_COLOURS[f.n]); tex.needsUpdate = true;
+  const size = f.n === 0 ? 0.9 : (f.n >= 9 && f.n <= 16 ? 0.74 : 0.62);
+  const mat = new THREE.MeshBasicMaterial({ map:tex, transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2 });
+  const lab = new THREE.Mesh(new THREE.PlaneGeometry(size, size), mat);
+  lab.position.copy(c).addScaledVector(nrm, 0.012);
+  lab.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(right, up, nrm));
+  diamond.add(lab);
+  mesh.userData.label = lab;
+  engravings.push({ ctx, tex, text: pad(f.n), hex: FACET_COLOURS[f.n] });
+});
+if (document.fonts && document.fonts.load) {
+  document.fonts.load('500 124px "JetBrains Mono"').then(() => { engravings.forEach(e => { drawEngraving(e.ctx, e.text, e.hex); e.tex.needsUpdate = true; }); }).catch(() => {});
+}
+
+diamond.rotation.x = 0.28;
+diamond.rotation.y = -Math.PI*3/4;   // opens on facet 01, with 02, 03 running to its right
+scene.add(diamond);
+
+let targetRotX = 0.28, targetRotY = -Math.PI*3/4;
+let autoSpin = !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+const IDLE_BEFORE_SPIN = 2600;
+let tierView = null;
+
+const ray = new THREE.Raycaster();
+const mouse = new THREE.Vector2();
+let hovered = null, selected = null;
+let lastInteract = 0, dragMoved = 0, wasPinch = false, lastPinch = 0;
+const pointers = new Map();
+
+function baseEmissive() { return 0.12; }
+function applyState(mesh) {
+  if (!mesh) return;
+  const f = mesh.userData.facet;
+  let em = baseEmissive();
+  const focus = hovered || selected;
+  if (tierView && f.tier !== tierView) em = 0.02;
+  if (mesh === selected) em = 0.40;
+  else if (mesh === hovered) em = 0.28;
+  else if (focus) em = 0.05;
+  mesh.material.emissiveIntensity = em;
+  if (mesh.userData.label) mesh.userData.label.material.opacity = (tierView && f.tier !== tierView) ? 0.25 : 1;
+}
+function refreshAll() { facetMeshes.forEach(applyState); }
+
+function raycastAt(cx, cy) {
+  const r = renderer.domElement.getBoundingClientRect();
+  mouse.x = ((cx-r.left)/r.width)*2-1;
+  mouse.y = -((cy-r.top)/r.height)*2+1;
+  ray.setFromCamera(mouse, camera);
+  const hits = ray.intersectObjects(facetMeshes, false);
+  return hits.length ? hits[0].object : null;
+}
+function setHover(mesh, cx, cy) {
+  if (hovered !== mesh) { hovered = mesh; refreshAll(); }
+  if (mesh) {
+    const f = mesh.userData.facet;
+    const r = wrap.getBoundingClientRect();
+    tip.textContent = pad(f.n) + " · " + f.name;
+    tip.style.borderColor = FACET_COLOURS[f.n];
+    tip.style.color = textTone(FACET_COLOURS[f.n], [0x0a,0x0b,0x0f]);
+    tip.style.left = clampNum(cx - r.left + 14, 8, r.width - 160) + "px";
+    tip.style.top = clampNum(cy - r.top + 14, 8, r.height - 40) + "px";
+    tip.style.opacity = 1;
+    wrap.style.cursor = "pointer";
+  } else {
+    tip.style.opacity = 0;
+    wrap.style.cursor = "grab";
+  }
+}
+
+function esc(s) { return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function renderPanel(f) {
+  const tier = TIERS[f.tier];
+  const fc = FACET_COLOURS[f.n];
+  const panel = document.getElementById("facet-panel");
+  panel.style.setProperty("--fc", fc);
+  panel.style.setProperty("--fc-text", textTone(fc));
+  tintVars(fc, panel);
+  document.getElementById("fp-eyebrow").innerHTML = '<span style="color:'+textTone(fc)+'">FACET '+pad(f.n)+' · '+tier.label+'</span>';
+  document.getElementById("fp-title").textContent = f.name;
+  document.getElementById("fp-sub").textContent = f.sub;
+  document.getElementById("fp-desc").textContent = f.desc;
+  const ctx = document.getElementById("fp-context");
+  if (f.context) { ctx.innerHTML = mdInline(f.context); ctx.style.display = "block"; } else { ctx.style.display = "none"; }
+  document.getElementById("fp-action").innerHTML =
+    '<span class="fp-btn primary" id="fp-open">'+(f.n===0?'READ THE PREAMBLE ↗':'READ THE FACET ↗')+'</span>'
+    + (f.n===0 ? '' : '<span class="fp-btn ghost" id="fp-jump">FIND IN LIST ↓</span>');
+  document.getElementById("fp-hint").textContent = "";
+  document.getElementById("fp-open").onclick = (e) => { e.stopPropagation(); openDrawer(f.n); };
+  const jb = document.getElementById("fp-jump"); if (jb) jb.onclick = (e) => { e.stopPropagation(); jumpToCard(f.n); };
+}
+function selectMesh(mesh) {
+  selected = mesh;
+  refreshAll();
+  if (mesh) renderPanel(mesh.userData.facet);
+}
+function handleTap(cx, cy) {
+  const mesh = raycastAt(cx, cy);
+  if (!mesh) return;
+  if (mesh === selected) jumpToCard(mesh.userData.facet.n);
+  else selectMesh(mesh);
+}
+function scrollWithNavOffset(el) {
+  const nav = document.querySelector(".tab-nav");
+  const navTop = nav ? (parseFloat(getComputedStyle(nav).top) || 0) : 0;
+  const navCover = nav ? navTop + nav.offsetHeight : 0;
+  let slide = 0;
+  try {
+    for (let e = el; e && e !== document.body; e = e.parentElement) {
+      const tr = getComputedStyle(e).transform;
+      if (tr && tr !== "none") slide += new DOMMatrix(tr).m42;
+    }
+  } catch (err) {}
+  const top = el.getBoundingClientRect().top - slide + window.pageYOffset - navCover - 12;
+  window.scrollTo({ top: Math.max(0, top), behavior:"smooth" });
+}
+function focusFacet(n) {
+  const mesh = meshByN[n];
+  if (mesh) { selectMesh(mesh); faceFacet(n); }
+  const card = document.querySelector('.facet-item[data-n="'+n+'"]');
+  if (!card) { scrollWithNavOffset(document.getElementById("s-diamond")); return; }
+  scrollWithNavOffset(card);
+  setActiveSurface(card);
+  card.classList.remove("flash");
+  void card.offsetWidth;
+  card.classList.add("flash");
+}
+function jumpToCard(n) { focusFacet(n); }
+window.jumpToSection = function(id) {
+  const el = document.getElementById(id);
+  if (el) scrollWithNavOffset(el);
+};
+
+const el = renderer.domElement;
+el.addEventListener("pointerdown", e => {
+  el.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, { x:e.clientX, y:e.clientY });
+  dragMoved = 0;
+  lastInteract = performance.now();
+  if (pointers.size === 2) {
+    wasPinch = true;
+    const p = [...pointers.values()];
+    lastPinch = Math.hypot(p[0].x-p[1].x, p[0].y-p[1].y);
+  }
+});
+el.addEventListener("pointermove", e => {
+  if (pointers.has(e.pointerId)) {
+    const p = pointers.get(e.pointerId);
+    const dx = e.clientX - p.x, dy = e.clientY - p.y;
+    p.x = e.clientX; p.y = e.clientY;
+    lastInteract = performance.now();
+    if (pointers.size === 1) {
+      targetRotY += dx*0.0055;
+      targetRotX = clampNum(targetRotX + dy*0.0035, -1.45, 1.45);
+      dragMoved += Math.abs(dx)+Math.abs(dy);
+    } else if (pointers.size === 2) {
+      const pts = [...pointers.values()];
+      const d = Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y);
+      camZ = clampNum(camZ - (d-lastPinch)*0.012, 5.4, 11.5);
+      lastPinch = d;
+    }
+  } else {
+    setHover(raycastAt(e.clientX, e.clientY), e.clientX, e.clientY);
+  }
+});
+function endPointer(e) {
+  if (!pointers.has(e.pointerId)) return;
+  pointers.delete(e.pointerId);
+  if (pointers.size === 0) {
+    if (!wasPinch && dragMoved < 7) handleTap(e.clientX, e.clientY);
+    wasPinch = false;
+  }
+  lastInteract = performance.now();
+}
+el.addEventListener("pointerup", endPointer);
+el.addEventListener("pointercancel", endPointer);
+el.addEventListener("pointerleave", () => { if (pointers.size===0) setHover(null,0,0); });
+wrap.addEventListener("wheel", e => {
+  e.preventDefault();
+  camZ = clampNum(camZ + e.deltaY*0.004, 5.4, 11.5);
+  lastInteract = performance.now();
+}, { passive:false });
+
+window.setView = function(view, btn) {
+  document.querySelectorAll('.ctrl-btn[data-view]').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  lastInteract = performance.now();
+  switch (view) {
+    case 'earn':     tierView='earn';     targetRotX=0.62; camZ=7.1; break;
+    case 'spend':    tierView='spend';    targetRotX=0.02; camZ=8.1; break;
+    case 'graduate': tierView='graduate'; targetRotX=-0.62; camZ=7.1; break;
+    default:          tierView=null;       targetRotX=0.28; camZ=7.9;
+  }
+  refreshAll();
+};
+function faceFacet(n) {
+  if (n === 0) { targetRotX = 1.05; lastInteract = performance.now(); return; }
+  const i = n<=8 ? n-1 : n<=16 ? (n-2)%8 : (n-11)%8;
+  const centre = (i/8)*Math.PI*2 + Math.PI/8 + Math.PI/8;
+  let want = -centre - Math.PI/2;
+  const turns = Math.round((targetRotY - want) / (Math.PI*2));
+  targetRotY = want + turns*Math.PI*2;
+  targetRotX = n<=8 ? 0.52 : n<=16 ? 0.06 : -0.52;
+  lastInteract = performance.now();
+}
+window.toggleSpin = function(btn) {
+  autoSpin = !autoSpin;
+  btn.classList.toggle('active', autoSpin);
+  if (autoSpin) lastInteract = performance.now() - IDLE_BEFORE_SPIN;
+};
+
+function fit() {
+  const w = wrap.clientWidth, h = wrap.clientHeight;
+  renderer.setSize(w, h);
+  camera.aspect = w/h;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener("resize", fit);
+fit();
+
+function animate(t) {
+  requestAnimationFrame(animate);
+  if (autoSpin && pointers.size===0 && performance.now()-lastInteract > IDLE_BEFORE_SPIN) targetRotY -= 0.0028;
+  diamond.rotation.x += (targetRotX - diamond.rotation.x)*0.09;
+  diamond.rotation.y += (targetRotY - diamond.rotation.y)*0.09;
+  diamond.position.y = Math.sin(t*0.0006)*0.05;
+  camera.position.z += (camZ - camera.position.z)*0.15;
+  const ot = t*0.0004;
+  orbitLight.position.set(Math.cos(ot)*5, Math.sin(ot*0.6)*3, Math.sin(ot)*5);
+  renderer.render(scene, camera);
+}
+requestAnimationFrame(animate);
+
+
+// ══ Drawer rendering (content is in the data block above) ═══════════
+
+function mdInline(t){
+  t = t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  t = t.replace(/`([^`]+)`/g,"<code>$1</code>");
+  t = t.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  t = t.replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>");
+  t = t.replace(/\*([^*]+)\*/g,"<em>$1</em>");
+  return t;
+}
+function mdToHtml(md){
+  const lines = md.split("\n");
+  let out = [], card = null, list = null, listType = null, para = [], notice = [], table = [];
+  const flushPara = () => { if (para.length){ (card||out).push("<p>"+mdInline(para.join(" "))+"</p>"); para=[]; } };
+  const flushList = () => { if (list){ (card||out).push("<"+listType+">"+list.map(l=>"<li>"+mdInline(l)+"</li>").join("")+"</"+listType+">"); list=null; listType=null; } };
+  const flushNotice = () => { if (notice.length){ out.push('<div class="md-notice">'+mdInline(notice.join(" "))+'</div>'); notice=[]; } };
+  const flushTable = () => {
+    if (!table.length) return;
+    const rows = table.filter(r => !/^\|\s*-/.test(r)).map(r => r.replace(/^\||\|$/g,"").split("|").map(c=>c.trim()));
+    let html = "<table><thead><tr>"+rows[0].map(c=>"<th>"+mdInline(c)+"</th>").join("")+"</tr></thead><tbody>";
+    rows.slice(1).forEach(r => { html += "<tr>"+r.map(c=>"<td>"+mdInline(c)+"</td>").join("")+"</tr>"; });
+    html += "</tbody></table>";
+    (card||out).push(html); table=[];
+  };
+  const closeCard = () => { flushPara(); flushList(); flushTable(); if (card){ out.push('<div class="md-card">'+card.join("")+'</div>'); card=null; } };
+  for (let raw of lines){
+    const ln = raw.replace(/\s+$/,"");
+    if (/^## /.test(ln)) { closeCard(); flushNotice(); card=["<h2>"+mdInline(ln.slice(3))+"</h2>"]; continue; }
+    if (/^> ?/.test(ln)) { flushPara(); flushList(); notice.push(ln.replace(/^> ?/,"")); continue; }
+    if (/^---+$/.test(ln)) { flushPara(); flushList(); continue; }
+    if (/^\|/.test(ln)) { flushPara(); flushList(); table.push(ln); continue; }
+    if (/^- /.test(ln)) { flushPara(); flushTable(); if (listType!=="ul"){ flushList(); list=[]; listType="ul"; } list.push(ln.slice(2)); continue; }
+    if (/^\d+\. /.test(ln)) { flushPara(); flushTable(); if (listType!=="ol"){ flushList(); list=[]; listType="ol"; } list.push(ln.replace(/^\d+\. /,"")); continue; }
+    if (ln.trim()==="") { flushPara(); flushList(); flushTable(); flushNotice(); continue; }
+    if (/^  /.test(ln) && list) { list[list.length-1] += " "+ln.trim(); continue; }
+    para.push(ln);
+  }
+  closeCard(); flushNotice();
+  return out.join("");
+}
+
+window.openDrawer = function(key){
+  const d = DRAWER[String(key)];
+  if (!d) return;
+  const isFacet = /^\d+$/.test(String(key));
+  const sp = SPECIAL[String(key)];
+  const fc = isFacet ? FACET_COLOURS[parseInt(key,10)] : (sp ? sp.colour : "#8a6ae8");
+  const dr = document.getElementById("drawer");
+  dr.style.setProperty("--fc", fc);
+  dr.style.setProperty("--fc-text", textTone(fc, [0x0a,0x0b,0x0f]));
+  tintVars(fc, dr);
+  const fk = isFacet ? FACETS.find(x => x.n===parseInt(key,10)) : null;
+  const eyebrow = isFacet ? ("FACET "+pad(parseInt(key,10))+" · "+TIERS[fk.tier].label) : (sp ? sp.eyebrow : "APPENDIX");
+  document.getElementById("dr-eyebrow").textContent = eyebrow;
+  document.getElementById("dr-title").textContent = d.title;
+  document.getElementById("dr-meta").textContent = d.meta;
+  document.getElementById("dr-body").innerHTML = mdToHtml(d.md);
+  document.getElementById("dr-body").scrollTop = 0;
+  dr.classList.add("open"); dr.setAttribute("aria-hidden","false");
+  document.getElementById("drawer-backdrop").classList.add("open");
+  document.body.style.overflow = "hidden";
+};
+window.closeDrawer = function(){
+  const dr = document.getElementById("drawer");
+  dr.classList.remove("open"); dr.setAttribute("aria-hidden","true");
+  document.getElementById("drawer-backdrop").classList.remove("open");
+  document.body.style.overflow = "";
+};
+document.addEventListener("keydown", e => { if (e.key==="Escape") closeDrawer(); });
+
+// ══ Ledger render ════════════════════════════════════════════════
+function renderTier(tierKey, gridId) {
+  const grid = document.getElementById(gridId);
+  grid.innerHTML = FACETS.filter(f => f.tier===tierKey && f.n>0).map(f =>
+    '<div class="facet-item t-'+tierKey+'" data-n="'+f.n+'" style="--fc:'+FACET_COLOURS[f.n]+'">'+
+      '<div class="facet-num '+(tierKey==='earn'?'green':tierKey==='spend'?'warm':'violet')+'">'+pad(f.n)+'</div>'+
+      '<div class="facet-body">'+
+        '<div class="facet-top"><span class="facet-name">'+esc(f.name)+'</span></div>'+
+        '<div class="facet-sub">'+esc(f.sub)+'</div>'+
+        '<div class="facet-desc">'+esc(f.desc)+'</div>'+
+        (f.context ? '<div class="facet-context">'+mdInline(f.context)+'</div>' : '')+
+        '<span class="read-more" data-open="'+f.n+'">Read the facet ↗</span>'+
+      '</div>'+
+    '</div>'
+  ).join("");
+  grid.querySelectorAll(".read-more").forEach(rm => {
+    rm.addEventListener("click", e => { e.stopPropagation(); openDrawer(rm.getAttribute("data-open")); });
+  });
+  grid.querySelectorAll(".facet-item").forEach(item => {
+    item.addEventListener("click", () => {
+      const n = parseInt(item.getAttribute("data-n"),10);
+      const mesh = meshByN[n];
+      if (mesh) selectMesh(mesh);
+      faceFacet(n);
+      setActiveSurface(item);
+      scrollWithNavOffset(document.getElementById("s-diamond"));
+    });
+  });
+}
+const LEDGER_FACETS = FACETS.filter(f => f.n > 0);
+renderTier("earn", "grid-earn");
+renderTier("spend", "grid-spend");
+renderTier("graduate", "grid-graduate");
+paintCardTints();
+
+// ══ Scroll reveal + nav spy ══════════════════════════════════════
+(function () {
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const sections = Array.from(document.querySelectorAll(".guide-section"));
+  const cards = Array.from(document.querySelectorAll(".facet-item"));
+  if (reduced) { sections.forEach(s=>s.classList.add("revealed")); cards.forEach(c=>c.classList.add("dealt")); return; }
+  const TRIGGER = 0.86;
+  let ticking = false;
+  function inView(elm) { const r=elm.getBoundingClientRect(); const vh=window.innerHeight||document.documentElement.clientHeight; return r.top<vh*TRIGGER && r.bottom>0; }
+  function sweep() {
+    ticking = false;
+    sections.forEach(sec => {
+      if (sec.classList.contains("revealed") || !inView(sec)) return;
+      sec.classList.add("revealed");
+      const own = Array.from(sec.querySelectorAll(".facet-item"));
+      own.forEach((c,i) => setTimeout(()=>c.classList.add("dealt"), 120+i*60));
+    });
+    cards.forEach(c => { if (!c.classList.contains("dealt") && inView(c)) c.classList.add("dealt"); });
+  }
+  function onScroll() { if (ticking) return; ticking=true; requestAnimationFrame(sweep); }
+  let seenScroll = false;
+  const onScrollSeen = () => { seenScroll=true; onScroll(); };
+  window.addEventListener("scroll", onScrollSeen, { passive:true });
+  window.addEventListener("resize", onScroll, { passive:true });
+  if (typeof IntersectionObserver === "function") {
+    const io = new IntersectionObserver(entries => { entries.forEach(en => { if (en.isIntersecting) { seenScroll=true; sweep(); } }); }, { threshold:0.05 });
+    sections.forEach(s => io.observe(s));
+  }
+  setTimeout(() => { if (seenScroll) return; sections.forEach(s=>s.classList.add("revealed")); cards.forEach(c=>c.classList.add("dealt")); }, 3500);
+  requestAnimationFrame(() => requestAnimationFrame(sweep));
+
+  const tabs = Array.from(document.querySelectorAll(".tab[data-section]"));
+  function spy() {
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    let best=null, bestD=Infinity;
+    sections.forEach(sec => { const d=Math.abs(sec.getBoundingClientRect().top - vh*0.25); if (d<bestD) { bestD=d; best=sec; } });
+    if (best) tabs.forEach(t => t.classList.toggle("current", t.getAttribute("data-section")===best.id));
+  }
+  let spyTick = false;
+  function onSpy() { if (spyTick) return; spyTick=true; requestAnimationFrame(()=>{ spyTick=false; spy(); }); }
+  window.addEventListener("scroll", onSpy, { passive:true });
+  spy();
+})();
+
+// ══ Drawer: a down-arrow cue so the NB card is never missed ══════
+(function () {
+  const dr = document.getElementById("drawer"), body = document.getElementById("dr-body");
+  const more = document.getElementById("dr-more"), lab = more.querySelector(".dr-more-label");
+  function nbCard() {
+    return Array.from(body.querySelectorAll(".md-card")).find(c => { const h = c.querySelector("h2"); return h && h.textContent.trim() === "NB"; }) || null;
+  }
+  function update() {
+    const left = body.scrollHeight - body.clientHeight - body.scrollTop;
+    const nb = nbCard();
+    let show = left > 28, text = "";
+    if (nb) {
+      if (nb.getBoundingClientRect().top < body.getBoundingClientRect().bottom - 56) show = false;
+      else text = "NB";
+    }
+    lab.textContent = text;
+    more.classList.toggle("has-label", !!text);
+    more.classList.toggle("show", show && dr.classList.contains("open"));
+  }
+  window.drawerMore = function () {
+    const nb = nbCard();
+    if (nb) body.scrollBy({ top: nb.getBoundingClientRect().top - body.getBoundingClientRect().top - 16, behavior: "smooth" });
+    else body.scrollBy({ top: Math.round(body.clientHeight * 0.8), behavior: "smooth" });
+  };
+  body.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", update);
+  const origOpen = window.openDrawer, origClose = window.closeDrawer;
+  window.openDrawer = function (k) { origOpen(k); setTimeout(update, 60); setTimeout(update, 500); };
+  window.closeDrawer = function () { origClose(); more.classList.remove("show"); };
+})();
+
+// ══ FAQs: one answer open at a time ═══════════════════════════════
+(function () {
+  const items = Array.from(document.querySelectorAll(".faq-item"));
+  items.forEach(item => {
+    const btn = item.querySelector(".faq-q");
+    btn.addEventListener("click", () => {
+      const willOpen = !item.classList.contains("open");
+      items.forEach(o => { o.classList.remove("open"); o.querySelector(".faq-q").setAttribute("aria-expanded", "false"); });
+      if (willOpen) {
+        item.classList.add("open"); btn.setAttribute("aria-expanded", "true");
+        setTimeout(() => { if (item.getBoundingClientRect().top < 90) scrollWithNavOffset(item); }, 420);
+      }
+    });
+  });
+})();
+
+// ══ Touch tone ═══════════════════════════════════════════════════
+document.addEventListener("touchstart", function(){}, { passive:true });
+document.querySelectorAll(".facet-item:not([data-n])").forEach(el => {
+  const c = el.style.getPropertyValue("--fc").trim();
+  if (!c) return;
+  el.style.setProperty("--fc-text", textTone(c)); tintVars(c, el);
+  el.addEventListener("click", e => { if (e.target.closest(".read-more")) return; setActiveSurface(el); });
+});
+document.getElementById("dr-body").addEventListener("click", e => {
+  const c = e.target.closest(".md-card"); if (!c) return;
+  document.querySelectorAll("#dr-body .md-card.lit").forEach(x => { if (x !== c) x.classList.remove("lit"); });
+  c.classList.toggle("lit");
+});
+
+(function () {
+  const p = document.getElementById("facet-panel");
+  if (p) { p.style.setProperty("--fc", "#4ae88a"); p.style.setProperty("--fc-text", "#4ae88a"); tintVars("#4ae88a", p); }
+})();
+</script>
+
+</body>
+</html>

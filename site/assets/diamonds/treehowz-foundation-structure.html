@@ -1,0 +1,1438 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The TreeHowz Foundation Structure Diamond v1.2 · Maloka Labs</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root { box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); }
+html { scroll-padding-top:env(safe-area-inset-top,0px); }
+
+:root {
+  --bg-deep: #0a0b0f;
+  --bg-card: #12131a;
+  --bg-card-hover: #181a24;
+  --bg-surface: #1a1b26;
+  --border: #1e2030;
+  --border-glow: #2a3050;
+  --text-primary: #e8e6e1;
+  --text-secondary: #ffffff;
+  --text-muted: #9b9db8;
+  --accent-warm: #e8a44a; --accent-warm-soft: rgba(232,164,74,0.12);
+  --accent-green: #4ae88a; --accent-green-soft: rgba(74,232,138,0.1);
+  --accent-violet: #8a6ae8; --accent-violet-soft: rgba(138,106,232,0.1);
+  --accent-coral: #e86a5c; --accent-coral-soft: rgba(232,106,92,0.1);
+  --accent-cyan: #4ac8e8; --accent-cyan-soft: rgba(74,200,232,0.1);
+  --accent-rose: #e84a8a; --accent-rose-soft: rgba(232,74,138,0.1);
+  --font-display: 'Instrument Serif', serif;
+  --font-body: 'DM Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--bg-deep); color:var(--text-secondary); font-family:var(--font-body); font-weight:300; line-height:1.7; overflow-x:hidden; }
+body::before {
+  content:''; position:fixed; top:-50%; left:-50%; width:200%; height:200%;
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(138,106,232,0.04) 0%, transparent 50%),
+    radial-gradient(ellipse at 70% 80%, rgba(232,164,74,0.03) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(74,232,138,0.02) 0%, transparent 60%);
+  pointer-events:none; z-index:0;
+}
+.container { max-width:1080px; margin:0 auto; padding:0 32px 40px; position:relative; z-index:1; }
+
+.tab-nav { position:sticky; top:env(safe-area-inset-top,0px); z-index:100; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); background:rgba(10,11,15,0.92); border-bottom:1px solid var(--border); padding:0 32px; }
+.tab-scroll { display:flex; overflow-x:auto; scrollbar-width:none; max-width:1080px; margin:0 auto; }
+.tab-scroll::-webkit-scrollbar { display:none; }
+.tab { opacity:0.62; font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); padding:16px 20px; cursor:pointer; white-space:nowrap; border-bottom:2px solid transparent; transition:opacity .3s ease, border-color .3s ease; }
+.tab:hover { opacity:1; border-bottom-color:currentColor; }
+.tab.current { opacity:1; border-bottom-color:currentColor; }
+@media (max-width:700px){ .tab{ font-size:8px; padding:12px 14px; } .container{ padding:0 20px 32px; } }
+
+header { text-align:center; padding:44px 0 14px; opacity:0; animation:fadeUp .8s ease-out .2s forwards; }
+.header-eyebrow { font-family:var(--font-mono); font-size:11px; letter-spacing:3px; color:var(--accent-warm); margin-bottom:20px; }
+header h1 { font-family:var(--font-display); font-size:clamp(2.4rem,5vw,3.6rem); font-weight:400; line-height:1.2; color:var(--text-primary); margin-bottom:20px; }
+header h1 em { font-style:italic; color:var(--accent-warm); }
+.header-sub { font-size:16px; color:var(--text-secondary); max-width:680px; margin:0 auto 10px; line-height:1.8; }
+
+.guide-section { padding:48px 0 8px; opacity:0; transform:translateY(26px); transition:opacity .7s ease-out, transform .7s cubic-bezier(.22,1,.36,1); }
+.guide-section.revealed { opacity:1; transform:translateY(0); }
+#s-diamond { padding-top:4px; }
+.section-label { font-family:var(--font-mono); font-size:11px; letter-spacing:3px; text-transform:uppercase; margin-bottom:12px; }
+.section-title { font-family:var(--font-display); font-size:2rem; font-weight:400; color:var(--text-primary); margin-bottom:14px; }
+.section-title em { font-style:italic; }
+.section-desc { font-size:15px; line-height:1.85; color:var(--text-secondary); max-width:760px; margin-bottom:32px; }
+.divider { height:1px; background:linear-gradient(90deg,transparent,var(--border-glow),transparent); margin:40px 0 0; }
+.stat-badge { display:inline-block; font-family:var(--font-mono); font-size:13px; font-weight:500; padding:2px 8px; border-radius:4px; }
+.stat-badge.warm{background:var(--accent-warm-soft);color:var(--accent-warm);}
+.stat-badge.violet{background:var(--accent-violet-soft);color:var(--accent-violet);}
+.stat-badge.green{background:var(--accent-green-soft);color:var(--accent-green);}
+.stat-badge.coral{background:var(--accent-coral-soft);color:var(--accent-coral);}
+
+/* Diamond stage */
+.diamond-stage { display:grid; grid-template-columns:1.55fr 1fr; gap:24px; align-items:stretch; }
+.canvas-wrap { position:relative; background:var(--bg-card); border:1px solid var(--border); border-radius:16px; overflow:hidden; height:630px; cursor:grab; touch-action:none; }
+.canvas-wrap:active { cursor:grabbing; }
+.canvas-wrap canvas { display:block; }
+#tip { position:absolute; pointer-events:none; font-family:var(--font-mono); font-size:10px; letter-spacing:1px; color:var(--text-primary); background:rgba(10,11,15,0.9); border:1px solid var(--border-glow); border-radius:6px; padding:6px 10px; opacity:0; transition:opacity .15s ease; white-space:nowrap; z-index:5; }
+.canvas-controls { position:absolute; top:14px; left:0; right:0; display:flex; justify-content:center; flex-wrap:wrap; gap:6px; z-index:4; padding:0 12px; }
+.ctrl-btn { --ctrl:var(--text-primary); font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); background:rgba(18,19,26,0.85); border:1px solid var(--border); border-radius:6px; padding:7px 13px; cursor:pointer; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); transition:all .3s ease; user-select:none; }
+.ctrl-btn:hover { color:var(--ctrl); border-color:var(--ctrl); }
+.ctrl-btn.active { color:var(--ctrl); border-color:var(--ctrl); }
+.canvas-wrap::after { content:''; position:absolute; bottom:0; left:0; right:0; height:64px; background:linear-gradient(to top, rgba(18,19,26,0.92), rgba(18,19,26,0)); pointer-events:none; z-index:3; }
+.canvas-hint { position:absolute; bottom:16px; left:0; right:0; text-align:center; font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; color:#a8aac2; pointer-events:none; padding:0 14px; line-height:1.6; z-index:4; }
+
+/* Facet panel */
+.facet-panel { cursor:pointer; -webkit-tap-highlight-color:transparent; background:var(--bg-card); border:1px solid var(--border); border-radius:16px; padding:36px 32px; position:relative; display:flex; flex-direction:column; transition:all .3s ease; }
+.facet-panel::before { content:''; position:absolute; top:0; left:10%; right:10%; height:1px; z-index:2; background:linear-gradient(90deg,transparent,var(--fc,var(--accent-warm)),transparent); transition:background .6s ease; }
+.facet-panel::after { content:''; position:absolute; inset:0; z-index:0; pointer-events:none; border-radius:16px; opacity:.55; transition:opacity .4s ease, background .6s ease;
+  background:radial-gradient(120% 85% at 82% -14%, var(--t1,rgba(138,106,232,0.72)) 0%, var(--t2,rgba(138,106,232,0.32)) 32%, var(--t3,rgba(138,106,232,0.10)) 62%, transparent 90%); }
+.facet-panel > * { position:relative; z-index:1; }
+#fp-eyebrow { font-family:var(--font-mono); font-size:10px; letter-spacing:2.5px; margin-bottom:14px; color:var(--text-muted); }
+#fp-title { font-family:var(--font-display); font-size:1.7rem; font-weight:400; color:var(--text-primary); line-height:1.25; margin-bottom:10px; }
+#fp-sub { font-family:var(--font-mono); font-size:9.5px; letter-spacing:1.5px; color:var(--text-muted); margin-bottom:18px; }
+#fp-desc { font-size:14px; line-height:1.85; color:var(--text-secondary); flex:1; }
+#fp-context { font-family:var(--font-mono); font-size:11px; color:var(--text-muted); padding:12px 16px; background:var(--bg-surface); border:1px solid var(--border); border-radius:8px; margin-top:16px; line-height:1.7; display:none; }
+#fp-context em { color:var(--text-secondary); font-style:italic; }
+#fp-action { margin-top:24px; display:flex; flex-wrap:wrap; gap:8px; }
+.fp-btn { font-family:var(--font-mono); font-size:10px; letter-spacing:2px; text-transform:uppercase; padding:12px 18px; border-radius:8px; border:1px solid var(--border-glow); background:var(--bg-surface); color:var(--text-muted); cursor:default; display:inline-block; transition:all .3s ease; }
+.fp-btn.status { border-color:var(--fc,var(--accent-green)); background:var(--t3,rgba(74,232,138,0.14)); color:var(--fc-text,var(--accent-green)); }
+.fp-btn.ghost { border-color:var(--border); background:transparent; color:var(--text-muted); cursor:pointer; }
+.fp-btn.ghost:hover { color:var(--text-primary); border-color:var(--border-glow); }
+#fp-hint { font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; color:var(--text-muted); margin-top:12px; }
+
+/* Legend */
+.legend { display:flex; flex-wrap:wrap; gap:12px; margin-top:20px; font-family:var(--font-mono); font-size:9.5px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); align-items:center; }
+.legend .dot { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:7px; vertical-align:middle; transform:rotate(45deg); }
+
+/* Ledger grid */
+.facet-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.facet-item { opacity:0; transform:translateY(18px); transition:opacity .6s ease-out, transform .6s cubic-bezier(.22,1,.36,1), background .3s ease, border-color .3s ease, box-shadow .3s ease; display:flex; gap:16px; background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:22px; cursor:pointer; position:relative; overflow:hidden; border-left:3px solid var(--fc,var(--border)); scroll-margin-top:80px; }
+.facet-item.dealt { opacity:1; transform:translateY(0); }
+.facet-item.dealt:hover, .facet-item.dealt.active { transform:none; }
+.facet-item::after { content:''; position:absolute; inset:0; z-index:0; pointer-events:none; opacity:.42; transition:opacity .45s ease;
+  background:linear-gradient(100deg, var(--t1,rgba(138,106,232,0.55)) 0%, var(--t2,rgba(138,106,232,0.22)) 32%, var(--t3,rgba(138,106,232,0.07)) 60%, transparent 86%); }
+.facet-item.t-spend::after { opacity:.68; }
+.facet-item > * { position:relative; z-index:1; }
+@media (hover:hover) and (pointer:fine) {
+  .facet-item:hover { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--fc,var(--border-glow)), 0 0 34px var(--t2,rgba(138,106,232,0.46)), 0 14px 40px rgba(0,0,0,0.5); }
+  .facet-item:hover::after { opacity:1; }
+  .facet-item:hover .facet-name { color:#ffffff; }
+  .facet-item:hover .facet-num { background:var(--fc,var(--border-glow)) !important; color:#0a0b0f !important; }
+}
+.facet-item.flash { animation:cardFlash 1.6s ease-out forwards; }
+@keyframes cardFlash { 0%{background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 3px var(--t2,rgba(138,106,232,0.46));} 35%{background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--t3,rgba(138,106,232,0.18));} 100%{background:var(--bg-card); border-color:var(--border); box-shadow:none;} }
+.facet-item.active { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--fc,var(--border-glow)), 0 0 34px var(--t2,rgba(138,106,232,0.46)), 0 14px 40px rgba(0,0,0,0.5); }
+.facet-item.active::after { opacity:1; }
+.facet-item.active .facet-name { color:#ffffff; }
+.facet-item.active .facet-num { background:var(--fc,var(--border-glow)) !important; color:#0a0b0f !important; }
+.facet-num { transition:background .35s ease, color .35s ease; font-family:var(--font-mono); font-size:12px; font-weight:500; min-width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.facet-num.green{background:var(--accent-green-soft);color:var(--accent-green);}
+.facet-num.warm{background:var(--accent-warm-soft);color:var(--accent-warm);}
+.facet-num.violet{background:var(--accent-violet-soft);color:var(--accent-violet);}
+.facet-num.coral{background:var(--accent-coral-soft);color:var(--accent-coral);}
+.facet-body { flex:1; min-width:0; }
+.facet-top { display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:4px; }
+.facet-name { transition:color .35s ease; font-family:var(--font-display); font-size:1.15rem; color:var(--text-primary); line-height:1.3; }
+.facet-sub { font-family:var(--font-mono); font-size:8.5px; letter-spacing:1.2px; color:var(--text-muted); margin-bottom:8px; }
+.facet-desc { font-size:13px; line-height:1.7; color:var(--text-secondary); }
+.facet-context { font-family:var(--font-mono); font-size:11px; color:var(--text-muted); padding:10px 14px; background:var(--bg-surface); border:1px solid var(--border); border-radius:7px; margin-top:10px; line-height:1.65; }
+.facet-context em { color:var(--text-secondary); font-style:italic; }
+.chip { font-family:var(--font-mono); font-size:8.5px; letter-spacing:1px; padding:3px 8px; border-radius:4px; white-space:nowrap; flex-shrink:0; }
+.chip.canon { background:var(--accent-green-soft); color:var(--accent-green); }
+.chip.draft { background:transparent; color:var(--accent-cyan); border:1px solid rgba(74,200,232,0.35); }
+.fp-tag { font-family:var(--font-mono); font-size:9.5px; letter-spacing:2px; color:var(--accent-cyan); padding:6px 10px; border:1px solid rgba(74,200,232,0.35); border-radius:6px; align-self:center; }
+.chip.locked { background:var(--accent-green-soft); color:var(--accent-green); }
+.chip.tbd { background:var(--accent-cyan-soft); color:var(--accent-cyan); }
+.chip.placeholder { background:var(--accent-warm-soft); color:var(--accent-warm); }
+.chip.flagged { background:var(--accent-coral-soft); color:var(--accent-coral); border:1px solid var(--accent-coral); }
+
+footer { border-top:1px solid var(--border); margin-top:40px; padding:48px 0; text-align:center; }
+.footer-text { font-family:var(--font-mono); font-size:11px; letter-spacing:2px; color:var(--accent-warm); margin-bottom:12px; }
+.footer-tagline { font-family:var(--font-display); font-size:1.3rem; font-style:italic; color:var(--text-secondary); }
+.footer-note { font-family:var(--font-mono); font-size:10px; color:var(--text-muted); margin-top:18px; letter-spacing:.5px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
+  .guide-section { opacity:1; transform:none; }
+  .facet-item { opacity:1; transform:none; }
+  header { opacity:1; }
+}
+@keyframes fadeUp { from{opacity:0; transform:translateY(20px);} to{opacity:1; transform:translateY(0);} }
+
+@media (max-width:700px) {
+  .diamond-stage { grid-template-columns:1fr; }
+  .canvas-wrap { height:468px; }
+  .ctrl-btn { font-size:8px; padding:6px 9px; letter-spacing:1px; }
+  .canvas-controls { gap:4px; top:10px; }
+  .facet-grid { grid-template-columns:1fr; }
+  .facet-item { padding:18px; }
+  header { padding:64px 0 36px; }
+}
+
+/* Touch tone — every panel answers a press the way it answers a hover */
+.facet-item, .facet-panel, .md-card { -webkit-tap-highlight-color:transparent; }
+.md-card { transition:background .3s ease, border-color .3s ease, box-shadow .3s ease; }
+.facet-item:active, .facet-panel:active { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 2px var(--fc,var(--border-glow)), 0 0 34px var(--t2,rgba(138,106,232,0.46)); }
+.facet-item:active::after, .facet-panel:active::after { opacity:1; }
+.facet-item:active .facet-name { color:#ffffff; }
+.facet-item:active .facet-num { background:var(--fc,var(--border-glow)) !important; color:#0a0b0f !important; }
+.md-card:active, .md-card.lit { background:var(--bg-card-hover); border-color:var(--fc,var(--border-glow)); box-shadow:0 0 0 1px var(--fc,var(--border-glow)), 0 0 26px var(--t2,rgba(138,106,232,0.3)); }
+
+/* FAQs */
+.faq-group-label { font-family:var(--font-mono); font-size:10px; letter-spacing:2.5px; text-transform:uppercase; color:var(--accent-cyan); margin:30px 0 12px; }
+.faq-list { display:flex; flex-direction:column; gap:10px; }
+.faq-item { --fc:#4ac8e8; background:var(--bg-card); border:1px solid var(--border); border-left:3px solid var(--fc); border-radius:12px; overflow:hidden; transition:background .3s ease, border-color .3s ease, box-shadow .3s ease; }
+.faq-item:hover, .faq-item.open { background:var(--bg-card-hover); border-color:var(--fc); }
+.faq-item.open { box-shadow:0 0 0 1px var(--fc), 0 0 26px rgba(74,200,232,0.22); }
+.faq-q { width:100%; display:flex; align-items:center; gap:14px; padding:16px 18px; background:none; border:0; color:var(--text-primary); font-family:var(--font-body); font-size:15px; font-weight:500; line-height:1.5; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.faq-q:active { background:rgba(74,200,232,0.08); }
+.faq-num { font-family:var(--font-mono); font-size:11px; font-weight:500; min-width:34px; height:30px; padding:0 6px; border-radius:8px; display:flex; align-items:center; justify-content:center; flex-shrink:0; background:rgba(74,200,232,0.12); color:var(--fc); transition:background .3s ease, color .3s ease; }
+.faq-item.open .faq-num { background:var(--fc); color:#0a0b0f; }
+.faq-qtext { flex:1; min-width:0; }
+.faq-chev { width:18px; height:18px; flex-shrink:0; color:var(--fc); transition:transform .35s ease; }
+.faq-item.open .faq-chev { transform:rotate(180deg); }
+.faq-a { display:grid; grid-template-rows:0fr; transition:grid-template-rows .4s ease; }
+.faq-item.open .faq-a { grid-template-rows:1fr; }
+.faq-a-inner { overflow:hidden; }
+.faq-a-body { padding:2px 20px 20px 66px; font-size:15px; line-height:1.85; color:var(--text-secondary); }
+.faq-a-body p { margin-bottom:12px; }
+.faq-a-body p:last-child { margin-bottom:0; }
+.faq-a-body ul { margin:0 0 4px 18px; }
+.faq-a-body li { margin-bottom:8px; }
+@media (max-width:700px) { .faq-a-body { padding:2px 18px 18px 18px; } .faq-q { padding:14px 14px; gap:12px; } }
+@media (prefers-reduced-motion: reduce) { .faq-a, .faq-chev { transition:none; } }
+
+/* Drawer — "more below" cue */
+.dr-more { position:absolute; left:50%; bottom:calc(20px + env(safe-area-inset-bottom,0px)); transform:translate(-50%,10px); z-index:5; display:flex; align-items:center; justify-content:center; gap:8px; padding:11px 16px; min-height:44px; border-radius:999px; border:1px solid var(--fc,var(--border-glow)); background:rgba(18,19,26,0.94); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); color:var(--fc-text,var(--text-primary)); font-family:var(--font-mono); font-size:10px; letter-spacing:2px; cursor:pointer; opacity:0; pointer-events:none; transition:opacity .3s ease, transform .3s ease, background .25s ease, color .25s ease; box-shadow:0 8px 28px rgba(0,0,0,.55), 0 0 22px var(--t2,rgba(138,106,232,.3)); -webkit-tap-highlight-color:transparent; }
+.dr-more:not(.has-label) { width:44px; padding:11px; }
+.dr-more.show { opacity:1; transform:translate(-50%,0); pointer-events:auto; }
+.dr-more:active { background:var(--fc,var(--border-glow)); color:#0a0b0f; }
+.dr-more svg { width:16px; height:16px; flex-shrink:0; animation:drBob 1.8s ease-in-out infinite; }
+@keyframes drBob { 0%,100% { transform:translateY(-2px); } 50% { transform:translateY(3px); } }
+@media (prefers-reduced-motion: reduce) { .dr-more svg { animation:none; } }
+
+.md-card a { color:var(--fc-text,var(--accent-warm)); text-decoration:underline; text-decoration-color:color-mix(in srgb, var(--fc,#e8a44a) 45%, transparent); text-underline-offset:3px; -webkit-tap-highlight-color:transparent; }
+.md-card a:hover { text-decoration-color:currentColor; }
+a.tab { text-decoration:none; }
+
+/* Drawer */
+#drawer-backdrop { position:fixed; inset:0; background:rgba(10,11,15,0.72); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); opacity:0; pointer-events:none; transition:opacity .35s ease; z-index:200; }
+#drawer-backdrop.open { opacity:1; pointer-events:auto; }
+#drawer { position:fixed; top:0; right:0; bottom:0; width:min(640px, 94vw); background:var(--bg-deep); border-left:1px solid var(--border-glow); transform:translateX(104%); transition:transform .42s cubic-bezier(.22,1,.36,1); z-index:201; display:flex; flex-direction:column; box-shadow:-30px 0 80px rgba(0,0,0,.6); }
+#drawer.open { transform:translateX(0); }
+#drawer::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,transparent,var(--fc,var(--accent-warm)),transparent); z-index:2; }
+.drawer-head { padding:calc(28px + env(safe-area-inset-top,0px)) 32px 20px; border-bottom:1px solid var(--border); position:relative; flex-shrink:0; }
+.drawer-head::after { content:''; position:absolute; inset:0; pointer-events:none; opacity:.5; background:radial-gradient(120% 90% at 90% -20%, var(--t2,rgba(138,106,232,0.3)) 0%, transparent 70%); }
+.drawer-head > * { position:relative; z-index:1; }
+.drawer-eyebrow { font-family:var(--font-mono); font-size:9.5px; letter-spacing:2.5px; color:var(--fc-text,var(--text-muted)); margin-bottom:10px; }
+.drawer-title { font-family:var(--font-display); font-size:1.7rem; font-weight:400; color:var(--text-primary); line-height:1.2; padding-right:56px; }
+.drawer-meta { font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; color:var(--text-muted); margin-top:10px; }
+.drawer-close { position:absolute; top:calc(20px + env(safe-area-inset-top,0px)); right:18px; z-index:3; width:44px; height:44px; border-radius:12px; border:1px solid var(--border-glow); background:var(--bg-surface); color:var(--text-primary); font-family:var(--font-mono); font-size:20px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all .25s ease; -webkit-tap-highlight-color:transparent; }
+.drawer-close:hover { color:var(--text-primary); border-color:var(--border-glow); }
+.drawer-body { overflow-y:auto; padding:24px 32px calc(56px + env(safe-area-inset-bottom,0px)); flex:1; scrollbar-width:thin; scrollbar-color:var(--border-glow) transparent; }
+.md-notice { font-family:var(--font-body); font-size:13.5px; line-height:1.75; color:var(--text-secondary); background:var(--accent-coral-soft); border:1px solid var(--accent-coral); border-left:3px solid var(--accent-coral); border-radius:10px; padding:16px 20px; margin-bottom:22px; }
+.md-notice strong { color:var(--accent-coral); }
+.md-card { background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:22px 24px; margin-bottom:14px; }
+.md-card h2 { font-family:var(--font-mono); font-size:10px; letter-spacing:2.5px; text-transform:uppercase; color:var(--fc-text,var(--accent-warm)); margin-bottom:12px; font-weight:500; }
+.md-card p { font-size:14px; line-height:1.8; color:var(--text-secondary); margin-bottom:12px; }
+.md-card p:last-child { margin-bottom:0; }
+.md-card ul, .md-card ol { padding-left:20px; margin:4px 0 12px; }
+.md-card li { font-size:13.5px; line-height:1.75; color:var(--text-secondary); margin-bottom:6px; }
+.md-card strong { color:var(--text-primary); font-weight:500; }
+.md-card em { color:var(--text-primary); }
+.md-card code { font-family:var(--font-mono); font-size:12px; background:var(--bg-surface); padding:1px 5px; border-radius:4px; }
+.md-card table { width:100%; border-collapse:collapse; margin:8px 0 14px; font-size:12.5px; }
+.md-card th { font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); text-align:left; padding:8px 10px; border-bottom:1px solid var(--border-glow); }
+.md-card td { padding:9px 10px; border-bottom:1px solid var(--border); color:var(--text-secondary); vertical-align:top; line-height:1.55; }
+.md-card tr:last-child td { border-bottom:none; }
+.read-more { font-family:var(--font-mono); font-size:8.5px; letter-spacing:1.5px; text-transform:uppercase; color:var(--fc-text,var(--text-muted)); margin-top:12px; display:inline-block; cursor:pointer; border-bottom:1px solid transparent; transition:border-color .25s ease; }
+.read-more:hover { border-bottom-color:currentColor; }
+.fp-btn.primary { border-color:var(--fc,var(--accent-green)); background:var(--fc,var(--accent-green)); color:#0a0b0f; cursor:pointer; font-weight:500; }
+.fp-btn.primary:hover { filter:brightness(1.1); }
+@media (max-width:700px){ .drawer-head{padding:calc(22px + env(safe-area-inset-top,0px)) 20px 16px;} .drawer-body{padding:18px 20px calc(48px + env(safe-area-inset-bottom,0px));} .drawer-title{font-size:1.4rem;} .drawer-close{right:12px;} }
+.dec-link { color:inherit; text-decoration:underline; text-decoration-style:dotted; text-underline-offset:3px; text-decoration-color:var(--fc-text,var(--accent-cyan)); cursor:pointer; font-weight:500; }
+.dec-link:hover { color:var(--fc-text,var(--accent-cyan)); text-decoration-style:solid; }
+@keyframes decFlash { 0%{background:var(--t3,rgba(74,200,232,.18));} 100%{background:transparent;} }
+li.dec-flash { animation:decFlash 2.2s ease-out; border-radius:6px; }
+.dr-back { position:absolute; right:22px; z-index:6; display:none; align-items:center; gap:8px; padding:9px 14px; min-height:40px; border-radius:999px; border:1px solid var(--fc,var(--accent-cyan)); background:rgba(10,11,15,0.94); color:var(--fc-text,var(--accent-cyan)); font-family:var(--font-mono); font-size:10px; letter-spacing:1.5px; text-transform:uppercase; cursor:pointer; box-shadow:0 6px 20px rgba(0,0,0,0.45); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); }
+.dr-back.show { display:inline-flex; animation:backIn .25s ease-out; }
+.dr-back:hover, .dr-back:active { background:var(--t3,rgba(74,200,232,.18)); }
+@keyframes backIn { from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;} }
+@keyframes srcFlash { 0%{background:var(--t2,rgba(74,200,232,.4)); border-radius:4px;} 100%{background:transparent;} }
+.dec-link.dec-src { animation:srcFlash 2s ease-out; }
+@media (max-width:700px){ .dr-back{ right:12px; font-size:9px; padding:8px 12px; } }
+</style>
+</head>
+<body>
+
+<nav class="tab-nav">
+  <div class="tab-scroll">
+    <span class="tab" data-section="s-diamond" style="color:var(--accent-coral)" onclick="jumpToSection('s-diamond')">The Diamond</span>
+    <span class="tab" data-section="s-preamble" style="color:var(--accent-cyan)" onclick="jumpToSection('s-preamble')">Preamble</span>
+    <span class="tab" data-section="s-earn" style="color:var(--accent-green)" onclick="jumpToSection('s-earn')">The Design 01–08</span>
+    <span class="tab" data-section="s-spend" style="color:var(--accent-warm)" onclick="jumpToSection('s-spend')">The Stress Test 09–16</span>
+    <span class="tab" data-section="s-graduate" style="color:var(--accent-violet)" onclick="jumpToSection('s-graduate')">The Way Through 17–24</span>
+    <span class="tab" data-section="s-appendix" style="color:var(--accent-cyan)" onclick="jumpToSection('s-appendix')">Appendices</span>
+    <a class="tab" href="https://claude.ai/artifact/WCMSDEENkiMKVAkppnU7Mg" target="_blank" rel="noopener noreferrer" style="color:var(--accent-cyan)">Register ↗</a>
+    <a class="tab" href="https://claude.ai/artifact/D3gkotRQxozhj6tA6FT8Ks" target="_blank" rel="noopener noreferrer" style="color:var(--accent-green)">Diamond Text ↗</a>
+    <a class="tab" href="https://claude.ai/artifact/Xt57wYbjihHBh9bYzQcMZa" target="_blank" rel="noopener noreferrer" style="color:var(--accent-warm)">Memo for Emma ↗</a>
+  </div>
+</nav>
+
+<div class="container">
+
+  <header>
+    <div class="header-eyebrow">MALOKA LABS — THE TREEHOWZ FOUNDATION STRUCTURE · PREPARED FOR THE STRUCTURE CALL</div>
+    <h1>The TreeHowz Foundation <em>Structure Diamond</em></h1>
+    <p class="header-sub">Twenty-four facets of the TreeHowz Foundation restructuring: what we built, what eight research reports found when we pushed against it, and the 49 decisions that answer them, cut into a single interactive diamond for the structure discussion with Rob &amp; Charlie.</p>
+  </header>
+
+  <!-- ════ THE DIAMOND ════ -->
+  <section class="guide-section" id="s-diamond">
+    <div class="diamond-stage">
+      <div class="canvas-wrap" id="canvas-wrap">
+        <div id="tip"></div>
+        <div class="canvas-controls">
+          <span class="ctrl-btn active" data-view="free" onclick="setView('free',this)">All</span>
+          <span class="ctrl-btn" data-view="earn" style="--ctrl:var(--accent-green)" onclick="setView('earn',this)">Design</span>
+          <span class="ctrl-btn" data-view="spend" style="--ctrl:var(--accent-warm)" onclick="setView('spend',this)">Stress Test</span>
+          <span class="ctrl-btn" data-view="graduate" style="--ctrl:var(--accent-violet)" onclick="setView('graduate',this)">Way Through</span>
+          <span class="ctrl-btn active" id="spin-btn" onclick="toggleSpin(this)">Spin</span>
+        </div>
+        <div class="canvas-hint">DRAG TO ROTATE · TAP A NUMBERED FACET · READ FACET’S CONTENT IN POP-UP PANEL</div>
+      </div>
+      <div class="facet-panel" id="facet-panel">
+        <div id="fp-eyebrow">THE TREEHOWZ FOUNDATION STRUCTURE DIAMOND</div>
+        <div id="fp-title">Choose a facet</div>
+        <div id="fp-sub">THE TABLE · 24 FACETS · 3 BANDS</div>
+        <div id="fp-desc">Start at the table on top, 00, for the preamble, then follow the numbers engraved on the stone from 01 — or tap any facet to see what it carries, then read it in full in the drawer.</div>
+        <div id="fp-context"></div>
+        <div id="fp-action"></div>
+        <div id="fp-hint"></div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <span><span class="dot" style="background:linear-gradient(135deg,#78f0b8,#2ab868)"></span>THE DESIGN · CROWN</span>
+      <span><span class="dot" style="background:linear-gradient(135deg,#f0c078,#c8842a)"></span>THE STRESS TEST · BELT</span>
+      <span><span class="dot" style="background:linear-gradient(135deg,#b0a0f0,#5b4abf)"></span>THE WAY THROUGH · PAVILION</span>
+    </div>
+    <div class="section-desc" style="margin-top:20px;">Three bands of eight. The stone reads as a grid: each of the eight themes runs as a column through all three bands, so the design (01–08), what the research found (09–16) and what we decide (17–24) sit one above another. Facets 03, 11 and 19 belong together, and so do 05, 13 and 21. Colour marks the band, not a ranking. A facet's status shows at the end of its drawer's header line. Every decision in the pavilion comes with our recommendation, for DeBrus to rule on. Nothing here is legal or tax advice.</div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ PREAMBLE ════ -->
+  <section class="guide-section" id="s-preamble">
+    <div class="section-label" style="color:var(--accent-cyan);">Preamble — Facet 00 · The Table</div>
+    <div class="section-title">A note before <em style="color:var(--accent-cyan);">the facets</em></div>
+    <div class="section-desc">The three bands, how the stone reads as a grid, the house rules that hold throughout, and how to read the decision codes.</div>
+    <div class="facet-item dealt" data-n="0" id="table-card" style="--fc:#4ac8e8;">
+      <div class="facet-num" style="background:var(--accent-cyan-soft);color:var(--accent-cyan)">00</div>
+      <div class="facet-body">
+        <div class="facet-top"><span class="facet-name">A Note Before the Facets</span></div>
+        <div class="facet-sub">THE THREE BANDS · THE GRID · THE HOUSE RULES · THE DECISION CODES</div>
+        <div class="facet-desc">The crown shows what we have built, the belt what eight research reports found when we pushed against it, and the pavilion the 49 decisions that answer the research. The preamble also explains how to read the decision codes.</div>
+        <div class="facet-context">Read across the bands by column: 03, 11 and 19 belong together.</div>
+        <span class="read-more" style="--fc-text:#4ac8e8" onclick="openDrawer('P')">Read the preamble ↗</span>
+      </div>
+    </div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ EARN ════ -->
+  <section class="guide-section" id="s-earn">
+    <div class="section-label" style="color:var(--accent-green);">01 · Crown — Facets 01–08 · The Design</div>
+    <div class="section-title">The <em style="color:var(--accent-green);">Design</em></div>
+    <div class="section-desc">What we have built: a charity for young people, the way teens come in, the one-way rule, the free licence, the founder’s key, the builders, the bills and the door to America.</div>
+    <div class="facet-grid" id="grid-earn"></div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ SPEND ════ -->
+  <section class="guide-section" id="s-spend">
+    <div class="section-label" style="color:var(--accent-warm);">02 · The Belt — Facets 09–16 · The Stress Test</div>
+    <div class="section-title">The <em style="color:var(--accent-warm);">Stress Test</em></div>
+    <div class="section-desc">What eight research reports found when we pushed against the design, what we verified at source, and where the research was weak.</div>
+    <div class="facet-grid" id="grid-spend"></div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ GRADUATE ════ -->
+  <section class="guide-section" id="s-graduate">
+    <div class="section-label" style="color:var(--accent-violet);">03 · Pavilion — Facets 17–24 · The Way Through</div>
+    <div class="section-title">The <em style="color:var(--accent-violet);">Way Through</em></div>
+    <div class="section-desc">The 49 decisions that answer the research, in eight groups, each with our recommendation. The last group, facet 24, settles the door to America.</div>
+    <div class="facet-grid" id="grid-graduate"></div>
+    <div class="divider"></div>
+  </section>
+
+  <!-- ════ APPENDICES ════ -->
+  <section class="guide-section" id="s-appendix">
+    <div class="section-label" style="color:var(--accent-cyan);">Appendices — Held off the stone</div>
+    <div class="section-title">Five things that are <em style="color:var(--accent-cyan);">not</em> facets</div>
+    <div class="section-desc">The decisions for the call, the questions for advisers, the register of rulings, the research’s weak spots and the sources. None is part of the structure itself, so none sits on the stone. The register is internal and has a page of its own.</div>
+    <div class="facet-item dealt" style="--fc:#4ac8e8;cursor:default;">
+      <div class="facet-num" style="background:var(--accent-cyan-soft);color:#4ac8e8">A</div>
+      <div class="facet-body">
+        <div class="facet-top"><span class="facet-name">The Decisions for the Call</span></div>
+        <div class="facet-sub">49 DECISIONS IN FACET ORDER · EACH WITH OUR RECOMMENDATION</div>
+        <div class="facet-desc">All 49 decisions, one line each, with a box for DeBrus’s ruling. Five would change a ruling the Skunkworks has already agreed, and the register marks them.</div>
+        <span class="read-more" style="--fc-text:#4ac8e8" onclick="openDrawer('A')">Read the appendix ↗</span>
+      </div>
+    </div>
+    <div class="facet-item dealt" style="--fc:#e86a5c;cursor:default;">
+      <div class="facet-num" style="background:var(--accent-coral-soft);color:#e86a5c">B</div>
+      <div class="facet-body">
+        <div class="facet-top"><span class="facet-name">Questions for Counsel and Advisers</span></div>
+        <div class="facet-sub">FORTY-NINE QUESTIONS · GROUPED BY ADVISER</div>
+        <div class="facet-desc">The questions the research added to the counsel brief, grouped for UK charity, tax, corporate, IP, employment and online safety counsel, the VAT adviser, US counsel and local counsel.</div>
+        <span class="read-more" style="--fc-text:#e86a5c" onclick="openDrawer('B')">Read the appendix ↗</span>
+      </div>
+    </div>
+    <div class="facet-item dealt" style="--fc:#8a6ae8;cursor:default;">
+      <div class="facet-num" style="background:var(--accent-violet-soft);color:#8a6ae8">C</div>
+      <div class="facet-body">
+        <div class="facet-top"><span class="facet-name">Decisions &amp; Rulings</span></div>
+        <div class="facet-sub">INTERNAL REGISTER · HELD OFF THE STONE ON A PAGE OF ITS OWN</div>
+        <div class="facet-desc">Every ruling already made and where it stands after the research, the five changes to agreed rulings, the changes to recommendations still awaiting DeBrus, decisions by gate, and the design still open.</div>
+        <a class="read-more" href="https://claude.ai/artifact/WCMSDEENkiMKVAkppnU7Mg" target="_blank" rel="noopener noreferrer" style="--fc-text:#8a6ae8;text-decoration:none">Open the register ↗</a>
+      </div>
+    </div>
+    <div class="facet-item dealt" style="--fc:#e8a44a;cursor:default;">
+      <div class="facet-num" style="background:var(--accent-warm-soft);color:#e8a44a">D</div>
+      <div class="facet-body">
+        <div class="facet-top"><span class="facet-name">Where the Research Was Weak</span></div>
+        <div class="facet-sub">VERIFIED AT SOURCE · CORRECTIONS · STILL UNVERIFIED</div>
+        <div class="facet-desc">What we checked at source, where each Gemini report went wrong, our own corrections, and what still rests on unverified AI research.</div>
+        <span class="read-more" style="--fc-text:#e8a44a" onclick="openDrawer('D')">Read the appendix ↗</span>
+      </div>
+    </div>
+    <div class="facet-item dealt" style="--fc:#5cc98a;cursor:default;">
+      <div class="facet-num" style="background:var(--accent-green-soft);color:#5cc98a">E</div>
+      <div class="facet-body">
+        <div class="facet-top"><span class="facet-name">Sources</span></div>
+        <div class="facet-sub">READ IN FULL · READ IN PART · NOT READ</div>
+        <div class="facet-desc">Every document behind the diamond, how fully it was read, and the documents we couldn’t reach.</div>
+        <span class="read-more" style="--fc-text:#5cc98a" onclick="openDrawer('E')">Read the appendix ↗</span>
+      </div>
+    </div>
+    <div class="divider"></div>
+  </section>
+
+  <footer>
+    <div class="footer-text">The TreeHowz Foundation Structure Diamond v1.2 · Maloka Labs · London · 4 December 2026</div>
+    <div class="footer-tagline">Alternative infrastructure for human flourishing.</div>
+    <div class="footer-note" style="margin-top:14px;color:var(--text-secondary);">Rough cut by deBrus &amp; Zen Skunkworks Dept.</div>
+    <div class="footer-note">Built from eight research reports and the Skunkworks’ restructuring papers. Research to brief qualified advisers, not legal or tax advice. Circulation: DeBrus, Rob, Charlie and Julio.</div>
+  </footer>
+
+</div>
+
+
+<div id="drawer-backdrop" onclick="closeDrawer()"></div>
+<aside id="drawer" aria-hidden="true">
+  <div class="drawer-head">
+    <button class="drawer-close" onclick="closeDrawer()" aria-label="Close">×</button>
+    <div class="drawer-eyebrow" id="dr-eyebrow"></div>
+    <div class="drawer-title" id="dr-title"></div>
+    <div class="drawer-meta" id="dr-meta"></div>
+  </div>
+  <div class="drawer-body" id="dr-body"></div>
+  <button class="dr-back" id="dr-back" type="button" onclick="decBack()" aria-label="Back to where you tapped the code"><span aria-hidden="true">←</span><span class="dr-back-label">BACK</span></button>
+  <button class="dr-more" id="dr-more" type="button" onclick="drawerMore()" aria-label="Scroll down for more"><span class="dr-more-label"></span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
+</aside>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ══ Facet colours — tonal variation within each band ═══════════════
+const FACET_COLOURS = {
+  // The table — facet 00
+  0:"#4ac8e8",
+  // Earn — green spectrum (crown)
+  1:"#5af0a0", 2:"#3ec880", 3:"#78f0b8", 4:"#2ab868",
+  5:"#60e8a8", 6:"#48d090", 7:"#88f0c0", 8:"#34c078",
+  // Spend — gold spectrum (belt)
+  9:"#f0c078", 10:"#e2ae52", 11:"#f7d68e", 12:"#caa136",
+  13:"#ecc470", 14:"#dab146", 15:"#f2ce66", 16:"#e8bc5e",
+  // Graduate — violet spectrum (foundation)
+  17:"#9f8fef", 18:"#7660ce", 19:"#b0a0f0", 20:"#6a5acd",
+  21:"#8a78e0", 22:"#9b8af0", 23:"#7050c0", 24:"#a892f0"
+};
+const hexInt = h => parseInt(h.slice(1), 16);
+function textTone(hex, bg) {
+  bg = bg || [0x12,0x13,0x1a];
+  const rgb = [1,3,5].map(i => parseInt(hex.slice(i,i+2),16));
+  const lum = c => { const s = c.map(v => { v/=255; return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4); }); return 0.2126*s[0]+0.7152*s[1]+0.0722*s[2]; };
+  const bgL = lum(bg);
+  const ratio = c => { const a=lum(c), hi=Math.max(a,bgL), lo=Math.min(a,bgL); return (hi+0.05)/(lo+0.05); };
+  let out = rgb;
+  for (let m=0; m<=1.001 && ratio(out)<4.5; m+=0.04) out = rgb.map(v => Math.round(v+(255-v)*m));
+  return "#"+out.map(v=>v.toString(16).padStart(2,"0")).join("");
+}
+
+const TIERS = {
+  table:    { label:"THE TABLE",        css:"var(--accent-cyan)"   },
+  earn:     { label:"THE DESIGN",       css:"var(--accent-green)"  },
+  spend:    { label:"THE STRESS TEST",  css:"var(--accent-warm)"   },
+  graduate: { label:"THE WAY THROUGH",  css:"var(--accent-violet)" }
+};
+
+// ══ Facet data ══════════════════════════════════════════════════════
+const FACETS = [
+ {
+  "n": 0,
+  "tier": "table",
+  "name": "A Note Before the Facets",
+  "sub": "THE THREE BANDS · THE GRID · THE HOUSE RULES · THE DECISION CODES",
+  "status": "canon",
+  "desc": "The crown shows what we have built, the belt what eight research reports found when we pushed against it, and the pavilion the 49 decisions that answer the research. The preamble also explains how to read the decision codes.",
+  "context": "Read across the bands by column: 03, 11 and 19 belong together."
+ },
+ {
+  "n": 1,
+  "tier": "earn",
+  "name": "A Charity, Not a Company",
+  "sub": "AN INDEPENDENT CIO FOR YOUNG PEOPLE",
+  "status": "tbd",
+  "desc": "The TreeHowz Foundation is an independent charity, so the part of the ecosystem that holds young people's trust and data never answers to shareholders. Three independent trustees grow to five; no Maloka people sit on voting seats.",
+  "context": "CIO decided 27 October. Objects for young people up to 25 proposed at facet 17 (S1)."
+ },
+ {
+  "n": 2,
+  "tier": "earn",
+  "name": "The Way In",
+  "sub": "FROM MINI-APP TO TEEN CAMPFIRE",
+  "status": "tbd",
+  "desc": "Play first, with Grey Vybes held nameless until an account exists; the age question at set-up; teen wallets and Campfires looked after by the Foundation; GaiA and Fangz Shui in every Campfire; memory in the teen's own vault.",
+  "context": "The door check is decided at facet 18 (D1). Teen sessions on ThumbPIN remain open."
+ },
+ {
+  "n": 3,
+  "tier": "earn",
+  "name": "The One-Way Rule",
+  "sub": "VALUE FLOWS ONLY TOWARDS THE FOUNDATION",
+  "status": "locked",
+  "desc": "Free technology, pledged equity, time and the Enterprise programme flow from Maloka and DeBrus towards the Foundation group. Nothing flows back: no fees, no recharges, no success fees.",
+  "context": "Agreed by the Skunkworks on 8 November, for DeBrus's confirmation. How shortfalls are settled changes at facet 19."
+ },
+ {
+  "n": 4,
+  "tier": "earn",
+  "name": "The Free Licence",
+  "sub": "FREE, PERPETUAL AND HARD TO END",
+  "status": "locked",
+  "desc": "Maloka's technology licensed to the Foundation free and for good, ended only for five defined breaches, with a 90-day cure, a 12-month teen wind-down, escrow, and terms that bind any buyer.",
+  "context": "Agreed by the Skunkworks on 8 November, for confirmation. Drafting changes at facet 20."
+ },
+ {
+  "n": 5,
+  "tier": "earn",
+  "name": "The Founder's Key",
+  "sub": "CONTROL, PLEDGES AND THE MISSION LOCK",
+  "status": "tbd",
+  "desc": "DeBrus's 75.5% and a weighted vote on special resolutions; the 3-2-1 Founder's Pledge and Maloka's 1%; the 10x100x1000x Milestone Top-up; the Guardian Share; the Growth Ring Rule.",
+  "context": "Every element awaits DeBrus's ruling. Three repairs are proposed at facet 21."
+ },
+ {
+  "n": 6,
+  "tier": "earn",
+  "name": "The Builders",
+  "sub": "ONE TEAM, SEPARATE CONTRACTS",
+  "status": "flagged",
+  "desc": "Half-time for the Foundation, freelance for Maloka, each hour logged against one contract. Rewards sit on the Maloka side only, through the Contributors LLP.",
+  "context": "Flagged: \"no funds, no liability\" is void for anyone who is legally a worker (facet 14)."
+ },
+ {
+  "n": 7,
+  "tier": "earn",
+  "name": "The Bills",
+  "sub": "HOW THE FOUNDATION PAYS ITS WAY",
+  "status": "tbd",
+  "desc": "Grants and donations, Enterprise Good Vybes through the trading subsidiary, and partner credits for compute. The Foundation pays people and third parties directly; Maloka recharges nothing.",
+  "context": "The employer-of-record ruling is re-tested at facet 23."
+ },
+ {
+  "n": 8,
+  "tier": "earn",
+  "name": "The Atlantic Door",
+  "sub": "UK FIRST, AMERICA LATER",
+  "status": "placeholder",
+  "desc": "The UK CIO registers first; US status follows in a state agreed with the Charter Founder Partner, with equivalency determinations open to US funders meanwhile.",
+  "context": "The form of US status is decided at facet 24."
+ },
+ {
+  "n": 9,
+  "tier": "spend",
+  "name": "What the Commission Will Ask",
+  "sub": "CHARITABLE STATUS AND SAFEGUARDING",
+  "status": "flagged",
+  "desc": "Evidence that AI-guided wellness helps young people, and the graduation mechanics at 18, will draw the Commission's hardest questions. Human moderators are likely to count as regulated activity with young people.",
+  "context": "Flagged: standard-mode research, thinner than the rest. A deep-research run is due on graduation."
+ },
+ {
+  "n": 10,
+  "tier": "spend",
+  "name": "The Gate Ofcom Expects",
+  "sub": "TEEN ONLINE SAFETY AND DATA",
+  "status": "tbd",
+  "desc": "Self-declaration isn't age assurance; memory of feelings is health data; a voice recording is special-category data only when used to identify someone; and the most serious finding is teen devices relaying other people's traffic.",
+  "context": "Gemini overstates certainty; counsel confirms."
+ },
+ {
+  "n": 11,
+  "tier": "spend",
+  "name": "The Outcome Test",
+  "sub": "THE FOUNDATION'S DEALINGS WITH MALOKA",
+  "status": "locked",
+  "desc": "Since 6 April 2026, a donation is tainted if a company connected to the donor receives financial assistance from the charity. The deferred debt is that loan, and could taint the Founder's Pledge.",
+  "context": "Checked at source with HMRC. Gemini dated the rule to 2027."
+ },
+ {
+  "n": 12,
+  "tier": "spend",
+  "name": "Title and Durability",
+  "sub": "IP OWNERSHIP AND THE FREE LICENCE",
+  "status": "tbd",
+  "desc": "The licence must be a deed. Copyright may protect less of GaiA than we assume, because the government prefers to repeal protection for computer-generated works.",
+  "context": "Insolvency is the real threat to the licence; the report missed asset sales."
+ },
+ {
+  "n": 13,
+  "tier": "spend",
+  "name": "The Lock and Its Limits",
+  "sub": "FOUNDER CONTROL AND CONTRIBUTOR EQUITY",
+  "status": "tbd",
+  "desc": "Weighted votes are valid. The top-up can't be a nil-cost issue, the guardian company needs an independent member, and the LLP may not count as carrying on a business.",
+  "context": "The Foundation's independence keeps the team clear of the connected-employer rules."
+ },
+ {
+  "n": 14,
+  "tier": "spend",
+  "name": "Who Counts as a Worker",
+  "sub": "TEAM STATUS ACROSS COUNTRIES",
+  "status": "flagged",
+  "desc": "\"No funds, no liability\" is void for workers under UK minimum wage law; a charity's genuine volunteers are exempt. Three tiers are confirmed as the model.",
+  "context": "Flagged: two reports contradict each other on which countries sit in which tier."
+ },
+ {
+  "n": 15,
+  "tier": "spend",
+  "name": "The Non-Business Rule",
+  "sub": "UK CHARITY VAT ON STAFFING",
+  "status": "tbd",
+  "desc": "A wholly non-business Foundation pays no UK VAT on staffing invoices from abroad, now or after April 2027. One business activity makes it a business customer for every purchase.",
+  "context": "Cloud hosting carries 20% UK VAT, which the report missed."
+ },
+ {
+  "n": 16,
+  "tier": "spend",
+  "name": "The 501(c)(3) Question",
+  "sub": "A US CHARITY COMPARED WITH A UK ONE",
+  "status": "tbd",
+  "desc": "A US charity saves little VAT and adds heavy compliance. US business-holdings rules would bar a US private foundation from holding the pledged shares.",
+  "context": "Our business-holdings reading goes to US counsel."
+ },
+ {
+  "n": 17,
+  "tier": "graduate",
+  "name": "Register for Young People up to 25",
+  "sub": "DECISIONS S1 TO S6",
+  "status": "tbd",
+  "desc": "Objects to 25; wellbeing claims, not clinical ones; graduation payouts re-homed with Maloka's token treasury; a Growth Ring Fund; a day-one safeguarding pack; no fundraising from teens.",
+  "context": "S3 applies the September token rulings across the new entities."
+ },
+ {
+  "n": 18,
+  "tier": "graduate",
+  "name": "One Light Check at One Door",
+  "sub": "DECISIONS D1 TO D7",
+  "status": "tbd",
+  "desc": "The lightest age check at the teen door only; teen nodes that relay nothing; voice never unlocks anything; a memory opt-in; no emotion inference at work; US states held; no promise of future value in anything written for teens.",
+  "context": "Five independent fences at the way in, each catching something the others miss."
+ },
+ {
+  "n": 19,
+  "tier": "graduate",
+  "name": "No Credit, Only Gifts",
+  "sub": "DECISIONS C1 TO C6",
+  "status": "tbd",
+  "desc": "Suspension of the licence back in place of any debt; every shortfall paid in full; publication consent held by Maloka as licensor; written roles; the Growth Ring out of pitches; audit from year one.",
+  "context": "C1 should be settled before the first pledge tranche transfers."
+ },
+ {
+  "n": 20,
+  "tier": "graduate",
+  "name": "Deeds, Repositories, Escrow",
+  "sub": "DECISIONS I1 TO I9",
+  "status": "tbd",
+  "desc": "Confirmatory assignments now; local templates; ownership by repository; trade secret discipline; an open-source policy; the licence by deed; an IP-holding option; working builds for the Foundation, source code only through escrow; the contra kept.",
+  "context": "I1 starts this week."
+ },
+ {
+  "n": 21,
+  "tier": "graduate",
+  "name": "The Key, Kept Honest",
+  "sub": "DECISIONS F1 TO F7",
+  "status": "tbd",
+  "desc": "Six steps in order before the first priced round; a bonus issue for the top-up; an investor consent list; an independent guardian member; the LLP tested against a nominee; independence preserved; the family trust.",
+  "context": "The mission protections sit in the Guardian Share, whoever controls the votes."
+ },
+ {
+  "n": 22,
+  "tier": "graduate",
+  "name": "Volunteers First, Then Three Tiers",
+  "sub": "DECISIONS P1 TO P6",
+  "status": "tbd",
+  "desc": "Three-tier staffing; volunteer agreements before funding; a review of Maloka's deferred fees; local counsel by priority; separation rules; a country-by-country budget.",
+  "context": "P1 settles the staffing choice left open on 8 November."
+ },
+ {
+  "n": 23,
+  "tier": "graduate",
+  "name": "Stay Non-Business",
+  "sub": "DECISIONS V1 TO V4",
+  "status": "tbd",
+  "desc": "Five guards keep the Foundation non-business; the employer-of-record ruling held for re-test; direct employment in the EU; UK VAT on hosting priced in.",
+  "context": "Paid pilots run through the trading subsidiary."
+ },
+ {
+  "n": 24,
+  "tier": "graduate",
+  "name": "A Friend in America",
+  "sub": "DECISIONS U1 TO U4",
+  "status": "tbd",
+  "desc": "The UK CIO stays the only operating charity; a \"friends of\" 501(c)(3) later, holding nothing; equivalency-ready records now; shares and subsidiary kept in the UK.",
+  "context": "The door to the funders and the wider world the Foundation was built to reach."
+ }
+];
+
+const STATUS_LABEL = { canon:"CANON", draft:"DRAFT COVENANT", locked:"LOCKED", tbd:"TBD", placeholder:"PLACEHOLDER", flagged:"FLAGGED" };
+const STATUS_HINT = {
+  locked:"LOCKED — DECIDED OR VERIFIED AT SOURCE",
+  tbd:"OPEN — AWAITING A RULING OR DETAIL",
+  placeholder:"PLACEHOLDER — NAMED, NOT YET DEVELOPED",
+  flagged:"FLAGGED — A KNOWN WEAKNESS, SEE NOTE"
+};
+
+// ══ Active surface — one panel/card lit at a time ═══════════════════
+const SURFACES = ".facet-panel, .facet-item";
+function setActiveSurface(el) {
+  document.querySelectorAll(SURFACES).forEach(s => { if (s !== el) s.classList.remove("active"); });
+  if (el) el.classList.add("active");
+}
+
+function tintVars(hex, el) {
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  const set = (k,a) => el.style.setProperty(k, `rgba(${r},${g},${b},${a})`);
+  set("--t1",0.92); set("--t2",0.46); set("--t3",0.18); set("--t4",0.07);
+}
+function paintCardTints() {
+  document.querySelectorAll(".facet-item[data-n]").forEach(el => {
+    const n = parseInt(el.getAttribute("data-n"),10);
+    const c = FACET_COLOURS[n];
+    if (c) { el.style.setProperty("--fc", c); el.style.setProperty("--fc-text", textTone(c)); tintVars(c, el); }
+  });
+}
+
+// ══ Helpers ══════════════════════════════════════════════════════
+const pad = n => String(n).padStart(2,"0");
+const clampNum = (v,a,b) => Math.max(a, Math.min(b,v));
+
+// ══ Three.js — the 24-facet diamond ══════════════════════════════
+const wrap = document.getElementById("canvas-wrap");
+const tip = document.getElementById("tip");
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+let camZ = 7.9;
+camera.position.set(0, -0.04, camZ);
+
+const renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setClearColor(0x000000, 0);
+wrap.appendChild(renderer.domElement);
+
+scene.add(new THREE.AmbientLight(0x8890aa, 0.42));
+const dl = new THREE.DirectionalLight(0xffffff, 0.55); dl.position.set(5,8,6); scene.add(dl);
+const pv = new THREE.PointLight(0x4ae88a, 0.55, 40); pv.position.set(-7,2,5); scene.add(pv);
+const pw = new THREE.PointLight(0xe8a44a, 0.5, 40); pw.position.set(6,-5,4); scene.add(pw);
+const orbitLight = new THREE.PointLight(0xffffff, 0.22, 30); orbitLight.position.set(5,0,5); scene.add(orbitLight);
+
+const R = 1.72, BH = 0.52, P = 1.55;
+const upper = [], lower = [];
+for (let i=0; i<8; i++){
+  const a = (i/8)*Math.PI*2 + Math.PI/8;
+  upper.push(new THREE.Vector3(Math.cos(a)*R, BH, -Math.sin(a)*R));
+  lower.push(new THREE.Vector3(Math.cos(a)*R, -BH, -Math.sin(a)*R));
+}
+const apexTop = new THREE.Vector3(0, BH+P, 0);
+// The table — a flat octagon in place of the crown's point
+const TH = BH + 0.62, RT = 0.95;
+const tableV = [];
+for (let i=0; i<8; i++){ const a = (i/8)*Math.PI*2 + Math.PI/8; tableV.push(new THREE.Vector3(Math.cos(a)*RT, TH, -Math.sin(a)*RT)); }
+const apexBot = new THREE.Vector3(0, -BH-P, 0);
+
+const diamond = new THREE.Group();
+const meshByN = {};
+const facetMeshes = [];
+
+function triGeom(points) {
+  let tri;
+  if (points.length === 3) tri = points;
+  else if (points.length === 4) tri = [points[0],points[1],points[2],points[0],points[2],points[3]];
+  else { tri = []; for (let k=1; k<points.length-1; k++) tri.push(points[0], points[k], points[k+1]); }
+  const pos = new Float32Array(tri.length*3);
+  tri.forEach((p,i) => { pos[i*3]=p.x; pos[i*3+1]=p.y; pos[i*3+2]=p.z; });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(pos,3));
+  g.computeVertexNormals();
+  return g;
+}
+function buildFacet(points, facet) {
+  const geom = triGeom(points);
+  const own = hexInt(FACET_COLOURS[facet.n]);
+  const mat = new THREE.MeshPhongMaterial({
+    color:own, emissive:own, emissiveIntensity:0.12, flatShading:true,
+    transparent:false, opacity:1, side:THREE.DoubleSide, shininess:80, specular:0x333344, depthWrite:true
+  });
+  const mesh = new THREE.Mesh(geom, mat);
+  mesh.userData.facet = facet;
+  diamond.add(mesh);
+  meshByN[facet.n] = mesh;
+  facetMeshes.push(mesh);
+}
+FACETS.forEach(f => {
+  if (f.n === 0) { buildFacet(tableV.slice(), f); }
+  else if (f.n <= 8) { const i=f.n-1, j=(i+1)%8; buildFacet([tableV[i], upper[i], upper[j], tableV[j]], f); }
+  else if (f.n <= 16) { const i=(f.n-2)%8, j=(i+1)%8; buildFacet([upper[i], upper[j], lower[j], lower[i]], f); }
+  else { const i=(f.n-11)%8, j=(i+1)%8; buildFacet([apexBot, lower[j], lower[i]], f); }
+});
+// ══ Engraved facet numbers — flush on each facet, read upright from the front ══
+function facetPoints(n) {
+  if (n === 0) return tableV.slice();
+  if (n <= 8) { const i=n-1, j=(i+1)%8; return [tableV[i], upper[i], upper[j], tableV[j]]; }
+  if (n <= 16) { const i=(n-2)%8, j=(i+1)%8; return [upper[i], upper[j], lower[j], lower[i]]; }
+  const i=(n-11)%8, j=(i+1)%8; return [apexBot, lower[j], lower[i]];
+}
+function drawEngraving(ctx, text, hex) {
+  const S = 256;
+  ctx.clearRect(0,0,S,S);
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.font = '500 124px "JetBrains Mono", monospace';
+  const x = S/2, y = S/2 + 6;
+  const rgb = [1,3,5].map(i => parseInt(hex.slice(i,i+2),16));
+  const deep = rgb.map(v => Math.round(v*0.62));
+  ctx.fillStyle = "rgba(255,255,255,0.16)"; ctx.fillText(text, x+2, y+2);                       // faint lit lip
+  ctx.fillStyle = "rgba("+deep[0]+","+deep[1]+","+deep[2]+",0.55)"; ctx.fillText(text, x, y);   // the cut: a deeper tone of the facet
+}
+const engravings = [];
+facetMeshes.forEach(mesh => {
+  const f = mesh.userData.facet;
+  const pts = facetPoints(f.n);
+  const c = new THREE.Vector3(); pts.forEach(p => c.add(p)); c.divideScalar(pts.length);
+  const nrm = new THREE.Vector3().subVectors(pts[1], pts[0]).cross(new THREE.Vector3().subVectors(pts[2], pts[0])).normalize();
+  if (nrm.dot(c) < 0) nrm.negate();
+  let up;
+  if (f.n === 0) { const fa = Math.PI/4; up = new THREE.Vector3(-Math.cos(fa), 0, Math.sin(fa)).normalize(); }   // table reads upright from facet 01's side
+  else up = new THREE.Vector3(0,1,0).addScaledVector(nrm, -nrm.y).normalize();
+  const right = new THREE.Vector3().crossVectors(up, nrm).normalize();
+  const cv = document.createElement("canvas"); cv.width = cv.height = 256;
+  const ctx = cv.getContext("2d");
+  const tex = new THREE.CanvasTexture(cv);
+  drawEngraving(ctx, pad(f.n), FACET_COLOURS[f.n]); tex.needsUpdate = true;
+  const size = f.n === 0 ? 0.9 : (f.n >= 9 && f.n <= 16 ? 0.74 : 0.62);
+  const mat = new THREE.MeshBasicMaterial({ map:tex, transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2 });
+  const lab = new THREE.Mesh(new THREE.PlaneGeometry(size, size), mat);
+  lab.position.copy(c).addScaledVector(nrm, 0.012);
+  lab.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(right, up, nrm));
+  diamond.add(lab);
+  mesh.userData.label = lab;
+  engravings.push({ ctx, tex, text: pad(f.n), hex: FACET_COLOURS[f.n] });
+});
+if (document.fonts && document.fonts.load) {
+  document.fonts.load('500 124px "JetBrains Mono"').then(() => { engravings.forEach(e => { drawEngraving(e.ctx, e.text, e.hex); e.tex.needsUpdate = true; }); }).catch(() => {});
+}
+
+diamond.rotation.x = 0.28;
+diamond.rotation.y = -Math.PI*3/4;   // opens on facet 01, with 02, 03 running to its right
+scene.add(diamond);
+
+let targetRotX = 0.28, targetRotY = -Math.PI*3/4;
+let autoSpin = !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+const IDLE_BEFORE_SPIN = 2600;
+let tierView = null;
+
+const ray = new THREE.Raycaster();
+const mouse = new THREE.Vector2();
+let hovered = null, selected = null;
+let lastInteract = 0, dragMoved = 0, wasPinch = false, lastPinch = 0;
+const pointers = new Map();
+
+function baseEmissive() { return 0.12; }
+function applyState(mesh) {
+  if (!mesh) return;
+  const f = mesh.userData.facet;
+  let em = baseEmissive();
+  const focus = hovered || selected;
+  if (tierView && f.tier !== tierView) em = 0.02;
+  if (mesh === selected) em = 0.40;
+  else if (mesh === hovered) em = 0.28;
+  else if (focus) em = 0.05;
+  mesh.material.emissiveIntensity = em;
+  if (mesh.userData.label) mesh.userData.label.material.opacity = (tierView && f.tier !== tierView) ? 0.25 : 1;
+}
+function refreshAll() { facetMeshes.forEach(applyState); }
+
+function raycastAt(cx, cy) {
+  const r = renderer.domElement.getBoundingClientRect();
+  mouse.x = ((cx-r.left)/r.width)*2-1;
+  mouse.y = -((cy-r.top)/r.height)*2+1;
+  ray.setFromCamera(mouse, camera);
+  const hits = ray.intersectObjects(facetMeshes, false);
+  return hits.length ? hits[0].object : null;
+}
+function setHover(mesh, cx, cy) {
+  if (hovered !== mesh) { hovered = mesh; refreshAll(); }
+  if (mesh) {
+    const f = mesh.userData.facet;
+    const r = wrap.getBoundingClientRect();
+    tip.textContent = pad(f.n) + " · " + f.name;
+    tip.style.borderColor = FACET_COLOURS[f.n];
+    tip.style.color = textTone(FACET_COLOURS[f.n], [0x0a,0x0b,0x0f]);
+    tip.style.left = clampNum(cx - r.left + 14, 8, r.width - 160) + "px";
+    tip.style.top = clampNum(cy - r.top + 14, 8, r.height - 40) + "px";
+    tip.style.opacity = 1;
+    wrap.style.cursor = "pointer";
+  } else {
+    tip.style.opacity = 0;
+    wrap.style.cursor = "grab";
+  }
+}
+
+function renderPanel(f) {
+  const tier = TIERS[f.tier];
+  const fc = FACET_COLOURS[f.n];
+  const panel = document.getElementById("facet-panel");
+  panel.style.setProperty("--fc", fc);
+  panel.style.setProperty("--fc-text", textTone(fc));
+  tintVars(fc, panel);
+  document.getElementById("fp-eyebrow").innerHTML = '<span style="color:'+textTone(fc)+'">FACET '+pad(f.n)+' · '+tier.label+'</span>';
+  document.getElementById("fp-title").textContent = f.name;
+  document.getElementById("fp-sub").textContent = f.sub;
+  document.getElementById("fp-desc").textContent = f.desc;
+  const ctx = document.getElementById("fp-context");
+  if (f.context) { ctx.innerHTML = f.context; ctx.style.display = "block"; } else { ctx.style.display = "none"; }
+  document.getElementById("fp-action").innerHTML =
+    '<span class="fp-btn primary" id="fp-open">'+(f.n===0?'READ THE PREAMBLE ↗':'READ THE FACET ↗')+'</span>'
+    
+    + '<span class="fp-btn ghost" id="fp-jump">FIND IN LIST ↓</span>';
+  document.getElementById("fp-hint").textContent = "";
+  document.getElementById("fp-open").onclick = (e) => { e.stopPropagation(); openDrawer(f.n===0 ? 'P' : f.n); };
+  document.getElementById("fp-jump").onclick = (e) => { e.stopPropagation(); jumpToCard(f.n); };
+}
+function selectMesh(mesh) {
+  selected = mesh;
+  refreshAll();
+  if (mesh) renderPanel(mesh.userData.facet);
+}
+function handleTap(cx, cy) {
+  const mesh = raycastAt(cx, cy);
+  if (!mesh) return;
+  if (mesh === selected) jumpToCard(mesh.userData.facet.n);
+  else selectMesh(mesh);
+}
+function scrollWithNavOffset(el) {
+  const nav = document.querySelector(".tab-nav");
+  // The nav sticks at env(safe-area-inset-top), so what it covers is that inset plus its own height.
+  const navTop = nav ? (parseFloat(getComputedStyle(nav).top) || 0) : 0;
+  const navCover = nav ? navTop + nav.offsetHeight : 0;
+  // Sections and cards slide up into place as they reveal; measure where the target will END UP, not where it is mid-slide.
+  let slide = 0;
+  try {
+    for (let e = el; e && e !== document.body; e = e.parentElement) {
+      const tr = getComputedStyle(e).transform;
+      if (tr && tr !== "none") slide += new DOMMatrix(tr).m42;
+    }
+  } catch (err) {}
+  const top = el.getBoundingClientRect().top - slide + window.pageYOffset - navCover - 12;
+  window.scrollTo({ top: Math.max(0, top), behavior:"smooth" });
+}
+function focusFacet(n) {
+  const mesh = meshByN[n];
+  if (mesh) { selectMesh(mesh); faceFacet(n); }
+  const card = document.querySelector('.facet-item[data-n="'+n+'"]');
+  if (!card) { scrollWithNavOffset(document.getElementById("s-diamond")); return; }
+  scrollWithNavOffset(card);
+  setActiveSurface(card);
+  card.classList.remove("flash");
+  void card.offsetWidth;
+  card.classList.add("flash");
+}
+function jumpToCard(n) { focusFacet(n); }
+window.jumpToSection = function(id) {
+  const el = document.getElementById(id);
+  if (el) scrollWithNavOffset(el);
+};
+
+const el = renderer.domElement;
+el.addEventListener("pointerdown", e => {
+  el.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, { x:e.clientX, y:e.clientY });
+  dragMoved = 0;
+  lastInteract = performance.now();
+  if (pointers.size === 2) {
+    wasPinch = true;
+    const p = [...pointers.values()];
+    lastPinch = Math.hypot(p[0].x-p[1].x, p[0].y-p[1].y);
+  }
+});
+el.addEventListener("pointermove", e => {
+  if (pointers.has(e.pointerId)) {
+    const p = pointers.get(e.pointerId);
+    const dx = e.clientX - p.x, dy = e.clientY - p.y;
+    p.x = e.clientX; p.y = e.clientY;
+    lastInteract = performance.now();
+    if (pointers.size === 1) {
+      targetRotY += dx*0.0055;
+      targetRotX = clampNum(targetRotX + dy*0.0035, -1.45, 1.45);
+      dragMoved += Math.abs(dx)+Math.abs(dy);
+    } else if (pointers.size === 2) {
+      const pts = [...pointers.values()];
+      const d = Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y);
+      camZ = clampNum(camZ - (d-lastPinch)*0.012, 5.4, 11.5);
+      lastPinch = d;
+    }
+  } else {
+    setHover(raycastAt(e.clientX, e.clientY), e.clientX, e.clientY);
+  }
+});
+function endPointer(e) {
+  if (!pointers.has(e.pointerId)) return;
+  pointers.delete(e.pointerId);
+  if (pointers.size === 0) {
+    if (!wasPinch && dragMoved < 7) handleTap(e.clientX, e.clientY);
+    wasPinch = false;
+  }
+  lastInteract = performance.now();
+}
+el.addEventListener("pointerup", endPointer);
+el.addEventListener("pointercancel", endPointer);
+el.addEventListener("pointerleave", () => { if (pointers.size===0) setHover(null,0,0); });
+wrap.addEventListener("wheel", e => {
+  e.preventDefault();
+  camZ = clampNum(camZ + e.deltaY*0.004, 5.4, 11.5);
+  lastInteract = performance.now();
+}, { passive:false });
+
+window.setView = function(view, btn) {
+  document.querySelectorAll('.ctrl-btn[data-view]').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  lastInteract = performance.now();
+  switch (view) {
+    case 'earn':     tierView='earn';     targetRotX=0.62; camZ=7.1; break;
+    case 'spend':    tierView='spend';    targetRotX=0.02; camZ=8.1; break;
+    case 'graduate': tierView='graduate'; targetRotX=-0.62; camZ=7.1; break;
+    default:          tierView=null;       targetRotX=0.28; camZ=7.9;
+  }
+  refreshAll();
+};
+function faceFacet(n) {
+  if (n === 0) { targetRotX = 1.05; lastInteract = performance.now(); return; }
+  const i = n<=8 ? n-1 : n<=16 ? (n-2)%8 : (n-11)%8;
+  const centre = (i/8)*Math.PI*2 + Math.PI/8 + Math.PI/8;
+  let want = -centre - Math.PI/2;
+  const turns = Math.round((targetRotY - want) / (Math.PI*2));
+  targetRotY = want + turns*Math.PI*2;
+  targetRotX = n<=8 ? 0.52 : n<=16 ? 0.06 : -0.52;
+  lastInteract = performance.now();
+}
+window.toggleSpin = function(btn) {
+  autoSpin = !autoSpin;
+  btn.classList.toggle('active', autoSpin);
+  if (autoSpin) lastInteract = performance.now() - IDLE_BEFORE_SPIN;
+};
+
+function fit() {
+  const w = wrap.clientWidth, h = wrap.clientHeight;
+  renderer.setSize(w, h);
+  camera.aspect = w/h;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener("resize", fit);
+fit();
+
+function animate(t) {
+  requestAnimationFrame(animate);
+  if (autoSpin && pointers.size===0 && performance.now()-lastInteract > IDLE_BEFORE_SPIN) targetRotY -= 0.0028;
+  diamond.rotation.x += (targetRotX - diamond.rotation.x)*0.09;
+  diamond.rotation.y += (targetRotY - diamond.rotation.y)*0.09;
+  diamond.position.y = Math.sin(t*0.0006)*0.05;
+  camera.position.z += (camZ - camera.position.z)*0.15;
+  const ot = t*0.0004;
+  orbitLight.position.set(Math.cos(ot)*5, Math.sin(ot*0.6)*3, Math.sin(ot)*5);
+  renderer.render(scene, camera);
+}
+requestAnimationFrame(animate);
+
+
+// ══ Drawer content (parsed from the drawer-content .md) ═══════════
+const DRAWER = {"1": {"title": "A Charity, Not a Company", "meta": "THE DESIGN · AN INDEPENDENT CIO FOR YOUNG PEOPLE · FACET 01 · TBD", "md": "## Mechanics\nThe TreeHowz Foundation is a UK charitable incorporated organisation (CIO), applying to register now. A charitable company limited by guarantee is kept ready as a fallback, for use only if registration runs late. The Foundation runs TreeHowz, the teen platform, so the part of the ecosystem that holds young people's trust and data never answers to shareholders. It holds the teen agreements, controls teen data, owns its trading subsidiary, and holds the endowment, the pledged shares and the grants.\n\nIts board is independent. Three trustees at formation (two founder seats nominated by DeBrus and one joint seat agreed with a Charter Founder Partner, with Andre Heinz the first approach) grow to five when the partner appoints two. Maloka's people, its non-executive directors and DeBrus's relatives sit on no voting seat. DeBrus is Founder and Founding Patron: honorary, unpaid, without a vote, and out of the room whenever Maloka is on the other side. Charlie attends as the non-voting Maloka Liaison. Accountability comes from an independent auditor, chartered accountants, a safeguarding lead trustee, an external data protection adviser and a whistleblowing route that bypasses staff.\n\n## Worked Example\nEmma is fifteen. Before she has done anything at all, the place she joins belongs to a charity whose trustees owe their duty to young people like her, and no investor can ask for her data or her attention.\n\n## Edge Cases & Open Questions\n- The objects: we recommend young people up to 25 (facet 17, decision S1).\n- Counsel will say how far an optional Charter Guardian role can go without affecting the board's independence.\n- The two founder-seat trustees are still to be named before the application.\n\n## Rationale\nDignity comes first: what a teen receives before doing anything is a home built for them. Every other facet depends on this independence, and the research shows it earns its keep twice: it keeps the Foundation charitable, and it keeps Maloka and the Foundation unconnected for tax and employment law (thread: independence pays twice).\n\n## Safeguarding Notes\nThe safeguarding lead trustee sits on the board from day one. The day-one safeguarding pack is decision S5."}, "2": {"title": "The Way In", "meta": "THE DESIGN · FROM MINI-APP TO TEEN CAMPFIRE · FACET 02 · TBD", "md": "## Mechanics\nA young person usually arrives through THUMB REBELLION, the mini-app inside Telegram. Before any account exists, anyone can play, and the Good Vybes they receive sit in a shadow ledger as Grey Vybes: a simple tally with the name kept off it. The mini-app runs on high-privacy defaults for everyone at this stage: minimal data, no profiling, no persuasive nudges, and no voice, twin or chat features.\n\nThe age question comes when a young person sets up an account or switches on ThumbPIN, and the answer is reused at the Campfire door. Under-18s are looked after by the Foundation, not Maloka: their Grey Vybes move into a Foundation-held wallet as Good Vybes, and Maloka deletes its own copy. Campfire access opens once a member completes the ThumbFu black belts, possibly within the first month of S01. Under-18s go to teen Campfires on servers the Foundation controls. GaiA's safety harness runs in every Campfire, and Fangz Shui is present in every Campfire and TinKan exchange.\n\nA teen's guide remembers what helps, including how they have been feeling, in the teen's own vault under their own key (the 15 October ruling). Nothing about a teen is shared before 18 except a summary the teen approves.\n\n## Worked Example\nEmma plays for a week before setting up an account, building up a Grey Vybes tally. When she sets up her account she says she is fifteen. Her Vybes move into a wallet the Foundation looks after, and Maloka's tally of her disappears.\n\n## Edge Cases & Open Questions\n- About 6% of Telegram users are under 18, so some teen data sits in the mini-app before any account exists.\n- The age check at the door of teen Campfires is decision D1.\n- Teen sessions on ThumbPIN are still an open question. Maksim's memo covers them in its points D2 to D9, which we haven't yet read.\n\n## Rationale\nThe way in is where the legal duties land first. It mirrors facet 10, where the research says what Ofcom expects at the door, and facet 18, where we decide. The thread \"who holds the tokens\" starts here, with the Grey Vybes tally.\n\n## Safeguarding Notes\nFour fences, each catching something different: high-privacy defaults catch over-collection before the gate; the age question routes declared teens; GaiA intercepts inappropriate behaviour inside every space; Fangz Shui's presence deters it. Facet 18 proposes a fifth: a light age check at the teen door."}, "3": {"title": "The One-Way Rule", "meta": "THE DESIGN · VALUE FLOWS ONLY TOWARDS THE FOUNDATION · FACET 03 · LOCKED", "md": "## Mechanics\nValue only ever flows from Maloka and DeBrus towards the Foundation group, never back.\n\n- **Technology:** a free, perpetual, non-exclusive licence (facet 04). The Foundation is never obliged to use Maloka technology.\n- **Equity:** DeBrus's 3-2-1 pledge and Maloka's 1% (facet 05).\n- **Time and technical resources:** Maloka's 1-2-3 Pledge: 3% of the founder's time (about 62 hours a year), rising to the team's as Maloka employs people; 2% of each year's total R&D cost, including deferred payroll, as free technology; 1% of equity.\n- **The Enterprise programme:** Maloka grants the Foundation's wholly owned trading subsidiary an annual, rolling licence to run Enterprise Good Vybes, which Maloka can end only on 18 months' notice, with customer contracts surviving. The subsidiary licenses its general improvements back to Maloka on the same cycle (the contra). The subsidiary's profits go up to the Foundation by Gift Aid.\n- **Nothing flows back:** no fees, no recharges, no success fees and no bonuses tied to gifts or grants. The Foundation pays people and third parties directly.\n\n## Worked Example\nIn an illustrative year, the subsidiary signs three employers for Enterprise Good Vybes. Every pound of their fees stays in the Foundation group. Maloka receives the subsidiary's general improvements under the contra, and if the subsidiary's side is worth more, Maloka makes up the difference.\n\n## Edge Cases & Open Questions\n- How a shortfall owed by Maloka is settled (facet 11; decision C1).\n- The contra's 10% valuation tolerance (facet 11; decision C2).\n\n## Rationale\nFunders, the Charity Commission and HMRC will all test the same thing: whether the charity is a vehicle for its founder's company. The one-way rule answers before they ask. Locked by the Skunkworks on 8 November (structural decisions 1, 8 and 9 in crib sheet v0.6), for DeBrus's confirmation."}, "4": {"title": "The Free Licence", "meta": "THE DESIGN · FREE, PERPETUAL AND HARD TO END · FACET 04 · LOCKED", "md": "## Mechanics\nMaloka licenses the teen edition of Campfire Circles, the twin technology Vybable supplies, Fangz Shui as used in the teen edition and the Campfires Doxa to the Foundation, free, in perpetuity and on a non-exclusive basis, limited to the teen charitable field. The Enterprise field is licensed separately to the trading subsidiary and carved out of the teen licence's breach grounds.\n\nMaloka can end it only for one of five defined breaches: departing from the Charter or charitable objects; a serious safeguarding failure; commercial use outside the teen field (other than the Enterprise field); sub-licensing or transfer without consent; or misuse of Maloka's brand. A 90-day cure period follows notice, any dispute goes to an independent expert or arbitrator, and if the licence does end, teens get a 12-month wind-down, with export rights and data return. The licence includes updates and source-code access or escrow, and it binds any buyer of Maloka. If the Foundation winds up, it passes only to a successor charity with the same Charter.\n\nWho builds what: GaiA harness R&D is done only by Maloka, under its freelance contracts; teen-platform work is done in Foundation time and belongs to the Foundation; everything else is done in subsidiary time and belongs to the subsidiary, reaching Maloka only through the contra. Nothing built on Maloka's IP is published without permission.\n\n## Worked Example\nSuppose a future buyer of Maloka wanted the teen licence gone. The licence binds buyers, the breach list is narrow, and the Guardian Share (facet 05) blocks any sale to a buyer who won't carry the licence forward.\n\n## Edge Cases & Open Questions\n- Whether the licence survives Maloka's insolvency (facet 12; decisions I6 and I7).\n- Who holds the publication consent (decision C3).\n\n## Rationale\nThe licence is DeBrus's lever over the Foundation in place of a board seat, and the Foundation's guarantee that it can keep serving teens. Locked by the Skunkworks on 8 November (structural decisions 5 and 9 in crib sheet v0.6), for DeBrus's confirmation. Thread: publication and ownership."}, "5": {"title": "The Founder's Key", "meta": "THE DESIGN · CONTROL, PLEDGES AND THE MISSION LOCK · FACET 05 · TBD", "md": "## Mechanics\nDeBrus's founding allocation is 75.5% of Maloka, set to keep special-resolution control. The share-class restructure (proposed) puts every other holding into non-voting shares, except the LLP's senior class and investors, and adds a weighted-vote clause of three votes per share on special resolutions only.\n\n- **The Founder's Pledge (proposed):** 6% of Maloka's shares at the date of the pledge, from DeBrus's holding, in three unconditional yearly instalments of 3%, 2% and 1%, non-voting from day one. With Maloka's 1%, about 7% in all, diluted like every other holding.\n- **The 10x100x1000x Milestone Top-up (proposed):** a further 1% each time Maloka's value reaches 10, 100 and 1,000 times a baseline, up to 3% in all, reserved from the non-voting pool. The baseline is the first independent priced round that values Maloka at £20 million or more.\n- **The Guardian Share (proposed):** one special share, held by a separate non-profit Guardian company, blocking any weakening of a Doxa, any harm to the free licence and any sale to a buyer who won't carry both forward. DeBrus holds the key while he lives, then a council of three named in a sealed deed. Only an independent reviewer's certificate can set the veto aside.\n- **The Growth Ring Rule (proposed):** each year the Foundation passes 10% of its Maloka holding to that year's graduating class, at 18.\n\nOn the pledge memo's figures (through crib sheet v0.6), DeBrus would hold 89.7% of the votes after the full gift and 78.4% after a 10% round, or 96.3% and 91.6% on special resolutions with the weighted-vote clause. Without the clause, a second 10% round would take him to 68.8%.\n\n## Worked Example\nAfter two funding rounds, an investor proposes changing the articles to weaken the Campfires Doxa. The weighted vote keeps DeBrus above 75% on the special resolution, and the Guardian Share would block the change whoever held the votes.\n\n## Edge Cases & Open Questions\n- Every element awaits DeBrus's ruling (Appendix B of crib sheet v0.6).\n- The research changes the top-up's mechanism, the guardian company's membership and the Growth Ring (facets 13 and 21).\n\n## Rationale\nThe founder gives first and keeps control of the company; the Guardian Share makes the mission outlast him. Thread: the Growth Ring runs through here."}, "6": {"title": "The Builders", "meta": "THE DESIGN · ONE TEAM, SEPARATE CONTRACTS · FACET 06 · FLAGGED", "md": "## Mechanics\nEach team member works half-time for the Foundation and freelances for Maloka at 10 to 20 hours a month. All Maloka work happens only under the freelance contracts, never in Foundation time, with each hour logged against one contract. Foundation overtime is by mutual agreement, on Foundation work only.\n\nBefore the Foundation is funded, its roles are conditional freelance contracts with a \"no funds, no liability\" clause, converting to employment with local benefits once funded. A Charter Founder Partner's first tranche, earmarked for payroll, bridges the gap, with Maloka donating time in kind as the fallback.\n\nRoles: DeBrus as Founder and Founding Patron; Rob (finance) and Julio (partnerships), each half-time; Dinda as half-time operations lead; Charlie as Maloka Liaison. The subsidiary's board is one Foundation trustee plus one independent director with commercial experience; team members run the business as officers, not directors.\n\nRewards sit on the Maloka side only: the Maloka Contributors LLP, with a non-voting team class (5%) and a voting senior class (8%), growth shares issued in tranches as each person joins, and a share appreciation right measured on the full-time-equivalent rate of each person's Maloka role. Nobody is rewarded for grants, donations or licence values.\n\n## Worked Example\nAn illustrative team member in Lima works mornings on the teen platform for the Foundation and a few hours a month on Maloka's harness, on separate contracts, accounts and repositories, with each hour logged against one of them.\n\n## Edge Cases & Open Questions\n- **Flagged:** \"no funds, no liability\" is void for anyone who is legally a worker under UK minimum wage law (facet 14; decision P2).\n- Whether the LLP keeps its tax transparency (facet 13; decision F5).\n\n## Rationale\nThe people who build the mission should share in Maloka's success without any incentive to steer gifts or valuations. Thread: independence pays twice."}, "7": {"title": "The Bills", "meta": "THE DESIGN · HOW THE FOUNDATION PAYS ITS WAY · FACET 07 · TBD", "md": "## Mechanics\nThe Foundation's income comes from three sources:\n\n1. **Grants and donations,** including a Charter Founder Partner's first tranche earmarked for payroll.\n2. **Enterprise Good Vybes,** sold to employers for their staff and families through the trading subsidiary, the group's only business income, aiming to make the Foundation largely self-sustaining within three years.\n3. **Partner credits** for compute and hosting, given to the Foundation directly.\n\nAn endowment is kept apart and never spent on running costs, under a written investment policy adopted with professional advice before any gift is accepted. A crypto acceptance policy follows the Charity Commission's norm of converting crypto gifts promptly.\n\nOn the cost side, the Foundation contracts and pays directly for compute, hosting and other services, and Maloka recharges nothing. Staff are paid at reasonable market rates for charitable work. Overseas payroll and employer-of-record firms stay ruled out under the 5 November ruling, on VAT grounds; direct employment is the working route, reviewed country by country by local counsel as hires become imminent.\n\n## Worked Example\nIn an illustrative first year, a Charter Founder Partner's payroll tranche covers the half-time roles, partner credits cover most compute, and the first Enterprise customers begin to pay for the subsidiary's own staff time.\n\n## Edge Cases & Open Questions\n- Whether the employer-of-record ruling still holds (facet 15; decision V2).\n- Teen Campfire hosting as a Foundation cost or within Maloka's 2% in kind (decision V4).\n\n## Rationale\nA charity that can't pay its people can't keep its promises to teens. Thread: the employer-of-record question."}, "8": {"title": "The Atlantic Door", "meta": "THE DESIGN · UK FIRST, AMERICA LATER · FACET 08 · PLACEHOLDER", "md": "## Mechanics\nThe Foundation registers in the UK first. US 501(c)(3) status follows UK registration, in a state agreed with the Charter Founder Partner. Until then, a US funder can rely on an equivalency determination (a qualified US tax practitioner's legal opinion that the Foundation is equivalent to a US public charity), or on expenditure responsibility (the funder's own oversight of how its grant is spent).\n\n## Worked Example\nA US family foundation wants to support TreeHowz before any US entity exists. Its adviser prepares an equivalency determination from the Foundation's constitution and records, and the grant goes ahead.\n\n## Edge Cases & Open Questions\n- The form of US status (facet 16; decisions U1 to U4).\n- Whether Gift Aid from the subsidiary weakens the equivalency case.\n\n## Rationale\nMany of the funders we are approaching are American. The door has to exist before they knock, and its shape must not disturb the UK structure."}, "9": {"title": "What the Commission Will Ask", "meta": "THE STRESS TEST · CHARITABLE STATUS AND SAFEGUARDING · FACET 09 · FLAGGED", "md": "## Mechanics\nThe Charity Commission is likely to register the Foundation, but it will press on two points.\n\n**Evidence of benefit.** There is no presumption of public benefit. The Commission's 2018 approach to complementary and alternative therapies demands objective scientific evidence for clinical claims and accepts lighter evidence, such as user reports, for comfort and support. Its 2024 blog on charities and AI expects technology to be shown to further a charity's purposes. Gemini cites the removal of the Gerson Support Group from the register in 2022 for want of evidence.\n\n**Graduation.** The research calls this the main registration risk. Converting points into tradeable tokens at 18, and giving graduates shares, look like private benefit if the beneficiary class ends at 17, and still sit awkwardly with health and education purposes if it runs to 25.\n\nOn safeguarding, human moderators of a service for young people are in \"regulated activity\" if they meet the frequency test, which brings enhanced criminal record checks with the children's barred list, or overseas certificates for staff abroad. The Crime and Policing Act 2026 creates a mandatory duty to report child sexual abuse for people in regulated activity with children, volunteers included; obstructing a report carries up to seven years. Its start date is unconfirmed.\n\n## Worked Example\nA Commission caseworker reads the application and asks two questions: what evidence shows AI guides help teenagers, and why are 18-year-olds receiving tokens and shares from a charity for teens?\n\n## Edge Cases & Open Questions\n- This report came from Gemini's standard mode: it cites one precedent and gives few confidence levels. The graduation redesign and checks for staff abroad deserve a deep-research run.\n- The 29 April 2027 commencement date for mandatory reporting is unverified.\n\n## Rationale\nRegistration is the first gate; everything else waits behind it. Threads: the Growth Ring, and who holds the tokens."}, "10": {"title": "The Gate Ofcom Expects", "meta": "THE STRESS TEST · TEEN ONLINE SAFETY AND DATA · FACET 10 · TBD", "md": "## Mechanics\n- **The door.** Under Ofcom's guidance, self-declaration is not age assurance, and moderation inside a space does not replace control of who enters it. Ofcom's codes are a safe harbour, so equivalent measures are possible, but proving equivalence would be harder than fitting a light check at one door. The least intrusive accepted methods are facial age estimation processed transiently and digital identity tokens.\n- **Memory of feelings** is health data (high confidence): it needs a separate, explicit opt-in. In the EU, the age at which a teen can consent alone runs from 13 to 16 by country, and below it a guardian consents.\n- **Voice** is special category data only if used to identify or authenticate someone.\n- **The report's most serious finding,** on safeguarding grounds, is teen devices relaying other users' traffic.\n- **Points** aren't e-money and aren't gambling; describing their future tradeable value to under-18s risks an irresponsible financial promotion. The UK's cryptoasset regime is expected from 25 October 2027.\n- **Enterprise:** the EU AI Act bans inferring workers' emotions from biometric data such as voice or face; what a user tells a guide in words is outside the ban.\n- **The US:** several states may require parental consent for teens on social platforms.\n- **The mini-app:** if Maloka runs it, Maloka owes its own online safety assessments for the pre-account stage.\n\n## Worked Example\nAn adult declares an age of fifteen at account set-up. Self-declaration alone would send them into a teen Campfire; a light age check at that door would not.\n\n## Edge Cases & Open Questions\n- Gemini overstates certainty (\"a direct breach\"); counsel confirms.\n- US state law: low confidence on which laws are in force.\n\n## Rationale\nThis facet is the evidence for the way-in column (facets 02, 10 and 18). Our prompt cast the Foundation as running the mini-app, which is why Gemini put every duty on the Foundation; facet 18 answers on the real arrangement."}, "11": {"title": "The Outcome Test", "meta": "THE STRESS TEST · THE FOUNDATION'S DEALINGS WITH MALOKA · FACET 11 · LOCKED", "md": "## Mechanics\nSince 6 April 2026, a donation to charity is tainted if a company connected to the donor receives financial assistance from the charity, directly or indirectly, under arrangements linked to the donation. The purpose behind the arrangement no longer counts, and arm's-length terms are no automatic defence. HMRC's list of financial assistance starts with loans. We checked this at source in HMRC's guidance; Gemini dated it to 2027.\n\n- **The deferred debt** under the contra is a loan from the Foundation group to Maloka. It could taint every tranche of the Founder's Pledge, and may cost DeBrus the capital gains relief on his share gifts. Gemini's cure, security over Maloka's assets, would mean a charge over GaiA's IP.\n- **The contra's 10% valuation tolerance** lets value pass to a connected company without payment.\n- **DeBrus's personal publication consent** reads as a founder's veto over charitable assets.\n- **Hidden trusteeship:** if trustees routinely defer to DeBrus, he could be treated as a de facto trustee, and he or Charlie as a shadow director of the subsidiary.\n- **The Growth Ring Rule** as drafted, a universal share gift to every graduate, isn't charitable expenditure.\n- **Gifts in kind** at fair value probably bring a full audit from year one.\n- DeBrus and Maloka aren't \"connected persons\" under the Charities Act definition, but they are related parties to be managed with the same rigour.\n\n## Worked Example\nIn an illustrative year Maloka can't pay a shortfall under the contra, and the subsidiary records a debt. Under the outcome test, that debt is the financial assistance that could taint DeBrus's next pledge tranche.\n\n## Edge Cases & Open Questions\n- Whether tainting removes DeBrus's capital gains relief goes to counsel (the guidance cross-refers to TCGA 1992 ss.257A and 257B).\n\n## Rationale\nThis is the most urgent finding in the research, and it can be designed out (facet 19). Threads: the Growth Ring; publication and ownership."}, "12": {"title": "Title and Durability", "meta": "THE STRESS TEST · IP OWNERSHIP AND THE FREE LICENCE · FACET 12 · TBD", "md": "## Mechanics\n- **The licence must be a deed.** A licence given for nothing is otherwise a bare permission that can be withdrawn.\n- **Copyright may protect less of GaiA than we assume.** The government's 2026 report on copyright and AI prefers to repeal protection for computer-generated works (CDPA s.9(3)). Code written with AI coding assistants would be protected only where it reflects human creative choices, so trade secrets and contracts carry more of the weight.\n- **Chain of title.** A freelancer owns what they write unless they assign it in writing. Work done before employment needs its own assignment. Germany allows only exclusive rights of use, Spain treats moral rights as inalienable, India defaults unspecified assignments to five years and India only, and Indonesia may need contracts in Bahasa Indonesia.\n- **Insolvency.** A liquidator may disclaim onerous property; a bankruptcy-remote vehicle holding the IP is the strongest protection, escrow gives access but not rights, and security over the IP is commercially unworkable.\n- **Buyers.** A licence binds later owners except a good-faith buyer without notice, so a deed of adherence and restrictions in Maloka's articles close the gap.\n- **Open source.** Supplying GPL code to another entity triggers source obligations; AGPL reaches users over a network, including teens.\n\n## Worked Example\nAn investor's lawyer asks for proof that Maloka owns GaiA's code, including work by past interns. Without confirmatory assignments, the answer is a list of gaps.\n\n## Edge Cases & Open Questions\n- Gemini's tie-break, which gives ambiguous code to Maloka first, would move charity value to Maloka; we reject it.\n- Gemini missed asset sales: the Guardian Share's veto covers selling shares, not selling GaiA's IP.\n\n## Rationale\nThe licence is only as strong as Maloka's title and the licence's own drafting. Thread: publication and ownership."}, "13": {"title": "The Lock and Its Limits", "meta": "THE STRESS TEST · FOUNDER CONTROL AND CONTRIBUTOR EQUITY · FACET 13 · TBD", "md": "## Mechanics\n- **Weighted votes are valid** under *Bushell v Faith*, and can be protected as a class right of DeBrus's shares. Entrenchment can be added by special resolution: the rule requiring it at formation (Companies Act s.22(2)) has never been brought into force.\n- **No shares for nothing.** A company can't allot shares at a discount (s.580), so the Milestone Top-up can't be a nil-cost issue. Gemini's fix, a cash gift the Foundation then pays to Maloka for shares, would be financial assistance under the outcome test.\n- **The guardian company needs an independent member.** Entrenched articles can always be amended by all the members together (s.22(3)(a)), so a guardian company whose only member is DeBrus binds only him.\n- **The Contributor LLP** may not count as \"carrying on a business\" if it only holds shares, which would end its tax transparency; it also sits near the rules on collective investment schemes and financial promotions.\n- **Team members employed by the Foundation** are likely less exposed than Gemini says: its \"virtually absolute\" tax risk assumes DeBrus controls both entities, and he controls neither the Foundation nor its trustees.\n- **Investors** will want DeBrus's weighted votes to follow an agreed consent list.\n- **The family trust:** business property relief has been capped at £2.5 million since April 2026, so settling early matters.\n\n## Worked Example\nAt the first priced round, an investor's term sheet asks DeBrus to vote with investors on a list of consent matters. That leaves the Guardian Share's protections for the Doxa, the licence and any sale untouched.\n\n## Edge Cases & Open Questions\n- The salaried member analysis assumes members serve the LLP; ours serve Maloka, which counsel must test.\n\n## Rationale\nThe founder's key works, with three repairs. Thread: independence pays twice."}, "14": {"title": "Who Counts as a Worker", "meta": "THE STRESS TEST · TEAM STATUS ACROSS COUNTRIES · FACET 14 · FLAGGED", "md": "## Mechanics\n- **\"No funds, no liability\" is void** for anyone who is legally a worker under UK minimum wage law, and a half-time integrated role probably counts. Arrears and holiday pay would build from day one, with penalties up to 200% and public naming.\n- **The lawful route:** a charity's genuine volunteers who receive nothing but expenses are exempt from the minimum wage (National Minimum Wage Act 1998 s.44).\n- **Three tiers are confirmed** as the only model most countries' laws allow: the Foundation's own UK payroll, direct employment through local payroll bureaus where a foreign employer can register, and genuine contractors only where local tests are met.\n- **The tiers are contested.** This report says a foreign charity can register as an employer in Argentina, Peru and Indonesia; the 8 November research said it couldn't. Indonesia generally requires a local company, so the table looks unreliable there.\n- **India** is the special case: the real question is whether a home office creates a fixed place of business, and an employer of record may be worth using there.\n- **Associated employers:** Gemini assumed DeBrus controls both entities; he doesn't, so the finding falls away.\n- **Unfair dismissal:** six months' qualifying service from 1 January 2027, not day one.\n- **Cost:** direct employment adds roughly 9% to 33% employer social security, plus extra salary months in Spain, Austria and Latin America.\n\n## Worked Example\nA UK-based team member works twenty hours a week on the teen platform for six months under \"no funds, no liability\". If a tribunal finds them a worker, the Foundation owes six months of minimum wage and holiday pay, at today's rate, the day it is funded.\n\n## Edge Cases & Open Questions\n- Gemini frames settlement agreements as a way to avoid HMRC's attention; we won't design anything to that brief.\n\n## Rationale\nThe builders' column needs fixing before anyone starts Foundation work. Threads: the employer-of-record question; independence pays twice."}, "15": {"title": "The Non-Business Rule", "meta": "THE STRESS TEST · UK CHARITY VAT ON STAFFING · FACET 15 · TBD", "md": "## Mechanics\n- **If the Foundation is wholly non-business,** it pays no UK VAT on staffing invoices from abroad, now or after April 2027.\n- **One business activity changes everything.** A single one, such as a royalty-bearing licence to the subsidiary, makes it a business customer for every purchase. Employer-of-record and contractor invoices then carry 20% UK VAT it can't recover, salaries included.\n- **Payroll bureaus.** Under direct employment, wages carry no VAT; only the bureau's fee is a supply.\n- **VAT grouping** with the subsidiary would make the group a business customer.\n- **April 2027.** From 1 April 2027 the reverse charge applies only to VAT-registered buyers, and overseas suppliers charge UK VAT to unregistered business customers. HMRC says the change isn't expected to affect civil society organisations.\n- **Local VAT.** Suppliers in VAT countries charge their own VAT to a non-business customer: 19% to 21% from EU freelancers or employers of record.\n- **Hosting.** Cloud hosting and compute carry 20% UK VAT for a non-business customer, which the report missed.\n\n## Worked Example\nIf the Foundation licensed its teen-platform code to the subsidiary for a royalty, it would become a business customer, and an illustrative £1 million of employer-of-record invoices would cost it £200,000 in VAT it couldn't recover.\n\n## Edge Cases & Open Questions\n- The 5 November employer-of-record ruling reasoned from the 20% reverse charge, which applies only to a business-customer Foundation.\n- Our US ingest said employer-of-record services cost about 20% \"either way\"; that was wrong for a non-business Foundation and is corrected in v0.2.\n\n## Rationale\nThe bills column turns on one fact we control: whether the Foundation stays non-business. Thread: the employer-of-record question."}, "16": {"title": "The 501(c)(3) Question", "meta": "THE STRESS TEST · A US CHARITY COMPARED WITH A UK ONE · FACET 16 · TBD", "md": "## Mechanics\n- **The VAT saving is small.** A US 501(c)(3) saves VAT only if foreign tax authorities accept that a charity giving its service away free is a business customer, and owning a trading subsidiary is unlikely to be enough on its own. Salaries carry no VAT anywhere, and employer-of-record services are already ruled out.\n- **The costs are large.** The US route adds heavy federal compliance and a risk of becoming a private foundation if the subsidiary's income grows.\n- **Business holdings.** A private foundation can't hold non-voting shares in a company where its disqualified persons hold over 20% of the votes, beyond a 2% de minimis. DeBrus holds over 75%, and he and Maloka would be substantial contributors, so a US private foundation couldn't hold the pledged 7%.\n- **Equivalency.** Gift Aid from the subsidiary, or dividends on Maloka shares, could make the Foundation look like a private foundation in an equivalency determination.\n- **Conflicts.** Dealings with DeBrus and Maloka would need independent approval and public disclosure under the US excess benefit rules; Maloka's free licence is a gift and raises no issue.\n\n## Worked Example\nA US family foundation receives Maloka shares from DeBrus. On our reading of the business-holdings rule, it would have to dispose of them, because its substantial contributor controls Maloka.\n\n## Edge Cases & Open Questions\n- Our business-holdings reading goes to US counsel.\n\n## Rationale\nThe Atlantic door stays a door, not a second house."}, "17": {"title": "Register for Young People up to 25", "meta": "THE WAY THROUGH · DECISIONS S1 TO S6 · FACET 17 · TBD", "md": "## Mechanics\n- **S1. Objects for young people up to 25 worldwide:** advancing health and education and relieving needs arising from youth. Teen Campfires stay 13 to 17; what changes is what the Foundation may lawfully do for graduates. **Recommended.**\n- **S2. Claims framed as education and wellbeing support, not clinical treatment,** with an evidence pack: published research on digital wellbeing and peer support, our design safeguards (LOVEval and the Doxa) and an evaluation plan for S01, with the Peru test case if it goes ahead. **Recommended.**\n- **S3. Graduation re-homed.** Converting saved Vybes into native tokens at 18, and the Graduation Fund, sit with Maloka's token treasury, as the token issuer. The Foundation keeps the teen ledger and confirms eligibility. The project fund for teens and Campfires stays with the Foundation as grants within its purposes, received in money or converted promptly. **Recommended**; this applies the 27 and 30 September token rulings across the new entities.\n- **S4. The Growth Ring becomes a Growth Ring Fund:** the returns on the Foundation's Maloka holding applied to graduates' education and wellbeing, up to 25, through bursaries and project grants. A share-ownership version, given by DeBrus or Maloka outside the charity, is explored with counsel if graduates owning shares is essential to the story. **Recommended.**\n- **S5. A day-one safeguarding pack:**\n  - a designated safeguarding lead and an online safeguarding policy;\n  - enhanced checks or overseas certificates for human moderators;\n  - referral routing by user country;\n  - a serious incident protocol and mandatory reporting procedures;\n  - a plain safeguarding exception in the teen terms;\n  - evidence-preserving escalation in GaiA's interception.\n\n  **Recommended.**\n- **S6. No fundraising asks to teens,** in money or Vybes, and a documented due-diligence policy for major funders, with patron titles carrying recognition and no control. **Recommended.**\n\n## Worked Example\nEmma graduates. Under S1 she is still a beneficiary at 18, so the Foundation can fund a learning project she proposes through the Growth Ring Fund. Her saved Vybes convert into tokens through Maloka's treasury, and the Foundation's part is confirming she is eligible.\n\n## Edge Cases & Open Questions\n- S3 and S4 deserve a deep-research run once Gemini's credits reset.\n\n## Rationale\nAnswers facet 09. Threads: the Growth Ring (S4); who holds the tokens (S3).\n\n## Safeguarding Notes\nThe teen terms already promise that nothing is shared before 18 except a summary the teen approves. S5 adds the exception the law requires: reports of abuse go to the authorities. GaiA's interception may hide harmful content from other users, but it keeps what it hid and passes it to the designated safeguarding lead without delay, so no automated step obstructs a report."}, "18": {"title": "One Light Check at One Door", "meta": "THE WAY THROUGH · DECISIONS D1 TO D7 · FACET 18 · TBD", "md": "## Mechanics\n- **D1. The door to teen Campfires.** Plan now for the lightest highly effective age check, at that door only: transient facial age estimation or a digital identity token. This is the \"yes\" branch of the plan already agreed for question 34 in the counsel brief, started early because the build has lead time; counsel confirms or relaxes it. **Recommended.**\n- **D2. Teen devices on the network.** Under-18s use the network without relaying anyone else's traffic, on Wi-Fi only by default, until Maksim's memo and counsel settle it. **Recommended.**\n- **D3. Voice.** A teen's voice is never used to unlock anything: not the vault, not ThumbPIN, not an account. **Recommended.**\n- **D4. Memory consent.** In the UK, a separate explicit opt-in for memory from 13. In each EU country, memory stays off below that country's age of consent until counsel approves a guardian route that doesn't open the teen's vault. **Recommended.**\n- **D5. No emotion inference from voice or face** in any workplace or EU school deployment. **Recommended.**\n- **D6. Hold teen Campfire access** for users in US states with parental-consent laws until US counsel reports. **Recommended.**\n- **D7. Teen copy never mentions what points might be worth** in the future. **Recommended.**\n\n## Worked Example\nEmma completes her black belts and reaches the teen Campfire door. A quick, transient age estimate confirms she's a teen, and nothing about her face is kept. An adult who declared fifteen at set-up is stopped at the same door.\n\n## Edge Cases & Open Questions\n- Which method, and which provider, for D1.\n- D2 follows Maksim's memo on teen sessions on ThumbPIN, which we haven't read.\n\n## Rationale\nAnswers facet 10. GaiA and Fangz Shui stay the protection inside every Campfire; the check is the fence at the door.\n\n## Safeguarding Notes\nWith D1, the way in has five independent fences: high-privacy defaults before the gate, the age question, the age check at the teen door, GaiA's interception and Fangz Shui's presence. Each catches something the others miss."}, "19": {"title": "No Credit, Only Gifts", "meta": "THE WAY THROUGH · DECISIONS C1 TO C6 · FACET 19 · TBD", "md": "## Mechanics\n- **C1. No deferred debt.** If Maloka can't pay a shortfall under the contra in cash, the subsidiary suspends its licence back of improvements, in whole or in part, until it is paid. Nothing is lent, so there is no financial assistance. Settle this before the first tranche of the pledge transfers. **Recommended.**\n- **C2. A one-way tolerance.** Every shortfall owed by Maloka is settled in full, however small; Maloka may waive what is owed to it. The annual formula is certified by an independent accountant, with a full valuation every three years. **Recommended.**\n- **C3. The publication consent moves to Maloka as licensor,** limited to publication that would disclose Maloka's licensed or confidential technology, with objective grounds, deemed consent after a set period and the licence's dispute resolution. In practice DeBrus still decides, as Maloka's controlling shareholder. **Recommended.**\n- **C4. Written roles for DeBrus and Charlie.** Neither proposes motions, leads strategic debate or instructs staff. Both leave the room when Maloka is the counterparty. Minutes record the trustees' independent challenge, and dual-role staff report to Foundation managers in Foundation time. **Recommended.**\n- **C5. The Growth Ring Rule stays out of pitches** until it is reframed (decision S4). That includes the closing clause of the full pitch wording (\"which passes a share of it to every graduating class, every year\") and the Growth Ring line, in pledge memo v2.22 and in section 7.6 of executive memo v0.25. **Recommended.**\n- **C6. A full audit from year one,** budgeted by Rob, with a defensible valuation of the gifts in kind. **Recommended.**\n\n## Worked Example\nIn an illustrative year the appraisal shows Maloka owes the subsidiary £40,000 it can't pay. Under C1, the subsidiary stops supplying new improvements to Maloka until the sum is paid. No debt is recorded, and DeBrus's next pledge tranche stays clean.\n\n## Edge Cases & Open Questions\n- Counsel confirms that suspension keeps the exchange outside \"financial assistance\".\n\n## Rationale\nAnswers facet 11. Threads: the Growth Ring (C5); publication and ownership (C3)."}, "20": {"title": "Deeds, Repositories, Escrow", "meta": "THE WAY THROUGH · DECISIONS I1 TO I9 · FACET 20 · TBD", "md": "## Mechanics\n- **I1. A confirmatory assignment, by deed,** from everyone who has contributed code or content to Maloka so far, interns included, starting this week. **Recommended.**\n- **I2. Localised contributor templates:** an exclusive, perpetual right of use in Germany and Austria; explicit term and territory in Spain and India; bilingual text in Indonesia; registration where it matters in Argentina. Each is reviewed by local counsel where contributors sit. **Recommended.**\n- **I3. Ownership follows the repository and the contract,** with one repository organisation per entity, and harness changes made only under Maloka contracts. Gemini's Maloka-first tie-break is rejected. **Recommended.**\n- **I4. Trade secret discipline for GaiA:** approved AI tools, session logs kept for harness work, need-to-know access, and NDAs covering all three entities. **Recommended.**\n- **I5. An open-source policy:** a software bill of materials and licence scanning in the build pipeline, no GPL or AGPL in the harness or in anything supplied between entities, and licence checks on every fork we're studying. **Recommended.**\n- **I6. The Foundation's licence:**\n  - executed as a deed;\n  - the grant free of ongoing obligations, with support, escrow and wind-down help in a separate services agreement;\n  - a deed of adherence from any buyer;\n  - the Guardian Share's sale veto, and Maloka's articles, extended to asset sales of core IP.\n\n  **Recommended.**\n- **I7. Before the first priced round,** counsel compares an IP-holding subsidiary of Maloka with an independent vehicle. Escrow goes in now. **Recommended.**\n- **I8. The Foundation receives deployable builds and APIs** to run GaiA in its own environment; source only through escrow release. **Recommended.**\n- **I9. The contra stays as designed:** the subsidiary owns its improvements and licenses them to Maloka, with tight definitions, no joint ownership and a run-off right for existing customers. **Recommended.**\n\n## Worked Example\nA former intern's code sits in GaiA's harness. Under I1 they sign a short confirmatory deed this month, and the gap an investor's lawyer would find is closed.\n\n## Edge Cases & Open Questions\n- Whether a grant free of obligations resists disclaimer in insolvency goes to counsel.\n\n## Rationale\nAnswers facet 12. Thread: publication and ownership (I3)."}, "21": {"title": "The Key, Kept Honest", "meta": "THE WAY THROUGH · DECISIONS F1 TO F7 · FACET 21 · TBD", "md": "## Mechanics\n- **F1. Sequencing before the first priced round:**\n  1. reorganise the share classes, with DeBrus's weighted votes made a class right and entrenched;\n  2. incorporate the guardian company and issue the Guardian Share;\n  3. settle the family trust while values are low;\n  4. form the contributor vehicle;\n  5. transfer the first pledge tranche;\n  6. execute the top-up instrument.\n\n  **Recommended.**\n- **F2. The Milestone Top-up becomes a bonus issue out of share premium** after the baseline round, under bespoke articles, with a transfer of DeBrus's existing shares as the fallback. No route involves the Foundation paying Maloka. **Recommended.**\n- **F3. We accept that DeBrus's weighted votes will follow an agreed investor consent list,** and the pitch explains that the mission protections sit in the Guardian Share. **Recommended.**\n- **F4. One independent member joins the guardian company,** whose agreement is needed to amend the entrenched protections. EIS advance assurance is sought with the vetoes drafted as purely defensive. **Recommended.**\n- **F5. The Contributor LLP isn't formed until counsel has compared it with a bare nominee** on tax transparency, collective investment schemes and financial promotions. The team explainer stays held. **Recommended.**\n- **F6. The Foundation's independence is preserved as a tax protection too:** no step gives DeBrus or Maloka control of the Foundation. **Recommended.**\n- **F7. DeBrus takes private advice on the family trust** under the business property relief cap before the first priced round. **Recommended.**\n\n## Worked Example\nMaloka closes a £25 million priced round, which sets the baseline. When Maloka later reaches ten times that baseline, bespoke articles capitalise share premium to issue the Foundation's first 1% top-up, and no money moves from the Foundation to Maloka.\n\n## Edge Cases & Open Questions\n- Counsel confirms that a non-pro-rata capitalisation works.\n\n## Rationale\nAnswers facet 13. Thread: independence pays twice (F6)."}, "22": {"title": "Volunteers First, Then Three Tiers", "meta": "THE WAY THROUGH · DECISIONS P1 TO P6 · FACET 22 · TBD", "md": "## Mechanics\n- **P1. Adopt the three tiers** as the Foundation's staffing model, with each country's tier set by local counsel. This settles the staffing choice left open on 8 November. **Recommended.**\n- **P2. Before funding, Foundation work runs on genuine volunteer agreements,** expenses only, with a separate employment offer conditional on funding. This replaces \"no funds, no liability\". Hours already worked under the old wording, if any, are recorded now. **Recommended.**\n- **P3. Employment counsel reviews Maloka's deferred-fee freelance contracts** for anyone UK-based. **Recommended.**\n- **P4. Local counsel decides each country's tier,** in this order:\n  1. India: permanent establishment, and whether an employer of record is needed;\n  2. Indonesia, Argentina and Peru: whether a foreign charity can register without a local entity;\n  3. the US state concerned;\n  4. Spain, Germany, Austria and the Netherlands: registration set-up.\n\n  **Recommended.**\n- **P5. Keep the separation rules** (C4, I3) and the Foundation's independence (F6) as the defence against joint-employment findings. **Recommended.**\n- **P6. Rob builds the Foundation payroll budget country by country,** with employer social security and extra salary payments included. **Recommended.**\n\n## Worked Example\nA UK-based team member volunteers on the teen platform before funding arrives, claiming only expenses. Their signed offer of employment starts on the day the Foundation is funded, and nothing is owed for the volunteering.\n\n## Edge Cases & Open Questions\n- Counsel confirms the voluntary-worker exemption and that the conditional offer doesn't undermine it.\n\n## Rationale\nAnswers facet 14. Threads: the employer-of-record question (P4); independence pays twice (P5)."}, "23": {"title": "Stay Non-Business", "meta": "THE WAY THROUGH · DECISIONS V1 TO V4 · FACET 23 · TBD", "md": "## Mechanics\n- **V1. A structural rule: the Foundation stays wholly non-business for VAT,** with five guards:\n  - no licences out, to the subsidiary or Maloka;\n  - no recharges, so the subsidiary contracts and pays its own people and costs;\n  - no VAT group;\n  - funders acknowledged, not advertised;\n  - paid work, such as a government-funded pilot, only through the subsidiary.\n\n  **Recommended.**\n- **V2. The employer-of-record ruling stands for now,** to be re-tested for Argentina, Peru, India and Indonesia once the country picture is clear, comparing fees plus local VAT against the contractor reclassification risk. **Recommended.**\n- **V3. EU-based team members are employed directly** through a payroll bureau, not on contractor invoices. **Recommended.**\n- **V4. Rob prices 20% UK VAT on cloud and compute** into the Foundation's budget, and asks the VAT adviser whether Maloka bearing hosting within the 2% in-kind pledge costs the group less. **Recommended.**\n\n## Worked Example\nA government offers to pay for a teen pilot. Under V1 the contract goes to the trading subsidiary, and the Foundation stays non-business and keeps its VAT position.\n\n## Edge Cases & Open Questions\n- The VAT adviser confirms that holding Maloka shares, receiving dividends and Gift Aid, and receiving a free licence keep the Foundation non-business.\n\n## Rationale\nAnswers facet 15. Thread: the employer-of-record question (V2)."}, "24": {"title": "A Friend in America", "meta": "THE WAY THROUGH · DECISIONS U1 TO U4 · FACET 24 · TBD", "md": "## Mechanics\n- **U1. The Foundation stays a UK CIO and the only operating charity.** No US operating entity. **Recommended.**\n- **U2. US status comes later as a \"friends of\" 501(c)(3)** for US fundraising. Its board keeps independent discretion over grants, it holds no Maloka shares, owns no subsidiary and is party to no licence exchange. **Recommended.**\n- **U3. Equivalency-ready from day one.** The CIO's constitution and records are drafted so US foundations can rely on an equivalency determination before a \"friends of\" exists. **Recommended.**\n- **U4. The pledged shares and the trading subsidiary stay with the UK Foundation.** No US vehicle holds Maloka shares unless US counsel clears the business-holdings rule. **Recommended.**\n\n## Worked Example\nA US philanthropist wants to give through a US vehicle. Under U2 the \"friends of\" charity receives the gift, decides independently to grant it to the Foundation, and holds nothing else.\n\n## Edge Cases & Open Questions\n- US counsel runs the public support numbers once Rob has a first projection of Enterprise income.\n\n## Rationale\nAnswers facet 16, and ends on a door: the way to the funders and the wider world the Foundation was built to reach."}, "P": {"title": "A Note Before the Facets", "meta": "THE THREE BANDS · THE GRID · THE HOUSE RULES · THE DECISION CODES", "md": "## The three bands\nThis diamond sets out the TreeHowz restructuring in three bands. The crown, **The Design**, shows what we have built: a charity for young people, the way teens come in, the one-way rule, the free licence, the founder's key, the builders, the bills and the door to America. The belt, **The Stress Test**, shows what eight research reports found when we pushed against that design. The pavilion, **The Way Through**, sets out the 49 decisions that answer the research, each with our recommendation.\n\n## The grid\nThe stone reads as a grid. Each of the eight themes runs as a column through all three bands, so facet 03 (the design), facet 11 (what the research found) and facet 19 (what we decide) belong together. Five threads also cross the columns, and each drawer names its thread.\n\n## The house rules\nThe house rules hold throughout: GaiA is the security harness every agent runs inside, never an agent, guide or model; a teen is a capable young person, never \"the child\"; teens save, lock and wait, and receive and exchange Vybes; safety is the mission to set the highest benchmarks, never a ceiling we claim to have reached. Every legal and tax point is research to brief qualified advisers, and nothing here is legal or tax advice.\n\n## The decision codes\nEvery decision in the pavilion carries a code: a letter for the research report it answers and a number for its place in that group. The letters are memory aids:\n\n| Code | Answers | Facet |\n|---|---|---|\n| S | Charitable status and safeguarding | 17 |\n| D | Teen online safety and data | 18 |\n| C | Connected arrangements between the Foundation and Maloka | 19 |\n| I | IP: chain of title and licence durability | 20 |\n| F | Founder control and contributor equity | 21 |\n| P | People: team status across countries | 22 |\n| V | VAT on staffing | 23 |\n| U | The US 501(c)(3) comparison | 24 |\n\nTap any code, anywhere on the stone, in the drawers or in the register, to open that decision on its facet. A BACK button then returns you to where you tapped it. Other codes you'll meet: B1 to B49 are questions for advisers (Appendix B), and O1 to O7 are design questions still open (in the register)."}, "A": {"title": "The Decisions for the Call", "meta": "FOR DEBRUS'S RULING · 49 DECISIONS IN FACET ORDER · EACH WITH OUR RECOMMENDATION", "md": "## How to use this\nEach decision is set out in full in its facet's drawer. Here they sit in order, one line each, with a box for the ruling. Every one carries our recommendation. Five would change a ruling the Skunkworks has already agreed, and the register (Appendix C, held off the stone) marks them.\n\n## Facet 17: Register for young people up to 25\n| # | Decision | Ruling |\n|---|---|---|\n| S1 | Objects for young people up to 25 worldwide; teen Campfires stay 13 to 17 | [ ] |\n| S2 | Claims framed as education and wellbeing support, with an evidence pack | [ ] |\n| S3 | Conversion at 18 and the Graduation Fund with Maloka's token treasury; project fund with the Foundation, in money | [ ] |\n| S4 | The Growth Ring becomes a Growth Ring Fund for graduates up to 25 | [ ] |\n| S5 | A day-one safeguarding pack, including the teen-terms exception and evidence-preserving escalation | [ ] |\n| S6 | No fundraising asks to teens; a donor due-diligence policy | [ ] |\n\n## Facet 18: One light check at one door\n| # | Decision | Ruling |\n|---|---|---|\n| D1 | Plan now for the lightest highly effective age check at the teen Campfire door | [ ] |\n| D2 | Under-18s use the network without relaying anyone else's traffic, Wi-Fi only by default | [ ] |\n| D3 | A teen's voice never unlocks anything | [ ] |\n| D4 | A separate memory opt-in; memory off below each EU country's age of consent until counsel approves a guardian route | [ ] |\n| D5 | No emotion inference from voice or face in workplace or EU school deployments | [ ] |\n| D6 | Hold teen Campfire access in US states with parental-consent laws | [ ] |\n| D7 | Teen copy never mentions what points might be worth | [ ] |\n\n## Facet 19: No credit, only gifts\n| # | Decision | Ruling |\n|---|---|---|\n| C1 | Suspension of the licence back replaces the deferred debt, before the first pledge tranche | [ ] |\n| C2 | Every shortfall owed by Maloka settled in full; accountant-certified annual formula | [ ] |\n| C3 | The publication consent held by Maloka as licensor, on objective grounds | [ ] |\n| C4 | Written roles for DeBrus and Charlie | [ ] |\n| C5 | The Growth Ring Rule out of pitches until reframed | [ ] |\n| C6 | A full audit budgeted from year one | [ ] |\n\n## Facet 20: Deeds, repositories, escrow\n| # | Decision | Ruling |\n|---|---|---|\n| I1 | Confirmatory assignments by deed from all contributors so far, starting this week | [ ] |\n| I2 | Localised contributor templates, reviewed by local counsel | [ ] |\n| I3 | One repository organisation per entity; harness work only under Maloka contracts | [ ] |\n| I4 | Trade secret discipline for GaiA | [ ] |\n| I5 | An open-source policy with automated licence scanning | [ ] |\n| I6 | The licence by deed, no obligations in the grant, a deed of adherence, the Guardian veto over asset sales | [ ] |\n| I7 | Counsel compares an IP-holding subsidiary with an independent vehicle; escrow now | [ ] |\n| I8 | The Foundation receives builds and APIs; source only through escrow release | [ ] |\n| I9 | The contra stays as designed | [ ] |\n\n## Facet 21: The key, kept honest\n| # | Decision | Ruling |\n|---|---|---|\n| F1 | The six-step sequence before the first priced round | [ ] |\n| F2 | The top-up as a bonus issue out of share premium; a transfer from DeBrus as the fallback | [ ] |\n| F3 | Accept an investor consent list on the weighted votes | [ ] |\n| F4 | An independent member in the guardian company; EIS advance assurance | [ ] |\n| F5 | No LLP until counsel has compared it with a bare nominee; the team explainer held | [ ] |\n| F6 | The Foundation's independence preserved as a tax protection | [ ] |\n| F7 | DeBrus takes private advice on the family trust | [ ] |\n\n## Facet 22: Volunteers first, then three tiers\n| # | Decision | Ruling |\n|---|---|---|\n| P1 | Adopt the three tiers | [ ] |\n| P2 | Volunteer agreements before funding, replacing \"no funds, no liability\" | [ ] |\n| P3 | Employment counsel reviews Maloka's deferred-fee contracts for anyone UK-based | [ ] |\n| P4 | Local counsel in order: India, then Indonesia, Argentina and Peru, the US state concerned, then the EU four | [ ] |\n| P5 | Keep the separation rules and the Foundation's independence | [ ] |\n| P6 | A country-by-country payroll budget | [ ] |\n\n## Facet 23: Stay non-business\n| # | Decision | Ruling |\n|---|---|---|\n| V1 | The Foundation stays wholly non-business, with the five guards | [ ] |\n| V2 | The employer-of-record ruling stands, to be re-tested for four countries | [ ] |\n| V3 | EU-based team members employed directly through a payroll bureau | [ ] |\n| V4 | UK VAT on hosting priced into the budget; ask whether Maloka bearing hosting costs less | [ ] |\n\n## Facet 24: A friend in America\n| # | Decision | Ruling |\n|---|---|---|\n| U1 | The Foundation stays the only operating charity | [ ] |\n| U2 | A \"friends of\" 501(c)(3) later, holding nothing | [ ] |\n| U3 | Equivalency-ready records from day one | [ ] |\n| U4 | The pledged shares and the subsidiary stay in the UK | [ ] |"}, "B": {"title": "Questions for Counsel and Advisers", "meta": "FORTY-NINE QUESTIONS · GROUPED BY ADVISER · CROSS-REFERENCED TO COUNSEL BRIEF V0.8", "md": "## How to use this\nThese are the questions the eight research ingests added to the counsel brief (v0.8), grouped by the adviser who should answer them. Each lists the facet it serves.\n\n## UK charity counsel\n| # | Question | Facet |\n|---|---|---|\n| B1 | Will objects for young people up to 25 worldwide be accepted, and do they allow continued benefits to graduates? | 17 |\n| B2 | Does converting points into native tokens at 18 through Maloka's token treasury, with the Foundation keeping only the ledger, keep the Foundation clear of private benefit and of the Commission's cryptoasset guidance? | 17 |\n| B3 | Is a Growth Ring Fund for graduates' education and wellbeing charitable expenditure? Could a share-ownership version run outside the charity, through DeBrus or Maloka? | 17 |\n| B4 | Is a confidentiality right held by Maloka, limited as in C3, acceptable to the Commission as a licence condition? | 19 |\n| B5 | Can the Foundation's freedom to sell its Maloka shares be restricted, by the articles or the pledge, consistently with the trustees' investment duties under CC14? | 19 |\n| B6 | Do India's foreign-contribution law or Indonesia's law on foreign organisations apply to the Foundation's staff, users or partners there? | 17 |\n\n## UK tax counsel (charity and corporate)\n| # | Question | Facet |\n|---|---|---|\n| B7 | Under the outcome test in force since 6 April 2026, would any part of the group's arrangements with Maloka be financial assistance to a connected non-charity, directly or through the subsidiary? | 19 |\n| B8 | If a pledge tranche were tainted, would DeBrus lose the capital gains treatment under TCGA 1992 s.257 (through ss.257A and 257B), and what would his exposure be at the expected valuation? | 19 |\n| B9 | Does suspending the licence back, instead of deferring a debt, keep the exchange outside \"financial assistance\"? | 19 |\n| B10 | Is Condition A met by an Enterprise licence exchange designed in the same structure as the pledge? | 19 |\n| B11 | Would gifts of Maloka shares to graduates be taxable income in their hands, and what eligibility criteria would make them charitable expenditure? | 17 |\n| B12 | Does value shifting under TCGA 1992 s.29 arise on the top-up, and if so does the charity exemption apply? | 21 |\n| B13 | Are Maloka and the Foundation \"connected\" for ITEPA 2003 s.421B, given the Foundation's independent trustees, and what follows if a Maloka freelance contract is reclassified as employment? | 21 |\n| B14 | Will HMRC give EIS advance assurance with the Guardian Share's vetoes, and does the guardian company \"control\" Maloka under ITA 2007 s.185? | 21 |\n\n## UK corporate counsel\n| # | Question | Facet |\n|---|---|---|\n| B15 | Can entrenchment be added by special resolution (s.22(2) not in force), and does making the weighted votes a class right of DeBrus's shares protect them under s.630? | 21 |\n| B16 | Can share premium be capitalised to issue the top-up shares to the Foundation alone (s.610(3)), what must Maloka's articles say, and would any top-up route be financial assistance? | 21 |\n| B17 | With one independent member in the guardian company, do the strengthen-only rules and the independent reviewer's certificate become effective against later members, given s.22(3)(a)? | 21 |\n| B18 | Does an LLP that only holds Maloka shares carry on a business with a view to profit? If not, what follows for tax, and how does it compare with a bare nominee on tax, collective investment scheme status and financial promotion? | 21 |\n| B19 | Is granting LLP or nominee interests to freelancers for their services a public offer or a financial promotion, and which exemptions apply? | 21 |\n\n## UK IP counsel\n| # | Question | Facet |\n|---|---|---|\n| B20 | Does a free licence granted by deed, with no ongoing obligations on Maloka, resist disclaimer under Insolvency Act 1986 s.178, given s.178(4)(b)? | 20 |\n| B21 | Which better protects the Foundation's licence in Maloka's insolvency while staying acceptable to investors: an IP-holding subsidiary of Maloka, or an independent vehicle? | 20 |\n| B22 | Can the Guardian Share, and a restriction in Maloka's articles, block an asset sale of core IP to a buyer who won't take on the licence? | 20 |\n| B23 | If s.9(3) is repealed, what protects code written with AI coding assistants, and what records best evidence the human creative choices? | 20 |\n| B24 | Does supplying builds to the Foundation or the subsidiary count as distribution under the GPL, and would any AGPL component in the teen platform oblige the Foundation to offer source to its users? | 20 |\n| B25 | What form should confirmatory assignments from past contributors take, interns included, and does a deed avoid the need for fresh consideration? | 20 |\n\n## UK employment counsel\n| # | Question | Facet |\n|---|---|---|\n| B26 | Would pre-funding volunteer agreements, expenses only, fall within the voluntary-worker exemption (NMWA 1998 s.44), and does a separate conditional offer of employment undermine it? | 22 |\n| B27 | Are Maloka's deferred-fee freelance contracts with UK-based contributors at risk of worker status and minimum wage claims? | 22 |\n| B28 | Confirm that Maloka and the Foundation are not associated employers under ERA 1996 s.231. | 22 |\n| B29 | If anyone has already worked for the Foundation under \"no funds, no liability\", how should their position be settled on conversion? | 22 |\n\n## Online safety and data protection counsel\n| # | Question | Facet |\n|---|---|---|\n| B30 | Is Maloka the Online Safety Act provider for the pre-account mini-app, and what assessments does it owe before launch? | 18 |\n| B31 | Is the lightest method in D1 enough for teen Campfires alone, and could an equivalent-measures case under Ofcom's codes ever replace it? | 18 |\n| B32 | For EU teens below their country's age of consent, is there a guardian consent route for memory that gives the guardian no access to the vault? | 18 |\n| B33 | Where is the line between self-report and emotion inference under the EU AI Act, for Enterprise Good Vybes and school deployments? | 18 |\n| B34 | How do the 2027 cryptoasset regime and the current financial promotion rules apply to conversion at 18, and to anything said to teens before then? | 18 |\n| B35 | Which of our human roles meet the regulated-activity test, and which checks are available for staff abroad and for trustees? | 17 |\n| B36 | When does the mandatory reporting duty commence, and how does it apply to staff outside England who review content from UK users? | 17 |\n\n## VAT adviser\n| # | Question | Facet |\n|---|---|---|\n| B37 | With the five guards in V1, is the Foundation wholly non-business? Do holding Maloka shares, receiving dividends and Gift Aid, and receiving a free licence change that? | 23 |\n| B38 | Where is the line between acknowledging a funder and supplying sponsorship, for named patrons and partners such as Apple or NVIDIA? | 23 |\n| B39 | What local VAT would employers of record in Argentina, Peru, India and Indonesia charge a non-business UK charity, and do export rules apply? | 23 |\n| B40 | When the Finance Bill 2026–27 detail lands, confirm that the April 2027 change leaves a non-business customer untouched. | 23 |\n| B41 | For hosting and compute, is the Foundation better off paying UK VAT on its own bills or receiving hosting from Maloka as a gift in kind, and what would each mean for Maloka's VAT recovery? | 23 |\n| B42 | Could the Foundation be a business customer on the same logic Gemini applies to a US charity, and what would April 2027 cost on invoices from unregistered overseas contractors? | 23 |\n\n## US counsel\n| # | Question | Facet |\n|---|---|---|\n| B43 | Would a US private foundation's holding of non-voting Maloka shares breach IRC §4943 while DeBrus holds over 20% of the votes, and does the rule affect US donor-advised funds or foundations receiving shares from DeBrus? | 24 |\n| B44 | For an equivalency determination, how are Gift Aid from a wholly owned trading subsidiary and dividends on Maloka shares treated in the Foundation's public support test? | 24 |\n| B45 | Which US state laws on minors and social media are in force for 2027, and would teen Campfires fall within them? | 18 |\n| B46 | In the US state where our team member lives, which status test applies to a Maloka freelancer, and can the Foundation register as a foreign employer there? | 22 |\n\n## Local counsel\n| # | Question | Facet |\n|---|---|---|\n| B47 | Can a UK charity with no local entity register as an employer in Argentina, Peru, Indonesia and India? The two Gemini reports disagree. | 22 |\n| B48 | Do team members working from home in India create a permanent establishment for the Foundation or Maloka, and would an employer of record remove it? | 22 |\n| B49 | In Germany, Spain, India, Indonesia, Argentina, Peru and the US, what must a contributor agreement contain for Maloka to own, or exclusively control, the code? | 20 |"}, "D": {"title": "Where the Research Was Weak", "meta": "WHAT WE VERIFIED AT SOURCE · WHAT STILL RESTS ON UNVERIFIED AI RESEARCH", "md": "## Verified at source\n- The tainted-donation outcome test applies to donations from 6 April 2026 (HMRC, Annex viii(a)).\n- The reverse charge on overseas services applies only to VAT-registered buyers from 1 April 2027, and HMRC doesn't expect it to affect civil society organisations (HMRC policy paper, 28 October 2026).\n- The UK cryptoasset regime is expected from 25 October 2027 (FCA).\n- Companies Act 2006 s.22(2) is not in force (Myerson Solicitors' note).\n- The government's 2026 report on copyright and AI prefers to repeal s.9(3) (RPC's summary).\n- Unfair dismissal needs six months' service from 1 January 2027 (commencement regulations, several firms' notes).\n- The Crime and Policing Act 2026 creates a mandatory reporting duty for people in regulated activity with children (Home Office factsheet).\n- Online moderation is regulated activity only where a frequency test is met (DBS-based guidance).\n\n## Corrections to Gemini\n- **Teen safety:** overstated certainty; unsourced 2026 claims; consent overstated; missed the biometric basis of emotion recognition; misapplied consumer law to a free service; omitted Croatia and the UK cryptoasset regime.\n- **US comparison:** treated owning a subsidiary as business activity for VAT; a one-sided head-to-head; missed April 2027; examples outside our countries.\n- **UK VAT:** manual quotations unverified; registration mechanism overstated; missed VAT on hosting.\n- **Connected arrangements:** wrong date for the outcome test; missed the deferred debt as financial assistance; conflated the subsidiary with the charity; doubtful tax charge on graduates.\n- **Founder control:** treated s.22(2) as in force; misread s.22(3); a wrong connected-employer premise; missed tainting in its top-up route.\n- **IP:** out of date on AI and copyright; a tie-break favouring Maloka; untested disclaimer argument; missed asset sales.\n- **Team status:** a wrong associated-employer premise; concealment framing for settlements; wrong on day-one rights; contradictory country claims.\n- **Charitable status:** thin, standard-mode research; overstated \"all moderators\"; an unverified reporting date; an unworkable fix for the shares.\n\n## Our own corrections\n- The US ingest (v0.1) said employer-of-record services cost about 20% \"either way\". That holds only for UK and EU suppliers to a business-customer Foundation; corrected in v0.2 and compendium v0.3.\n- We first counted 54 decisions; there are 49.\n- Our teen safety prompt described the Foundation as running the mini-app, which shaped Gemini's provider finding.\n\n## Still unverified\nThe country-by-country registration claims; overseas VAT examples; employer cost percentages; the Indian tax cases; the *BlueCrest* reading; the business property relief figures; US state laws on minors; the 29 April 2027 commencement date; the Gerson Support Group precedent; the HMRC manual paragraphs quoted on VAT."}, "E": {"title": "Sources", "meta": "WHAT WE READ IN FULL · WHAT WE DIDN'T", "md": "## Read in full\n- The eight Gemini research reports: \"Teen App Legal Compliance Research\"; \"Cross-Border Charity Tax Research\"; \"UK Charity VAT Rules Research\"; \"UK Charity Law Tax Research\"; \"UK Steward Ownership Research Plan\"; \"UK Software IP And Insolvency\"; \"Cross-Border Employment Law Research\"; and the standard-mode findings on charitable status (all 14 November 2026).\n- The eight research ingests (v0.1; the US comparison at v0.2) and the structure research compendium (v0.8).\n- The restructuring crib sheet (v0.6), the control package (v0.17), the IP boundary note (v0.6) and the teen AI-Twin terms (v0.11).\n- The consolidated review of Gemini payroll advice (v0.2) and the research prompts for the employer-of-record VAT and US comparisons.\n- Our notes on the cap table and on the GVRP token rulings.\n- The executive memo (v0.25) and the pledge memo (v2.22), re-read in full for v1.1 on 14 November 2026. Every vote figure facet 05 takes through crib sheet v0.6 matches the pledge memo's Appendix A.\n\n## Read in part\n- The two earlier Gemini reports, \"UK Charity and AI Company\" (sections 3.2 to 4.3) and \"UK Charity and Company Report\" (sections 1.2, 1.3 and 3.1), for what they already covered.\n\n## Drawn through another document\n- Counsel brief (v0.8) is cross-referenced by section, not re-read.\n\n## Not read or not available\nThe trustee heads of terms (v0.2), Maksim's memo on teen sessions on ThumbPIN, the Emma Constraint's standing definition, the Campfires Doxa, the Wider Guardian Consent agreement, the WIP notes (v0.3), the LLP design memo (v0.2, not re-read) and the funder inserts. Points that depend on them are flagged in the facets."}};
+
+function mdInline(t){
+  t = t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  t = t.replace(/`([^`]+)`/g,"<code>$1</code>");
+  t = t.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  t = t.replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>");
+  t = t.replace(/\*([^*]+)\*/g,"<em>$1</em>");
+  return t;
+}
+function mdToHtml(md){
+  const lines = md.split("\n");
+  let out = [], card = null, list = null, listType = null, para = [], notice = [], table = [];
+  const flushPara = () => { if (para.length){ (card||out).push("<p>"+mdInline(para.join(" "))+"</p>"); para=[]; } };
+  const flushList = () => { if (list){ (card||out).push("<"+listType+">"+list.map(l=>"<li>"+mdInline(l)+"</li>").join("")+"</"+listType+">"); list=null; listType=null; } };
+  const flushNotice = () => { if (notice.length){ out.push('<div class="md-notice">'+mdInline(notice.join(" "))+'</div>'); notice=[]; } };
+  const flushTable = () => {
+    if (!table.length) return;
+    const rows = table.filter(r => !/^\|\s*-/.test(r)).map(r => r.replace(/^\||\|$/g,"").split("|").map(c=>c.trim()));
+    let html = "<table><thead><tr>"+rows[0].map(c=>"<th>"+mdInline(c)+"</th>").join("")+"</tr></thead><tbody>";
+    rows.slice(1).forEach(r => { html += "<tr>"+r.map(c=>"<td>"+mdInline(c)+"</td>").join("")+"</tr>"; });
+    html += "</tbody></table>";
+    (card||out).push(html); table=[];
+  };
+  const closeCard = () => { flushPara(); flushList(); flushTable(); if (card){ out.push('<div class="md-card">'+card.join("")+'</div>'); card=null; } };
+  for (let raw of lines){
+    const ln = raw.replace(/\s+$/,"");
+    if (/^## /.test(ln)) { closeCard(); flushNotice(); card=["<h2>"+mdInline(ln.slice(3))+"</h2>"]; continue; }
+    if (/^> ?/.test(ln)) { flushPara(); flushList(); notice.push(ln.replace(/^> ?/,"")); continue; }
+    if (/^---+$/.test(ln)) { flushPara(); flushList(); continue; }
+    if (/^\|/.test(ln)) { flushPara(); flushList(); table.push(ln); continue; }
+    if (/^- /.test(ln)) { flushPara(); flushTable(); if (listType!=="ul"){ flushList(); list=[]; listType="ul"; } list.push(ln.slice(2)); continue; }
+    if (/^\d+\. /.test(ln)) { flushPara(); flushTable(); if (listType!=="ol"){ flushList(); list=[]; listType="ol"; } list.push(ln.replace(/^\d+\. /,"")); continue; }
+    if (ln.trim()==="") { flushPara(); flushList(); flushTable(); flushNotice(); continue; }
+    if (/^  /.test(ln) && list) { list[list.length-1] += " "+ln.trim(); continue; }
+    para.push(ln);
+  }
+  closeCard(); flushNotice();
+  return out.join("");
+}
+
+window.openDrawer = function(key){
+  if (String(key) === "0") key = "P";   // the table is the preamble
+  const d = DRAWER[String(key)];
+  if (!d) return;
+  const isFacet = /^\d+$/.test(String(key));
+  const fc = isFacet ? FACET_COLOURS[parseInt(key,10)] : (key==="P" ? "#4ac8e8" : key==="A" ? "#4ac8e8" : key==="B" ? "#e86a5c" : key==="D" ? "#e8a44a" : key==="E" ? "#5cc98a" : "#8a6ae8");
+  const dr = document.getElementById("drawer");
+  dr.style.setProperty("--fc", fc);
+  dr.style.setProperty("--fc-text", textTone(fc, [0x0a,0x0b,0x0f]));
+  tintVars(fc, dr);
+  const eyebrow = isFacet ? ("FACET "+pad(parseInt(key,10))+" · "+TIERS[FACETS.find(x => x.n===parseInt(key,10)).tier].label) : (key==="P" ? "FACET 00 · THE TABLE · PREAMBLE" : "APPENDIX "+key+" · HELD OFF THE STONE");
+  document.getElementById("dr-eyebrow").textContent = eyebrow;
+  document.getElementById("dr-title").textContent = d.title;
+  document.getElementById("dr-meta").textContent = d.meta;
+  document.getElementById("dr-body").innerHTML = mdToHtml(d.md);
+  document.getElementById("dr-body").scrollTop = 0;
+  dr.classList.add("open"); dr.setAttribute("aria-hidden","false");
+  document.getElementById("drawer-backdrop").classList.add("open");
+  document.body.style.overflow = "hidden";
+};
+window.closeDrawer = function(){
+  const dr = document.getElementById("drawer");
+  dr.classList.remove("open"); dr.setAttribute("aria-hidden","true");
+  document.getElementById("drawer-backdrop").classList.remove("open");
+  document.body.style.overflow = "";
+};
+document.addEventListener("keydown", e => { if (e.key==="Escape") closeDrawer(); });
+
+// ══ Ledger render ════════════════════════════════════════════════
+function chipFor(f) { return ''; }
+function renderTier(tierKey, gridId) {
+  const grid = document.getElementById(gridId);
+  grid.innerHTML = FACETS.filter(f => f.tier===tierKey).map(f =>
+    '<div class="facet-item t-'+tierKey+''+'" data-n="'+f.n+'" style="--fc:'+FACET_COLOURS[f.n]+'">'+
+      '<div class="facet-num '+(tierKey==='earn'?'green':tierKey==='spend'?'warm':'violet')+'">'+pad(f.n)+'</div>'+
+      '<div class="facet-body">'+
+        '<div class="facet-top"><span class="facet-name">'+f.name+'</span>'+chipFor(f)+'</div>'+
+        '<div class="facet-sub">'+f.sub+'</div>'+
+        '<div class="facet-desc">'+f.desc+'</div>'+
+        (f.context ? '<div class="facet-context">'+f.context+'</div>' : '')+
+        '<span class="read-more" data-open="'+f.n+'">Read the facet ↗</span>'+
+      '</div>'+
+    '</div>'
+  ).join("");
+  grid.querySelectorAll(".read-more").forEach(rm => {
+    rm.addEventListener("click", e => { e.stopPropagation(); openDrawer(rm.getAttribute("data-open")); });
+  });
+  grid.querySelectorAll(".facet-item").forEach(item => {
+    item.addEventListener("click", () => {
+      const n = parseInt(item.getAttribute("data-n"),10);
+      const mesh = meshByN[n];
+      if (mesh) selectMesh(mesh);
+      faceFacet(n);
+      setActiveSurface(item);
+      scrollWithNavOffset(document.getElementById("s-diamond"));
+    });
+  });
+}
+renderTier("earn", "grid-earn");
+renderTier("spend", "grid-spend");
+renderTier("graduate", "grid-graduate");
+paintCardTints();
+
+// ══ Scroll reveal + nav spy ══════════════════════════════════════
+(function () {
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const sections = Array.from(document.querySelectorAll(".guide-section"));
+  const cards = Array.from(document.querySelectorAll(".facet-item"));
+  if (reduced) { sections.forEach(s=>s.classList.add("revealed")); cards.forEach(c=>c.classList.add("dealt")); return; }
+  const TRIGGER = 0.86;
+  let ticking = false;
+  function inView(elm) { const r=elm.getBoundingClientRect(); const vh=window.innerHeight||document.documentElement.clientHeight; return r.top<vh*TRIGGER && r.bottom>0; }
+  function sweep() {
+    ticking = false;
+    sections.forEach(sec => {
+      if (sec.classList.contains("revealed") || !inView(sec)) return;
+      sec.classList.add("revealed");
+      const own = Array.from(sec.querySelectorAll(".facet-item"));
+      own.forEach((c,i) => setTimeout(()=>c.classList.add("dealt"), 120+i*60));
+    });
+    cards.forEach(c => { if (!c.classList.contains("dealt") && inView(c)) c.classList.add("dealt"); });
+  }
+  function onScroll() { if (ticking) return; ticking=true; requestAnimationFrame(sweep); }
+  let seenScroll = false;
+  const onScrollSeen = () => { seenScroll=true; onScroll(); };
+  window.addEventListener("scroll", onScrollSeen, { passive:true });
+  window.addEventListener("resize", onScroll, { passive:true });
+  if (typeof IntersectionObserver === "function") {
+    const io = new IntersectionObserver(entries => { entries.forEach(en => { if (en.isIntersecting) { seenScroll=true; sweep(); } }); }, { threshold:0.05 });
+    sections.forEach(s => io.observe(s));
+  }
+  setTimeout(() => { if (seenScroll) return; sections.forEach(s=>s.classList.add("revealed")); cards.forEach(c=>c.classList.add("dealt")); }, 3500);
+  requestAnimationFrame(() => requestAnimationFrame(sweep));
+
+  const tabs = Array.from(document.querySelectorAll(".tab[data-section]"));
+  function spy() {
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    let best=null, bestD=Infinity;
+    sections.forEach(sec => { const d=Math.abs(sec.getBoundingClientRect().top - vh*0.25); if (d<bestD) { bestD=d; best=sec; } });
+    if (best) tabs.forEach(t => t.classList.toggle("current", t.getAttribute("data-section")===best.id));
+  }
+  let spyTick = false;
+  function onSpy() { if (spyTick) return; spyTick=true; requestAnimationFrame(()=>{ spyTick=false; spy(); }); }
+  window.addEventListener("scroll", onSpy, { passive:true });
+  spy();
+})();
+
+// ══ Drawer: a down-arrow cue so the NB card is never missed ══════
+(function () {
+  const dr = document.getElementById("drawer"), body = document.getElementById("dr-body");
+  const more = document.getElementById("dr-more"), lab = more.querySelector(".dr-more-label");
+  function nbCard() {
+    return Array.from(body.querySelectorAll(".md-card")).find(c => { const h = c.querySelector("h2"); return h && h.textContent.trim() === "NB"; }) || null;
+  }
+  function update() {
+    const left = body.scrollHeight - body.clientHeight - body.scrollTop;
+    const nb = nbCard();
+    let show = left > 28, text = "";
+    if (nb) {
+      if (nb.getBoundingClientRect().top < body.getBoundingClientRect().bottom - 56) show = false;
+      else text = "NB";
+    }
+    lab.textContent = text;
+    more.classList.toggle("has-label", !!text);
+    more.classList.toggle("show", show && dr.classList.contains("open"));
+  }
+  window.drawerMore = function () {
+    const nb = nbCard();
+    if (nb) body.scrollBy({ top: nb.getBoundingClientRect().top - body.getBoundingClientRect().top - 16, behavior: "smooth" });
+    else body.scrollBy({ top: Math.round(body.clientHeight * 0.8), behavior: "smooth" });
+  };
+  body.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", update);
+  const origOpen = window.openDrawer, origClose = window.closeDrawer;
+  window.openDrawer = function (k) { origOpen(k); setTimeout(update, 60); setTimeout(update, 500); };
+  window.closeDrawer = function () { origClose(); more.classList.remove("show"); };
+})();
+
+// ══ FAQs: one answer open at a time ═══════════════════════════════
+(function () {
+  const items = Array.from(document.querySelectorAll(".faq-item"));
+  items.forEach(item => {
+    const btn = item.querySelector(".faq-q");
+    btn.addEventListener("click", () => {
+      const willOpen = !item.classList.contains("open");
+      items.forEach(o => { o.classList.remove("open"); o.querySelector(".faq-q").setAttribute("aria-expanded", "false"); });
+      if (willOpen) {
+        item.classList.add("open"); btn.setAttribute("aria-expanded", "true");
+        setTimeout(() => { if (item.getBoundingClientRect().top < 90) scrollWithNavOffset(item); }, 420);
+      }
+    });
+  });
+})();
+
+// ══ Touch tone ═══════════════════════════════════════════════════
+// iOS only reports :active when a touch listener exists on the page
+document.addEventListener("touchstart", function(){}, { passive:true });
+// Static cards (preamble, appendix) light up on tap like the ledger cards do
+document.querySelectorAll(".facet-item:not([data-n])").forEach(el => {
+  const c = el.style.getPropertyValue("--fc").trim();
+  if (!c) return;
+  el.style.setProperty("--fc-text", textTone(c)); tintVars(c, el);
+  el.addEventListener("click", e => { if (e.target.closest(".read-more")) return; setActiveSurface(el); });
+});
+// Drawer cards hold a lit tone once touched; touch again to release
+document.getElementById("dr-body").addEventListener("click", e => {
+  const c = e.target.closest(".md-card"); if (!c) return;
+  document.querySelectorAll("#dr-body .md-card.lit").forEach(x => { if (x !== c) x.classList.remove("lit"); });
+  c.classList.toggle("lit");
+});
+
+// The preamble card is the table's card: tap to face 00 on the stone
+(function () {
+  const tc = document.getElementById("table-card");
+  if (!tc) return;
+  tc.addEventListener("click", e => {
+    if (e.target.closest(".read-more")) return;
+    const mesh = meshByN[0];
+    if (mesh) selectMesh(mesh);
+    faceFacet(0);
+    setActiveSurface(tc);
+    scrollWithNavOffset(document.getElementById("s-diamond"));
+  });
+})();
+
+// Give the panel a starting tint
+(function () {
+  const p = document.getElementById("facet-panel");
+  if (p) { p.style.setProperty("--fc", "#4ae88a"); p.style.setProperty("--fc-text", "#4ae88a"); tintVars("#4ae88a", p); }
+})();
+
+// ══ Decision codes: every S1, C1… links to its decision on its facet ══
+const DEC_FACET = { S:17, D:18, C:19, I:20, F:21, P:22, V:23, U:24 };
+const DEC_RE = /\b(S[1-6]|D[1-7]|C[1-6]|I[1-9]|F[1-7]|P[1-6]|V[1-4]|U[1-4])\b/g;
+const DEC_SKIP = /D2 to D9/g;   // Maksim's memo has its own D2 to D9: never ours
+const DEC_BASE = (window.DEC_HREF_BASE || "");
+function linkDecisions(root) {
+  if (!root) return;
+  const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode(n) {
+      if (!n.nodeValue || !/[SDCIFPVU][1-9]/.test(n.nodeValue)) return NodeFilter.FILTER_REJECT;
+      if (n.parentElement && n.parentElement.closest("a, .dec-link, script, style")) return NodeFilter.FILTER_REJECT;
+      return NodeFilter.FILTER_ACCEPT;
+    }
+  });
+  const nodes = []; while (tw.nextNode()) nodes.push(tw.currentNode);
+  nodes.forEach(n => {
+    const t = n.nodeValue, skip = [];
+    let m; DEC_SKIP.lastIndex = 0;
+    while ((m = DEC_SKIP.exec(t))) skip.push([m.index, m.index + m[0].length]);
+    const li = n.parentElement && n.parentElement.closest("li[data-dec]");
+    const own = li && n.parentElement.closest("strong") === li.querySelector("strong") ? li.getAttribute("data-dec") : null;
+    const frag = document.createDocumentFragment(); let last = 0, hit = false;
+    DEC_RE.lastIndex = 0;
+    while ((m = DEC_RE.exec(t))) {
+      const i = m.index, code = m[1];
+      if (skip.some(([a,b]) => i >= a && i < b) || code === own) continue;
+      frag.appendChild(document.createTextNode(t.slice(last, i)));
+      const a = document.createElement("a");
+      a.className = "dec-link"; a.textContent = code; a.setAttribute("data-dec", code);
+      a.href = DEC_BASE + "#dec-" + code.toLowerCase();
+      if (DEC_BASE) { a.target = "_blank"; a.rel = "noopener noreferrer"; }
+      frag.appendChild(a); last = i + code.length; hit = true;
+    }
+    if (!hit) return;
+    frag.appendChild(document.createTextNode(t.slice(last)));
+    n.parentNode.replaceChild(frag, n);
+  });
+}
+let drKey = null;
+function tagDecisions() {
+  document.querySelectorAll("#dr-body li").forEach(li => {
+    const s = li.querySelector("strong");
+    const m = s && s.textContent.match(/^([SDCIFPVU][1-9])\./);
+    if (m && li.firstElementChild === s) { li.setAttribute("data-dec", m[1]); li.id = "dec-" + m[1].toLowerCase(); }
+  });
+  linkDecisions(document.getElementById("dr-body"));
+}
+(function () {
+  const prevOpen = window.openDrawer;
+  window.openDrawer = function (k) { drKey = String(k); prevOpen(k); tagDecisions(); };
+  const prevClose = window.closeDrawer;
+  window.closeDrawer = function () { drKey = null; prevClose(); };
+})();
+window.openDecision = function (code) {
+  const f = String(DEC_FACET[code[0]]);
+  const dr = document.getElementById("drawer");
+  if (!(dr.classList.contains("open") && drKey === f)) openDrawer(f);
+  setTimeout(() => {
+    const body = document.getElementById("dr-body");
+    const li = document.getElementById("dec-" + code.toLowerCase());
+    if (!li) return;
+    body.scrollTo({ top: li.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop - 64, behavior: "smooth" });
+    li.classList.remove("dec-flash"); void li.offsetWidth; li.classList.add("dec-flash");
+  }, 90);
+};
+// ══ BACK: return to wherever the reader tapped the code ═════════════
+const decTrail = [];
+let decNav = false;
+function placeLabel(k) { return /^\d+$/.test(k) ? "FACET " + pad(parseInt(k,10)) : (k === "P" ? "PREAMBLE" : "APPENDIX " + k); }
+function renderBack() {
+  const btn = document.getElementById("dr-back");
+  const top = decTrail[decTrail.length - 1];
+  if (!top || !document.getElementById("drawer").classList.contains("open")) { btn.classList.remove("show"); return; }
+  btn.querySelector(".dr-back-label").textContent = "BACK · " + (top.kind === "drawer" ? placeLabel(top.key) : "THE PAGE");
+  const head = document.querySelector("#drawer .drawer-head");
+  btn.style.top = (head ? head.offsetHeight + 10 : 90) + "px";
+  btn.classList.add("show");
+}
+(function () {
+  const o = window.openDrawer, c = window.closeDrawer;
+  window.openDrawer = function (k) { if (!decNav) decTrail.length = 0; o(k); renderBack(); };
+  window.closeDrawer = function () { if (!decNav) decTrail.length = 0; c(); renderBack(); };
+})();
+document.addEventListener("click", e => {
+  const a = e.target.closest && e.target.closest(".dec-link");
+  if (!a) return;
+  e.preventDefault(); e.stopPropagation();
+  const dr = document.getElementById("drawer"), body = document.getElementById("dr-body");
+  decTrail.push(dr.classList.contains("open")
+    ? { kind:"drawer", key:drKey, top:body.scrollTop, idx:[...body.querySelectorAll(".dec-link")].indexOf(a) }
+    : { kind:"page", y:window.pageYOffset });
+  decNav = true; openDecision(a.getAttribute("data-dec")); decNav = false;
+  renderBack();
+}, true);
+window.decBack = function () {
+  const t = decTrail.pop(); if (!t) return;
+  decNav = true;
+  if (t.kind === "page") { closeDrawer(); window.scrollTo({ top:t.y, behavior:"auto" }); }
+  else {
+    if (drKey !== t.key) openDrawer(t.key);
+    const body = document.getElementById("dr-body");
+    setTimeout(() => {
+      body.scrollTo({ top:t.top, behavior:"smooth" });
+      const src = body.querySelectorAll(".dec-link")[t.idx];
+      if (src) { src.classList.remove("dec-src"); void src.offsetWidth; src.classList.add("dec-src"); }
+    }, 60);
+  }
+  decNav = false;
+  renderBack();
+};
+// Ledger cards and the stone's panel
+document.querySelectorAll(".facet-grid .facet-desc, .facet-grid .facet-context").forEach(linkDecisions);
+const renderPanelBase = renderPanel;
+renderPanel = function (f) { renderPanelBase(f); linkDecisions(document.getElementById("fp-desc")); linkDecisions(document.getElementById("fp-context")); };
+// Arriving from the register: #dec-c1 opens C1 on facet 19
+function routeHash() {
+  const m = (location.hash || "").match(/^#dec-([sdcifpvu][1-9])$/i);
+  if (m && DEC_FACET[m[1][0].toUpperCase()]) openDecision(m[1].toUpperCase());
+}
+window.addEventListener("hashchange", routeHash);
+setTimeout(routeHash, 400);
+</script>
+
+</body>
+</html>
+
+</body></html>
