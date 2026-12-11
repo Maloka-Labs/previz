@@ -5433,6 +5433,61 @@ on('near', (fc, E) => {
 /* ---- [/wonder:road] ---- */
 
 /* ---- [wonder:cab] the windscreen keeps the hour and the weather ---- */
+/* RAIN ON THE GLASS, AND THE WIPERS WORK. The shower outside is the
+   shower through her windscreen: the glass darkens with the storm,
+   beads gather on both panes, and each blade sweeps up from where it
+   was parked and back, clearing a fan that beads over again. When the
+   rain stops the blades finish their stroke and park. */
+let cabRain = null, cabVeil = null, cabWipers = null, wipe = 0, lastWipe = '', lastVeil = '';
+const cabBeads = [];
+on('measure', () => {
+  if(cabRain || !screenEl) return;
+  const svg = screenEl.querySelector('svg'), glassG = svg && svg.querySelector('g[clip-path]');
+  if(!glassG) return;
+  cabWipers = svg.querySelectorAll(':scope > g[stroke-linecap="round"] line');
+  cabVeil = document.createElementNS(SVGNS, 'rect');
+  cabVeil.setAttribute('x', 20); cabVeil.setAttribute('y', 14);
+  cabVeil.setAttribute('width', 380); cabVeil.setAttribute('height', 200);
+  cabVeil.setAttribute('fill', '#232846'); cabVeil.setAttribute('opacity', 0);
+  glassG.appendChild(cabVeil);
+  cabRain = document.createElementNS(SVGNS, 'g');
+  cabRain.setAttribute('fill', '#cfe6f3');
+  const rnd = mulberry(1969);
+  for(let i = 0; i < 30; i++){
+    const left = i % 2 === 0;
+    const x = (left ? 40 : 228) + rnd() * 152, y = 38 + rnd() * 134;
+    const c = document.createElementNS(SVGNS, 'circle');
+    c.setAttribute('cx', x.toFixed(1)); c.setAttribute('cy', y.toFixed(1));
+    c.setAttribute('r', (1.2 + rnd() * 1.6).toFixed(1)); c.setAttribute('opacity', 0);
+    // where in its stroke the blade reaches this bead (0..1), if it can
+    const dx = x - (left ? 58 : 242), dy = y - (left ? 176 : 178), d = Math.hypot(dx, dy);
+    const ang = (Math.atan2(-dy, dx) * 57.2958 - 6) / 92;
+    cabBeads.push({ el:c, k: d > 12 && d < 98 && ang > 0 && ang < 1 ? ang * 0.5 : -1,
+                    w: 0.6 + 0.4 * rnd(), a:'' });
+    cabRain.appendChild(c);
+  }
+  glassG.appendChild(cabRain);
+});
+on('dom', E => {
+  if(!cabRain || !onScreen(zones.screen)) return;
+  const rain = E.rain;
+  if(rain > 0.04 || wipe % 1 > 0.02) wipe += E.dt * (0.5 + 0.7 * rain);
+  const f = wipe % 1;
+  const ang = (-(0.5 - 0.5 * Math.cos(f * 6.2832)) * 92).toFixed(1);
+  if(ang !== lastWipe && cabWipers && cabWipers.length === 4){
+    lastWipe = ang;
+    for(let i = 0; i < 4; i++)
+      cabWipers[i].setAttribute('transform', 'rotate(' + ang + (i < 2 ? ' 58 176)' : ' 242 178)'));
+  }
+  const veil = (E.storm * 0.3).toFixed(2);
+  if(veil !== lastVeil){ lastVeil = veil; cabVeil.setAttribute('opacity', veil); }
+  for(let i = 0; i < cabBeads.length; i++){
+    const b = cabBeads[i];
+    const fresh = b.k >= 0 ? 0.12 + 0.88 * wrap(f - b.k, 1) : 0.85;
+    const a = (rain * fresh * b.w).toFixed(1);
+    if(a !== b.a){ b.a = a; b.el.setAttribute('opacity', a); }
+  }
+}, 0);
 /* ---- [/wonder:cab] ---- */
 
 /* ---- [wonder:camp] firelight on the clearing ---- */
