@@ -895,6 +895,10 @@ html.honk{ cursor:pointer; }
 /* [/wonder-css:cab] */
 
 /* [wonder-css:camp] firelight on the clearing */
+/* under reduced motion the fire holds still: lit, not licking */
+@media (prefers-reduced-motion: reduce){
+  .js .flame-a, .js .flame-b, .js .flame-c, .js .emberglow{ animation:none; }
+}
 /* [/wonder-css:camp] */
 
 /* [wonder-css:print] ink, paper, registration */
@@ -3689,6 +3693,122 @@ function luxCabin(sl, sx, y0, col, t, aPine){
 /* ---- [/wonder:light] ---- */
 
 /* ---- [wonder:sky] the deep night: Milky Way, constellations, aurora, wishing stars ---- */
+/* AURORA OVER THE CAMPSITE. Three curtains of printed light that rise
+   as the camp nears and peak as she parks. Each is a row of vertical
+   rays hung from a hem that rides two slow sines; the curtains lean
+   with the wind and brighten when the driver moves. Painted on the
+   soft plane from three pre-baked ray sprites, so it costs ~90 small
+   blits on a quarter-size buffer, each ray overlapping its neighbours
+   so the curtain reads as one sheet of light. */
+const AUR = [
+  { hue:'16,144,126', y:0.30, amp:0.070, k:1.00, sp:0.00021, ph:0.0, h:0.36, a:0.62 },
+  { hue:'189,33,104', y:0.22, amp:0.055, k:1.45, sp:0.00029, ph:2.1, h:0.30, a:0.40 },
+  { hue:'123,90,200', y:0.37, amp:0.085, k:0.72, sp:0.00016, ph:4.0, h:0.28, a:0.36 }
+];
+let aurRays = null;
+on('measure', () => {
+  if(aurRays) return;
+  aurRays = AUR.map(R => {
+    const c = document.createElement('canvas'); c.width = 4; c.height = 96;
+    const x = c.getContext('2d'), gr = x.createLinearGradient(0, 0, 0, 96);
+    gr.addColorStop(0,    'rgba(' + R.hue + ',0)');
+    gr.addColorStop(0.60, 'rgba(' + R.hue + ',.42)');
+    gr.addColorStop(0.86, 'rgba(' + R.hue + ',1)');
+    gr.addColorStop(0.94, 'rgba(240,169,29,.45)');    // a marigold hem
+    gr.addColorStop(1,    'rgba(240,169,29,0)');
+    x.fillStyle = gr; x.fillRect(0, 0, 4, 96);
+    return c;
+  });
+});
+on('soft', (g, E) => {
+  const a = E.camp;
+  if(a < 0.01 || E.still || !aurRays) return;
+  const W = BW, H = BH, t = E.t;
+  const cols = E.narrow ? 34 : 68, cw = W / cols;
+  const lift = (1 + E.speed * 0.4) / 3;          // the rays overlap threefold                  // it answers the wheel
+  g.globalCompositeOperation = 'lighter';
+  for(let r = 0; r < AUR.length; r++){
+    const R = AUR[r], lean = (E.wind * 5 + E.px * 4) * (r + 1);
+    for(let i = 0; i <= cols; i++){
+      const u = i / cols;
+      const hem = (R.y + 0.14 + Math.sin(u * 6.2832 * R.k + t * R.sp + R.ph) * R.amp
+                 + Math.sin(u * 15 + t * R.sp * 2.3 + r) * R.amp * 0.3) * H;
+      const ray = 0.6 + 0.4 * Math.sin(u * 26 * R.k + t * R.sp * 6 + r * 2);
+      const edge = Math.sin(u * 3.1416);
+      const al = a * R.a * ray * lift * (0.35 + 0.65 * edge);
+      if(al < 0.01) continue;
+      const hh = R.h * H * (0.7 + 0.3 * ray);
+      g.globalAlpha = al > 1 ? 1 : al;
+      g.drawImage(aurRays[r], u * W - cw * 1.5 + lean, hem - hh, cw * 3, hh);
+    }
+  }
+}, 80);
+
+/* CONSTELLATIONS OF THE TOUR. The Daisy comes out over the fares; The
+   Camper hangs over the campsite at journey's end — she is in the
+   stars too. Their joining lines draw themselves, stroke by stroke,
+   as the night deepens. No labels: you either see her or you don't. */
+const STARFIG = [
+  { fx:0.11, fy:0.33, nx:0.84, ny:0.06, s:0.060, from:0.56, to:0.70,
+    pts:[[0,0],[1,0],[0.5,0.87],[-0.5,0.87],[-1,0],[-0.5,-0.87],[0.5,-0.87]],
+    segs:[[0,1],[0,2],[0,3],[0,4],[0,5],[0,6],[1,2],[2,3],[3,4],[4,5],[5,6],[6,1]] },
+  { fx:0.885, fy:0.17, nx:0.54, ny:0.17, s:0.100, from:0.84, to:0.97,
+    pts:[[-0.92,-0.36],[0.62,-0.36],[0.94,-0.08],[0.98,0.34],[-0.96,0.34],[-0.96,-0.12],
+         [-0.5,0.5],[0.52,0.5],[-0.44,-0.1],[0,-0.1],[0.44,-0.1]],
+    segs:[[5,0],[0,1],[1,2],[2,3],[3,7],[7,6],[6,4],[4,5],[8,9],[9,10]] }
+];
+const CHART_DASH = [2, 5], CHART_SOLID = [];
+on('sky', (g, E) => {
+  if(E.night < 0.5) return;
+  const W = E.W, H = E.H, unit = Math.min(W, H * 1.4);
+  g.lineCap = 'round'; g.lineWidth = 1;
+  for(let f = 0; f < STARFIG.length; f++){
+    const F = STARFIG[f];
+    const vis = smooth(F.from - 0.06, F.from, E.prog) * (E.narrow ? 0.7 : 1);
+    if(vis < 0.01) continue;
+    const drawn = (E.still ? 1 : smooth(F.from, F.to, E.prog)) * F.segs.length;
+    const cx = (E.narrow ? F.nx : F.fx) * W - E.swing * 10 + E.px * 8;
+    const cy = (E.narrow ? F.ny : F.fy) * H + E.py * 5 + (1 - vis) * 14;
+    const s = F.s * unit;
+    g.strokeStyle = 'rgba(246,231,200,' + (0.36 * vis).toFixed(3) + ')';
+    g.setLineDash(CHART_DASH);
+    g.beginPath();
+    for(let i = 0; i < F.segs.length; i++){
+      const k = clamp(drawn - i, 0, 1);
+      if(k <= 0) break;
+      const p = F.pts[F.segs[i][0]], q = F.pts[F.segs[i][1]];
+      g.moveTo(cx + p[0] * s, cy + p[1] * s);
+      g.lineTo(cx + (p[0] + (q[0] - p[0]) * k) * s, cy + (p[1] + (q[1] - p[1]) * k) * s);
+    }
+    g.stroke();
+    g.setLineDash(CHART_SOLID);
+    g.fillStyle = '#fdf4dd';
+    for(let i = 0; i < F.pts.length; i++){
+      const p = F.pts[i];
+      const tw = E.still ? 0.9 : 0.72 + 0.28 * Math.sin(E.t * 0.0017 + i * 1.9 + f);
+      g.globalAlpha = vis * tw;
+      g.beginPath(); g.arc(cx + p[0] * s, cy + p[1] * s, 2, 0, 6.2832); g.fill();
+    }
+    g.globalAlpha = 1;
+  }
+}, 20);
+
+/* WISHING STARS ANSWER THE WHEEL. A decisive flick of the scroll after
+   dark looses a shooting star; a very hard one looses two. */
+let wishPrev = 0, wishCool = 0;
+on('dom', E => {
+  wishCool -= E.dt;
+  const r = Math.abs(E.rate);
+  if(!E.still && r > 1800 && wishPrev <= 1800 && wishCool <= 0 && E.night > 0.45 && SHOOTERS.length < 4){
+    const n = r > 3600 ? 2 : 1;
+    for(let i = 0; i < n; i++) SHOOTERS.push({
+      x: E.W * (0.2 + Math.random() * 0.6), y: E.H * Math.random() * 0.3,
+      vx: (i ? 1 : -1) * (260 + Math.random() * 220),
+      vy: (E.rate > 0 ? 1 : 0.55) * (170 + Math.random() * 120), life: 1.15 });
+    wishCool = 2.5;
+  }
+  wishPrev = r;
+}, 0);
 /* ---- [/wonder:sky] ---- */
 
 /* ---- [wonder:weather] the passing shower, wet road, rainbow, wind ---- */
@@ -4432,7 +4552,7 @@ function murStep(dt, stay){
 
 function murmuration(g){
   const stay = 1 - smooth(LIFE.roost0, LIFE.roost1, E.prog);
-  if(E.still || !mX || (stay <= 0 && MUR.live === 0)) return;
+  if(E.still || !mX || E.night > 0.8 || (stay <= 0 && MUR.live === 0)) return;
   if(stay < .999) murRoost();
   murStep(Math.min(E.dt, .034), stay);
   const n = MUR.n, t = E.t, base = E.narrow ? LIFE.dartNarrow : LIFE.dart, ry = MUR.ry;
@@ -5316,6 +5436,70 @@ on('near', (fc, E) => {
 /* ---- [/wonder:cab] ---- */
 
 /* ---- [wonder:camp] firelight on the clearing ---- */
+/* The fire is the clearing's one light, and all of it breathes on a
+   single signal, E.flick: the dome's fire-side facets, the tent's
+   near flank, the pines' edges, the ground, the country behind — and,
+   once she has parked, the camper's flank and a cosy light in her
+   windows. The originals are never altered: these are warm overlays. */
+let fireG = null, busFire = null, fireSprite = null, lastFire = '', lastBusFire = '';
+on('measure', () => {
+  if(!fireSprite){
+    fireSprite = document.createElement('canvas'); fireSprite.width = fireSprite.height = 256;
+    const c = fireSprite.getContext('2d'), gr = c.createRadialGradient(128, 128, 0, 128, 128, 128);
+    gr.addColorStop(0,    'rgba(240,169,29,.40)');
+    gr.addColorStop(0.35, 'rgba(224,69,49,.19)');
+    gr.addColorStop(1,    'rgba(224,69,49,0)');
+    c.fillStyle = gr; c.fillRect(0, 0, 256, 256);
+  }
+  if(!fireG && campSvg){
+    fireG = document.createElementNS(SVGNS, 'g');
+    fireG.setAttribute('pointer-events', 'none');
+    fireG.innerHTML =
+      '<clipPath id="tgWarm"><path d="M46,-44 C50,-40 66,-8 90,32 Q93,40 88,40 L6,40 Q1,40 4,32 C27,-8 42,-40 46,-44 Z"/></clipPath>' +
+      '<ellipse cx="470" cy="252" rx="176" ry="17" fill="#f0a91d" opacity=".17"/>' +
+      '<g fill="#f0a91d" opacity=".32">' +
+        '<path d="M130,250 L153,215 L169,250 Z"/><path d="M153,215 L169,250 L200,215 Z"/>' +
+        '<path d="M169,250 L200,215 L208,250 Z"/><path d="M153,215 L173,185 L200,215 Z"/>' +
+        '<path d="M130,185 L153,215 L173,185 Z"/><path d="M130,185 L130,166 L173,185 Z"/></g>' +
+      '<g transform="translate(548,208)" clip-path="url(#tgWarm)">' +
+        '<rect x="0" y="-46" width="46" height="88" fill="#f6c56a" opacity=".30"/></g>' +
+      '<g stroke="#f0a91d" stroke-width="1.7" stroke-linecap="round" fill="none" opacity=".6">' +
+        '<path d="M506,238 L515,214"/><path d="M238,208 L248,236"/><path d="M622,236 L630,212"/></g>';
+    campSvg.insertBefore(fireG, campSvg.lastElementChild);
+  }
+  if(!busFire && tvBody){
+    busFire = document.createElementNS(SVGNS, 'g');
+    busFire.setAttribute('pointer-events', 'none');
+    busFire.setAttribute('opacity', '0');
+    busFire.innerHTML =
+      '<rect x="-30" y="-19.5" width="16" height="12.5" rx="3" fill="#f0a91d" opacity=".6"/>' +
+      '<rect x="-10" y="-19.5" width="16" height="12.5" rx="3" fill="#f0a91d" opacity=".6"/>' +
+      '<rect x="10" y="-19.5" width="13" height="12.5" rx="3" fill="#f0a91d" opacity=".6"/>' +
+      '<path d="M8,2 L38,2 L38,8 C38,13 35,15 30,15 L8,15 Z" fill="#f6c56a" opacity=".3"/>';
+    tvBody.appendChild(busFire);
+  }
+});
+on('dom', E => {
+  if(busFire){
+    const b = (E.arrived ? 0.35 + 0.65 * E.flick : 0).toFixed(2);
+    if(b !== lastBusFire){ lastBusFire = b; busFire.setAttribute('opacity', b); }
+  }
+  const z = E.zones && E.zones.camp;
+  if(!fireG || !z || z.bot < E.scroll - 80 || z.top > E.scroll + E.H + 80) return;
+  const v = (0.25 + 0.75 * E.flick).toFixed(2);
+  if(v !== lastFire){ lastFire = v; fireG.setAttribute('opacity', v); }
+}, 0);
+/* and the country behind the clearing is lit too */
+on('near', (g, E) => {
+  const z = E.zones && E.zones.camp;
+  if(!z || !fireSprite) return;
+  const sy = z.fy - E.scroll;
+  if(sy < -320 || sy > E.H + 320) return;
+  const r = (E.narrow ? 150 : 330) * (0.86 + 0.28 * E.flick);
+  g.globalCompositeOperation = 'lighter';
+  g.globalAlpha = 0.9;
+  g.drawImage(fireSprite, z.fx - r, sy - r * 0.62, r * 2, r * 1.24);
+}, 10);
 /* ---- [/wonder:camp] ---- */
 
 /* ---- [wonder:print] ink, paper, registration ---- */
