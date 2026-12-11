@@ -112,14 +112,34 @@ body{
 /* resting places for viewers where the engine never positions them */
 .body-sun{ transform:translate(71vw,58vh); }
 .body-moon{ transform:translate(28vw,16vh); opacity:0; }
+/* The sun is one flat pull of marigold. Its light is not a blur but a
+   halftone: the engine screens a corona of dots round the disc, so
+   here it keeps only a thin tint ring and a low breath of vermilion. */
 .body-sun{
   background:var(--marigold);
-  box-shadow:0 0 0 clamp(14px,2vw,26px) rgba(240,169,29,.20),
-             0 0 clamp(60px,9vw,130px) clamp(30px,5vw,70px) rgba(224,69,49,.55);
+  box-shadow:0 0 0 clamp(5px,.7vw,9px) rgba(240,169,29,.26),
+             0 0 clamp(50px,8vw,110px) clamp(22px,4vw,54px) rgba(224,69,49,.42);
 }
+/* The moon is printed in three flat inks: bright cream, a paper limb
+   down its shaded side, and the maria — the face everyone knows — in
+   warm paper, carried on their own plate so the engine can tip the
+   face over as she climbs, the way the real one turns. */
 .body-moon{
-  background:radial-gradient(circle at 34% 30%, #fdf4dd 0 55%, #e8d5ac 78%, #ddc493 100%);
+  background:radial-gradient(64% 64% at 41% 39%, #fdf4dd 0 98.5%, var(--paper) 100%);
   box-shadow:0 0 clamp(40px,6vw,90px) clamp(14px,3vw,40px) rgba(246,231,200,.28);
+}
+.body-moon::before{
+  content:""; position:absolute; inset:0; border-radius:50%;
+  transform:rotate(var(--moon-tilt,-12deg));
+  background:
+    radial-gradient(17% 15% at 35% 29%, var(--paper-warm) 0 96%, transparent 100%),
+    radial-gradient(11% 11% at 57% 30%, var(--paper-warm) 0 95%, transparent 100%),
+    radial-gradient(15% 11% at 66% 45%, var(--paper-warm) 0 95%, transparent 100%),
+    radial-gradient(5.5% 7% at 84% 37%, var(--paper-warm) 0 92%, transparent 100%),
+    radial-gradient(13% 22% at 20% 51%, var(--paper-warm) 0 96%, transparent 100%),
+    radial-gradient(15% 10% at 37% 69%, var(--paper-warm) 0 95%, transparent 100%),
+    radial-gradient(7% 10% at 76% 61%, var(--paper-warm) 0 93%, transparent 100%),
+    radial-gradient(3% 3% at 52% 87%, #fdf4dd 0 80%, transparent 100%);
 }
 
 /* stars, landscape, fireflies, birds, embers — one canvas */
@@ -2432,6 +2452,13 @@ function seedLand(){
 }
 
 function drawProp(sl, sx, y0, col, t, aHouse, aBarn, aPine, aTent){
+  /* The silhouettes are v2's, ink for ink. What v3 adds is what light
+     does to them: panes that catch the low sun as they pass under it,
+     windows that come on one by one through the blue hour, a lantern
+     in the hayloft, a cabin in the pines with a single lamp. The
+     detail is drawn by the light layer (luxHome, luxBarn, luxCabin)
+     behind a guard, so a fault there can only ever put the lights
+     out — the country itself still stands. */
   fc.fillStyle = col;
   const s = sl.s;
   if(sl.role === 'tree'){
@@ -2442,6 +2469,8 @@ function drawProp(sl, sx, y0, col, t, aHouse, aBarn, aPine, aTent){
       fc.beginPath(); fc.arc(sx, y0 - 26*s, 15*s, 0, 6.2832); fc.fill();
     }
     if(aPine > .02){
+      // one pine in a few has a cabin tucked in behind it
+      if(sl.v > LUX.CABIN_HI || sl.v < LUX.CABIN_LO) luxDetail(2, sl, sx, y0, col, t, aPine);
       fc.globalAlpha = aPine;
       fc.fillRect(sx - 2*s, y0 - 8*s, 4*s, 8*s);
       fc.beginPath();
@@ -2452,13 +2481,17 @@ function drawProp(sl, sx, y0, col, t, aHouse, aBarn, aPine, aTent){
       fc.closePath(); fc.fill();
     }
   } else {
-    if(aHouse > .02){
-      fc.globalAlpha = aHouse;
+    // the town thins early, but its homesteads stay on into the dusk
+    const aHome = sl.v > LUX.HOME_SHARE
+      ? Math.max(aHouse, 1 - smooth(LUX.HOME_OUT[0], LUX.HOME_OUT[1], E.prog)) : aHouse;
+    if(aHome > .02){
+      fc.globalAlpha = aHome;
       fc.fillRect(sx - 22*s, y0 - 24*s, 44*s, 24*s);
       fc.beginPath();
       fc.moveTo(sx - 26*s, y0 - 24*s); fc.lineTo(sx, y0 - 40*s); fc.lineTo(sx + 26*s, y0 - 24*s);
       fc.closePath(); fc.fill();
       fc.fillRect(sx + 8*s, y0 - 37*s, 6*s, 12*s);
+      luxDetail(0, sl, sx, y0, col, t, aHome);
     }
     if(aBarn > .02){
       fc.globalAlpha = aBarn;
@@ -2468,6 +2501,7 @@ function drawProp(sl, sx, y0, col, t, aHouse, aBarn, aPine, aTent){
       fc.moveTo(bx - 34*s, y0 - 26*s); fc.lineTo(bx, y0 - 44*s); fc.lineTo(bx + 34*s, y0 - 26*s);
       fc.closePath(); fc.fill();
       fc.beginPath(); fc.arc(sx - 52*s, y0 - 8*s, 9*s, Math.PI, 0); fc.closePath(); fc.fill();
+      luxDetail(1, sl, sx, y0, col, t, aBarn);
     }
     if(aTent > .02){
       fc.globalAlpha = aTent;
@@ -2476,7 +2510,8 @@ function drawProp(sl, sx, y0, col, t, aHouse, aBarn, aPine, aTent){
       fc.moveTo(tx - 26*s, y0); fc.lineTo(tx, y0 - 34*s); fc.lineTo(tx + 26*s, y0);
       fc.closePath(); fc.fill();
       // a warm doorway, and a string of festival lights
-      fc.fillStyle = 'rgba(240,169,29,' + (aTent * .85).toFixed(3) + ')';
+      fc.fillStyle = '#f0a91d';
+      fc.globalAlpha = aTent * aTent * .85;
       fc.beginPath();
       fc.moveTo(tx - 7*s, y0); fc.lineTo(tx, y0 - 15*s); fc.lineTo(tx + 7*s, y0);
       fc.closePath(); fc.fill();
@@ -2485,7 +2520,7 @@ function drawProp(sl, sx, y0, col, t, aHouse, aBarn, aPine, aTent){
           const lx = sx - 20*s + i * 16*s;
           const ly = y0 - 40*s + Math.sin(i / 5 * Math.PI) * 10*s;
           const tw = .5 + .5 * Math.sin(t * .004 + i * 1.7 + sl.v * 9);
-          fc.fillStyle = 'rgba(240,169,29,' + (aTent * tw).toFixed(3) + ')';
+          fc.globalAlpha = aTent * aTent * tw;
           fc.beginPath(); fc.arc(lx, ly, 2.1, 0, 6.2832); fc.fill();
         }
       }
@@ -2518,21 +2553,18 @@ function drawLand(t, prog, night){
   const W = innerWidth, H = innerHeight;
   const drift = S.swing, px = P.x;
 
-  /* the horizon catches fire as the sun reaches it */
-  const flare = smooth(.20,.33,prog) * (1 - smooth(.40,.52,prog));
-  if(flare > .01){
-    const fy = H * .80;
-    const g = fc.createLinearGradient(0, fy - H*.16, 0, fy + H*.10);
-    g.addColorStop(0,  'rgba(224,69,49,0)');
-    g.addColorStop(.55,'rgba(224,69,49,'  + (0.34*flare).toFixed(3) + ')');
-    g.addColorStop(.8, 'rgba(240,169,29,' + (0.30*flare).toFixed(3) + ')');
-    g.addColorStop(1,  'rgba(240,169,29,0)');
-    fc.fillStyle = g; fc.fillRect(0, fy - H*.16, W, H*.26);
-  }
+  /* the horizon catches fire as the sun reaches it — but fire is light,
+     and light is soft: it is thrown on the quarter-res light buffer by
+     the light layer now (where the sun actually is, with a pillar
+     standing over it), not filled across the full-res canvas here */
 
-  /* biome dials — what the country outside is doing right now */
+  /* biome dials — what the country outside is doing right now. The
+     town still thins out by .26, but its homesteads (drawProp picks
+     them by seed) stay on into the blue hour, so their windows can be
+     seen to light; the barns linger a touch longer for their lanterns.
+     The arc is unchanged: houses, barns, pines, festival tents. */
   const aHouse = 1 - smooth(.10,.26,prog);
-  const aBarn  = smooth(.05,.14,prog) * (1 - smooth(.40,.55,prog));
+  const aBarn  = smooth(.05,.14,prog) * (1 - smooth(.42,.58,prog));
   const aPine  = smooth(.34,.52,prog);
   const aTent  = smooth(.68,.82,prog);
 
@@ -2961,6 +2993,530 @@ function hud(){
    ================================================================ */
 
 /* ---- [wonder:light] golden-hour rays, the sun's halftone, the moon's face, windows at dusk ---- */
+/* LIGHT AS CINEMA
+   Matter is flat ink; light is soft. This layer is everything the sun
+   and the moon do to the drive, and everything a lit window says
+   about the hour:
+     · god-rays fanned from the low sun, on the soft buffer — they
+       wheel as she corners, creep as she drives, are cut by the
+       ridge so only the notches let them through, die in the shower
+       and come back strongest as it clears;
+     · the sun printed, not blurred: a halftone corona on a 45° screen;
+     · the horizon's fire and a sun pillar where the sun comes down;
+     · a hairline of rim-light on the ridge, marigold for the sun,
+       cream for the moon, and moonlight pooled on the hills;
+     · the moon's halo, and her face tipping over as she climbs;
+     · windows coming on one by one, chimney smoke leaning with the
+       wind, farm lights far off on the hills.
+   Nothing here keeps its own clock except a chimney's breath and a
+   far lamp's shimmer; every dial is read from E. */
+const LUX = {
+  /* god-rays */
+  RAYS: 24,                 // wedges round the whole wheel; about half are in the sky at once
+  RAY_ALPHA: 0.20,          // strength of one wedge at its brightest
+  RAY_LEN: [4.6, 11.5],     // reach in sun radii: early golden hour .. last light
+  RAY_SWING: 0.55,          // radians the fan wheels across a full swing of the road
+  RAY_CREEP: 0.00024,       // radians the fan creeps per px driven
+  RAY_BREAK: 0.75,          // how much stronger they return as the shower clears (× E.bow)
+  RAY_NOTCH: [0.10, 1.05],  // sun radii past the deepest notch at which a ray is shut off
+  RAY_DEEP: [0.9, 3.4],     // sun radii below the ridge at which the whole fan fades out
+  RAY_NARROW: 0.72,         // strength on phones, where the copy lies across the sky
+  /* the horizon's fire and the sun pillar */
+  FIRE_ALPHA: 0.46, FIRE_BAND: 0.42,
+  FIRE_RX: 0.52, FIRE_RY: 0.21, FIRE_Y: 0.765,   // the fire's ellipse, as fractions of the viewport
+  PILLAR_AT: [0.22, 0.32], PILLAR_ALPHA: 0.5, PILLAR_W: 0.46, PILLAR_H: 5.2,   // in sun radii
+  /* the halftone corona */
+  COR_IN: 1.07,             // first dots, in sun radii
+  COR_OUT: 3.2,             // last dots (desktop)
+  COR_OUT_NARROW: 2.5,      // last dots (phones)
+  COR_PITCH: 0.15,          // screen pitch as a fraction of the sun's radius
+  COR_DOT: 0.94,            // the biggest dot, as a fraction of touching
+  COR_BASE: 0.5,            // strength in the plain afternoon; golden hour takes it to 1
+  COR_GROW: [0.95, 1.10],   // the corona swells a little as the air thickens
+  /* rim-light and moonlight */
+  RIM_SUN_SPAN: 5.2,        // half-length of the sun's hairline on the ridge, in sun radii
+  RIM_SUN_ALPHA: 0.9,
+  RIM_MOON_SPAN: 0.34,      // half-length of the moon's hairline, as a fraction of the viewport width
+  RIM_MOON_ALPHA: 0.55,
+  RIM_FACING: 0.14,         // how squarely a slope must face the moon to take her light
+  HALO_R: 2.35,             // the moon's halo, in moon radii
+  HALO_ALPHA: 0.2,
+  WASH_RIDGE: 0.2, WASH_HILLS: 0.26,   // the cool wash of moonlight on each band
+  MOON_TILT: [-30, 8],      // her face, degrees: rising .. high
+  /* homesteads */
+  HOME_SHARE: 0.3,          // slots with v above this keep their house into the dusk
+  HOME_OUT: [0.48, 0.58],   // prog over which those last houses give way to the pines
+  CABIN_HI: 0.8, CABIN_LO: 0.1,   // which pines have a cabin behind them (by the slot's v)
+  CABIN_IN: [0.46, 0.58],   // prog over which the cabins appear
+  GLASS: 0.2,               // the pale glass of an unlit pane, by day
+  GLINT_W: 0.09,            // half-width of the band under the sun in which panes flash, × viewport width
+  SPILL: 0.55,              // the warm spill round a lit house
+  SMOKE: 0.32, SMOKE_SHARE: 0.7,
+  /* far farm lights */
+  FARM_EVERY: 260           // one lamp per this many px of the hills' world
+};
+
+let luxOn = true;                       // false once a homestead detail has thrown
+let luxCorona = null, luxCorHalf = 0;   // the baked halftone, and its half-size in CSS px
+let luxSpill = null, luxCool = null;    // warm window spill, cool moon wash
+let luxRayGrad = null, luxFireGrad = null, luxPillarGrad = null, luxBandGrad = null;
+let luxBandY = 0, luxBandH = 0, luxTiltQ = 1e9;
+
+/* the fan is the same on every visit; only the road turns it */
+const luxRays = [];
+(function(){
+  const rnd = mulberry(3301);
+  for(let i = 0; i < LUX.RAYS; i++) luxRays.push({
+    a: (i + (rnd() - 0.5) * 0.8) / LUX.RAYS * 6.2832,   // where it sits on the wheel
+    w: 0.022 + rnd() * 0.05,                            // its half-width (tan)
+    b: 0.4 + rnd() * 0.6,                               // its brightness
+    l: 0.62 + rnd() * 0.38,                             // its reach
+    c: 1, s: 0, k: 0, d: 0, open: 0 });
+})();
+
+/* farms far off on the hills: their own seed, so they are always there */
+const luxFarms = [];
+(function(){
+  const rnd = mulberry(4177), per = LAND[1].per, n = Math.round(per / LUX.FARM_EVERY);
+  for(let i = 0; i < n; i++) luxFarms.push({
+    wx: (i + 0.15 + rnd() * 0.7) * per / n,
+    dy: 7 + rnd() * 20,                               // how far under the skyline it sits
+    on: 0.10 + rnd() * 0.60,                          // its own moment in the evening
+    bed: rnd() < 0.4 ? 0.80 + rnd() * 0.15 : 2,       // some turn in before midnight
+    ph: rnd() * 6.2832, sp: 0.6 + rnd() * 0.8,
+    pair: rnd() < 0.38, big: 0.85 + rnd() * 0.45 });
+})();
+
+function luxGlowSprite(c, size, r, g, b, a0){
+  c = c || document.createElement('canvas');
+  c.width = c.height = size;
+  const x = c.getContext('2d'), h = size / 2;
+  const gr = x.createRadialGradient(h, h, 0, h, h, h);
+  gr.addColorStop(0,    'rgba(' + r + ',' + g + ',' + b + ',' + a0 + ')');
+  gr.addColorStop(0.42, 'rgba(' + r + ',' + g + ',' + b + ',' + (a0 * 0.4).toFixed(3) + ')');
+  gr.addColorStop(1,    'rgba(' + r + ',' + g + ',' + b + ',0)');
+  x.fillStyle = gr; x.fillRect(0, 0, size, size);
+  return c;
+}
+
+/* everything that can be made once is made here, at measure time */
+on('measure', function(){
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  const r = clamp(VWI * 0.09, 74, 132) / 2;        // the bodies' radius, as the engine sizes them
+  const MARI = [240,169,29], VERM = [224,69,49];
+
+  /* the corona: dots on a 45° screen, fat against the disc and
+     shrinking to nothing, marigold nearest and vermilion further out.
+     The disc itself is left clear — the sun is ringed, not smothered. */
+  const out = (VW <= 720 ? LUX.COR_OUT_NARROW : LUX.COR_OUT) * r, inR = LUX.COR_IN * r;
+  const half = Math.ceil(out + 2);
+  const c = luxCorona || document.createElement('canvas');
+  c.width = c.height = Math.ceil(half * 2 * dpr);
+  const g = c.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, half * dpr, half * dpr);
+  const pitch = Math.max(6.5, r * LUX.COR_PITCH), n = Math.ceil(out * 1.42 / pitch) + 1;
+  const INKS = 5;
+  for(let k = 0; k < INKS; k++){
+    g.fillStyle = rgb(mix(MARI, VERM, k / (INKS - 1)));
+    g.beginPath();
+    for(let i = -n; i <= n; i++) for(let j = -n; j <= n; j++){
+      const x = (i - j) * pitch * 0.7071, y = (i + j) * pitch * 0.7071;
+      const d = Math.hypot(x, y);
+      if(d < inR || d > out) continue;
+      const u = (d - inR) / (out - inR);
+      if(Math.min(INKS - 1, Math.floor(smooth(0.06, 0.66, u) * INKS)) !== k) continue;
+      const rad = pitch * 0.5 * LUX.COR_DOT * Math.pow(1 - u, 1.3);
+      if(rad < 0.3) continue;
+      g.moveTo(x + rad, y); g.arc(x, y, rad, 0, 6.2832);
+    }
+    g.fill();
+  }
+  luxCorona = c; luxCorHalf = half;
+
+  luxSpill = luxGlowSprite(luxSpill, 64, 240, 169, 29, 0.7);
+  luxCool  = luxGlowSprite(luxCool, 96, 127, 182, 217, 0.62);
+
+  /* gradients for the soft buffer, in unit space: each is placed with
+     a transform, so none has to be rebuilt while she drives */
+  luxRayGrad = bgc.createRadialGradient(0, 0, 0, 0, 0, 1);
+  luxRayGrad.addColorStop(0,    'rgba(240,169,29,0)');
+  luxRayGrad.addColorStop(0.05, 'rgba(240,169,29,0)');
+  luxRayGrad.addColorStop(0.17, 'rgba(240,169,29,1)');
+  luxRayGrad.addColorStop(0.42, 'rgba(236,128,38,0.46)');
+  luxRayGrad.addColorStop(0.72, 'rgba(228,88,45,0.14)');
+  luxRayGrad.addColorStop(1,    'rgba(224,69,49,0)');
+  luxFireGrad = bgc.createRadialGradient(0, 0, 0, 0, 0, 1);
+  luxFireGrad.addColorStop(0,    'rgba(240,169,29,0.95)');
+  luxFireGrad.addColorStop(0.3,  'rgba(234,112,40,0.6)');
+  luxFireGrad.addColorStop(0.66, 'rgba(224,69,49,0.2)');
+  luxFireGrad.addColorStop(1,    'rgba(224,69,49,0)');
+  luxPillarGrad = bgc.createRadialGradient(0, 0, 0, 0, 0, 1);
+  luxPillarGrad.addColorStop(0,    'rgba(240,169,29,1)');
+  luxPillarGrad.addColorStop(0.45, 'rgba(236,128,38,0.42)');
+  luxPillarGrad.addColorStop(1,    'rgba(224,69,49,0)');
+  luxBandY = VH * 0.64 / Q; luxBandH = VH * 0.26 / Q;
+  luxBandGrad = bgc.createLinearGradient(0, luxBandY, 0, luxBandY + luxBandH);
+  luxBandGrad.addColorStop(0,    'rgba(224,69,49,0)');
+  luxBandGrad.addColorStop(0.55, 'rgba(224,69,49,0.34)');
+  luxBandGrad.addColorStop(0.8,  'rgba(240,169,29,0.30)');
+  luxBandGrad.addColorStop(1,    'rgba(240,169,29,0)');
+});
+
+/* --- the soft plane: the horizon's fire, the pillar, the rays --- */
+on('soft', function(g, E){
+  const sun = E.sun;
+  if(sun.a < 0.01 || !luxRayGrad) return;
+  const p = E.prog, r = sun.r, W = E.W, H = E.H;
+  const dry = (1 - E.storm) * (1 - E.storm);
+  const ox = sun.x / Q, oy = sun.y / Q;
+  g.globalCompositeOperation = 'lighter';
+
+  /* the horizon catches fire where the sun comes down to it */
+  const fire = smooth(0.20, 0.33, p) * (1 - smooth(0.40, 0.52, p)) * (1 - 0.75 * E.storm);
+  if(fire > 0.01){
+    g.globalAlpha = fire * LUX.FIRE_BAND;
+    g.fillStyle = luxBandGrad;
+    g.fillRect(0, luxBandY, BW, luxBandH);
+    g.globalAlpha = fire * LUX.FIRE_ALPHA;
+    g.fillStyle = luxFireGrad;
+    g.setTransform(W * LUX.FIRE_RX / Q, 0, 0, H * LUX.FIRE_RY / Q, ox, H * LUX.FIRE_Y / Q);
+    g.beginPath(); g.arc(0, 0, 1, 0, 6.2832); g.fill();
+  }
+
+  /* and a pillar of light stands over it as it goes */
+  const pil = smooth(LUX.PILLAR_AT[0], LUX.PILLAR_AT[1], p) * (1 - smooth(0.42, 0.50, p)) * sun.a * dry;
+  if(pil > 0.01){
+    g.globalAlpha = pil * LUX.PILLAR_ALPHA;
+    g.fillStyle = luxPillarGrad;
+    g.setTransform(r * LUX.PILLAR_W / Q, 0, 0, r * LUX.PILLAR_H / Q, ox, (sun.y - r * 0.4) / Q);
+    g.beginPath(); g.arc(0, 0, 1, 0, 6.2832); g.fill();
+  }
+
+  /* the rays. Each wedge is marched out from the sun until it clears
+     the ridge: the further it has to go, the more mountain is in its
+     way. Only the ones through the deepest notches are let out. */
+  const k = E.golden * sun.a * dry * (1 + LUX.RAY_BREAK * E.bow) * (E.narrow ? LUX.RAY_NARROW : 1);
+  if(k < 0.012) return;
+  const low = clamp((1 - sun.sy) / 0.24, 0, 1);              // 0 high .. 1 down on the horizon
+  const reach = E.golden * 0.55 + low * 0.45;
+  const len = r * (LUX.RAY_LEN[0] + (LUX.RAY_LEN[1] - LUX.RAY_LEN[0]) * reach);
+  const rot = E.swing * LUX.RAY_SWING + E.dist * LUX.RAY_CREEP;
+  const rake = 0.42 - 0.56 * reach;                          // they rake lower as it sinks
+  const L0 = LAND[0], stepD = r * 0.22;
+  const h0 = sun.y - skylineAt(L0, sun.x);                   // + when its centre is behind the ridge
+  let dmin = 1e9;
+  for(let i = 0; i < luxRays.length; i++){
+    const R = luxRays[i], th = R.a + rot;
+    const c = R.c = Math.cos(th), s = R.s = Math.sin(th);
+    R.k = smooth(rake, rake + 0.4, -s);
+    R.d = 1e9;
+    if(R.k < 0.01) continue;
+    if(h0 <= 0) R.d = 0;
+    else {
+      let hp = h0;
+      for(let j = 1; j <= 18; j++){
+        const h = sun.y + s * stepD * j - skylineAt(L0, sun.x + c * stepD * j);
+        if(h <= 0){ R.d = (j - 1 + hp / (hp - h)) * stepD; break; }
+        hp = h;
+      }
+    }
+    if(R.d < dmin) dmin = R.d;
+  }
+  if(dmin > 1e8) return;
+  const kk = LUX.RAY_ALPHA * k * (1 - smooth(LUX.RAY_DEEP[0] * r, LUX.RAY_DEEP[1] * r, dmin));
+  if(kk < 0.004) return;
+  const ease = E.still ? 1 : Math.min(1, E.dt * 7);
+  const n0 = dmin + LUX.RAY_NOTCH[0] * r, n1 = dmin + LUX.RAY_NOTCH[1] * r;
+  g.fillStyle = luxRayGrad;
+  for(let i = 0; i < luxRays.length; i++){
+    const R = luxRays[i];
+    const want = R.k < 0.01 ? 0 : R.k * (1 - smooth(n0, n1, R.d));
+    R.open += (want - R.open) * ease;
+    const A = kk * R.b * R.open;
+    if(A < 0.004) continue;
+    const m = len * R.l / Q;
+    g.setTransform(R.c * m, R.s * m, -R.s * m, R.c * m, ox, oy);
+    g.globalAlpha = Math.min(1, A * 0.6);
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(1.01, -R.w * 2.1); g.lineTo(1.01, R.w * 2.1); g.closePath(); g.fill();
+    g.globalAlpha = Math.min(1, A);
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(1.01, -R.w); g.lineTo(1.01, R.w); g.closePath(); g.fill();
+  }
+}, 10);
+
+/* --- the sky plane: the printed corona, and the moon's halo --- */
+on('sky', function(g, E){
+  const sun = E.sun, moon = E.moon;
+  if(luxCorona && sun.a > 0.01){
+    const a = sun.a * (LUX.COR_BASE + (1 - LUX.COR_BASE) * E.golden) * (1 - 0.7 * E.storm);
+    if(a > 0.01){
+      const grow = LUX.COR_GROW[0] + (LUX.COR_GROW[1] - LUX.COR_GROW[0]) * E.golden;
+      const hw = luxCorHalf * grow * sun.sx, hh = luxCorHalf * grow * sun.sy;
+      g.globalAlpha = a;
+      g.drawImage(luxCorona, sun.x - hw, sun.y - hh, hw * 2, hh * 2);
+    }
+  }
+  if(moon.a > 0.02){
+    g.globalAlpha = LUX.HALO_ALPHA * moon.a;
+    g.strokeStyle = '#fdf4dd';
+    g.lineWidth = E.narrow ? 1 : 1.25;
+    g.beginPath(); g.arc(moon.x, moon.y, moon.r * LUX.HALO_R, 0, 6.2832); g.stroke();
+  }
+}, 10);
+
+/* the skyline of a ridge or hill band between two screen x, vertex for
+   vertex. With facing 0 it is one unbroken line (for a clip); with a
+   threshold it draws only the slopes that face the body at (bx, by). */
+function luxSkyPath(g, L, travel, x0, x1, bx, by, facing){
+  const step = L.step;
+  let n = Math.floor((x0 + travel) / step) + 1;
+  let px = x0, py = skylineAt(L, x0), pen = false;
+  if(!facing){ g.moveTo(px, py); pen = true; }
+  for(let guard = 0; guard < 64; guard++){
+    let x = n * step - travel, end = false;
+    if(x >= x1){ x = x1; end = true; }
+    const y = skylineAt(L, x);
+    if(facing){
+      const dx = x - px, dy = y - py, tx = bx - (px + x) * 0.5, ty = by - (py + y) * 0.5;
+      // the slope's outward normal is (dy, -dx): how squarely does it face the body?
+      const f = (dy * tx - dx * ty) / ((Math.hypot(dx, dy) || 1) * (Math.hypot(tx, ty) || 1));
+      if(f > facing){ if(!pen) g.moveTo(px, py + 0.7); g.lineTo(x, y + 0.7); pen = true; }
+      else pen = false;
+    } else g.lineTo(x, y);
+    if(end) break;
+    px = x; py = y; n++;
+  }
+}
+
+/* a hairline of light along the ridge: every edge near the low sun
+   burns marigold; the slopes that face the moon take her cream */
+function luxRim(g, E, L, travel){
+  const sun = E.sun, moon = E.moon;
+  let k = sun.a * E.golden * (1 - E.storm);
+  if(k > 0.02){
+    const r = sun.r, dy = sun.y - skylineAt(L, sun.x);
+    k *= (1 - smooth(1.4 * r, 4.6 * r, dy)) * (1 - smooth(0.9 * r, 3.0 * r, -dy));
+    if(k > 0.02){
+      const x0 = sun.x - r * LUX.RIM_SUN_SPAN, x1 = sun.x + r * LUX.RIM_SUN_SPAN;
+      const gr = g.createLinearGradient(x0, 0, x1, 0);
+      gr.addColorStop(0,    'rgba(240,169,29,0)');
+      gr.addColorStop(0.3,  'rgba(240,169,29,0.75)');
+      gr.addColorStop(0.5,  'rgba(253,244,221,1)');
+      gr.addColorStop(0.7,  'rgba(240,169,29,0.75)');
+      gr.addColorStop(1,    'rgba(240,169,29,0)');
+      g.strokeStyle = gr; g.lineWidth = 1.6; g.lineJoin = g.lineCap = 'round';
+      g.globalAlpha = k * LUX.RIM_SUN_ALPHA;
+      g.beginPath(); luxSkyPath(g, L, travel, x0, x1, sun.x, sun.y, -2); g.stroke();
+    }
+  }
+  k = moon.a * E.night * smooth(0, 1.2 * moon.r, skylineAt(L, moon.x) - moon.y);
+  if(k > 0.02){
+    const span = Math.max(240, E.W * LUX.RIM_MOON_SPAN);
+    const x0 = moon.x - span, x1 = moon.x + span;
+    const gr = g.createLinearGradient(x0, 0, x1, 0);
+    gr.addColorStop(0,   'rgba(246,231,200,0)');
+    gr.addColorStop(0.5, 'rgba(253,244,221,1)');
+    gr.addColorStop(1,   'rgba(246,231,200,0)');
+    g.strokeStyle = gr; g.lineWidth = 1.3; g.lineJoin = g.lineCap = 'round';
+    g.globalAlpha = k * LUX.RIM_MOON_ALPHA;
+    g.beginPath(); luxSkyPath(g, L, travel, x0, x1, moon.x, moon.y, LUX.RIM_FACING); g.stroke();
+  }
+}
+
+/* moonlight pooled on a band, under the moon: a soft cool sprite,
+   clipped to the band's own hard skyline. Call it last — it clips. */
+function luxWash(g, E, L, travel, rxF, ryF, alpha){
+  const m = E.moon;
+  if(m.a < 0.02 || !luxCool) return;
+  const ym = skylineAt(L, m.x);
+  const a = alpha * m.a * smooth(0, 1.5 * m.r, ym - m.y);
+  if(a < 0.012) return;
+  const rx = Math.max(230, E.W * rxF), ry = E.H * ryF;
+  const x0 = m.x - rx, x1 = m.x + rx;
+  g.beginPath();
+  luxSkyPath(g, L, travel, x0, x1, 0, 0, 0);
+  g.lineTo(x1, ym + ry + 2); g.lineTo(x0, ym + ry + 2); g.closePath();
+  g.clip();
+  g.globalAlpha = a;
+  g.drawImage(luxCool, x0, ym - ry, rx * 2, ry * 2);
+}
+
+/* farm lights on the far hills: tiny squares, because they are windows */
+function luxFarmLights(g, E, L, travel){
+  const eve = Math.max(E.dusk, E.night);
+  if(eve < 0.08) return;
+  const W = E.W, per = L.per, t = E.t;
+  g.fillStyle = '#f0a91d';
+  for(let i = 0; i < luxFarms.length; i++){
+    const f = luxFarms[i];
+    let a = smooth(f.on, f.on + 0.07, eve) * (1 - smooth(f.bed, f.bed + 0.03, E.prog));
+    if(a < 0.02) continue;
+    a *= 0.74 + 0.26 * Math.sin(t * 0.00055 * f.sp + f.ph);        // a very slow shimmer
+    for(let x = wrap(f.wx - travel, per) - per; x < W + 8; x += per){
+      if(x < -8) continue;
+      const y = skylineAt(L, x) + f.dy;
+      g.globalAlpha = a * 0.2;
+      g.beginPath(); g.arc(x, y, 3.6 * f.big, 0, 6.2832); g.fill();
+      g.globalAlpha = a;
+      g.fillRect(x - 1, y - 1, 2, 2);
+      if(f.pair) g.fillRect(x + 3, y - 1, 2, 2);
+    }
+  }
+}
+
+on('land', function(g, E, L, travel){
+  if(L.kind === 'ridge'){
+    luxRim(g, E, L, travel);
+    luxWash(g, E, L, travel, 0.30, 0.17, LUX.WASH_RIDGE);
+  } else if(L.kind === 'hills'){
+    luxFarmLights(g, E, L, travel);
+    luxWash(g, E, L, travel, 0.34, 0.11, LUX.WASH_HILLS);
+  }
+}, 10);
+
+/* her face tips over as she climbs, the way the real one turns */
+on('dom', function(E){
+  if(E.moon.a < 0.01) return;
+  const k = clamp((E.H * 0.80 - E.moon.y) / (E.H * 0.62), 0, 1);
+  const q = Math.round((LUX.MOON_TILT[0] + (LUX.MOON_TILT[1] - LUX.MOON_TILT[0]) * k) * 2);
+  if(q !== luxTiltQ){ luxTiltQ = q; moonEl.style.setProperty('--moon-tilt', (q / 2) + 'deg'); }
+});
+
+/* --- homesteads: called from drawProp, guarded --- */
+function luxDetail(kind, sl, sx, y0, col, t, a){
+  if(luxOn){
+    try {
+      if(kind === 0) luxHome(sl, sx, y0, col, t, a);
+      else if(kind === 1) luxBarn(sl, sx, y0, col, a);
+      else luxCabin(sl, sx, y0, col, t, a);
+    } catch(err){
+      luxOn = false;
+      if(window.console) console.error('camper: the window lights retired —', err);
+    }
+  }
+  fc.globalAlpha = 1;
+  fc.fillStyle = col;
+}
+
+/* each pane has its own moment in the evening: m is 0..1, spread by
+   the golden ratio so no two in a house come on together */
+function luxLit(v, j){
+  const m = v + j * 0.381966;
+  const at = 0.10 + 0.60 * (m - Math.floor(m));
+  return smooth(at, at + 0.06, Math.max(E.dusk, E.night));
+}
+/* a pane passing under the low sun flashes with it */
+function luxGlint(x){
+  const sun = E.sun, d = (x - sun.x) / (E.W * LUX.GLINT_W), g = 1 - d * d;
+  return g > 0 ? g * g * sun.a * (1 - E.storm) * (0.55 + 0.45 * E.golden) : 0;
+}
+function luxPane(x, y, w, h, a, lit, glint, col){
+  const day = a * LUX.GLASS * (1 - 0.85 * E.night) * (1 - lit);
+  if(day > 0.01){ fc.globalAlpha = day; fc.fillStyle = '#7fb6d9'; fc.fillRect(x, y, w, h); }
+  if(glint > 0.02){ fc.globalAlpha = a * glint; fc.fillStyle = '#fdf4dd'; fc.fillRect(x, y, w, h); }
+  if(lit > 0.01){ fc.globalAlpha = a * lit; fc.fillStyle = '#f0a91d'; fc.fillRect(x, y, w, h); }
+  if(w >= 5.5){ fc.globalAlpha = a; fc.fillStyle = col; fc.fillRect(x + w * 0.5 - 0.5, y, 1, h); }
+}
+/* a thread of smoke, leaning with the wind of the drive */
+function luxSmoke(x, y, s, a, t, seed){
+  if(a < 0.03) return;
+  const h = 32 * s, lean = clamp(E.wind, -1.3, 1.3) * 16 * s;
+  const w1 = Math.sin(t * 0.0012 + seed * 9) * 2.6 * s;
+  const w2 = Math.sin(t * 0.0009 + seed * 5 + 1.7) * 4.2 * s;
+  fc.strokeStyle = '#f6e7c8'; fc.lineCap = 'round';
+  fc.lineWidth = 1.4 * s;
+  fc.globalAlpha = a * LUX.SMOKE;
+  fc.beginPath(); fc.moveTo(x, y);
+  fc.bezierCurveTo(x + w1, y - h * 0.36, x + lean * 0.5 + w2, y - h * 0.7, x + lean + w2 * 0.5, y - h);
+  fc.stroke();
+}
+/* a roof's edge takes the low sun, or the moon, on the side that faces it */
+function luxRoof(ax, ay, hw, ey){
+  const sun = E.sun, moon = E.moon;
+  let k = sun.a * E.golden * (1 - E.storm) * 0.7, bx = sun.x;
+  fc.strokeStyle = '#f0a91d';
+  if(k < 0.03){
+    k = moon.a * E.night * 0.42 * smooth(0, 60, ay - moon.y); bx = moon.x;
+    fc.strokeStyle = '#fdf4dd';
+  }
+  if(k < 0.03) return k;
+  const side = bx >= ax ? 1 : -1;
+  fc.globalAlpha *= k; fc.lineWidth = 1.2; fc.lineCap = 'round';
+  fc.beginPath(); fc.moveTo(ax, ay + 0.6); fc.lineTo(ax + side * hw, ey + 0.6); fc.stroke();
+  return k;
+}
+
+function luxHome(sl, sx, y0, col, t, a){
+  const s = sl.s;
+  const l0 = luxLit(sl.v, 0), l1 = luxLit(sl.v, 1), l2 = luxLit(sl.v, 2);
+  const top = Math.max(l0, l1, l2);
+  fc.globalAlpha = a;
+  luxRoof(sx, y0 - 40*s, 26*s, y0 - 24*s);
+  if(top > 0.02 && luxSpill){
+    fc.globalAlpha = a * top * LUX.SPILL;
+    fc.drawImage(luxSpill, sx - 40*s, y0 - 30*s, 80*s, 44*s);
+  }
+  // the door, a shade deeper than the wall
+  fc.globalAlpha = a * 0.36; fc.fillStyle = '#0a0a1e';
+  fc.fillRect(sx - 4*s, y0 - 13*s, 7.5*s, 13*s);
+  // two windows and the attic
+  luxPane(sx - 17*s, y0 - 18.5*s, 8*s, 8.5*s, a, l0, luxGlint(sx - 13*s), col);
+  luxPane(sx + 9*s,  y0 - 18.5*s, 8*s, 8.5*s, a, l1, luxGlint(sx + 13*s), col);
+  luxPane(sx - 3.2*s, y0 - 32*s, 6.4*s, 5.6*s, a, l2, luxGlint(sx), col);
+  // supper on: some chimneys carry a thread of smoke from late afternoon
+  const fr = sl.v * 3.7 + 0.2;
+  if(fr - Math.floor(fr) < LUX.SMOKE_SHARE)
+    luxSmoke(sx + 11*s, y0 - 37*s, s, a * (1 - E.storm) * Math.max(E.dusk, smooth(0.27, 0.37, E.prog)), t, sl.v);
+}
+
+function luxBarn(sl, sx, y0, col, a){
+  const s = sl.s, bx = sx + 60*s;
+  const m = sl.v * 1.9 + 0.31, at = 0.12 + 0.5 * (m - Math.floor(m));
+  const lit = smooth(at, at + 0.06, Math.max(E.dusk, E.night));
+  fc.globalAlpha = a;
+  luxRoof(bx, y0 - 44*s, 34*s, y0 - 26*s);
+  // the great doors, and the hayloft over them
+  fc.fillStyle = '#0a0a1e';
+  fc.globalAlpha = a * 0.28; fc.fillRect(bx - 9*s, y0 - 17*s, 18*s, 17*s);
+  fc.globalAlpha = a * 0.42; fc.fillRect(bx - 4.5*s, y0 - 37*s, 9*s, 8.5*s);
+  if(lit > 0.02){
+    if(luxSpill){
+      fc.globalAlpha = a * lit * LUX.SPILL * 0.7;
+      fc.drawImage(luxSpill, bx - 24*s, y0 - 49*s, 48*s, 32*s);
+    }
+    fc.fillStyle = '#f0a91d';
+    fc.globalAlpha = a * lit * 0.9;                    // a lantern up in the loft
+    fc.fillRect(bx - 4.5*s, y0 - 37*s, 9*s, 8.5*s);
+    fc.globalAlpha = a * lit * 0.75;                   // and a slit of it between the doors
+    fc.fillRect(bx - 0.6, y0 - 17*s, 1.2, 17*s);
+  } else {
+    fc.fillStyle = col; fc.globalAlpha = a;
+    fc.fillRect(bx - 0.5, y0 - 17*s, 1, 17*s);
+  }
+}
+
+/* a cabin among the pines, with one lit window */
+function luxCabin(sl, sx, y0, col, t, aPine){
+  const a = aPine * smooth(LUX.CABIN_IN[0], LUX.CABIN_IN[1], E.prog);
+  if(a < 0.02) return;
+  const c = sl.s * 0.92, cx = sx + 27 * sl.s;
+  fc.globalAlpha = a; fc.fillStyle = col;
+  fc.fillRect(cx - 12*c, y0 - 13*c, 24*c, 13*c);
+  fc.beginPath();
+  fc.moveTo(cx - 15.5*c, y0 - 12.5*c); fc.lineTo(cx, y0 - 23*c); fc.lineTo(cx + 15.5*c, y0 - 12.5*c);
+  fc.closePath(); fc.fill();
+  fc.fillRect(cx + 6*c, y0 - 25*c, 4*c, 9*c);
+  luxRoof(cx, y0 - 23*c, 15.5*c, y0 - 12.5*c);
+  const lit = smooth(0.26, 0.40, Math.max(E.dusk, E.night));
+  if(lit > 0.02 && luxSpill){
+    fc.globalAlpha = a * lit * LUX.SPILL;
+    fc.drawImage(luxSpill, cx - 22*c, y0 - 22*c, 54*c, 32*c);
+  }
+  fc.globalAlpha = a * 0.36; fc.fillStyle = '#0a0a1e';
+  fc.fillRect(cx - 8.5*c, y0 - 9.5*c, 5*c, 9.5*c);
+  luxPane(cx + 1.5*c, y0 - 10*c, 7*c, 6*c, a, lit, 0, col);
+  luxSmoke(cx + 8*c, y0 - 25*c, c, a * E.night, t, sl.v + 0.4);
+  fc.globalAlpha = a; fc.fillStyle = col;
+}
 /* ---- [/wonder:light] ---- */
 
 /* ---- [wonder:sky] the deep night: Milky Way, constellations, aurora, wishing stars ---- */
