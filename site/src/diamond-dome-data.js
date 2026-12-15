@@ -171,6 +171,11 @@ export const DIAMOND_STONES = {
   "title": "The Stripe Strategy Diamond",
   "file": null,
   "url": "https://claude.ai/artifact/5GPyGzq3TAJwH8Qv2fewDP"
+ },
+ "C18": {
+  "title": "The Weathervane",
+  "file": null,
+  "url": "https://claude.ai/artifact/PWR9qYyoMDKkGuPqntDSJG"
  }
 };
 
