@@ -1,6 +1,6 @@
 # The Wylde Ecosystem Diamond Dome: the diamonds
 
-The 28 diamonds cut so far, by ring from the crown down. Each title links to its presenter.
+The 33 diamonds cut so far, by ring from the crown down. Each title links to its presenter.
 
 ## Ring A: the big picture
 
@@ -39,5 +39,12 @@ The 28 diamonds cut so far, by ring from the crown down. Each title links to its
 - **C10** [The Cudo Strategy Diamond](https://claude.ai/artifact/1gy42325pqH8F1ophuCi4L)
 - **C11** [The Muse and the Guru](https://claude.ai/artifact/51NzZt1py2VbX2Z6whUBpG)
 - **C12** [The Grok Bot and the Guru](https://claude.ai/artifact/AERtz5fyrqWW75K34zgrsi)
+- **C13** [The Glow Under the Door Diamond](https://claude.ai/artifact/EoVedAR8QWip9MMHHSySUh)
+- **C14** [The Speed Limit](https://claude.ai/artifact/US8cMgZN1XUbMpQFHQG3sk)
+- **C15** [The Guru's Notebook](https://claude.ai/artifact/1W25vQqEeYS36qMkNzeFFW)
+- **C16** [The MVP Demo Technical Specification](https://claude.ai/artifact/RYGu5SYZjiv4y26UN41Msg)
+- **C17** [The Stripe Strategy Diamond](https://claude.ai/artifact/5GPyGzq3TAJwH8Qv2fewDP)
 
-Still empty: C13–C20 and rings D, E and F (80 places).
+Still to come: **C18** is kept for the Weathervane (no presenter link yet).
+
+Still empty: C18–C20 and rings D, E and F (75 places).

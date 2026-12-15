@@ -42,7 +42,7 @@ export function initExplore({ world, lenis }) {
     if (open && !reduced && !drag.on && now - orb.last > 2600) orb.tRot -= 0.0016;   // a slow turn when left alone
     orb.rot += (orb.tRot - orb.rot) * 0.09; orb.tilt += (orb.tTilt - orb.tilt) * 0.09; orb.dist += (orb.tDist - orb.dist) * 0.09;
     // with the sheet open on a wide screen, pan so the dome sits in the free left half
-    const wantPan = local && !sheet.hidden && sheet.classList.contains("is-on") && innerWidth > 760 ? orb.dist * 0.34 : 0;
+    const wantPan = !sheet.classList.contains("sheet--link") && !sheet.hidden && sheet.classList.contains("is-on") && innerWidth > 760 ? orb.dist * 0.34 : 0;
     orb.pan += (wantPan - orb.pan) * 0.08;
     const c = Math.cos(orb.tilt), rx = Math.cos(orb.rot) * orb.pan, rz = -Math.sin(orb.rot) * orb.pan;
     world.setExploreCam(
@@ -72,13 +72,14 @@ export function initExplore({ world, lenis }) {
     sheetEyebrow.textContent = `Diamond ${id} · ${RING_NAME[id[0]] || ""}`;
     sheetTitle.textContent = st.title;
     const href = "./assets/diamonds/" + st.file;
-    sheetBody.innerHTML = local
+    const embed = local && !!st.file;
+    sheetBody.innerHTML = embed
       ? `<iframe class="sheet__frame" src="${href}" title="${esc(st.title)}" loading="lazy" allow="fullscreen" allowfullscreen></iframe>
          <a class="sheet__link" href="${href}" target="_blank" rel="noopener">Open the diamond in full ↗</a>`
       : `<p class="sheet__note">Diamond ${id} is ${ordinal(+id.slice(1))} in ring ${id[0]}. It lives on its own page, which opens in a new tab.</p>
          <a class="sheet__open" href="${st.url}" target="_blank" rel="noopener">Open ${esc(st.title)} ↗</a>`;
-    sheet.classList.toggle("sheet--link", !local);
-    sheet.hidden = false; root.classList.toggle("has-sheet", !!local);
+    sheet.classList.toggle("sheet--link", !embed);
+    sheet.hidden = false; root.classList.toggle("has-sheet", embed);
     requestAnimationFrame(() => sheet.classList.add("is-on"));
     turnTo(id);
   }

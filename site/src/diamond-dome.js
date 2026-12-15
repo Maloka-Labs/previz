@@ -11,7 +11,7 @@
    ========================================================= */
 import * as THREE from "three";
 import { DOME } from "./config.js";
-import { DIAMOND_DOME as D } from "./diamond-dome-data.js";
+import { DIAMOND_DOME as D, DIAMOND_STONES } from "./diamond-dome-data.js";
 
 const SRC_R = 5;                                   // the layout was drawn at radius 5
 
@@ -43,7 +43,7 @@ export function buildDiamondDome() {
     list.sort((p, q) => ((Math.atan2(p.c.x, p.c.z) + 2 * Math.PI) % (2 * Math.PI)) - ((Math.atan2(q.c.x, q.c.z) + 2 * Math.PI) % (2 * Math.PI)));
     list.forEach((e, k) => { code[e.idx] = { ring: RINGS[ring], n: k + 1 }; });
   });
-  const isCut = (idx) => { const c = code[idx]; return c.ring === "A" || c.ring === "B" || (c.ring === "C" && c.n <= 12); };
+  const isCut = (idx) => !!DIAMOND_STONES[code[idx].ring + code[idx].n];   // cut = has a page
 
   /* ---------- diamonds: crown cut, eight bezel facets round a raised table ---------- */
   const a = D.a, rv = a / Math.cos(Math.PI / 8), crownH = 0.24 * a;
