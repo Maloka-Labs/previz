@@ -2886,6 +2886,7 @@ function cacheZones(){
   zones.seats  = mk(document.getElementById('seats'));
   zones.access = mk(document.getElementById('access'));
   zones.morning = mk(document.getElementById('morning'));
+  zones.deal   = mk(document.getElementById('deal'));
   zones.finale = mk(document.querySelector('.finale'));
   zones.smallprint = mk(document.getElementById('smallprint'));
   const c = mk(campSvg);
@@ -4695,7 +4696,10 @@ function mixNight(spd){
   const near = c ? 1 - smooth(0, VH * 1.3, c.fy - (S.glide + VH)) : 0;
   const set = (g, v) => { if(g) g.gain.setTargetAtTime(v, at, 0.45); };
   set(N.rain,     0.052 * E.rain);
-  set(N.crickets, 0.017 * smooth(0.55, 0.95, E.night) * (1 - E.rain) * (1 - 0.9 * E.dawn) * hush);
+  // soft on the way; then, from under the 80/20 panel to the fire, the night is theirs
+  const z = zones.deal, late = z ? smooth(z.bot - VH * 0.85, z.bot - VH * 0.35, S.glide) : 0;
+  const soft = 0.017 * hush * (1 - 0.9 * E.dawn), full = 0.055 * (1 - 0.3 * spd);
+  set(N.crickets, (soft + (full - soft) * late) * Math.max(late, smooth(0.55, 0.95, E.night)) * (1 - E.rain));
   set(N.birds,    0.062 * Math.sqrt(E.dawn) * (1 - 0.25 * spd));   // the chorus carries over the engine
   set(N.fire,     0.230 * near);
 }
