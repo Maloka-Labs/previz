@@ -4148,12 +4148,35 @@ let freshBadges = true, arrived = false;
 let fireOdo = 0, nextFire = Infinity;
 const soundBtn = document.getElementById('soundToggle');
 
+/* iOS files web audio under "ringer", so the silent switch mutes it. Two ways
+   round, both begun inside the tap and before the context exists: declare a
+   playback session (newer iOS, not always honoured inside another page's
+   frame), and keep a silent track looping in a media element, which moves
+   the whole page over to the media channel. */
+const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) ||
+  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let hush = null;
+function openChannel(){
+  try { if(navigator.audioSession) navigator.audioSession.type = 'playback'; } catch(e){}
+  if(!IOS) return;
+  if(!hush){
+    const n = 8000, le = (v, b) => { let o = ''; while(b--){ o += String.fromCharCode(v & 255); v >>= 8; } return o; };
+    hush = document.createElement('audio');
+    hush.src = 'data:audio/wav;base64,' + btoa('RIFF' + le(36 + n, 4) + 'WAVEfmt ' + le(16, 4) + le(1, 2) + le(1, 2) +
+      le(8000, 4) + le(8000, 4) + le(1, 2) + le(8, 2) + 'data' + le(n, 4) + '\x80'.repeat(n));
+    hush.loop = true; hush.preload = 'auto'; hush.disableRemotePlayback = true;
+    hush.setAttribute('playsinline', '');
+  }
+  const p = hush.play();
+  if(p) p.catch(() => {});
+}
+function closeChannel(){ if(hush) hush.pause(); }
+/* resume() can stay pending for ever on iOS after a call; never wait on it long */
+const wake = () => Promise.race([audio.ctx.resume(), new Promise(r => setTimeout(r, 700))]);
+
 function buildAudio(){
   const Ctx = window.AudioContext || window.webkitAudioContext;
   const ctx = new Ctx();
-  // iOS mutes web audio behind the ringer switch unless the page
-  // declares itself a playback session
-  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch(e){}
   const sr = ctx.sampleRate;
 
   /* The engine is NOT a tone through a filter — that is a synth bass.
@@ -4439,12 +4462,14 @@ function wireSound(){
   };
   soundBtn.addEventListener('click', async () => {
     try {
+      if(!soundOn) openChannel();
       if(!audio){
         audio = buildAudio();
-        await audio.ctx.resume();
+        await wake();
         // some browsers settle state a tick after resume() resolves
         await new Promise(r => setTimeout(r, 150));
         if(audio.ctx.state !== 'running'){
+          audio.ctx.close(); audio = null; closeChannel();     // the next tap starts afresh
           soundBtn.textContent = 'Sound blocked';
           return;
         }
@@ -4455,10 +4480,10 @@ function wireSound(){
         return;
       }
       soundOn = !soundOn; setFace();
-      if(soundOn){ await audio.ctx.resume(); rampMaster(1); }
+      if(soundOn){ await wake(); rampMaster(1); }
       else {
         rampMaster(0);
-        setTimeout(() => { if(audio && !soundOn) audio.ctx.suspend(); }, 500);
+        setTimeout(() => { if(audio && !soundOn){ audio.ctx.suspend(); closeChannel(); } }, 500);
       }
     } catch(err){
       soundBtn.textContent = 'Sound blocked';
@@ -4470,8 +4495,13 @@ function wireSound(){
 /* nobody wants an engine idling in a tab they cannot see */
 document.addEventListener('visibilitychange', () => {
   if(!audio || !soundOn) return;
-  if(document.hidden) audio.ctx.suspend(); else audio.ctx.resume();
+  if(document.hidden){ audio.ctx.suspend(); closeChannel(); }
+  else { openChannel(); audio.ctx.resume(); }
 });
+/* and if a call or another app took the speaker, the next touch takes it back */
+document.addEventListener('touchend', () => {
+  if(audio && soundOn && audio.ctx.state !== 'running'){ openChannel(); audio.ctx.resume(); }
+}, { passive:true });
 
 /* the campsite invitations: hover the dome or the Telegram tent; the dome
    and the parked camper are doors as well as signs */
