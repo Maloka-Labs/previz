@@ -131,6 +131,7 @@
   --vermilion-solid:#e04531;
   --marigold:   #f0a91d;
   --teal:       #10907e;
+  --teal-lit:   #86e0cf;   /* the same ink for words, where the plain teal sinks into the violet */
   --magenta:    #bd2168;
   --violet:     #4a2a7a;
 
@@ -148,6 +149,7 @@
 
   /* --- measure --- */
   --col: 1140px;
+  --gutter: 64px;       /* the road's lane beside the copy, up to 1039px */
 }
 
 *{ box-sizing:border-box; }
@@ -207,21 +209,22 @@ body{
 .spine{ position:absolute; inset:0; z-index:1; pointer-events:none; }
 .spine svg{ position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
 
-/* The road is a tiling S-curve laid in CSS, so it winds down the page with
-   or without scripting. One tile enters and leaves at the same x with a
-   vertical tangent, so it repeats seamlessly however tall the page is.
-   The engine below generates a path on exactly the same maths, which is how
-   the travelling camper stays glued to this road. */
+/* Without scripting the road is a tiling S-curve laid in CSS. One tile enters
+   and leaves at the same x with a vertical tangent, so it repeats seamlessly
+   however tall the page is. With scripting the engine lays its own road from
+   the measured copy, and this one steps aside. */
 .spine{
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M50 0 C50 11 84 14 84 25 C84 36 50 39 50 50 C50 61 16 64 16 75 C16 86 50 89 50 100' fill='none' stroke='%23f0a91d' stroke-opacity='0.5' stroke-width='3' stroke-dasharray='9 11' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
   background-repeat:repeat-y;
   background-position:center top;
   background-size:100% var(--period, 1100px);
 }
-@media(max-width:720px){
+@media(max-width:1039px){
+  /* one sway of the lane beside the copy; drawn to the gutter, not the page */
   .spine{
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M11 0 C11 11 18 14 18 25 C18 36 11 39 11 50 C11 61 4 64 4 75 C4 86 11 89 11 100' fill='none' stroke='%23f0a91d' stroke-opacity='0.5' stroke-width='3' stroke-dasharray='9 11' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
-    background-size:100% var(--period, 700px);
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 420' preserveAspectRatio='none'%3E%3Cpath d='M20 0 C20 92 43 118 43 210 C43 302 20 328 20 420' fill='none' stroke='%23f0a91d' stroke-opacity='0.5' stroke-width='3' stroke-dasharray='9 11' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+    background-position:left top;
+    background-size:var(--gutter) var(--period, 420px);
   }
 }
 
@@ -251,7 +254,7 @@ body{
 }
 .stop-lit .badge-label{ fill:var(--marigold); }
 .stop-lit .badge-tie{ stroke:rgba(240,169,29,.6); }
-.stop-dawn .badge-label{ fill:var(--teal); }
+.stop-dawn .badge-label{ fill:var(--teal-lit); }
 .stop-veiled .badge-petal{ fill:rgba(253,244,221,.38); }
 .stop-veiled .badge-core{ fill:rgba(240,169,29,.45); }
 .stop-veiled .badge-label{ fill:rgba(246,231,200,.4); }
@@ -269,7 +272,7 @@ html:not(.js) [data-stop]::before{
   box-shadow:0 0 9px rgba(240,169,29,.6);
 }
 html:not(.js) [data-stop="veiled"]::before{ border-style:dashed; opacity:.5; }
-@media(max-width:720px){ html:not(.js) [data-stop]::before{ left:-34px; } }
+@media(max-width:1039px){ html:not(.js) [data-stop]::before{ left:calc(var(--gutter) * -.61); } }
 
 /* the veiled-stops teaser, set as a roadside aside */
 .veil-note{
@@ -623,8 +626,8 @@ html.rolling .cue{ opacity:0; }
   text-transform:uppercase; color:var(--marigold); padding-top:.5em;
 }
 .leg h3{ margin-bottom:.45em; }
-.leg.terminus .when{ color:var(--teal); }
-.leg.terminus h3{ color:var(--teal); }
+.leg.terminus .when{ color:var(--teal-lit); }
+.leg.terminus h3{ color:var(--teal-lit); }
 
 .gate{
   margin-top:clamp(30px,5vh,50px); padding:clamp(24px,3.5vw,34px);
@@ -632,7 +635,7 @@ html.rolling .cue{ opacity:0; }
 }
 .gate .stamp{
   font-family:var(--mono); font-size:11.5px; letter-spacing:.22em;
-  text-transform:uppercase; color:var(--teal);
+  text-transform:uppercase; color:var(--teal-lit);
   display:inline-block; border:1.5px solid var(--teal);
   padding:.45em .9em; margin-bottom:1.1em;
   --pr:-1.6deg; transform:rotate(var(--pr));
@@ -643,7 +646,7 @@ html.rolling .cue{ opacity:0; }
    Dealt onto the table as you arrive; each one answers your hand.
    ================================================================ */
 .tickets{
-  display:grid; grid-template-columns:repeat(auto-fill,minmax(268px,1fr));
+  display:grid; grid-template-columns:repeat(auto-fill,minmax(min(268px,100%),1fr));
   gap:clamp(15px,2vw,22px); margin-top:clamp(38px,6vh,62px);
 }
 .ticket{
@@ -710,10 +713,10 @@ html.rolling .cue{ opacity:0; }
 .fare .price{
   font-family:var(--mono); font-size:12px; letter-spacing:.16em;
   text-transform:uppercase; text-align:right; padding-top:.6em;
-  color:var(--teal); font-variant-numeric:tabular-nums;
+  color:var(--teal-lit); font-variant-numeric:tabular-nums;
 }
-.fare.top h3 em{ color:var(--teal); }
-.fare.top .class{ color:var(--teal); }
+.fare.top h3 em{ color:var(--teal-lit); }
+.fare.top .class{ color:var(--teal-lit); }
 @media(max-width:760px){
   .fare{ grid-template-columns:4.2em 1fr; }
   .fare .price{ grid-column:2; text-align:left; padding-top:.8em; }
@@ -723,7 +726,7 @@ html.rolling .cue{ opacity:0; }
   font-family:var(--display); font-size:clamp(20px,3vw,34px);
   line-height:1.24; max-width:26ch;
 }
-.thesis .a{ color:var(--teal); } .thesis .b{ color:var(--marigold); }
+.thesis .a{ color:var(--teal-lit); } .thesis .b{ color:var(--marigold); }
 
 /* ================================================================
    FINALE
@@ -887,8 +890,8 @@ html.rolling .cue{ opacity:0; }
 }
 .soundtoggle:focus-visible{ outline:3px solid var(--teal); outline-offset:3px; }
 
-@media(max-width:720px){
-  .wrap{ padding-left:64px; }
+@media(max-width:1039px){
+  .wrap{ padding-left:var(--gutter); }
 }
 @media(max-width:840px){
   .duo{ grid-template-columns:1fr; }
@@ -1204,10 +1207,10 @@ main{ overflow-x:clip; }
   background:repeating-linear-gradient(180deg, var(--marigold) 0 6px, transparent 6px 12px);
 }
 @media(min-width:1020px){
-  .steps{ grid-template-columns:repeat(4,1fr); }
-  .steps li{ flex-direction:column; gap:.85em; padding:0; }
-  .steps li > div{ padding-top:0; }
-  .steps li:not(:last-child)::after{
+  html:not(.js) .steps{ grid-template-columns:repeat(4,1fr); }
+  html:not(.js) .steps li{ flex-direction:column; gap:.85em; padding:0; }
+  html:not(.js) .steps li > div{ padding-top:0; }
+  html:not(.js) .steps li:not(:last-child)::after{
     left:calc(var(--stop) + 6px); top:calc(var(--stop) / 2 - 1px); bottom:auto;
     width:calc(100% + var(--gap) - var(--stop) - 12px); height:2px;
     background:repeating-linear-gradient(90deg, var(--marigold) 0 7px, transparent 7px 13px);
@@ -1227,9 +1230,6 @@ main{ overflow-x:clip; }
   -webkit-clip-path:inset(0 0 100% 0); clip-path:inset(0 0 100% 0);
   transition:clip-path .3s linear, -webkit-clip-path .3s linear;
   transition-delay:calc(var(--i,0) * .32s + .72s);
-}
-@media(min-width:1020px){
-  .js .steps.fade li::after{ -webkit-clip-path:inset(0 100% 0 0); clip-path:inset(0 100% 0 0); }
 }
 .js .steps.fade.lit .n{ color:var(--ink-deep); }
 .js .steps.fade.lit .n::before{ opacity:1; transform:none; }
@@ -1313,6 +1313,53 @@ main{ overflow-x:clip; }
 }
 
 /* [v3.2-css:mobile] phone and tablet fit */
+@media(min-width:721px) and (max-width:1039px){ :root{ --gutter:88px; } }
+@media(max-width:1039px){
+  /* room over the headline for the camper to drive in */
+  .hero{ padding-top:max(112px,12vh); }
+  .camp-close{ text-wrap:balance; }
+}
+/* on a laptop the headline is sized by the window's height as well, so the
+   door is on the first screen and she has room to crest above the words */
+@media(min-width:1040px){
+  .hero{ padding-top:max(108px,11vh); }
+  .hero h1{ font-size:clamp(56px,min(8vw,20vh - 76px),102px); }
+  .hero .second{ max-width:9.5em; }        /* the road comes down on its right */
+}
+@media(min-width:561px) and (max-width:1039px){
+  .fare{ grid-template-columns:5.8em 1fr 8.6em; gap:20px; }
+}
+@media(min-width:561px) and (max-width:760px){
+  .fare{ grid-template-columns:5.8em 1fr; }
+}
+/* a thumb needs 44px; the strip stays slim and only its reach grows */
+.rb-claim, .soundtoggle, .notnow, .voice .composite{ position:relative; }
+.soundtoggle{ white-space:nowrap; }
+.rb-claim::after, .soundtoggle::after, .notnow::after, .voice .composite::after{
+  content:""; position:absolute; left:-8px; right:-8px; top:50%; height:46px; transform:translateY(-50%);
+}
+@media(max-width:560px){
+  .hero h1{ font-size:clamp(31px,10.2vw,44px); }
+
+  /* three stubs side by side, each folded once, instead of two and a stray */
+  .strip{ display:grid; grid-template-columns:repeat(3,1fr); font-size:10.5px; letter-spacing:.12em; line-height:1.45; }
+  .strip span{ padding:.9em .5em; text-align:center; }
+
+  /* the class sits over its fare: "Protected" is wider than the old column */
+  .fare{ grid-template-columns:1fr; gap:.45em; }
+  .fare .class{ padding-top:0; }
+  .fare .price{ grid-column:1; padding-top:.5em; }
+
+  /* the opening statement fills its lines rather than breaking on every phrase */
+  .statement h2{ font-size:clamp(23px,6.7vw,32px); text-wrap:wrap; }
+
+  .ticket .pickup, .ticket .claimed{ white-space:nowrap; letter-spacing:.12em; }
+}
+@media(max-width:400px){
+  .rb-meter{ display:none; }
+  .rb-speed .val{ text-align:left; }
+  .soundtoggle{ letter-spacing:.12em; gap:.5em; }
+}
 /* [/v3.2-css:mobile] */
 </style>
 </head>
@@ -2551,31 +2598,70 @@ function gradeAt(p){
 let PATH_LEN = 0, PAGE_W = 0, PAGE_H = 0;
 let ARCH_MARK = 240, AY_SAFE = 320;   // where the camper rests, and where the arch ends
 
-const PERIOD_WIDE = 1100, PERIOD_NARROW = 700;
+/* below this width the copy takes the full measure, so the road keeps to a
+   gutter beside it. The same query the stylesheet uses for the gutter. */
+const NARROW = matchMedia('(max-width:1039px)');
+let GUTTER = 64;                      // that lane's width, read off the page
 
-/* The same S-curve the CSS lays down, expressed as a path so the camper can
-   ride it. One tile spans a full period and repeats to the foot of the page,
-   which is why the two can never drift apart. */
-function buildSpine(assign = true){
+/* On wide screens each chapter leaves a pocket on one side for the road, and
+   the side changes from one chapter to the next. She has to park nose-right,
+   so the clearing's pocket is on the left; the finale repeats the side before
+   it, which is what makes the count come out. */
+function pockets(){
+  const narrow = NARROW.matches;
+  let side = 'pocket-l';
+  document.querySelectorAll('[data-road]').forEach((sec, i) => {
+    if(i && !sec.classList.contains('finale')) side = side === 'pocket-l' ? 'pocket-r' : 'pocket-l';
+    sec.classList.toggle('pocket-l', !narrow && side === 'pocket-l');
+    sec.classList.toggle('pocket-r', !narrow && side === 'pocket-r');
+  });
+}
+
+/* THE ROAD
+   It never runs under the words. Beside a chapter it winds down the open
+   lane; where the copy lets go, between one chapter and the next, it takes
+   the country: straight over to the far lane on a wide screen, out across
+   the whole width and back again on a phone. Every joint is vertical, so no
+   seam shows, and y never climbs, so the bisects below hold. */
+function buildSpine(){
   const page = document.querySelector('.page');
   PAGE_W = page.clientWidth;
   PAGE_H = page.offsetHeight;
   spineSvg.setAttribute('viewBox', '0 0 ' + PAGE_W + ' ' + PAGE_H);
 
+  const narrow = NARROW.matches;
+  const top0 = page.getBoundingClientRect().top;
   const secs = [...document.querySelectorAll('[data-road]')];
-  const narrow = PAGE_W <= 720;
-  const P  = narrow ? PERIOD_NARROW : PERIOD_WIDE;
-  const cx = PAGE_W * (narrow ? 0.11 : 0.50);
-  const A  = PAGE_W * (narrow ? 0.07 : 0.34);
-  const R = cx + A, L = cx - A;
+  const pad = parseFloat(getComputedStyle(secs[0]).paddingLeft) || 64;
+  GUTTER = pad;
+  const k = pad / 64;                                // phone lane, scaled to its gutter
+
+  /* each chapter: what the copy occupies, and the lane left beside it.
+     near is the lane's edge towards the words, far the edge away from them */
+  const chapters = secs.map((sec, i) => {
+    const r = sec.getBoundingClientRect(), cs = getComputedStyle(sec);
+    const c = { top: sec.firstElementChild.getBoundingClientRect().top - top0,
+                bot: sec.lastElementChild.getBoundingClientRect().bottom - top0 };
+    if(narrow){ c.near = 43 * k; c.far = 20 * k; c.lo = 0; c.hi = pad; }
+    else if(i === 0){ c.near = PAGE_W * 0.77; c.far = PAGE_W * 0.86; c.lo = PAGE_W * 0.7; c.hi = PAGE_W; }
+    else if(sec.classList.contains('pocket-r')){
+      c.lo = 0; c.hi = r.left + parseFloat(cs.paddingLeft);
+      c.near = c.hi - 78; c.far = Math.max(74, c.near - 430);
+    } else {
+      c.lo = r.right - parseFloat(cs.paddingRight); c.hi = PAGE_W;
+      c.near = c.lo + 78; c.far = Math.min(PAGE_W - 74, c.near + 430);
+    }
+    return c;
+  });
+  ROOM = chapters;
 
   // stop the road at the campfire rather than running it into the footer
   const camp = document.querySelector('.camp svg');
-  let endY = PAGE_H, campX = cx, approach = 190;
+  let endY = PAGE_H, campX = PAGE_W / 2, approach = 190;
   if(camp){
     const cr = camp.getBoundingClientRect();
     // she parks with her wheels kissing the top of the clearing
-    endY  = cr.top + scrollY - (page.getBoundingClientRect().top + scrollY) + cr.height * 0.70;
+    endY  = cr.top - top0 + cr.height * 0.70;
     campX = cr.left + cr.width * 0.45;
     approach = Math.min(190, cr.width * 0.42);
   }
@@ -2583,78 +2669,88 @@ function buildSpine(assign = true){
   const seg = (x1,y1,x2,y2,x3,y3) =>
     ' C' + x1 + ' ' + y1 + ',' + x2 + ' ' + y2 + ',' + x3 + ' ' + y3;
 
-  /* On wide screens the road opens on an arch held ABOVE the headline —
-     measured from the h1 itself, so the camper never passes behind the
-     copy — then swings down the headline's right-hand side into the
-     first bend. */
-  let d, y = 0;
-  if(!narrow){
-    const h1 = document.querySelector('.hero h1');
-    let ax = PAGE_W * 0.18, ay = 220, aw = Math.min(680, PAGE_W * 0.46);
-    if(h1){
-      const hr = h1.getBoundingClientRect();
-      const hTop = hr.top + scrollY - (page.getBoundingClientRect().top + scrollY);
-      ay = Math.max(150, hTop - 26);
-      ax = hr.left + 6;
-      aw = Math.min(680, Math.max(420, hr.width * 0.92));
-    }
+  /* The road opens on a stretch held ABOVE the headline, measured from the
+     h1 itself, so the camper never passes behind it. On a wide screen that
+     is an arch she crests from the left, swinging down the headline's right
+     side; on a phone she drives in from the right and turns down the lane. */
+  const h1 = document.querySelector('.hero h1');
+  const hr = h1 ? h1.getBoundingClientRect() : { left:PAGE_W * 0.18, top:top0 + 220, width:PAGE_W * 0.4 };
+  const hTop = hr.top - top0;
+  let d, x, y;
+  if(narrow){
+    const rest = Math.max(52 * k, hTop - 34 * k);    // wheels clear of the headline
+    x = 20 * k; y = rest + 100 * k;
+    const bend = x + 84 * k;
+    d = 'M' + (PAGE_W + 44) + ' ' + (rest - 24 * k) +
+        seg(PAGE_W * 0.72, rest - 16 * k, bend + (PAGE_W - bend) * 0.3, rest - 4 * k, bend, rest + 5 * k) +
+        seg(bend - 46 * k, rest + 12 * k, x, rest + 48 * k, x, y);
+    ARCH_MARK = PAGE_W * 0.40 + 44;
+    AY_SAFE = y;
+  } else {
+    const ay = Math.max(150, hTop - 26), ax = hr.left + 6;
+    const aw = Math.min(680, Math.max(420, hr.width * 0.92));
     const crest = Math.max(36, ay - 130);
-    const jy = Math.max(0.25 * P, ay + 170);
-    ARCH_MARK = Math.max(240, aw * 0.58);
-    AY_SAFE = ay + 40;
+    x = PAGE_W * 0.84; y = Math.max(275, ay + 170);
     d = 'M' + ax + ' ' + ay +
         seg(ax + aw * 0.24, crest, ax + aw * 0.76, crest, ax + aw, ay) +
-        seg(ax + aw + 150, ay + 90, R, jy - 70, R, jy) +
-        seg(R, jy + (P - jy) * 0.55, cx, P - (P - jy) * 0.55, cx, P);
-    y = P;
-  } else {
-    d = 'M' + cx + ' 0';
-    ARCH_MARK = 240;
-    AY_SAFE = 320;
+        seg(ax + aw + 150, ay + 90, x, y - 70, x, y);
+    ARCH_MARK = Math.max(240, aw * 0.58);
+    AY_SAFE = ay + 40;
   }
 
-  // whole periods, until the last one would overshoot the clearing
-  while(y + P <= endY){
-    d += seg(cx, y+0.11*P, R,  y+0.14*P, R,  y+0.25*P);
-    d += seg(R,  y+0.36*P, cx, y+0.39*P, cx, y+0.50*P);
-    d += seg(cx, y+0.61*P, L,  y+0.64*P, L,  y+0.75*P);
-    d += seg(L,  y+0.86*P, cx, y+0.89*P, cx, y+1.00*P);
-    y += P;
+  /* wind down a lane to y1. On a wide screen it always comes back to the
+     near edge, which is the short way over to the next chapter's lane */
+  const lane = (c, y1) => {
+    const run = y1 - y;
+    if(run < 8) return;
+    let n, a = c.near, b = c.far;
+    if(narrow){ n = Math.max(1, Math.floor(run / 190)); if(x !== a) [a, b] = [b, a]; }
+    else {
+      n = run < 320 ? 1 : 2 * Math.max(1, Math.round(run / 1050));
+      const most = run / n * 0.80;                   // never so wide a bend that it lies flat
+      if(Math.abs(b - a) > most) b = a + Math.sign(b - a) * most;
+      if(n === 1) b = a;
+    }
+    const h = run / n;
+    for(let i = 0; i < n; i++){
+      const to = narrow && run < 90 ? x : (i % 2 === 0 ? b : a);
+      d += seg(x, y + h * 0.44, to, y + h * 0.56, to, y + h);
+      x = to; y += h;
+    }
+  };
+  for(let i = 0; i < chapters.length - 1; i++){
+    const c = chapters[i], nx = chapters[i + 1], gap = nx.top - c.bot, mid = (c.bot + nx.top) / 2;
+    if(narrow){
+      if(gap < 170 || c.bot < y) continue;           // no open country here
+      const h = Math.min(gap, 380) / 2, FAR = PAGE_W - 46 * k;
+      lane(c, mid - h);
+      d += seg(x, y + h * 0.62, FAR, mid - h * 0.62, FAR, mid) +
+           seg(FAR, mid + h * 0.62, c.far, mid + h * 0.38, c.far, mid + h);
+      x = c.far; y = mid + h;
+    } else {
+      if(Math.abs(nx.near - c.near) < 60) continue;  // same side: the lane simply carries on
+      const h = Math.min(Math.max(gap, 120), 460) / 2;
+      lane(c, mid - h);
+      d += seg(x, y + h * 1.24, nx.near, mid + h - h * 1.24, nx.near, mid + h);
+      x = nx.near; y = mid + h;
+    }
   }
-  // and a final leg that levels out into the clearing
-  if(endY > y + 40){
-    const mid = (y + endY) / 2;
-    d += seg(cx, y + (mid-y)*0.6, R, mid - (mid-y)*0.6, R, mid);
-    d += seg(R, mid + (endY-mid)*0.6, campX - approach, endY, campX, endY);
-  }
+  // and the last leg levels out into the clearing, below the closing line
+  const close = document.querySelector('.camp-close');
+  const from = Math.min(close ? close.getBoundingClientRect().bottom - top0 : endY - 160, endY - 90);
+  if(from > y){ d += seg(x, y + (from - y) * 0.4, x, y + (from - y) * 0.6, x, from); y = from; }
+  d += seg(x, y + (endY - y) * 0.8, campX - approach, endY, campX, endY);
 
   roadBase.setAttribute('d', d);
   roadLit.setAttribute('d', d);
   PATH_LEN = roadBase.getTotalLength();
   travelClip.setAttribute('width', PAGE_W);
-
-  // Nestle each chapter into the bend it actually sits in: sample the road
-  // beside the section and push the copy to the opposite side. Done once,
-  // then the road is rebuilt on the settled heights.
-  if(assign && !narrow){
-    const top0 = page.getBoundingClientRect().top + scrollY;
-    let moved = false;
-    for(const sec of secs){
-      const r = sec.getBoundingClientRect();
-      const mid = r.top + scrollY - top0 + r.height / 2;
-      const roadX = pointAtY(mid).x;
-      const want = roadX >= PAGE_W / 2 ? 'pocket-l' : 'pocket-r';
-      if(!sec.classList.contains(want)){
-        sec.classList.remove('pocket-l','pocket-r');
-        sec.classList.add(want);
-        moved = true;
-      }
-    }
-    if(moved){ buildSpine(false); return; }
-  }
-
-  placeBadges(page.getBoundingClientRect().top + scrollY);
+  placeBadges(top0 + scrollY);
 }
+let ROOM = [];                        // the lanes, for anything that needs clear road
+
+/* her size on a phone: hc is how far she has turned side-on, 0 .. 1 */
+const busNarrow = hc => (0.70 + 0.22 * hc) * GUTTER / 64;
 
 /* the path descends monotonically, so a bisect on y finds any point */
 function pointAtY(y){
@@ -2679,8 +2775,11 @@ function placeBadges(pageTop){
     const p = pointAtY(y);
     const kind = el.dataset.stop;
     const label = el.dataset.label || '';
-    const narrow = PAGE_W <= 720;
-    const toRight = p.x >= PAGE_W / 2;     // the label reads outboard, away from the copy
+    const narrow = NARROW.matches;
+    // the label reads towards whichever side of the lane has the room
+    const secI = [...document.querySelectorAll('[data-road]')].indexOf(el.closest('[data-road]'));
+    const room = ROOM[secI] || { lo:0, hi:PAGE_W };
+    const toRight = room.hi - p.x > p.x - room.lo;
     const R = kind === 'plain' ? 9 : 14;
 
     const g = document.createElementNS(SVGNS, 'g');
@@ -2714,19 +2813,14 @@ function placeBadges(pageTop){
     if(label && !narrow){
       const tie = document.createElementNS(SVGNS, 'path');
       const dir = toRight ? 1 : -1;
-      // When the road crosses the copy column, a level label would run
-      // straight through the slug beside it — so it ducks under its tie.
-      const inward = (dir < 0 && p.x > PAGE_W * 0.28) || (dir > 0 && p.x < PAGE_W * 0.72);
       tie.setAttribute('class','badge-tie');
-      tie.setAttribute('d', inward
-        ? 'M' + (dir * (R + 5)) + ',6 L' + (dir * (R + 34)) + ',20'
-        : 'M' + (dir * (R + 5)) + ',0 H' + (dir * (R + 40)));
+      tie.setAttribute('d', 'M' + (dir * (R + 5)) + ',0 H' + (dir * (R + 28)));
       g.appendChild(tie);
 
       const t = document.createElementNS(SVGNS, 'text');
       t.setAttribute('class','badge-label');
-      t.setAttribute('x', dir * (R + (inward ? 41 : 47)));
-      t.setAttribute('y', inward ? 26 : 4);
+      t.setAttribute('x', dir * (R + 35));
+      t.setAttribute('y', 4);
       t.setAttribute('text-anchor', toRight ? 'start' : 'end');
       t.textContent = label;
       g.appendChild(t);
@@ -2805,6 +2899,7 @@ const onScreen = (z, m = 120) =>
   !!z && z.bot > S.glide - m && z.top < S.glide + innerHeight + m;
 
 function measure(){
+  pockets();                               // first: they set how tall the page is
   maxScroll = Math.max(1, document.documentElement.scrollHeight - innerHeight);
   nextFire = fireOdo + maxScroll * 0.05;   // the first pop comes early
   const dpr = Math.min(devicePixelRatio || 1, 2);
@@ -2821,7 +2916,7 @@ function measure(){
   seedLand();
   buildSpine();
   cacheZones();
-  E.W = VW; E.H = VH; E.narrow = VW <= 720; E.coarse = COARSE; E.still = REDUCED;
+  E.W = VW; E.H = VH; E.narrow = NARROW.matches; E.coarse = COARSE; E.still = REDUCED;
   run('measure');
 }
 
@@ -3267,7 +3362,9 @@ function drawLand(t, prog, night){
         g.globalAlpha = 1;
       };
       paintPoles(fc, 1);
-      const fgA = smooth(0.90, 0.985, prog);
+      // not until the last of the small print has risen clear of the wires
+      const zs = zones.smallprint;
+      const fgA = zs ? smooth(zs.bot - H * 0.58, zs.bot - H * 0.34, S.y) : smooth(0.90, 0.985, prog);
       if(fgA > 0.01){
         paintPoles(fgc, fgA);
         /* The last words on the page stay in front. The foreground copy
@@ -3702,22 +3799,30 @@ function frame(now){
     ' scale(' + (1 + setT * 0.14).toFixed(3) + ',' + (1 - setT * 0.24).toFixed(3) + ')';
   sunEl.style.opacity = (1 - smooth(0.40, 0.52, S.prog)).toFixed(3);
   const moonT = smooth(0.54, 1.0, S.prog);
-  const moonXv = 74 - moonT * 46 - S.swing * 3.4 + P.x * 1.5;
+  const moonXv = 74 - moonT * (E.narrow ? 10 : 46) - S.swing * 3.4 + P.x * 1.5;
   const moonYv = 78 - moonT * 62 + P.y * 1.1;
   moonEl.style.transform = 'translate(' + moonXv + 'vw,' + moonYv + 'vh)';
-  moonEl.style.opacity = moonT.toFixed(3);
+  // the manifest has to be read, so the moon goes behind thin cloud while there
+  // is small print in front of it, and comes out for the fire
+  const zp = zones.smallprint, zv = zones.finale || zp;
+  const veil = zp ? smooth(zv.top - VH * 0.95, zv.top - VH * 0.45, S.glide) *
+    (1 - smooth(zp.bot - VH * 1.05, zp.bot - VH * 0.60, S.glide)) : 0;
+  moonEl.style.opacity = (moonT * (1 - 0.72 * veil)).toFixed(3);
   // where the two bodies actually hang, for every layer that lights by them
   const bodyR = clamp(VWI * 0.09, 74, 132) / 2;
   E.sun.r = E.moon.r = bodyR;
   E.sun.x = sunXv * VWI / 100 + bodyR;  E.sun.y = sunYv * VH / 100 + bodyR;
   E.sun.sx = 1 + setT * 0.14; E.sun.sy = 1 - setT * 0.24; E.sun.a = E.sunUp;
   E.moon.x = moonXv * VWI / 100 + bodyR; E.moon.y = moonYv * VH / 100 + bodyR;
-  E.moon.a = moonT;
+  E.moon.a = moonT * (1 - 0.72 * veil);
 
   /* --- the traveller drives the spine --- */
   if(PATH_LEN > 0){
-    // the intro rolls her onto her mark — the crest of the opening arch
-    // on wide screens, a little way down the road on narrow ones
+    // the intro rolls her onto her mark: the crest of the opening arch on
+    // wide screens, the stretch above the headline on narrow ones, where
+    // she comes in from the right with her nose to the left
+    const narrow = E.narrow;
+    if(narrow && intro < 0.02){ heading = 176; flipY = -1; }
     const mark = ARCH_MARK;
     const ease = intro * intro * (3 - 2 * intro);
     const START = 36 + (mark - 36) * ease;
@@ -3725,8 +3830,10 @@ function frame(now){
     // once rolling she keeps station near the middle of the screen,
     // easing off the arch at the start and onto the clearing at the end
     let len = linear;
-    const wEnd = smooth(0.86, 0.985, S.prog);
-    const wMid = smooth(0.04, 0.14, S.prog) * (1 - wEnd);
+    // paced in screens, not in shares of the page: she joins you at once and
+    // stays beside you until the clearing is near
+    const wEnd = smooth(maxScroll - VH * 1.35, maxScroll - Math.min(140, VH * 0.18), S.glide);
+    const wMid = smooth(0, VH * 0.45, S.glide) * (1 - wEnd);
     if(wMid > 0.001){
       const midLen = lengthAtY(clamp(S.glide + innerHeight * 0.5, AY_SAFE, PAGE_H - 40));
       len = linear * (1 - wMid) + midLen * wMid;
@@ -3751,7 +3858,7 @@ function frame(now){
     let dh = rawHeading - heading;
     dh = ((dh + 180) % 360 + 360) % 360 - 180;     // the shortest way round
     heading += dh * Math.min(1, dt * 9);
-    if(Math.abs(nx) > 0.22) flipY = nx >= 0 ? 1 : -1;
+    if(Math.abs(nx) > (narrow ? 0.36 : 0.22)) flipY = nx >= 0 ? 1 : -1;
 
     // the body leans into the bend, and settles on a spring when it stops
     const targetLean = clamp(-S.rate * 0.0012, -4, 4);
@@ -3762,7 +3869,10 @@ function frame(now){
     // and rides its suspension when the road is quick under her
     const bob = Math.sin(now * 0.02) * Math.min(2.2, Math.abs(S.rate) * 0.004);
 
-    const BUS = (PAGE_W <= 720 ? 0.92 : 1.42) * (0.72 + 0.28 * ease);
+    // on a phone she draws herself in to pass the copy, and fills out again
+    // side-on in the open
+    const BUS = (narrow ? busNarrow(Math.abs(Math.cos(heading * Math.PI / 180))) : 1.42) *
+      (0.72 + 0.28 * ease);
     traveller.setAttribute('transform',
       'translate(' + p.x.toFixed(2) + ',' + p.y.toFixed(2) + ') rotate(' +
       heading.toFixed(2) + ') scale(' + BUS.toFixed(3) + ',' + (BUS * flipY).toFixed(3) + ')');
@@ -3779,7 +3889,11 @@ function frame(now){
     whB.setAttribute('transform', 'rotate(' + wr + ' 22 15)');
 
     // how far the road has swung off centre — the whole world answers this
-    S.swing = clamp((p.x - PAGE_W / 2) / (PAGE_W * 0.4), -1, 1);
+    // — eased on a phone, where a bend is over in half a screen and the
+    // country would otherwise be snatched backwards
+    const swing = clamp((p.x - PAGE_W / 2) / (PAGE_W * 0.4), -1, 1);
+    if(narrow) S.swing += (swing * 0.6 - S.swing) * Math.min(1, dt * 1.7);
+    else S.swing = swing;
 
     // the road she has already covered stays lit behind her
     travelClip.setAttribute('height', Math.max(0, p.y + 4).toFixed(1));
@@ -3919,8 +4033,10 @@ function frame(now){
       const at = audio.ctx.currentTime, tc = 0.15;
       audio.engineSrc.playbackRate.setTargetAtTime(0.84 + spd * 1.00, at, tc);
       audio.lowpass.frequency.setTargetAtTime(1050 + spd * 1600, at, tc);
-      audio.engineGain.gain.setTargetAtTime(0.062 + spd * 0.046, at, tc);
+      // parked at the fire, she switches off, and leaves you the night
+      audio.engineGain.gain.setTargetAtTime(arrived ? 0.0001 : 0.062 + spd * 0.046, at, arrived ? 0.5 : tc);
       audio.noiseGain.gain.setTargetAtTime(0.009 + spd * 0.020, at, tc);
+      mixNight(spd);
     }
   }
 
@@ -3940,15 +4056,17 @@ function still(){
   skyStyle.setProperty('--sky-mid', rgb(g.mid));
   skyStyle.setProperty('--sky-low', rgb(g.low));
   sunEl.style.opacity = 0;
-  moonEl.style.opacity = 1;
-  moonEl.style.transform = 'translate(30vw,20vh)';
-  // road fully drawn, van parked just below the headline
+  // off the headline: over the hills on a wide screen, behind the glass on a phone
+  const moonAt = E.narrow ? [62, 58, .5] : [72, 26, 1];
+  moonEl.style.opacity = moonAt[2];
+  moonEl.style.transform = 'translate(' + moonAt[0] + 'vw,' + moonAt[1] + 'vh)';
+  // road fully drawn, van parked by the headline
   travelClip.setAttribute('height', PAGE_H);
   if(PATH_LEN > 0){
-    const p = roadBase.getPointAtLength(PATH_LEN * 0.06);
-    const sc = PAGE_W <= 720 ? 0.92 : 1.42;
-    traveller.setAttribute('transform',
-      'translate(' + p.x + ',' + p.y + ') rotate(90) scale(' + sc + ')');
+    const nar = E.narrow, p = roadBase.getPointAtLength(ARCH_MARK);
+    traveller.setAttribute('transform', 'translate(' + p.x + ',' + p.y + ')' + (nar
+      ? ' rotate(176) scale(' + busNarrow(1) + ',' + -busNarrow(1) + ')'
+      : ' scale(1.42)'));
   }
   tvBeam.setAttribute('opacity', 1);
   if(wsStars) wsStars.setAttribute('opacity', '0.8');
@@ -3957,12 +4075,13 @@ function still(){
   E.sky = g;
   const bodyR = clamp(VWI * 0.09, 74, 132) / 2;
   E.sun.r = E.moon.r = bodyR; E.sun.a = 0; E.sun.x = VWI * 0.9; E.sun.y = VH * 1.2;
-  E.moon.x = VWI * 0.30 + bodyR; E.moon.y = VH * 0.20 + bodyR; E.moon.a = 1;
+  E.moon.x = VWI * moonAt[0] / 100 + bodyR; E.moon.y = VH * moonAt[1] / 100 + bodyR; E.moon.a = moonAt[2];
   if(PATH_LEN > 0){
-    const p = roadBase.getPointAtLength(PATH_LEN * 0.06), B = E.bus;
+    const nar = E.narrow, at = ARCH_MARK;
+    const p = roadBase.getPointAtLength(at), B = E.bus;
     B.x = p.x; B.y = p.y; B.sx = p.x; B.sy = p.y - S.y;
-    B.hc = 0; B.hs = 1; B.deg = 90; B.flip = 1; B.scale = PAGE_W <= 720 ? 0.92 : 1.42;
-    B.len = PATH_LEN * 0.06; B.vis = B.sy > -180 && B.sy < VH + 180; B.lamps = 1;
+    B.hc = nar ? -1 : 1; B.hs = 0; B.deg = nar ? 180 : 0; B.flip = nar ? -1 : 1;
+    B.scale = nar ? busNarrow(1) : 1.42; B.len = at; B.vis = B.sy > -180 && B.sy < VH + 180; B.lamps = 1;
   }
   run('dom', E);
   hud();
@@ -4141,6 +4260,158 @@ function backfire(){
   if(Math.random() < 0.4) pop(now + 0.09 + Math.random() * 0.05, 0.5);
 }
 
+/* THE NIGHT HAS A VOICE
+   Four quiet beds, synthesised like everything else here and mixed by the
+   same E the canvas is painted from: rain on the roof while the shower
+   crosses, crickets once it is properly dark, a blackbird at first light,
+   and the fire as you come up to it. Each is a loop whose length shares no
+   common beat with its neighbours', so the pattern never shows itself.
+   Built a moment after the greeting, one bed at a time, so pressing the
+   button stays instant on a phone. */
+function buildNight(){
+  const ctx = audio.ctx, sr = ctx.sampleRate, rnd = mulberry(1967);
+  const night = {};
+  const group = name => {
+    const g = ctx.createGain(); g.gain.value = 0;
+    g.connect(audio.master); night[name] = g;
+    return g;
+  };
+  /* one looping voice: fill() writes the samples, then level, tone, place */
+  const voice = (bus, secs, level, pan, tone, fill) => {
+    const n = Math.floor(sr * secs), b = ctx.createBuffer(1, n, sr), d = b.getChannelData(0);
+    fill(d, n);
+    let pk = 0;
+    for(let i = 0; i < n; i++){ const a = Math.abs(d[i]); if(a > pk) pk = a; }
+    const src = ctx.createBufferSource(); src.buffer = b; src.loop = true;
+    let node = src;
+    for(const t of tone){
+      const f = ctx.createBiquadFilter();
+      f.type = t[0]; f.frequency.value = t[1]; f.Q.value = t[2] || 0.7;
+      node.connect(f); node = f;
+    }
+    const g = ctx.createGain(); g.gain.value = level / (pk || 1);
+    node.connect(g); node = g;
+    if(pan && ctx.createStereoPanner){
+      const p = ctx.createStereoPanner(); p.pan.value = pan;
+      node.connect(p); node = p;
+    }
+    node.connect(bus);
+    src.start();
+  };
+  /* a soft-shouldered tone laid into a loop, wrapping at the seam. f0 to f1
+     is its glide; wob a flutter in Hz; h2 a little second harmonic */
+  const tone = (d, n, t0, dur, f0, f1, amp, wob, h2) => {
+    const s0 = Math.floor(t0 * sr), m = Math.floor(dur * sr);
+    let ph = 0;
+    for(let i = 0; i < m; i++){
+      const u = i / m, env = Math.sin(Math.PI * u);
+      ph += 6.2832 * (f0 + (f1 - f0) * u + (wob ? wob * Math.sin(u * dur * 176) : 0)) / sr;
+      d[(s0 + i) % n] += amp * env * env * (Math.sin(ph) + (h2 ? h2 * Math.sin(2 * ph) : 0));
+    }
+  };
+  /* noise whose end is folded back over its beginning, so it loops clean */
+  const noise = (d, n, colour) => {
+    const xf = Math.floor(sr * 0.12), head = new Float32Array(xf);
+    let w = 0;
+    for(let i = 0; i < n + xf; i++){
+      const v = rnd() * 2 - 1;
+      w += (v - w) * colour;
+      if(i < n) d[i] = w;
+      else head[i - n] = w;
+    }
+    for(let i = 0; i < xf; i++){ const u = i / xf; d[i] = d[i] * u + head[i] * (1 - u); }
+  };
+
+  const beds = [
+    /* rain, heard from inside the cab: a soft hush, and drops on the roof */
+    () => {
+      const bus = group('rain');
+      voice(bus, 4.3, 0.55, 0, [['highpass', 480], ['lowpass', 3400]], (d, n) => noise(d, n, 0.55));
+      voice(bus, 5.9, 0.60, 0, [['lowpass', 4200]], (d, n) => {
+        for(let i = 0; i < 330; i++){
+          const a = Math.pow(rnd(), 3), f = 900 + rnd() * 2100;
+          tone(d, n, rnd() * 5.9, 0.006 + rnd() * 0.012, f * 1.25, f, 0.12 + a, 0, 0);
+        }
+      });
+    },
+    /* crickets: three of them, each with its own pitch and its own patience */
+    () => {
+      const bus = group('crickets');
+      const cricket = (secs, hz, pulses, rest, level, pan, cut) =>
+        voice(bus, secs, level, pan, [['lowpass', cut]], (d, n) => {
+          for(let t = 0.1; t < secs - 0.25; t += rest * (0.86 + rnd() * 0.34)){
+            const a = 0.72 + rnd() * 0.28;
+            for(let k = 0; k < pulses; k++)
+              tone(d, n, t + k * 0.034, 0.024, hz * 1.012, hz * 0.985, a * (0.55 + 0.45 * k / (pulses - 1)), 0, 0);
+          }
+        });
+      cricket(6.1, 4180, 3, 0.62, 1.00, -0.55, 7000);
+      cricket(7.3, 4460, 4, 0.81, 0.62,  0.60, 6200);
+      cricket(5.3, 3820, 3, 0.49, 0.26,  0.10, 4400);     // the far side of the field
+    },
+    /* first light: a blackbird, unhurried, and another answering further off */
+    () => {
+      const bus = group('birds');
+      const phrases = [
+        [[0, .20, 2050, 2140], [.23, .15, 2520, 2380], [.42, .30, 1840, 1790], [.78, .09, 3300, 3900], [.89, .08, 3700, 3250]],
+        [[0, .16, 2360, 2300], [.20, .24, 1960, 2080], [.50, .13, 2700, 2620], [.66, .26, 2160, 1980]],
+        [[0, .26, 1750, 1860], [.31, .18, 2240, 2200], [.55, .10, 2860, 3000], [.68, .07, 3900, 3400], [.77, .07, 3600, 4100]]
+      ];
+      const sing = (secs, at, up, level, pan, cut) =>
+        voice(bus, secs, level, pan, [['highpass', 900], ['lowpass', cut]], (d, n) => {
+          at.forEach((t0, i) => {
+            for(const p of phrases[i % 3]) for(const e of [[0, 1], [.083, .26], [.171, .15], [.31, .07]])
+              tone(d, n, t0 + p[0] + e[0], p[1], p[2] * up, p[3] * up, e[1], 14, 0.10);    // the echo is the valley
+          });
+        });
+      sing(13.1, [0.6, 4.7, 9.0], 1, 1.00, -0.35, 6000);
+      sing(17.9, [3.0, 8.9, 14.2], 1.13, 0.34, 0.55, 3600);
+    },
+    /* the fire: a low breath, and crackle in every size */
+    () => {
+      const bus = group('fire');
+      voice(bus, 6.7, 0.30, 0.18, [['highpass', 110], ['lowpass', 720]], (d, n) => {
+        noise(d, n, 0.10);
+        for(let i = 0; i < n; i++){
+          const u = 6.2832 * i / n;         // whole turns per loop: the breath has no seam either
+          d[i] *= 0.72 + 0.18 * Math.sin(u * 5 + 0.6) + 0.10 * Math.sin(u * 13);
+        }
+      });
+      voice(bus, 8.9, 1.00, 0.18, [['highpass', 420], ['lowpass', 5200]], (d, n) => {
+        for(let i = 0; i < 118; i++){
+          const mag = 0.05 + Math.pow(rnd(), 5), s0 = Math.floor(rnd() * n);
+          const m = Math.floor(sr * (0.004 + mag * 0.026)), hz = 700 + rnd() * 1900;
+          for(let k = 0; k < m; k++){
+            const u = k / m, env = Math.min(1, k / 12) * Math.exp(-u * 5) * (1 - u);
+            d[(s0 + k) % n] += mag * env * ((rnd() * 2 - 1) * 0.75 + Math.sin(6.2832 * hz * k / sr) * 0.5);
+          }
+        }
+      });
+    }
+  ];
+  const next = () => {
+    const bed = beds.shift();
+    if(!bed){ audio.night = night; if(REDUCED) mixNight(0); return; }
+    try { bed(); } catch(err){ if(window.console) console.error('camper: a sound retired —', err); }
+    setTimeout(next, 60);
+  };
+  setTimeout(next, 700);
+}
+
+/* how loud each bed stands, from the hour and the weather. The faster you
+   drive the less of the night you hear; stop, and it comes up to meet you. */
+function mixNight(spd){
+  const N = audio.night;
+  if(!N) return;
+  const at = audio.ctx.currentTime, hush = 1 - 0.65 * spd, c = zones.camp;
+  const near = c ? 1 - smooth(0, VH * 1.3, c.fy - (S.glide + VH)) : 0;
+  const set = (g, v) => { if(g) g.gain.setTargetAtTime(v, at, 0.45); };
+  set(N.rain,     0.052 * E.rain);
+  set(N.crickets, 0.017 * smooth(0.55, 0.95, E.night) * (1 - E.rain) * (1 - 0.9 * E.dawn) * hush);
+  set(N.birds,    0.030 * E.dawn * hush);
+  set(N.fire,     0.110 * near);
+}
+
 function rampMaster(v){
   const g = audio.master.gain, t = audio.ctx.currentTime;
   g.cancelScheduledValues(t);
@@ -4169,6 +4440,7 @@ function wireSound(){
         soundOn = true; setFace();
         rampMaster(1);
         horn();                        // a greeting
+        buildNight();
         return;
       }
       soundOn = !soundOn; setFace();
@@ -4183,6 +4455,12 @@ function wireSound(){
     }
   });
 }
+
+/* nobody wants an engine idling in a tab they cannot see */
+document.addEventListener('visibilitychange', () => {
+  if(!audio || !soundOn) return;
+  if(document.hidden) audio.ctx.suspend(); else audio.ctx.resume();
+});
 
 /* the campsite invitations: hover the dome or the Telegram tent; the dome
    and the parked camper are doors as well as signs */
