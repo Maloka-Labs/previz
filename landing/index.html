@@ -4044,8 +4044,11 @@ function frame(now){
       const at = audio.ctx.currentTime, tc = 0.15;
       audio.engineSrc.playbackRate.setTargetAtTime(0.84 + spd * 1.00, at, tc);
       audio.lowpass.frequency.setTargetAtTime(1050 + spd * 1600, at, tc);
-      // parked at the fire, she switches off, and leaves you the night
-      audio.engineGain.gain.setTargetAtTime(arrived ? 0.0001 : 0.062 + spd * 0.046, at, arrived ? 0.5 : tc);
+      // parked at the fire, she ticks over a moment, then switches off and
+      // leaves you the night
+      if(!arrived) parkedT = at;
+      const off = at - parkedT > 2.2;
+      audio.engineGain.gain.setTargetAtTime(off ? 0.0001 : 0.062 + spd * 0.046, at, off ? 0.5 : tc);
       audio.noiseGain.gain.setTargetAtTime(0.009 + spd * 0.020, at, tc);
       mixNight(spd);
     }
@@ -4142,7 +4145,7 @@ function wireHands(){
    AudioContext) until the sound toggle is pressed.
    ---------------------------------------------------------------- */
 let audio = null, soundOn = false, lastHornT = -10, audioT = 0;
-let freshBadges = true, arrived = false;
+let freshBadges = true, arrived = false, parkedT = 0;
 /* backfires are paced by distance covered, not time — about eight of
    them over the full length of the road */
 let fireOdo = 0, nextFire = Infinity;
@@ -4290,6 +4293,12 @@ function backfire(){
     src.connect(bp); bp.connect(g); g.connect(audio.master);
     src.start(t0);
   };
+  // everything else holds its breath for the bang
+  if(audio.night){
+    const q = audio.night.all.gain;
+    q.cancelScheduledValues(now);
+    q.setTargetAtTime(0.08, now, 0.008); q.setTargetAtTime(1, now + 0.45, 0.35);
+  }
   pop(now, 1);
   if(Math.random() < 0.4) pop(now + 0.09 + Math.random() * 0.05, 0.5);
 }
@@ -4297,7 +4306,7 @@ function backfire(){
 /* THE NIGHT HAS A VOICE
    Four quiet beds, synthesised like everything else here and mixed by the
    same E the canvas is painted from: rain on the roof while the shower
-   crosses, crickets once it is properly dark, a blackbird at first light,
+   crosses, crickets once it is properly dark, a dawn chorus at first light,
    and the fire as you come up to it. Each is a loop whose length shares no
    common beat with its neighbours', so the pattern never shows itself.
    Built a moment after the greeting, one bed at a time, so pressing the
@@ -4305,9 +4314,10 @@ function backfire(){
 function buildNight(){
   const ctx = audio.ctx, sr = ctx.sampleRate, rnd = mulberry(1967);
   const night = {};
+  const all = night.all = ctx.createGain(); all.connect(audio.master);   // every bed, so a backfire can hush them
   const group = name => {
     const g = ctx.createGain(); g.gain.value = 0;
-    g.connect(audio.master); night[name] = g;
+    g.connect(all); night[name] = g;
     return g;
   };
   /* one looping voice: fill() writes the samples, then level, tone, place */
@@ -4356,6 +4366,28 @@ function buildNight(){
     for(let i = 0; i < xf; i++){ const u = i / xf; d[i] = d[i] * u + head[i] * (1 - u); }
   };
 
+  /* a chirp: a glide through up to three pitches, quick on, quick off */
+  const chirp = (d, n, t0, dur, f, amp, h2) => {
+    const s0 = Math.floor(t0 * sr), m = Math.floor(dur * sr), last = f.length - 1;
+    let ph = 0;
+    for(let i = 0; i < m; i++){
+      const u = i / m, x = u * last, j = Math.min(last - 1, Math.floor(x));
+      ph += 6.2832 * (f[j] + (f[j + 1] - f[j]) * (x - j)) / sr;
+      const env = Math.min(1, u * 7) * Math.min(1, (1 - u) * 2.6);
+      d[(s0 + i) % n] += amp * env * env * (Math.sin(ph) + (h2 ? h2 * Math.sin(2 * ph) : 0));
+    }
+  };
+  /* one bird on its perch, with a little of the wood's own echo behind it */
+  const perch = (secs, level, pan, cutoff, sing) =>
+    voice(night.birds, secs, level, pan, [['highpass', 1300], ['lowpass', cutoff]], (d, n) => {
+      sing(d, n, secs);
+      const dry = d.slice();
+      for(const [e, g] of [[.047, .20], [.083, .15], [.139, .10], [.211, .06]]){
+        const o = Math.floor(e * sr);
+        for(let i = 0; i < n; i++) d[(i + o) % n] += dry[i] * g;
+      }
+    });
+
   const beds = [
     /* rain, heard from inside the cab: a soft hush, and drops on the roof */
     () => {
@@ -4383,23 +4415,59 @@ function buildNight(){
       cricket(7.3, 4460, 4, 0.81, 0.62,  0.60, 6200);
       cricket(5.3, 3820, 3, 0.49, 0.26,  0.10, 4400);     // the far side of the field
     },
-    /* first light: a blackbird, unhurried, and another answering further off */
-    () => {
-      const bus = group('birds');
-      const phrases = [
-        [[0, .20, 2050, 2140], [.23, .15, 2520, 2380], [.42, .30, 1840, 1790], [.78, .09, 3300, 3900], [.89, .08, 3700, 3250]],
-        [[0, .16, 2360, 2300], [.20, .24, 1960, 2080], [.50, .13, 2700, 2620], [.66, .26, 2160, 1980]],
-        [[0, .26, 1750, 1860], [.31, .18, 2240, 2200], [.55, .10, 2860, 3000], [.68, .07, 3900, 3400], [.77, .07, 3600, 4100]]
-      ];
-      const sing = (secs, at, up, level, pan, cut) =>
-        voice(bus, secs, level, pan, [['highpass', 900], ['lowpass', cut]], (d, n) => {
-          at.forEach((t0, i) => {
-            for(const p of phrases[i % 3]) for(const e of [[0, 1], [.083, .26], [.171, .15], [.31, .07]])
-              tone(d, n, t0 + p[0] + e[0], p[1], p[2] * up, p[3] * up, e[1], 14, 0.10);    // the echo is the valley
-          });
-        });
-      sing(13.1, [0.6, 4.7, 9.0], 1, 1.00, -0.35, 6000);
-      sing(17.9, [3.0, 8.9, 14.2], 1.13, 0.34, 0.55, 3600);
+    /* first light: a chorus, not a soloist. What makes a bird a bird and not
+       somebody whistling is speed and height, so nothing here holds a note:
+       every one is a quick bend, most above 3kHz, and seven birds sing over
+       each other from different trees */
+    () => { group('birds'); perch(11.3, 0.62, -0.45, 9000, (d, n, T) => {          // a wren: fast, loud, all trill
+        for(let t = 0.5; t < T - 2.6; t += 3.4 + rnd() * 1.6){
+          let u = t;
+          for(let k = 0; k < 7; k++){ chirp(d, n, u, 0.045, [4600 + rnd() * 1500, 6300, 4300], 0.7); u += 0.075 + rnd() * 0.03; }
+          for(let k = 0; k < 15; k++){ chirp(d, n, u, 0.034, [6100, 4500], 0.55 + 0.03 * k); u += 0.056; }
+          for(let k = 0; k < 4; k++){ chirp(d, n, u, 0.06, [3900, 5600, 4700], 0.8); u += 0.10; }
+        }
+      });
+      perch(7.9, 0.34, 0.50, 7500, (d, n, T) => {                                   // sparrows in the hedge: chatter
+        for(let t = 0; t < T; t += 0.13 + rnd() * rnd() * 0.9){
+          const f = 3000 + rnd() * 1500;
+          chirp(d, n, t, 0.05 + rnd() * 0.04, [f, f * 1.45, f * 0.92], 0.35 + rnd() * 0.65, 0.35);
+        }
+      });
+    },
+    () => { perch(13.7, 0.52, 0.22, 8500, (d, n, T) => {                           // a robin: thin, spilling, never the same twice
+        for(let t = 0.9; t < T - 2; t += 2.9 + rnd() * 1.4){
+          let u = t;
+          for(let k = 0, m = 9 + rnd() * 8; k < m; k++){
+            const f = 2900 + rnd() * 3400, L = 0.03 + rnd() * 0.08;
+            chirp(d, n, u, L, [f, f * (0.72 + rnd() * 0.6), f * (0.8 + rnd() * 0.4)], 0.4 + rnd() * 0.6, 0.06);
+            u += L + 0.012 + rnd() * 0.06;
+          }
+        }
+      });
+      perch(9.7, 0.40, -0.75, 7000, (d, n, T) => {                                  // a great tit: tea-cher, tea-cher
+        for(let t = 1.4; t < T - 1.6; t += 3.7 + rnd()) for(let k = 0; k < 5; k++){
+          chirp(d, n, t + k * 0.27, 0.085, [4500, 4850, 4400], 0.8, 0.10);
+          chirp(d, n, t + k * 0.27 + 0.115, 0.10, [3500, 3300], 0.7, 0.18);
+        }
+      });
+    },
+    () => { perch(8.3, 0.24, 0.80, 6500, (d, n, T) => {                            // a chiffchaff, two fields off
+        for(let t = 0.3; t < T - 0.3; t += 0.29 + rnd() * 0.05)
+          if((t % 4.1) < 2.9) chirp(d, n, t, 0.07, [6000, rnd() < 0.5 ? 3700 : 4300, 4100], 0.8, 0.08);
+      });
+      perch(15.1, 0.30, -0.15, 4200, (d, n, T) => {                                 // the blackbird, low in the mix, ending in a scribble
+        for(let t = 1.1; t < T - 2.2; t += 4.6 + rnd()){
+          let u = t;
+          for(let k = 0; k < 5; k++){ const f = 1900 + rnd() * 900; chirp(d, n, u, 0.075 + rnd() * 0.05, [f, f * (0.8 + rnd() * 0.5), f], 0.8, 0.22); u += 0.12 + rnd() * 0.05; }
+          for(let k = 0; k < 8; k++){ chirp(d, n, u, 0.03, [3400 + rnd() * 2400, 3000 + rnd() * 2600], 0.35, 0.2); u += 0.042; }
+        }
+      });
+      perch(17.3, 0.20, 0.35, 5200, (d, n, T) => {                                  // and everybody else, far off
+        for(let i = 0; i < 230; i++){
+          const f = 2800 + rnd() * 2900, t = rnd() * T;
+          for(let k = 0, m = 1 + rnd() * 4; k < m; k++) chirp(d, n, t + k * 0.09, 0.05, [f, f * (0.75 + rnd() * 0.5)], 0.2 + rnd() * 0.6, 0.1);
+        }
+      });
     },
     /* the fire: a low breath, and crackle in every size */
     () => {
@@ -4411,14 +4479,27 @@ function buildNight(){
           d[i] *= 0.72 + 0.18 * Math.sin(u * 5 + 0.6) + 0.10 * Math.sin(u * 13);
         }
       });
-      voice(bus, 8.9, 1.00, 0.18, [['highpass', 420], ['lowpass', 5200]], (d, n) => {
-        for(let i = 0; i < 118; i++){
-          const mag = 0.05 + Math.pow(rnd(), 5), s0 = Math.floor(rnd() * n);
-          const m = Math.floor(sr * (0.004 + mag * 0.026)), hz = 700 + rnd() * 1900;
-          for(let k = 0; k < m; k++){
-            const u = k / m, env = Math.min(1, k / 12) * Math.exp(-u * 5) * (1 - u);
-            d[(s0 + k) % n] += mag * env * ((rnd() * 2 - 1) * 0.75 + Math.sin(6.2832 * hz * k / sr) * 0.5);
-          }
+      /* Crackle is dry: each snap is a splinter of bare noise a few
+         thousandths of a second long, with no pitch anywhere in it (any ring
+         and it turns into a drip). They come in flurries, as a log lets go. */
+      const snap = (d, n, t0, ms, amp, body) => {
+        const s0 = Math.floor(t0 * sr), k0 = sr * ms / 1000, m = Math.floor(k0 * 7);
+        let low = 0;
+        for(let i = 0; i < m; i++){
+          const w = rnd() * 2 - 1; low += (w - low) * 0.12;
+          d[(s0 + i) % n] += amp * Math.exp(-i / k0) * (w + body * low * 3);
+        }
+      };
+      voice(bus, 8.9, 1.00, 0.10, [['highpass', 900], ['lowpass', 9500]], (d, n) => {      // the fine, constant spit
+        for(let t = 0; t < 8.6; t += 0.05 + rnd() * 0.42)
+          for(let k = 0, u = t, m = 1 + rnd() * rnd() * 13; k < m; k++, u += 0.003 + rnd() * rnd() * 0.075)
+            snap(d, n, u, 0.25 + rnd() * 1.1, 0.16 + Math.pow(rnd(), 2.4) * 0.84, 0);
+      });
+      voice(bus, 12.7, 1.25, 0.28, [['highpass', 260], ['lowpass', 5200]], (d, n) => {     // knots going off
+        for(let t = 0.7; t < 12; t += 0.5 + rnd() * 1.5){
+          const a = 0.35 + rnd() * 0.65;
+          snap(d, n, t, 2.2 + rnd() * 3.5, a, 1);
+          for(let k = 0, u = t; k < 5; k++){ u += 0.010 + rnd() * 0.05; snap(d, n, u, 0.6 + rnd(), a * 0.45 * rnd(), 0); }
         }
       });
     }
