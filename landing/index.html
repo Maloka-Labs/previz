@@ -3711,6 +3711,125 @@ function hud(){
    ================================================================ */
 
 /* ---- [wonder:light] golden-hour rays, the sun's halftone, the moon's face, windows at dusk ---- */
+/* ---------------------------------------------------------------
+   FIREWORKS — for getting there. When she parks at the campfire the
+   field behind the hills lets off a show: singles, pairs, then a
+   finale of three, and after that a stray one now and then for as
+   long as you stay. They paint on the sky plane, so the hills and
+   every word stand in front. Nothing strobes: each shell opens and
+   fades, and they never come faster than two in a second.
+   --------------------------------------------------------------- */
+const FW_INK = ['255,190,64', '255,112,82', '134,224,207', '240,96,160', '253,244,221', '150,170,255'];
+let shells = [], showT = -1, cues = [], strayT = 0;
+function startShow(){
+  if(REDUCED || (showT >= 0 && showT < 14)) return;
+  showT = 0; shells = []; strayT = 0;
+  // when, where across, how high, how big, which kind
+  cues = [
+    [1.5, .52, .19, .95, 'daisy'], [2.9, .72, .17, .70, 'peony'], [4.0, .40, .22, .70, 'ring'],
+    [5.1, .18, .15, .75, 'willow'], [5.8, .82, .27, .75, 'peony'], [7.1, .46, .16, .95, 'daisy'],
+    [8.0, .64, .25, .70, 'ring'],
+    [9.4, .24, .20, .95, 'peony'], [9.95, .76, .18, .95, 'peony'], [10.6, .50, .15, 1.25, 'daisy']
+  ].map((c, i) => ({ t:c[0], x:c[1], y:c[2], size:c[3], kind:c[4], ink:FW_INK[i % 6], ink2:FW_INK[(i + 4) % 6] }));
+}
+function light(c){
+  const n = E.narrow ? 0.7 : 1, sp = [], TAU = 6.2832;
+  const add = (a, v, ink, life, w) => sp.push({ x:Math.cos(a) * v, y:Math.sin(a) * v, ink, life, w });
+  const r = () => Math.random();
+  if(c.kind === 'daisy'){                                  // the tour's own flower: six petals and a gold heart
+    const m = Math.round(108 * n), turn = r();
+    for(let i = 0; i < m; i++){ const a = i / m * TAU; add(a + turn, 0.50 + 0.50 * Math.abs(Math.cos(a * 3)), '253,244,221', 1.7 + r() * .3, 1.6); }
+    for(let i = 0; i < 26 * n; i++) add(r() * TAU, 0.30 * Math.sqrt(r()), '255,190,64', 1.9 + r() * .4, 2);
+  } else if(c.kind === 'ring'){
+    const m = Math.round(46 * n), tilt = r() * 3;
+    for(let i = 0; i < m; i++){
+      const a = i / m * TAU, x = Math.cos(a), y = Math.sin(a) * .42;
+      sp.push({ x:x * Math.cos(tilt) - y * Math.sin(tilt), y:x * Math.sin(tilt) + y * Math.cos(tilt), ink:c.ink, life:1.6 + r() * .2, w:1.8 });
+    }
+    for(let i = 0; i < 40 * n; i++) add(r() * TAU, 0.45 * Math.sqrt(r()), c.ink2, 1.3 + r() * .5, 1.5);
+  } else if(c.kind === 'willow'){
+    for(let i = 0; i < 74 * n; i++) add(r() * TAU, 0.35 + 0.55 * r(), '255,190,64', 2.4 + r() * .9, 1.4);
+  } else {
+    for(let i = 0; i < 104 * n; i++){ const v = Math.sqrt(1 - Math.pow(r(), 2) * .85); add(r() * TAU, v, r() < .72 ? c.ink : c.ink2, 1.4 + r() * .7, 1.7); }
+  }
+  shells.push({ c, sp, t:-0.85, drift:(r() - .5) * .05, rung:false });
+}
+/* nothing crosses the closing words: sparks go out as they reach them */
+let fwKeep = [], fwKeepT = 0;
+function keepClear(){
+  fwKeep = [...document.querySelectorAll('.camp-close, .qa')].map(el => {
+    const r = document.createRange(); r.selectNodeContents(el);
+    // a closed answer still measures its hidden text, so an FAQ goes by its own box
+    const b = (el.matches('.qa') ? el : r).getBoundingClientRect();
+    return [b.left - 14, b.top - 12, b.right + 14, b.bottom + 12];
+  }).filter(b => b[3] > 0 && b[2] - b[0] > 30);
+}
+function clearOf(x, y){                                    // 1 in open sky, 0 over the words
+  let v = 1;
+  for(const b of fwKeep){
+    const dx = Math.max(b[0] - x, 0, x - b[2]), dy = Math.max(b[1] - y, 0, y - b[3]);
+    v = Math.min(v, Math.hypot(dx, dy) / 18);
+  }
+  return v;
+}
+on('sky', (g, E) => {
+  // `arrived`, not E.arrived: that copy is a frame old, and would cancel the show as it began
+  if(!arrived && !shells.length){ showT = -1; return; }
+  if(showT < 0) return;
+  const dt = Math.min(E.dt, 0.05), W = E.W, H = E.H;
+  showT += dt;
+  if(arrived){
+    while(cues.length && cues[0].t <= showT) light(cues.shift());
+    if(!cues.length && showT > 13.5 && (strayT -= dt) <= 0){
+      if(strayT > -1) light({ x:.15 + Math.random() * .7, y:.12 + Math.random() * .16, size:.6 + Math.random() * .25,
+        kind:['daisy', 'peony', 'ring', 'willow'][Math.random() * 4 | 0], ink:FW_INK[Math.random() * 6 | 0], ink2:'253,244,221' });
+      strayT = 6 + Math.random() * 6;
+    }
+  }
+  if((fwKeepT -= dt) <= 0 || Math.abs(E.rate) > 5){ keepClear(); fwKeepT = .5; }
+  const R0 = Math.min(W * .28, H * .235);
+  g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
+  for(let i = shells.length - 1; i >= 0; i--){
+    const s = shells[i], c = s.c, X = c.x * W, Y = H * (E.narrow ? .43 + (c.y - .12) * .45 : c.y);   // a phone's open sky lies below the FAQs
+    s.t += dt;
+    if(s.t < 0){                                           // climbing, slowing as it tops out
+      const u = 1 + s.t / .85, at = v => { const q = 1 - Math.pow(1 - v, 2.2); return [X + (1 - q) * s.drift * W, H * .72 + (Y - H * .72) * q]; };
+      for(let k = 0; k < 7; k++){
+        const a = at(Math.max(0, u - k * .022)), b = at(Math.max(0, u - (k + 1) * .022));
+        g.strokeStyle = 'rgba(255,214,150,' + (.62 * (1 - k / 7) * clearOf(a[0], a[1])).toFixed(2) + ')'; g.lineWidth = 2 - k * .2;
+        g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
+      }
+      continue;
+    }
+    if(!s.rung){ s.rung = true; boom(c.size, c.x); }
+    const R = R0 * c.size * (E.narrow ? .88 : 1), willow = c.kind === 'willow', drag = willow ? 1.7 : 2.6, fall = R * (willow ? (E.narrow ? .20 : .32) : .10);
+    if(s.t < .9){                                          // the glow it throws on the haze
+      const a = .26 * Math.pow(1 - s.t / .9, 2) * Math.min(1, s.t / .07), gr = g.createRadialGradient(X, Y, 0, X, Y, R * 1.5);
+      gr.addColorStop(0, 'rgba(' + c.ink + ',' + a.toFixed(3) + ')'); gr.addColorStop(1, 'rgba(' + c.ink + ',0)');
+      g.fillStyle = gr; g.fillRect(X - R * 1.5, Y - R * 1.5, R * 3, R * 3);
+    }
+    const tail = willow ? .34 : .17, t1 = Math.max(0, s.t - tail);
+    const e0 = 1 - Math.exp(-drag * s.t), e1 = 1 - Math.exp(-drag * t1), f0 = fall * s.t * s.t, f1 = fall * t1 * t1;
+    let alive = false;
+    for(const p of s.sp){
+      const u = s.t / p.life;
+      if(u >= 1) continue;
+      alive = true;
+      let a = u < .62 ? 1 : 1 - (u - .62) / .38;
+      if(u > .7) a *= .65 + .35 * Math.sin(s.t * 21 + p.x * 40);        // a glint as it dies
+      a *= Math.min(clearOf(X + p.x * R * e0, Y + p.y * R * e0 + f0), clearOf(X + p.x * R * e1, Y + p.y * R * e1 + f1));
+      if(a < .02) continue;
+      g.strokeStyle = 'rgba(' + p.ink + ',' + (a * .92).toFixed(2) + ')'; g.lineWidth = p.w * 1.55 * (1 - u * .35);
+      g.beginPath(); g.moveTo(X + p.x * R * e1, Y + p.y * R * e1 + f1); g.lineTo(X + p.x * R * e0, Y + p.y * R * e0 + f0 + .1); g.stroke();
+      if(s.t > .12){                                       // the burning head, so a spark is a point of light, not a dash
+        const hx = X + p.x * R * e0, hy = Y + p.y * R * e0 + f0, q = p.w * 1.35;
+        g.fillStyle = 'rgba(' + p.ink + ',' + a.toFixed(2) + ')'; g.fillRect(hx - q / 2, hy - q / 2, q, q);
+      }
+    }
+    if(!alive) shells.splice(i, 1);
+  }
+}, 40);
+
 /* first light reaches the page too: the morning's own panel takes it
    along its lower edge. One property on one element, written only when
    the value moves. */
@@ -3959,6 +4078,7 @@ function frame(now){
       if(!arrived){
         arrived = true;
         if(!freshBadges){ bangPuffs(exX, exY, -hc, -hs); backfire(); horn(); }
+        startShow();
       }
     } else if(arrived && len < PATH_LEN - 400){
       arrived = false;
@@ -4246,6 +4366,39 @@ function buildAudio(){
    stacked the way real horns stack — a third apart, sawtooth on top for
    grit. Cooled down so fast scrolling cannot machine-gun it; milestones
    that sit close together collapse into one horn, which is correct. */
+/* a firework, heard from the campfire: a soft lift, then the thud a moment
+   after the light, as it is a field away, and the sparks fizzing out */
+let boomBuf = null;
+function boom(size, x){
+  if(!audio || !soundOn) return;
+  const ctx = audio.ctx, sr = ctx.sampleRate, t0 = ctx.currentTime + 0.22;
+  if(!boomBuf){
+    const n = Math.floor(sr * 1.7), dd = (boomBuf = ctx.createBuffer(1, n, sr)).getChannelData(0);
+    let lo = 0, ph = 0, pk = 0;
+    for(let i = 0; i < n; i++){
+      const t = i / sr, w = Math.random() * 2 - 1;
+      lo += (w - lo) * (0.03 + 0.25 * Math.exp(-t / 0.03));
+      ph += 6.2832 * (62 + 120 * Math.exp(-t / 0.05)) / sr;
+      dd[i] = lo * 3.2 * Math.exp(-t / 0.20) + Math.sin(ph) * 0.9 * Math.exp(-t / 0.16) + w * 0.5 * Math.exp(-t / 0.012);
+      pk = Math.max(pk, Math.abs(dd[i]));
+    }
+    for(let i = 0; i < n; i++) dd[i] /= pk;
+    for(let k = 0; k < 150; k++){                                  // the fizz
+      const s0 = Math.floor((0.22 + Math.pow(Math.random(), 1.4) * 1.3) * sr), a = 0.10 * Math.random() * (1.7 - s0 / sr);
+      for(let i = 0; i < 90 && s0 + i < n; i++) dd[s0 + i] += a * (Math.random() * 2 - 1) * Math.exp(-i / 22);
+    }
+  }
+  const src = ctx.createBufferSource(), g = ctx.createGain();
+  src.buffer = boomBuf; src.playbackRate.value = 1.22 - size * 0.4 + Math.random() * 0.14;
+  g.gain.value = 0.10 + 0.10 * size;
+  src.connect(g);
+  if(ctx.createStereoPanner){
+    const p = ctx.createStereoPanner(); p.pan.value = (x - 0.5) * 1.2;
+    g.connect(p); p.connect(audio.master);
+  } else g.connect(audio.master);
+  src.start(t0);
+}
+
 function horn(){
   if(!audio || !soundOn) return;
   const ctx = audio.ctx, now = ctx.currentTime;
@@ -4378,8 +4531,8 @@ function buildNight(){
     }
   };
   /* one bird on its perch, with a little of the wood's own echo behind it */
-  const perch = (secs, level, pan, cutoff, sing) =>
-    voice(night.birds, secs, level, pan, [['highpass', 1300], ['lowpass', cutoff]], (d, n) => {
+  const perch = (secs, level, pan, cutoff, sing, floor) =>
+    voice(night.birds, secs, level, pan, [['highpass', floor || 1300], ['lowpass', cutoff]], (d, n) => {
       sing(d, n, secs);
       const dry = d.slice();
       for(const [e, g] of [[.047, .20], [.083, .15], [.139, .10], [.211, .06]]){
@@ -4450,6 +4603,26 @@ function buildNight(){
           chirp(d, n, t + k * 0.27 + 0.115, 0.10, [3500, 3300], 0.7, 0.18);
         }
       });
+    },
+    /* two low voices nobody could mistake for the small birds, or each other */
+    () => { perch(9.1, 0.36, 0.65, 2400, (d, n, T) => {                            // a cuckoo across the valley
+        for(const t0 of [0.5, 5.0]) for(let k = 0; k < 3; k++){
+          chirp(d, n, t0 + k * 1.18, 0.17, [690, 672, 640], 0.8, 0.16);
+          chirp(d, n, t0 + k * 1.18 + 0.36, 0.27, [548, 540, 528], 0.9, 0.16);
+        }
+      }, 300);
+      perch(10.9, 0.34, -0.60, 1500, (d, n, T) => {                                // a wood pigeon: coo COOO coo, coo-coo
+        for(const t0 of [0.2, 3.0, 7.2]) for(const [t, L, a] of [[0, .24, .6], [.36, .52, 1], [1.02, .34, .8], [1.55, .17, .6], [1.80, .22, .5]]){
+          const s0 = Math.floor((t0 + t) * sr), m = Math.floor(L * sr);
+          let ph = 0, br = 0;
+          for(let i = 0; i < m; i++){
+            const u = i / m, env = Math.sin(Math.PI * Math.pow(u, 0.7));
+            ph += 6.2832 * (455 + 40 * Math.sin(Math.PI * u)) / sr;
+            br += (rnd() * 2 - 1 - br) * 0.10;                                       // breath in the throat
+            d[(s0 + i) % n] += a * env * (0.82 + 0.18 * Math.sin(u * L * 170)) * (Math.sin(ph) + 0.22 * Math.sin(2 * ph) + br * 0.9);
+          }
+        }
+      }, 300);
     },
     () => { perch(8.3, 0.24, 0.80, 6500, (d, n, T) => {                            // a chiffchaff, two fields off
         for(let t = 0.3; t < T - 0.3; t += 0.29 + rnd() * 0.05)
@@ -4523,8 +4696,8 @@ function mixNight(spd){
   const set = (g, v) => { if(g) g.gain.setTargetAtTime(v, at, 0.45); };
   set(N.rain,     0.052 * E.rain);
   set(N.crickets, 0.017 * smooth(0.55, 0.95, E.night) * (1 - E.rain) * (1 - 0.9 * E.dawn) * hush);
-  set(N.birds,    0.030 * E.dawn * hush);
-  set(N.fire,     0.110 * near);
+  set(N.birds,    0.062 * Math.sqrt(E.dawn) * (1 - 0.25 * spd));   // the chorus carries over the engine
+  set(N.fire,     0.230 * near);
 }
 
 function rampMaster(v){
