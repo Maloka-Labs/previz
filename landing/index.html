@@ -4643,16 +4643,10 @@ function buildNight(){
         }
       });
     },
-    /* the fire: a low breath, and crackle in every size */
+    /* the fire: crackle in every size, and nothing under it. A low breath of
+       noise was tried here, and it sounded like wind */
     () => {
       const bus = group('fire');
-      voice(bus, 6.7, 0.30, 0.18, [['highpass', 110], ['lowpass', 720]], (d, n) => {
-        noise(d, n, 0.10);
-        for(let i = 0; i < n; i++){
-          const u = 6.2832 * i / n;         // whole turns per loop: the breath has no seam either
-          d[i] *= 0.72 + 0.18 * Math.sin(u * 5 + 0.6) + 0.10 * Math.sin(u * 13);
-        }
-      });
       /* Crackle is dry: each snap is a splinter of bare noise a few
          thousandths of a second long, with no pitch anywhere in it (any ring
          and it turns into a drip). They come in flurries, as a log lets go. */
