@@ -95,7 +95,7 @@ export function buildDiamondDome() {
   // gold crowns: clear-coated, a touch metallic, with thin-film fire as the dome turns
   const diamondMat = (glow) => new THREE.MeshPhysicalMaterial({
     vertexColors: true, flatShading: true, side: THREE.DoubleSide,
-    metalness: 0.62, roughness: 0.3, clearcoat: 0.6, clearcoatRoughness: 0.12,
+    metalness: 0.62, roughness: 0.3, clearcoat: 0.6, clearcoatRoughness: 0.22,
     iridescence: 0.35, iridescenceIOR: 1.45, iridescenceThicknessRange: [180, 560],
     envMapIntensity: 0.55, emissive: new THREE.Color(glow), emissiveIntensity: 0,
   });

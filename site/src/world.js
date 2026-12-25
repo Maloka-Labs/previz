@@ -203,6 +203,7 @@ export function createWorld(container, opts = {}) {
   /* ---------- post ---------- */
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
+  composer.addPass(new ShaderPass(SanitizeShader));   // before bloom: one bad pixel must not become a black block
   const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.6, 0.7, golden ? 0.8 : 0.62);
   composer.addPass(bloom);
   const rgb = new ShaderPass(RGBShiftShader); rgb.uniforms.amount.value = 0.0;
@@ -483,6 +484,16 @@ export function createWorld(container, opts = {}) {
   addEventListener("resize", resize);
   return api;
 }
+
+/* ---------------- sanitize: iPhone GPUs render to half-float targets, where a razor-sharp
+   specular glint can overflow to Inf/NaN; bloom's blur then smears that one pixel into a
+   large black rectangle. Clamp every pixel to a finite 0..64 before bloom sees it
+   (max() before min() maps NaN to 0 on GPUs whose max returns the non-NaN operand). */
+const SanitizeShader = {
+  uniforms: { tDiffuse: { value: null } },
+  vertexShader: `varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+  fragmentShader: `uniform sampler2D tDiffuse;varying vec2 vUv;void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;c=min(max(c,vec3(0.0)),vec3(64.0));if(!(c.r<=64.0&&c.g<=64.0&&c.b<=64.0))c=vec3(0.0);gl_FragColor=vec4(c,1.0);}`,
+};
 
 /* ---------------- grade: soft vignette + warm-highlight / cool-shadow split ---------------- */
 const GradeShader = {
