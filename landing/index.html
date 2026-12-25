@@ -3665,7 +3665,11 @@ function doves(W, H, ticks, a){
 }
 /* she comes up wherever there is room for her, as far as the words allow */
 let herAt = 0, herUp = 0, herS = 1;
+/* Nothing stands in front of her face: whatever grows there folds down to her chin. */
+let HERS = null;
+const shy = (x0, x1, y, h) => { if(!HERS || x1 < HERS[0] || x0 > HERS[1]) return 1; const f = clamp((y - HERS[2]) / Math.max(1, h), 0, 1); return 1 - (1 - (f < .3 ? 0 : f)) * HERS[3]; };
 function motherNature(W, H){
+  HERS = null;
   const S0 = Math.min(H / 720 * .92, W / 400), base = H * .845, zc = zones.camp, camp = zc && zc.top - S.y < H * .84, spots = (E.narrow ? [.5, .62, .38] : [.755, .28, .5]).concat(zc ? zc.fx / W : .6);
   const up = (i, f) => { const s = S0 * f, h = 338 * s, x = W * spots[i], v = headroom(x - 120 * s, x + 120 * s, base - 30 * s, h - 24 * s), u = headroom(x - 325 * s, x + 325 * s, base - 30 * s, h - 40 * s); const r = Math.min(v, u + .10); return r < .36 ? 0 : Math.min(1, r); };
   const worth = (v, f, i) => v * (.35 + .65 * f) - ((i === 3) !== !!camp ? 1 : 0);
@@ -3676,7 +3680,8 @@ function motherNature(W, H){
   else { herUp = Math.min(herUp, now); herUp = move ? Math.max(0, herUp - .3 * herTick) : Math.min(now, herUp + .14 * herTick); }
   if(herUp < .04) return;
   const s = S0 * herS, h = 338 * s, bob = Math.sin(pose * .26) * 3 * s, wide = arrived || pose % 58 > 47;
-  put(wide && BOX['gaia-up'] ? 'gaia-up' : 'gaia', W * spots[herAt], base + (1 - Math.round(herUp * 14) / 14) * h + bob + 22 * s, s, Math.sin(pose * .17) * .018);
+  const hy = base + (1 - Math.round(herUp * 14) / 14) * h + 22 * s; HERS = [W * spots[herAt] - 60 * s, W * spots[herAt] + 60 * s, hy - 112 * s, smooth(.3, .5, herUp)];
+  put(wide && BOX['gaia-up'] ? 'gaia-up' : 'gaia', W * spots[herAt], hy + bob, s, Math.sin(pose * .17) * .018);
 }
 let herTick = 0;
 
@@ -3741,26 +3746,26 @@ function paperScene(t, prog, night, ticks){
 
   const off = L => wrap(S.dist * L.sp + drift * L.sp * 170 + px * L.sp * 110, L.per), [ridge, hills, scene, hedge, giants] = LAND;
   lay(ridge, W, H, off(ridge)); rainbow(W, H, E.bow);
-  const byFire = E.narrow && zones.camp && zones.camp.top - S.y < H * .84;      // a phone's hills are tall: by the fire she sits in front of them
+  const byFire = E.narrow && zones.camp && zones.camp.top - S.y < H * .84;      // a phone's hills are tall: by the fire she sits in front of them, and of the river
   if(!byFire) motherNature(W, H);
-  lay(hills, W, H, off(hills)); if(byFire) motherNature(W, H); river(W, H, t);
+  lay(hills, W, H, off(hills)); river(W, H, t); if(byFire) motherNature(W, H);
 
   const lit = [], aPine = smooth(.34, .52, prog), aTent = smooth(.62, .76, prog);
   if(scene.tile){ const o = off(scene), y0 = H * scene.y; lay(scene, W, H, o); if(scene.up >= 1)
     for(let k = -1; k * scene.per - o < W + 100; k++) for(const q of SLOTS){
       const x = q.x + k * scene.per - o; if(x < -70 || x > W + 70) continue;
-      const y = y0 - scene.rise(q.x) + 4, s = q.s * H / 760, r = Math.sin(pose * .4 + q.id) * .02, fit = h => notch(Math.max(0, headroom(x - 34 * s, x + 34 * s, y, h * s) * 1.0));
+      const y = y0 - scene.rise(q.x) + 4, s = q.s * H / 760, r = Math.sin(pose * .4 + q.id) * .02, fit = h => notch(Math.max(0, Math.min(headroom(x - 34 * s, x + 34 * s, y, h * s), shy(x - 34 * s, x + 34 * s, y, h * s))));
       if(q.role === 'tree'){ const late = aPine > q.k; put(late ? 't-pine' : ['t-a', 't-c', 't-leaf', 't-b', 't-d'][q.id % 5], x, y, s * fit(124), r, 1, q.id); if(late && q.id % 4 === 1 && night > .5) put(pose % 30 > 27 ? 'owl-z' : 'owl', x, y - 128 * s * fit(170), .62 * fit(170), 0, 1, q.id); }
       else { const f = fit(108); put(aTent > q.k ? 't-tipi' : 't-cot', x, y, s * f, 0, 1, q.id); if(f > .8) lit.push(aTent > q.k ? [x, y - 12 * s, 9 * s] : [x - 15 * s, y - 28 * s, 5 * s], aTent > q.k ? [x, y - 5 * s, 6 * s] : [x + 17 * s, y - 28 * s, 5 * s]); }
     } }
   if(hedge.tile){ const o = off(hedge), y0 = H * hedge.y, row = back => { for(let k = -1; k * hedge.per - o < W + 80; k++) for(const q of BED){ if(q.back !== back) continue;
       const x = q.x + k * hedge.per - o; if(x < -60 || x > W + 60) continue; const b = BOX[q.n]; if(!b) continue;
-      const s = q.s * (E.narrow ? .84 : 1) * (back ? 1.16 : 1), y = y0 - hedge.rise(q.x) + 6; put(q.n, x, y, s * notch(headroom(x - b.w * .4 * s, x + b.w * .4 * s, y, b.h * s)), Math.sin(pose * .55 + q.ph) * .055 + E.wind * .07, 1, q.id); } };
+      const s = q.s * (E.narrow ? .84 : 1) * (back ? 1.16 : 1), y = y0 - hedge.rise(q.x) + 6; put(q.n, x, y, s * notch(Math.min(headroom(x - b.w * .4 * s, x + b.w * .4 * s, y, b.h * s), shy(x - b.w * .4 * s, x + b.w * .4 * s, y, b.h * s))), Math.sin(pose * .55 + q.ph) * .055 + E.wind * .07, 1, q.id); } };
     if(hedge.up >= 1) row(true); lay(hedge, W, H, o); if(hedge.up >= 1) row(false);
     const snx = wrap(700 - o - pose * .5, hedge.per); if(snx < W + 60) put('snail', snx, y0 + 3, .9 * notch(headroom(snx - 30, snx + 30, y0, 50)), 0, 1 + (pose % 4 < 2 ? .05 : 0)); }
   { const per = 1840, o = wrap(S.dist * giants.sp + drift * 90 + px * 60, per);
     for(let k = -1; k * per - o < W + 200; k++) for(const q of GIANTS){ const x = q.x + k * per - o, b = BOX[q.n]; if(x < -150 || x > W + 150 || !b) continue;
-      const s = q.s * (E.narrow ? .56 : .86) * H / 760; const f = headroom(x - b.w * .5 * s, x + b.w * .5 * s, H * .985, b.h * s); put(q.n, x, H * .985, s * (f < .3 ? 0 : notch(f)), Math.sin(pose * .42 + q.ph) * .035 + E.wind * .05, 1, q.id); } }
+      const s = q.s * (E.narrow ? .56 : .86) * H / 760; const f = Math.min(headroom(x - b.w * .5 * s, x + b.w * .5 * s, H * .985, b.h * s), shy(x - b.w * .4 * s, x + b.w * .4 * s, H * .985, b.h * s)); put(q.n, x, H * .985, s * (f < .3 ? 0 : notch(f)), Math.sin(pose * .42 + q.ph) * .035 + E.wind * .05, 1, q.id); } }
   stormClouds(W, H, E.storm); showers(W, H, E.rain); corners(W, H);
 
   if(dim > .01){ pc.globalCompositeOperation = 'multiply'; let ink = rgb(lamp); const z = zones.camp;
