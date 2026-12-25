@@ -47,4 +47,4 @@ with invented facts. Search the file for `[`, `WIRE:`, `SIGN-OFF:` and
   with the iPhone's silent switch on, the glass panels, and how smoothly the
   drive runs.
 - Paste the live address into WhatsApp, Telegram and LinkedIn and check the
-  share card shows `og-card.png`.
+  share card shows `og-card-gaia.jpg`.

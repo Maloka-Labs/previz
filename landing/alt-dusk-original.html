@@ -16,10 +16,9 @@
 <!-- the tour's daisy crest, for the browser tab and the home screen -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%2314102b%22/%3E%3Cg fill=%22%23f6e7c8%22%3E%3Ccircle cx=%2232.0%22 cy=%2219.0%22 r=%229.6%22/%3E%3Ccircle cx=%2243.3%22 cy=%2225.5%22 r=%229.6%22/%3E%3Ccircle cx=%2243.3%22 cy=%2238.5%22 r=%229.6%22/%3E%3Ccircle cx=%2232.0%22 cy=%2245.0%22 r=%229.6%22/%3E%3Ccircle cx=%2220.7%22 cy=%2238.5%22 r=%229.6%22/%3E%3Ccircle cx=%2220.7%22 cy=%2225.5%22 r=%229.6%22/%3E%3C/g%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%228.6%22 fill=%22%23f0a91d%22/%3E%3C/svg%3E" />
 <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-<title>Good Vybe Gurus — AI twins for wellness practitioners · The Vybable Mystery Tour (paper Gaia)</title>
-<!-- AN EXPERIMENT: index.html with a different landscape. The world is a stop-motion
-     film in cut paper, for Mother Nature; every word, panel and sound is unchanged.
-     index.html stays the page of record. -->
+<title>Good Vybe Gurus — AI twins for wellness practitioners · The Vybable Mystery Tour (original dusk)</title>
+<!-- AN EARLIER VERSION, kept for reference: the drive at dusk, before the landscape was
+     remade in cut paper. index.html is the page of record. -->
 <meta name="robots" content="noindex">
 <!-- SIGN-OFF: "80/20 yours" here and in "The deal, plainly" must match the signed terms -->
 <meta name="description" content="Ten seats, one per practice. GaiA drives, you steer. Create an AI twin in your own voice, on your own terms — 80/20 yours — and take your mornings back. Departing soon." />
@@ -208,9 +207,7 @@ body{
 }
 
 /* stars, landscape, fireflies, birds, embers — one canvas */
-#fx,#paper{ position:absolute; inset:0; width:100%; height:100%; }
-/* the paper sun and moon do the shining here */
-.js .body-sun,.js .body-moon{ visibility:hidden; }
+#fx{ position:absolute; inset:0; width:100%; height:100%; }
 
 /* ================================================================
    THE ROAD SPINE
@@ -245,10 +242,7 @@ body{
 /* The CSS tile is the road for viewers without scripting. When the engine
    runs it hands over to this path, whose dashes flow under the camper. */
 .js .spine{ background-image:none; }
-.road-edge{ fill:none; stroke:#fbeed2; stroke-width:31; stroke-linecap:round; opacity:.9; }
-.road-bed{ fill:none; stroke:#3a1f58; stroke-width:26; stroke-linecap:round; }
-@media(max-width:1039px){ .road-edge{ stroke-width:21; } .road-bed{ stroke-width:17; } }
-.road-base{ fill:none; stroke:rgba(251,238,210,.62); stroke-width:3.2;
+.road-base{ fill:none; stroke:rgba(246,231,200,.34); stroke-width:3.2;
   stroke-linecap:round; stroke-dasharray:13 17; }
 .road-lit{ fill:none; stroke:url(#litInk); stroke-width:4; stroke-linecap:round;
   stroke-dasharray:13 17; filter:drop-shadow(0 0 6px rgba(240,169,29,.55)); }
@@ -1299,7 +1293,7 @@ main{ overflow-x:clip; }
    slides sideways. Each gets a plain fallback; newer engines skip these.
    ---------------------------------------------------------------- */
 @supports not (inset:0){
-  .world,.sky,#fx,#paper,.spine,.spine svg,.grain,.fore,.fore canvas,
+  .world,.sky,#fx,.spine,.spine svg,.grain,.fore,.fore canvas,
   .liquid-glass::before,.liquid-glass::after{ top:0; right:0; bottom:0; left:0; }
   .ticket .face::after{ top:-20%; right:-20%; bottom:-20%; left:-20%; }
 }
@@ -1381,14 +1375,6 @@ main{ overflow-x:clip; }
   .soundtoggle{ letter-spacing:.12em; gap:.5em; }
 }
 /* [/v3.2-css:mobile] */
-
-/* the paper world is bright, so the glass over it is plum, not clear */
-:root{ --lg-tint:46,18,78; --lg-tint-opacity:.60; --lg-saturate:150%; --lg-hairline:rgba(251,238,210,.34);
-  --lg-shadow:0 16px 34px -20px rgba(22,6,44,.75); }
-.road-edge,.road-bed{ stroke-linecap:butt; }
-@media(min-width:1040px){ .road-edge,.road-bed{ stroke-dasharray:0 64 999999; } }
-.road-cap{ display:none; }
-@media(min-width:1040px){ .road-cap{ display:block; } }
 </style>
 </head>
 <body>
@@ -1398,7 +1384,6 @@ main{ overflow-x:clip; }
   <div class="sky"></div>
   <div class="body-sun"></div>
   <div class="body-moon"></div>
-  <canvas id="paper"></canvas>
   <canvas id="fx"></canvas>
 </div>
 
@@ -1423,8 +1408,6 @@ main{ overflow-x:clip; }
       <!-- [/wonder-defs:road] -->
     </defs>
 
-    <path id="roadEdge"  class="road-edge"></path>
-    <path id="roadBed"   class="road-bed"></path>
     <path id="roadBase"  class="road-base"></path>
     <!-- [wonder-spine:weather] what the shower leaves on the road -->
     <!-- [/wonder-spine:weather] -->
@@ -1433,7 +1416,6 @@ main{ overflow-x:clip; }
     <!-- [wonder-spine:road] what her lamps find ahead of her -->
     <!-- [/wonder-spine:road] -->
 
-    <g id="roadCap" class="road-cap"><g fill="#ec4f8b" stroke="#2a1745" stroke-width="1.4"><ellipse cx="0" cy="-10" rx="4.6" ry="8" transform="rotate(0)"/><ellipse cx="0" cy="-10" rx="4.6" ry="8" transform="rotate(45)"/><ellipse cx="0" cy="-10" rx="4.6" ry="8" transform="rotate(90)"/><ellipse cx="0" cy="-10" rx="4.6" ry="8" transform="rotate(135)"/><ellipse cx="0" cy="-10" rx="4.6" ry="8" transform="rotate(180)"/><ellipse cx="0" cy="-10" rx="4.6" ry="8" transform="rotate(225)"/><ellipse cx="0" cy="-10" rx="4.6" ry="8" transform="rotate(270)"/><ellipse cx="0" cy="-10" rx="4.6" ry="8" transform="rotate(315)"/></g><circle r="6" fill="#f5b031" stroke="#2a1745" stroke-width="1.4"/></g>
     <g id="badgeG"></g>
 
     <!-- the traveller: a side-view bus with her nose kept in line with
@@ -2775,11 +2757,7 @@ function buildSpine(){
 
   roadBase.setAttribute('d', d);
   roadLit.setAttribute('d', d);
-  document.getElementById('roadEdge').setAttribute('d', d);
-  document.getElementById('roadBed').setAttribute('d', d);
   PATH_LEN = roadBase.getTotalLength();
-  ROAD = [];
-  { const p = roadBase.getPointAtLength(62); document.getElementById('roadCap').setAttribute('transform', 'translate(' + p.x + ',' + p.y + ')'); }
   travelClip.setAttribute('width', PAGE_W);
   placeBadges(top0 + scrollY);
 }
@@ -2917,7 +2895,6 @@ function cacheZones(){
   const c = mk(campSvg);
   if(c){ c.fx = c.left + c.w * (470/760); c.fy = c.top + c.h * (236/280); }
   zones.camp = c;
-  noteWords();
   zones.close = closeZone();
   tickW = tickerEl && tickerEl.firstElementChild
     ? tickerEl.firstElementChild.getBoundingClientRect().width : 0;
@@ -2950,8 +2927,6 @@ function measure(){
   fc.setTransform(dpr,0,0,dpr,0,0);
   fg.width = VW * dpr; fg.height = VH * dpr;
   fgc.setTransform(dpr,0,0,dpr,0,0);
-  paperEl.width = VW * PDPR; paperEl.height = VH * PDPR;
-  pc.setTransform(PDPR,0,0,PDPR,0,0);
   seedStars();
   seedLand();
   buildSpine();
@@ -3127,684 +3102,309 @@ const LAND = [
 ];
 let FLIES = [];
 
-/* ---------------------------------------------------------------
-   THE PAPER THEATRE
-   The same drive as a stop-motion film made on a kitchen table, for
-   Mother Nature, in about 1967. Everything is cut paper: each piece is
-   cut three times by a slightly unsteady hand, with its own shadow and
-   its own lit edge, and the film goes round those three cuts, which is
-   what makes real paper animation breathe. The camera moves smoothly;
-   the puppets are posed by hand, six times a second.
-
-   The words always win. Every piece knows where the copy is: flowers
-   only grow as tall as the space under it, and anything in the sky folds
-   away as it comes near.
-   --------------------------------------------------------------- */
-const TAU = 6.2832;
-const PAP = { poppy:'#e5432f', tang:'#f0812a', gold:'#f5b031', pink:'#ec4f8b', mag:'#b02a6c', plum:'#5b2f80',
-  lilac:'#a779c9', cobalt:'#2b56a5', sky:'#58a9cf', teal:'#17897b', leaf:'#2f8a4a', lime:'#8fb83a',
-  cream:'#fbeed2', brick:'#a93a24', earth:'#b8693d', ink:'#2a1745' };
-const PDPR = Math.min(devicePixelRatio || 1, COARSE ? 1.6 : 2);
-const paperEl = document.getElementById('paper'), pc = paperEl.getContext('2d');
-const CUT = Math.max(1.3, Math.min(devicePixelRatio || 1, 2) * (COARSE ? .85 : 1));
-const TILE = 1.2;                                     // whole-numbered for every tile period
-
-let fibreC = null;
-function fibre(g){
-  if(!fibreC){
-    fibreC = document.createElement('canvas'); fibreC.width = fibreC.height = 160;
-    const f = fibreC.getContext('2d'), r = mulberry(5), im = f.createImageData(160, 160);
-    for(let i = 0; i < im.data.length; i += 4){ const v = r(); im.data[i] = im.data[i+1] = im.data[i+2] = v > .5 ? 255 : 30; im.data[i+3] = r() * r() * 34; }
-    f.putImageData(im, 0, 0);
-    for(let i = 0; i < 60; i++){
-      f.strokeStyle = r() > .5 ? 'rgba(255,255,255,.13)' : 'rgba(40,10,40,.10)'; f.lineWidth = .7;
-      const x = r() * 160, y = r() * 160, a = r() * TAU; f.beginPath(); f.moveTo(x, y); f.quadraticCurveTo(x + Math.cos(a) * 6, y + Math.sin(a) * 6, x + Math.cos(a + .6) * 13, y + Math.sin(a + .6) * 13); f.stroke();
-    }
-  }
-  return g.createPattern(fibreC, 'repeat');
-}
-/* one piece of paper, laid down: shadow, colour, fibre, and the cut edge
-   catching the light along the top left */
-function sheet(g, p, col, lift = 2){
-  const k = g.k;
-  g.save(); g.shadowColor = 'rgba(22,6,44,.55)'; g.shadowBlur = lift * 1.7 * k; g.shadowOffsetX = lift * .45 * k; g.shadowOffsetY = lift * .9 * k;
-  g.fillStyle = col; g.fill(p); g.restore();
-  g.save(); g.clip(p); g.fillStyle = g.fib; g.fill(p);
-  g.lineWidth = 1.5; g.translate(.7, .8); g.strokeStyle = 'rgba(255,255,255,.36)'; g.stroke(p);
-  g.translate(-1.5, -1.7); g.strokeStyle = 'rgba(30,6,40,.20)'; g.stroke(p); g.restore();
-}
-/* scissors: straight snips between points, never quite where you meant */
-function snip(pts, q, a = 1){
-  const p = new Path2D();
-  pts.forEach((v, i) => { const x = v[0] + (q() - .5) * a, y = v[1] + (q() - .5) * a; if(i) p.lineTo(x, y); else p.moveTo(x, y); });
-  p.closePath(); return p;
-}
-const oval = (cx, cy, rx, ry = rx, rot = 0, n = 0) => {
-  n = n || Math.max(9, Math.round((rx + ry) * .55)); const c = Math.cos(rot), s = Math.sin(rot), o = [];
-  for(let i = 0; i < n; i++){ const a = i / n * TAU, x = Math.cos(a) * rx, y = Math.sin(a) * ry; o.push([cx + x * c - y * s, cy + x * s + y * c]); }
-  return o;
-};
-const petal = (cx, cy, len, wid, ang, fat = .8) => {       // from its base outwards; fat > 1 swells near the tip
-  const n = Math.max(5, Math.round(len / 5)), o = [], c = Math.cos(ang), s = Math.sin(ang), at = (x, y) => o.push([cx + x * c - y * s, cy + x * s + y * c]);
-  for(let i = 0; i <= n; i++){ const t = i / n; at(len * t, -wid * Math.sin(Math.PI * Math.pow(t, fat))); }
-  for(let i = n - 1; i > 0; i--){ const t = i / n; at(len * t, wid * Math.sin(Math.PI * Math.pow(t, fat))); }
-  return o;
-};
-const starry = (cx, cy, n, r1, r2, rot = 0) => { const o = []; for(let i = 0; i < n * 2; i++){ const a = rot + i / n * Math.PI, r = i % 2 ? r2 : r1; o.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); } return o; };
-const frilly = (cx, cy, R, n, d, rot = 0) => { const o = []; for(let i = 0; i < n * 6; i++){ const a = i / (n * 6) * TAU; const r = R * (1 - d + d * Math.pow(Math.abs(Math.cos(a * n / 2)), .55)); o.push([cx + Math.cos(a + rot) * r, cy + Math.sin(a + rot) * r]); } return o; };
-const strip = (f, w0, w1, n = 16) => {                     // a ribbon along f(t) -> [x, y]
-  const l = [], r = [];
-  for(let i = 0; i <= n; i++){
-    const t = i / n, a = f(Math.max(0, t - .01)), b = f(Math.min(1, t + .01)), m = f(t), d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, w = (w0 + (w1 - w0) * t) / 2;
-    const nx = -(b[1] - a[1]) / d * w, ny = (b[0] - a[0]) / d * w; l.push([m[0] + nx, m[1] + ny]); r.unshift([m[0] - nx, m[1] - ny]);
-  }
-  return l.concat(r);
-};
-/* after Matisse: a stem with soft lobes either side */
-const frond = (cx, cy, len, wid, lobes, bend = 0) => {
-  const L = [], R = [], n = lobes * 7;
-  for(let i = 0; i <= n; i++){
-    const t = i / n, env = Math.sin(Math.PI * (.12 + .88 * t) ) * .75 + .25, k = Math.pow(Math.abs(Math.sin(Math.PI * lobes * t)), .7) * wid * env * (1 - t * .35), x = cx + bend * t * t, y = cy - len * t;
-    L.push([x - 3 - k, y - k * .55]); R.unshift([x + 3 + k, y - k * .55]);
-  }
-  return L.concat(R);
-};
-const dots = (g, col, list) => { g.fillStyle = col; for(const [x, y, r] of list){ g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); } };
-
-function bloom(g, q, cx, cy, R, o){
-  const S = (pts, col, lift = 1.4) => sheet(g, snip(pts, q, 1.1), col, lift), n = o.n || 8, rot = o.rot || 0;
-  if(o.kind === 'power'){                                  // the sticker off the side of the van
-    for(let i = 0; i < n; i++){ const a = rot + i / n * TAU; S(oval(cx + Math.cos(a) * R * .56, cy + Math.sin(a) * R * .56, R * .44, R * 1.72 / n + R * .05, a), o.col); }
-    S(frilly(cx, cy, R * .56, n, .28, rot + Math.PI / n), o.col2);
-    S(oval(cx, cy, R * .27), o.core);
-    dots(g, o.col, [[cx, cy, R * .09]]);
-  } else if(o.kind === 'poppy'){
-    for(let i = 0; i < 4; i++){ const a = rot + i / 4 * TAU; S(oval(cx + Math.cos(a) * R * .42, cy + Math.sin(a) * R * .42, R * .52, R * .60, a), i % 2 ? o.col : o.col2, 1.8); }
-    S(starry(cx, cy, 9, R * .38, R * .2), PAP.ink); S(oval(cx, cy, R * .17), PAP.lime, 1);
-  } else if(o.kind === 'sun'){
-    for(const [c, r, w, d] of [[o.col2, 1, .15, 0], [o.col, .84, .15, .5]]) for(let i = 0; i < n; i++) S(petal(cx, cy, R * r, R * w, rot + (i + d) / n * TAU, 1.1), c, 1.1);
-    S(oval(cx, cy, R * .4), o.core); const l = []; for(let i = 0; i < 26; i++){ const a = i * 2.4, r = Math.sqrt(i / 26) * R * .33; l.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r, R * .028]); } dots(g, PAP.gold, l);
-  } else {
-    for(let i = 0; i < n; i++) S(petal(cx, cy, R, R * (1.9 / n + .04), rot + i / n * TAU, 1.35), o.col, 1.2);
-    if(o.col2) S(frilly(cx, cy, R * .5, n, .3, rot), o.col2, 1);
-    S(oval(cx, cy, R * .28), o.core, 1.2);
-  }
-}
-const BLOOM = {
-  daisy:{ kind:'daisy', n:11, col:PAP.cream, core:PAP.gold }, pinkdaisy:{ kind:'daisy', n:9, col:PAP.pink, col2:PAP.cream, core:PAP.gold },
-  blue:{ kind:'daisy', n:12, col:PAP.sky, col2:PAP.cobalt, core:PAP.cream }, poppy:{ kind:'poppy', col:PAP.poppy, col2:'#cf3524' },
-  sun:{ kind:'sun', n:13, col:PAP.gold, col2:PAP.tang, core:'#6b3016' }, pink:{ kind:'power', n:6, col:PAP.pink, col2:PAP.cream, core:PAP.tang },
-  orange:{ kind:'power', n:5, col:PAP.tang, col2:PAP.mag, core:PAP.gold }, purple:{ kind:'power', n:6, col:PAP.lilac, col2:PAP.plum, core:PAP.gold },
-  teal:{ kind:'power', n:7, col:PAP.teal, col2:PAP.cream, core:PAP.poppy }, gold:{ kind:'power', n:5, col:PAP.gold, col2:PAP.poppy, core:PAP.cream }
-};
-
-/* ---- the box of cut-outs: baked a few at a time, used when ready ---- */
-const BOX = {}, QUEUE = [];
-let boxBusy = false;
-function cutOut(name, w, h, ox, oy, paint, cuts = 3){
-  for(let v = 0; v < (REDUCED ? 1 : cuts); v++) QUEUE.push(() => {
-    const el = document.createElement('canvas'); el.width = Math.ceil(w * CUT); el.height = Math.ceil(h * CUT);
-    const g = el.getContext('2d'); g.k = CUT; g.scale(CUT, CUT); g.fib = fibre(g); g.lineCap = g.lineJoin = 'round';
-    paint(g, mulberry(77 + v * 131 + name.length * 9), mulberry(1967 + name.length));
-    (BOX[name] || (BOX[name] = { c:[], w, h, ox, oy })).c.push(el);
-  });
-}
-function openBox(){
-  if(boxBusy) return; boxBusy = true;
-  if(REDUCED){ while(QUEUE.length) QUEUE.shift()(); boxBusy = false; return; }
-  const next = () => {
-    const t0 = performance.now();
-    while(QUEUE.length && performance.now() - t0 < 9){ try { QUEUE.shift()(); } catch(err){ if(window.console) console.error('camper: a cut-out went missing —', err); } }
-    if(QUEUE.length) setTimeout(next, 12); else boxBusy = false;
-  };
-  next();
-}
-let pose = 0, boil = 0;
-function put(name, x, y, s = 1, rot = 0, sx = 1, id = 0){
-  const b = BOX[name]; if(!b || s < .06) return;
-  pc.save(); pc.translate(x, y); if(rot) pc.rotate(rot); pc.scale(s * sx, s);
-  pc.drawImage(b.c[(boil + id) % b.c.length], -b.ox, -b.oy, b.w, b.h); pc.restore();
-}
-const notch = v => v < .36 ? 0 : Math.round(clamp(v, 0, 1) * 7) / 7;         // paper unfolds in clicks
-
-function stockBox(){
-  /* plants: rooted at the bottom middle, so they rock on their sticks */
-  const plant = (name, w, h, head, R, o = {}) => cutOut(name, w, h, w / 2, h - 6, (g, q, r) => {
-    const S = (p, c, l) => sheet(g, snip(p, q, 1.2), c, l), m = w / 2, top = R * 1.12 + 5, lean = o.lean || 0;
-    const stem = t => [m + lean * Math.sin(t * 2.6), h - 6 - (h - 6 - top) * t];
-    S(strip(stem, o.thick || 5.5, 3.6), o.stem || PAP.leaf, 1.6);
-    const n = o.leaves === undefined ? 2 : o.leaves;
-    for(let i = 0; i < n; i++){ const t = .14 + i * .19, p = stem(t), d = i % 2 ? -1 : 1; S(petal(p[0], p[1], R * (1.05 - i * .1), R * .26, d > 0 ? -.55 : -2.6, .9), i % 2 ? PAP.lime : (o.stem || PAP.leaf), 1.6); }
-    const p = stem(1); if(typeof head === 'function') head(g, q, p[0], p[1], R, S); else bloom(g, q, p[0], p[1], R, head);
-  });
-  const tulip = (a, b) => (g, q, x, y, R, S) => { S(petal(x, y + R * .8, R * 1.9, R * .5, -1.95, 1), b, 1.5); S(petal(x, y + R * .8, R * 1.9, R * .5, -1.19, 1), b, 1.5); S(petal(x, y + R * .85, R * 1.8, R * .56, -1.5708, .9), a, 1.8); };
-  const bells = (g, q, x, y, R, S) => { for(let i = 0; i < 6; i++){ const d = i % 2 ? 1 : -1, yy = y + i * R * .62, k = .55 + i * .08; S([[x, yy], [x + d * R * k, yy + R * .1], [x + d * R * (k + .28), yy + R * .7], [x + d * R * k, yy + R * .56], [x + d * R * (k - .22), yy + R * .74], [x + d * R * .16, yy + R * .3]], i % 3 ? PAP.lilac : PAP.sky, 1.3); } };
-  plant('p-daisy', 62, 104, BLOOM.daisy, 24); plant('p-poppy', 60, 92, BLOOM.poppy, 22, { lean:5 });
-  plant('p-sun', 76, 132, BLOOM.sun, 32, { leaves:3 }); plant('p-pink', 64, 98, BLOOM.pink, 25);
-  plant('p-orange', 60, 84, BLOOM.orange, 23, { lean:-4 }); plant('p-blue', 54, 76, BLOOM.blue, 20);
-  plant('p-purple', 62, 112, BLOOM.purple, 24, { stem:PAP.teal }); plant('p-tulip', 46, 86, tulip(PAP.poppy, PAP.tang), 15);
-  plant('p-tulip2', 46, 78, tulip(PAP.gold, PAP.pink), 15); plant('p-bells', 54, 106, bells, 16, { leaves:1, lean:6 });
-  plant('p-gold', 58, 74, BLOOM.gold, 22, { stem:PAP.teal });
-  plant('g-sun', 190, 330, BLOOM.sun, 82, { leaves:3, thick:12 }); plant('g-pink', 176, 280, BLOOM.pink, 74, { thick:11 });
-  plant('g-daisy', 176, 300, BLOOM.daisy, 74, { thick:10, lean:10 }); plant('g-poppy', 170, 250, BLOOM.poppy, 68, { thick:9, lean:-10 });
-  plant('g-purple', 170, 262, BLOOM.purple, 70, { thick:11, stem:PAP.teal });
-  const leafy = (name, w, h, list) => cutOut(name, w, h, w / 2, h - 5, (g, q) => { for(const f of list) sheet(g, snip(f[0], q, 1.6), f[1], f[2] || 2.4); });
-  leafy('l-fern', 90, 120, [[frond(45, 114, 104, 24, 6, 8), PAP.leaf]]);
-  leafy('l-teal', 80, 100, [[frond(40, 94, 84, 22, 4, -6), PAP.teal]]);
-  leafy('l-lime', 70, 84, [[frond(35, 80, 70, 18, 4, 5), PAP.lime]]);
-  leafy('l-mag', 80, 104, [[frond(40, 98, 88, 21, 5, 6), PAP.mag]]);
-  leafy('g-fern', 230, 300, [[frond(80, 294, 230, 46, 5, -44), PAP.teal, 4], [frond(120, 294, 272, 54, 6, 30), PAP.leaf, 4]]);
-  leafy('g-leaf', 260, 240, [[petal(130, 232, 190, 46, -2.35, .9), PAP.leaf, 4], [petal(130, 232, 190, 46, -.79, .9), PAP.teal, 4], [petal(130, 234, 214, 50, -1.57, .9), PAP.lime, 4], [strip(t => [130, 230 - 190 * t], 5, 2), PAP.leaf, 1]]);
-  leafy('g-mag', 200, 250, [[frond(100, 244, 214, 50, 5, 18), PAP.mag, 4], [frond(74, 244, 140, 34, 4, -28), PAP.tang, 3]]);
-  const shroom = (g, q, x, y, R, cap, gill, ht) => {
-    sheet(g, snip([[x - R * .26, y], [x - R * .2, y - ht], [x + R * .2, y - ht], [x + R * .3, y]], q, 1), PAP.cream, 1.6);
-    sheet(g, snip(oval(x, y - ht, R * .86, R * .2), q, .8), gill, 1);
-    const c = []; for(let i = 0; i <= 14; i++){ const a = Math.PI + i / 14 * Math.PI; c.push([x + Math.cos(a) * R, y - ht + Math.sin(a) * R * .82 + (i === 0 || i === 14 ? 4 : 0)]); } sheet(g, snip(c, q, 1.2), cap, 2.4);
-    for(const [a, b, s] of [[-.5, .3, .15], [.05, .58, .18], [.52, .28, .13], [-.12, .2, .1]]) sheet(g, snip(oval(x + a * R, y - ht - b * R, s * R, s * R * .86), q, .6), PAP.cream, .7);
-  };
-  cutOut('m-red', 76, 74, 38, 68, (g, q) => shroom(g, q, 38, 68, 31, PAP.poppy, PAP.tang, 32));
-  cutOut('m-trio', 96, 72, 48, 66, (g, q) => { shroom(g, q, 24, 66, 18, PAP.lilac, PAP.plum, 22); shroom(g, q, 74, 66, 17, PAP.sky, PAP.cobalt, 18); shroom(g, q, 50, 67, 24, PAP.mag, PAP.pink, 34); });
-  cutOut('g-red', 210, 200, 105, 190, (g, q) => { shroom(g, q, 46, 190, 34, PAP.tang, PAP.gold, 54); shroom(g, q, 118, 190, 82, PAP.poppy, PAP.tang, 98); });
-
-  /* trees, cottages, tipis */
-  const tree = (name, a, b, c, fruit) => cutOut(name, 104, 128, 52, 122, (g, q) => {
-    sheet(g, snip([[46, 122], [48, 74], [56, 74], [60, 122]], q, 1.2), '#7a3f22', 1.6);
-    sheet(g, snip(frilly(52, 50, 46, 13, .16), q, 1.4), a, 2.6); sheet(g, snip(frilly(52, 50, 34, 11, .16, .2), q, 1.2), b, 1.8); sheet(g, snip(frilly(52, 50, 21, 9, .18), q, 1), c, 1.6);
-    for(let i = 0; i < 7; i++){ const t = i / 7 * TAU + .4; sheet(g, snip(oval(52 + Math.cos(t) * 32, 50 + Math.sin(t) * 32, 4.4), q, .6), fruit, .9); } sheet(g, snip(oval(52, 50, 6), q, .6), fruit, 1);
-  });
-  tree('t-a', PAP.leaf, PAP.lime, PAP.leaf, PAP.poppy); tree('t-b', PAP.teal, PAP.sky, PAP.cobalt, PAP.gold); tree('t-c', PAP.brick, PAP.tang, PAP.gold, PAP.cream); tree('t-d', PAP.mag, PAP.pink, PAP.mag, PAP.cream);
-  cutOut('t-leaf', 84, 140, 42, 134, (g, q) => {
-    sheet(g, snip([[38, 134], [40, 96], [45, 96], [48, 134]], q, 1), '#7a3f22', 1.5); sheet(g, snip(petal(42, 112, 106, 34, -1.5708, .85), q, 1.4), PAP.teal, 2.6);
-    sheet(g, snip(strip(t => [42, 110 - 94 * t], 3.4, 1.4), q, .4), PAP.lime, .8);
-    for(let i = 0; i < 6; i++) for(const d of [-1, 1]){ const y = 98 - i * 14, l = 25 * Math.sin(Math.PI * (.24 + i * .12)); sheet(g, snip(strip(t => [42 + d * l * t, y - l * .55 * t], 2.6, 1, 4), q, .3), PAP.lime, .6); }
-  });
-  cutOut('t-pine', 92, 150, 46, 144, (g, q) => {
-    sheet(g, snip([[42, 144], [43, 116], [50, 116], [51, 144]], q, 1), '#5e2f1c', 1.4);
-    [[126, 40, PAP.teal], [98, 34, PAP.leaf], [70, 27, PAP.teal], [44, 19, PAP.lime]].forEach(([y, w, c]) => { const o = [[46, y - 40]]; for(let i = 0; i <= 8; i++){ const u = i / 8; o.push([46 + w - 2 * w * u, y + (i % 2 ? -6 : 0)]); } sheet(g, snip(o, q, 1.2), c, 2.2); });
-  });
-  cutOut('t-cot', 110, 104, 55, 98, (g, q) => {                       // somebody lives in this one
-    sheet(g, snip([[30, 98], [34, 50], [76, 50], [82, 98]], q, 1.2), PAP.cream, 2);
-    const c = []; for(let i = 0; i <= 16; i++){ const a = Math.PI + i / 16 * Math.PI; c.push([55 + Math.cos(a) * 50, 56 + Math.sin(a) * 44]); } sheet(g, snip(c, q, 1.3), PAP.poppy, 2.8);
-    for(const [x, y, r] of [[34, 38, 6], [55, 24, 8], [78, 40, 6.5], [58, 46, 4]]) sheet(g, snip(oval(x, y, r, r * .85), q, .6), PAP.cream, .8);
-    sheet(g, snip([[48, 98], [48, 78], [55, 70], [62, 78], [63, 98]], q, .8), PAP.teal, 1); sheet(g, snip(oval(40, 70, 5), q, .5), PAP.gold, .8); sheet(g, snip(oval(72, 70, 5), q, .5), PAP.gold, .8);
-  });
-  cutOut('t-tipi', 104, 112, 52, 106, (g, q) => {
-    for(const d of [-1, 1]) sheet(g, snip(strip(t => [52 + d * (10 - 16 * t), 4 + 26 * t], 3, 3, 3), q, .5), '#7a3f22', 1);
-    sheet(g, snip([[52, 18], [8, 106], [96, 106]], q, 1.4), PAP.cream, 2.6);
-    [[.34, PAP.poppy], [.52, PAP.gold], [.70, PAP.teal], [.86, PAP.mag]].forEach(([u, c]) => { const y = 18 + 88 * u, w = 44 * u, o = []; for(let i = 0; i <= 8; i++) o.push([52 - w + w * 2 * i / 8, y - (i % 2 ? 7 : 0)]); for(let i = 8; i >= 0; i--) o.push([52 - w * 1.06 + w * 2.12 * i / 8, y + 6 - (i % 2 ? 5 : 0)]); sheet(g, snip(o, q, .8), c, .9); });
-    sheet(g, snip([[52, 62], [40, 106], [64, 106]], q, .8), PAP.ink, 1);
-  });
-
-  /* the sky's own company */
-  const cloud = (name, cols) => cutOut(name, 190, 104, 95, 60, (g, q) => {
-    cols.forEach((c, i) => { const o = [], w = 84 - i * 17, y = 78 - i * 5, n = 6 - i; for(let k = 0; k < n; k++) for(let j = 0; j <= 5; j++){ const a = Math.PI + j / 5 * Math.PI, r = w / n, cx = 95 - w + r + k * 2 * r, lift = Math.sin((k + .5) / n * Math.PI) * (36 - i * 5); o.push([cx + Math.cos(a) * r * 1.06, y - lift + Math.sin(a) * r * 1.2]); } o.push([95 + w, y + 7], [95 - w, y + 7]); sheet(g, snip(o, q, 1.2), c, 2.8); });
-  });
-  cloud('s-cloud', [PAP.sky, '#a9d3df', PAP.cream]); cloud('s-cloud2', [PAP.lilac, PAP.pink, PAP.cream]); cloud('s-storm', [PAP.ink, PAP.plum, '#6d6aa8']);
-  cutOut('s-wheel', 124, 124, 62, 62, (g, q) => { bloom(g, q, 62, 62, 56, { kind:'sun', n:16, col:PAP.pink, col2:PAP.tang, core:PAP.plum }); sheet(g, snip(frilly(62, 62, 19, 8, .35), q, .8), PAP.gold, 1.2); sheet(g, snip(oval(62, 62, 8), q, .6), PAP.poppy, 1); });
-  cutOut('s-mand', 124, 124, 62, 62, (g, q) => { sheet(g, snip(frilly(62, 62, 56, 12, .2), q, 1), PAP.teal, 2.2); for(let i = 0; i < 12; i++) sheet(g, snip(petal(62, 62, 46, 8, i / 12 * TAU, 1.2), q, .8), i % 2 ? PAP.cream : PAP.gold, 1); sheet(g, snip(frilly(62, 62, 24, 8, .3), q, .8), PAP.mag, 1.2); sheet(g, snip(oval(62, 62, 10), q, .6), PAP.gold, 1); });
-  cutOut('s-peace', 132, 132, 66, 66, (g, q) => {                    // the sign of the times, in flowers
-    const y0 = 66, ring = strip(t => [66 + Math.cos(t * TAU) * 46, 66 + Math.sin(t * TAU) * 46], 11, 11, 34); sheet(g, snip(ring, q, .7), PAP.leaf, 2.4);
-    for(const a of [-1.5708, 1.5708, .7854, 2.3562]) sheet(g, snip(strip(t => [66 + Math.cos(a) * 45 * t, y0 + Math.sin(a) * 45 * t], 9, 9, 5), q, .7), PAP.leaf, 1.6);
-    for(let i = 0; i < 12; i++){ const a = i / 12 * TAU + .26; bloom(g, q, 66 + Math.cos(a) * 46, 66 + Math.sin(a) * 46, 11.5, [BLOOM.daisy, BLOOM.pink, BLOOM.gold][i % 3]); }
-    bloom(g, q, 66, 66, 12, BLOOM.orange); for(const a of [-1.5708, 1.5708, .7854, 2.3562]) bloom(g, q, 66 + Math.cos(a) * 24, 66 + Math.sin(a) * 24, 8.5, BLOOM.daisy);
-  });
-  cutOut('s-sprig', 90, 120, 45, 60, (g, q) => { const st = t => [45 + Math.sin(t * 3) * 7, 112 - 100 * t]; sheet(g, snip(strip(st, 4, 2), q, .5), PAP.teal, 1.2); for(let i = 0; i < 9; i++){ const p = st(.08 + i * .105), d = i % 2 ? -1 : 1; sheet(g, snip(petal(p[0], p[1], 32 - i * 1.6, 8, -1.5708 + d * .95, .9), q, .8), [PAP.leaf, PAP.lime, PAP.teal][i % 3], 1.3); } });
-  cutOut('s-star', 60, 60, 30, 30, (g, q) => { sheet(g, snip(starry(30, 30, 6, 25, 11, -1.57), q, .8), PAP.gold, 1.6); sheet(g, snip(starry(30, 30, 6, 14, 6.5, -1.05), q, .5), PAP.cream, .9); });
-  cutOut('s-star2', 44, 44, 22, 22, (g, q) => { sheet(g, snip(starry(22, 22, 5, 18, 8, -1.57), q, .8), PAP.cream, 1.4); });
-  cutOut('b-wing', 60, 84, 4, 44, (g, q) => {                         // one wing; the other is its reflection
-    sheet(g, snip(petal(4, 46, 54, 19, -.72, 1.35), q, .9), PAP.tang, 1.8); sheet(g, snip(petal(4, 46, 38, 15, .72, 1.3), q, .9), PAP.mag, 1.6); sheet(g, snip(petal(9, 41, 37, 10, -.72, 1.35), q, .6), PAP.gold, .9); sheet(g, snip(oval(28, 65, 6), q, .5), PAP.cream, .7); sheet(g, snip(oval(37, 16, 5), q, .5), PAP.ink, .7);
-  });
-  cutOut('b-body', 16, 56, 8, 30, (g, q) => { sheet(g, snip(oval(8, 32, 3.4, 18), q, .5), PAP.ink, 1); sheet(g, snip(oval(8, 13, 4), q, .4), PAP.ink, .6); });
-  cutOut('d-body', 124, 74, 62, 40, (g, q) => {                       // a dove, facing left, with the good news
-    sheet(g, snip([[84, 40], [120, 24], [112, 38], [121, 48], [106, 50], [84, 52]], q, 1), PAP.cream, 1.6);
-    sheet(g, snip([[14, 33], [22, 24], [34, 24], [50, 31], [74, 33], [95, 42], [80, 57], [54, 60], [34, 50], [26, 39]], q, 1), PAP.cream, 2);
-    sheet(g, snip([[15, 31], [5, 36], [15, 37]], q, .4), PAP.tang, .8); dots(g, PAP.ink, [[23, 31, 1.9]]);
-    sheet(g, snip(strip(t => [7 - t * 3, 37 + t * 25], 2, 1.4, 5), q, .3), PAP.leaf, .6); for(let i = 0; i < 5; i++) sheet(g, snip(petal(6.6 - i * .6, 41 + i * 5, 10, 2.8, i % 2 ? 2.7 : .4, .9), q, .4), PAP.lime, .6);
-  });
-  cutOut('d-wing', 76, 74, 14, 66, (g, q) => { for(let i = 0; i < 5; i++) sheet(g, snip(petal(14, 64, 62 - i * 6, 9, -1.42 + i * .27, 1.2), q, .8), i % 2 ? '#e9d9f0' : PAP.cream, 1.3); });
-  cutOut('bee', 52, 44, 26, 26, (g, q) => { for(const a of [-1.95, -1.2]) sheet(g, snip(petal(26, 22, 20, 7, a, 1.3), q, .5), '#d9eef2', 1); sheet(g, snip(oval(26, 28, 14, 9.5), q, .6), PAP.gold, 1.4); for(const x of [22, 29]) sheet(g, snip([[x, 19], [x + 4, 19.4], [x + 4, 37], [x, 37]], q, .4), PAP.ink, .5); dots(g, PAP.ink, [[15.5, 26, 1.6]]); });
-  cutOut('snail', 74, 54, 40, 50, (g, q) => {
-    sheet(g, snip([[6, 50], [4, 34], [9, 24], [16, 26], [18, 40], [66, 42], [72, 50]], q, .9), PAP.lime, 1.5); for(const x of [5, 13]) sheet(g, snip(strip(t => [x + (x - 9) * t * .5, 26 - 13 * t], 2, 2.6, 3), q, .3), PAP.lime, .7);
-    [[20, PAP.mag], [14.5, PAP.tang], [9.5, PAP.gold], [4.6, PAP.poppy]].forEach(([r, c], i) => sheet(g, snip(oval(42 - i * .8, 27 + i * .9, r), q, .7), c, 1.3)); dots(g, PAP.ink, [[8, 31, 1.4]]);
-  });
-  const owl = wink => (g, q) => {
-    sheet(g, snip(oval(30, 40, 22, 27), q, 1), '#8a4a2a', 2); for(const d of [-1, 1]){ sheet(g, snip([[30 + d * 8, 19], [30 + d * 19, 6], [30 + d * 20, 24]], q, .7), '#8a4a2a', 1); sheet(g, snip(petal(30 + d * 19, 30, 32, 8, 1.5708 + d * .1, .9), q, .7), '#6b3016', 1.2); }
-    for(let j = 0; j < 3; j++) for(let i = 0; i < 4 - j; i++) sheet(g, snip(oval(30 + (i - (3 - j) / 2) * 8, 45 + j * 7, 4.4, 4.8), q, .4), j % 2 ? PAP.tang : PAP.gold, .7);
-    for(const d of [-1, 1]){ sheet(g, snip(oval(30 + d * 9, 27, 9), q, .6), PAP.cream, 1); if(wink) sheet(g, snip(strip(t => [30 + d * 9 - 5 + 10 * t, 27 + 3 * Math.sin(t * 3.14)], 1.8, 1.8, 6), q, .2), PAP.ink, .3); else dots(g, PAP.ink, [[30 + d * 9, 27, 4.6]]); }
-    sheet(g, snip([[27, 32], [33, 32], [30, 39]], q, .4), PAP.tang, .7);
-  };
-  cutOut('owl', 60, 72, 30, 68, owl(false)); cutOut('owl-z', 60, 72, 30, 68, owl(true), 1);
-  cutOut('fish', 70, 40, 35, 20, (g, q) => { sheet(g, snip([[50, 20], [67, 6], [62, 20], [67, 34]], q, .7), PAP.poppy, 1.2); sheet(g, snip(petal(5, 20, 52, 13, 0, .85), q, .8), PAP.tang, 1.5); for(const x of [22, 31, 40]) sheet(g, snip(strip(t => [x + 3 * Math.sin(t * 3.14), 10 + 20 * t], 3, 3, 5), q, .3), PAP.gold, .5); dots(g, PAP.ink, [[14, 18, 2]]); });
-  cutOut('lotus', 84, 46, 42, 38, (g, q) => { sheet(g, snip(oval(42, 38, 36, 6.5), q, .8), PAP.leaf, 1.4); for(const [a, c] of [[-2.75, PAP.mag], [-.39, PAP.mag], [-2.3, PAP.pink], [-.84, PAP.pink], [-1.92, PAP.cream], [-1.22, PAP.cream], [-1.57, PAP.pink]]) sheet(g, snip(petal(42, 37, 29, 7, a, .95), q, .6), c, 1.1); });
-  cutOut('drop', 24, 50, 12, 0, (g, q) => { sheet(g, snip([[12, 4], [17, 17], [20, 26], [18, 34], [12, 37], [6, 34], [4, 26], [7, 17]], q, .7), PAP.sky, 1.4); sheet(g, snip(oval(9.5, 27, 2.2, 4.4), q, .4), PAP.cream, .4); });
-
-  /* the sun, who is glad you came, and the moon, who is half asleep */
-  const face = (g, q, x, y, R, awake) => {
-    for(const d of [-1, 1]){
-      if(awake){ sheet(g, snip(oval(x + d * R * .36, y - R * .10, R * .17, R * .12), q, .5), PAP.cream, .8); dots(g, PAP.ink, [[x + d * R * .36, y - R * .09, R * .075]]); }
-      sheet(g, snip(strip(t => [x + d * R * .36 + (t - .5) * R * .42, y - R * .13 - (awake ? 1 : -1) * Math.sin(t * Math.PI) * R * .09], R * .05, R * .05, 7), q, .3), PAP.ink, .4);
-      sheet(g, snip(oval(x + d * R * .55, y + R * .2, R * .15), q, .6), PAP.pink, .5);
-    }
-    sheet(g, snip(strip(t => [x + R * .02 + Math.sin(t * 2.6) * R * .08, y - R * .12 + t * R * .3], R * .05, R * .07, 6), q, .3), PAP.brick, .4);
-    sheet(g, snip(strip(t => [x + (t - .5) * R * .7, y + R * .36 + Math.sin(t * Math.PI) * R * .17], R * .05, R * .05, 9), q, .3), PAP.brick, .4);
-  };
-  for(const [nm, c, n, r1, r2, d] of [['sun-a', PAP.tang, 12, 118, 66, 0], ['sun-b', PAP.poppy, 12, 104, 60, .26]]) cutOut(nm, 250, 250, 125, 125, (g, q) => { for(let i = 0; i < n; i++){ const a = i / n * TAU + d; sheet(g, snip(strip(t => { const r = r2 - 20 + (r1 - r2 + 20) * t, b = a + Math.sin(t * 5) * .085; return [125 + Math.cos(b) * r, 125 + Math.sin(b) * r]; }, 26, 3, 9), q, .9), c, 2); } });
-  cutOut('sun-c', 170, 170, 85, 85, (g, q) => { sheet(g, snip(frilly(85, 85, 74, 20, .10), q, 1), PAP.tang, 2.6); sheet(g, snip(oval(85, 85, 62), q, 1.2), PAP.gold, 1.8); face(g, q, 85, 85, 62, true); });
-  cutOut('moon', 170, 170, 85, 85, (g, q) => {
-    sheet(g, snip(frilly(85, 85, 74, 24, .07), q, 1), PAP.lilac, 2.6); sheet(g, snip(oval(85, 85, 64), q, 1.2), PAP.cream, 1.8); face(g, q, 85, 85, 62, false);
-    for(const [x, y, r] of [[60, 48, 7], [104, 42, 4.5], [124, 100, 6], [50, 112, 5]]) sheet(g, snip(oval(x, y, r), q, .5), '#ecd6b8', .4); bloom(g, q, 116, 118, 9, BLOOM.blue);
-  });
-
-  /* Mother Nature. She is the hills' own colour of earth, her hair is
-     everything that grows, and she looks up when you get there. */
-  const her = open => (g, q) => {
-    const S = (p, c, l = 2) => sheet(g, snip(p, q, 1.1), c, l), X = 350;
-    const HAIR = [PAP.cobalt, PAP.teal, PAP.mag, PAP.leaf, PAP.plum, PAP.lime, PAP.tang, PAP.teal, PAP.pink];
-    for(let k = 8; k >= 0; k--) for(const d of [-1, 1]) S(strip(t => [X + d * (12 + k * 5 + (44 + k * 27) * Math.pow(t, .72) + Math.sin(t * 7 + k * .8) * 9 * t), 84 - k * 3 + Math.pow(t, 1.25 + k * .05) * (290 - k * 17) - Math.sin(t * Math.PI) * k * 5], 17, 25, 24), HAIR[k], 2.4);
-    for(let k = 0; k < 9; k += 2) for(const d of [-1, 1]){ const t = .5 + (k % 4) * .09, x = X + d * (12 + k * 5 + (44 + k * 27) * Math.pow(t, .72) + Math.sin(t * 7 + k * .8) * 9 * t), y = 84 - k * 3 + Math.pow(t, 1.25 + k * .05) * (290 - k * 17) - Math.sin(t * Math.PI) * k * 5; bloom(g, q, x, y, 11 + k * .5, [BLOOM.daisy, BLOOM.gold, BLOOM.pink, BLOOM.blue, BLOOM.poppy][k / 2]); }
-    S([[X - 24, 200], [X - 26, 262], [X + 26, 262], [X + 24, 200]], '#9d5530', 1.4);
-    const sh = []; for(let i = 0; i <= 20; i++){ const a = Math.PI + i / 20 * Math.PI; sh.push([X + Math.cos(a) * 138, 372 + Math.sin(a) * 126]); } S(sh, PAP.leaf, 2.6);
-    for(let j = 0; j < 4; j++) for(let i = 0; i < 9 + j * 2; i++){ const u = (i - (8 + j * 2) / 2) / (9 + j * 2), x = X + u * (170 + j * 34), y = 262 + j * 24 + u * u * 92; S(petal(x, y - 8, 36, 11, 1.5708 - u * .9, 1), [PAP.teal, PAP.lime, PAP.leaf, PAP.gold][(i + j) % 4], 1.1); }
-    const fc_ = []; for(let i = 0; i < 34; i++){ const a = i / 34 * TAU, y = Math.sin(a); fc_.push([X + Math.cos(a) * 50 * (y > 0 ? 1 - .24 * y * y : 1), 152 + y * (y > 0 ? 66 : 62)]); } S(fc_, PAP.earth, 2.6);
-    for(const d of [-1, 1]){
-      S(strip(t => [X + d * (3 + 47 * Math.sin(t * 1.62)), 92 + 58 * Math.pow(t, 1.7)], 19, 11, 14), d < 0 ? PAP.teal : PAP.leaf, 1.8);
-      S(strip(t => [X + d * (10 + 27 * t), 132 - Math.sin(t * Math.PI * .8) * 7], 3.6, 2, 7), '#4a2114', .5);
-      if(open){ S(petal(X + d * 23 - 14, 148, 28, 7.5, 0, .8), PAP.cream, .7); S(oval(X + d * 23, 148, 6), PAP.teal, .3); dots(g, PAP.ink, [[X + d * 23, 148, 3]]); dots(g, PAP.cream, [[X + d * 23 - 1.6, 146.4, 1.2]]); S(strip(t => [X + d * 23 + (t - .5) * 31, 147 - Math.sin(t * Math.PI) * 8.5], 2.6, 2.6, 8), '#4a2114', .4); }
-      else { S(petal(X + d * 23 - 14, 147, 28, 8.5, 0, .8), '#c98250', .5); S(strip(t => [X + d * 23 + (t - .5) * 31, 148 + Math.sin(t * Math.PI) * 7], 3, 3, 9), '#4a2114', .4); for(let i = 0; i < 4; i++){ const u = (i + .5) / 4; S(strip(t => [X + d * 23 + (u - .5) * (31 + 7 * t), 148 + Math.sin(u * Math.PI) * 7 + 6 * t], 1.8, 1, 3), '#4a2114', .2); } }
-      S(oval(X + d * 31, 172, 10, 8.5), '#dd6f55', .4);
-    }
-    S(strip(t => [X - 5 + Math.sin(t * 2.7) * 7, 146 + t * 32], 2.4, 4, 8), '#8f4a28', .4);
-    S([[X - 15, 191], [X - 6, 186.5], [X, 188.5], [X + 6, 186.5], [X + 15, 191], [X + 7, 194], [X - 7, 194]], PAP.poppy, .7); S([[X - 14, 192], [X, 194], [X + 14, 192], [X + 7, 199], [X - 7, 199]], '#cf3560', .6);
-    bloom(g, q, X + 32, 171, 8.5, BLOOM.daisy);
-    const crown = [BLOOM.pink, BLOOM.sun, BLOOM.poppy, BLOOM.daisy, BLOOM.orange, BLOOM.purple, BLOOM.gold, BLOOM.blue, BLOOM.pink];
-    for(let i = 0; i < 9; i++){ const a = Math.PI * (1.03 + i * .1175), p = [X + Math.cos(a) * 62, 134 + Math.sin(a) * 62]; S(petal(p[0], p[1], 27, 7, a, .9), i % 2 ? PAP.lime : PAP.leaf, 1.2); }
-    for(const i of [0, 8, 1, 7, 2, 6, 3, 5, 4]){ const a = Math.PI * (1.03 + i * .1175); bloom(g, q, X + Math.cos(a) * 58, 134 + Math.sin(a) * 58, i === 4 ? 24 : 16 + (i % 2) * 3, crown[i]); }
-    S(oval(X, 262, 13), PAP.gold, 1.6); S(strip(t => [X + Math.cos(t * TAU) * 8, 262 + Math.sin(t * TAU) * 8], 2, 2, 18), PAP.brick, .3); for(const a of [-1.5708, 1.5708, .7854, 2.3562]) S(strip(t => [X + Math.cos(a) * 8 * t, 262 + Math.sin(a) * 8 * t], 2, 2, 3), PAP.brick, .2);
-  };
-  cutOut('gaia', 700, 380, 350, 372, her(false), COARSE ? 2 : 3); cutOut('gaia-up', 700, 380, 350, 372, her(true), 1);
-}
-
-/* ---- the country: long sheets of paper, one tile each ---- */
-let tileH = 0, SLOTS = [], BED = [], GIANTS = [], AIR = [], CORNER = [];
-function humps(per, list){
-  return x => { let v = 0; for(const [c, w, h] of list){ let d = Math.abs(wrap(x - c, per)); d = Math.min(d, per - d); const u = Math.max(0, 1 - d / w); v += Math.pow(h * u * u * (3 - 2 * u), 3); } return Math.cbrt(v); };
-}
-function bakeTile(L, H, top, y, paint){ QUEUE.push(() => cutTile(L, H, top, y, paint)); }
-function cutTile(L, H, top, y, paint){
-  const c = document.createElement('canvas'); c.width = Math.round(L.per * TILE); c.height = Math.ceil((top + 1.02 - y) * H * TILE);
-  const g = c.getContext('2d'); g.k = TILE; g.scale(TILE, TILE); g.fib = fibre(g); g.lineJoin = g.lineCap = 'round';
-  L.top = top; L.y = y; L.h = c.height / TILE / H;
-  const per = L.per, base = top * H, bot = c.height / TILE + 30, q = mulberry(per);
-  const N = Math.round(per / 8), jit = Array.from({ length:N }, () => (q() - .5) * 1.8), at = x => jit[((Math.round(x / per * N) % N) + N) % N];
-  const edge = (f, d = 0) => { const o = []; for(let i = -8; i <= N + 8; i++){ const x = i * per / N; o.push([x, base - f(x) + d + at(x)]); } return o; };
-  const land = (f, col, lift = 5) => { const o = edge(f); o.push([per + 90, bot], [-90, bot]); const p = snip(o, () => .5); sheet(g, p, col, lift); return p; };
-  const band = (f, d0, d1, col, wave) => { const w = wave || (() => 0), a = edge(x => f(x) - w(x), d0), b = edge(x => f(x) - w(x), d1).reverse(); sheet(g, snip(a.concat(b), () => .5), col, 1.1); };
-  const each = (x, fn) => { for(const k of [-per, 0, per]) fn(x + k); };
-  const inside = (p, fn) => { g.save(); g.clip(p); fn(); g.restore(); };
-  paint({ g, per, base, bot, q, land, band, each, inside, H });
-  L.tile = c; if(L.up === undefined) L.up = REDUCED ? 1 : 0;
-}
-/* inks for the big sheets: as bright as they can be with cream words still easy to read on top */
-const LANDINK = { grape:'#6a3a9a', wine:'#8f2560', rust:'#a63c22', ember:'#a0501a', sea:'#0f6b66', moss:'#2a6a34', olive:'#6a6a1c', blue:'#2a519c', bark:'#5a2c50' };
-function bakeCountry(H){
-  tileH = H; const I = LANDINK, u = H / 720;
-  const [ridge, hills, scene, hedge] = LAND;
-  bakeTile(ridge, H, .40, .860, ({ g, per, q, land, band, each, inside }) => {
-    const peaks = (n, lo, hi, off) => { const w = per / n, p = Array.from({ length:n }, (_, i) => [off + (i + .5) * w + (q() - .5) * w * .3, (lo + q() * (hi - lo)) * H]); return x => { let v = 0; for(const [c, h] of p){ let d = Math.abs(wrap(x - c, per)); d = Math.min(d, per - d); v = Math.max(v, h * (1 - d / (w * .86))); } return v; }; };
-    const zig = (w, a) => x => a * (Math.abs(wrap(x, w) / w - .5) * 2 - .5);
-    const a = peaks(8, .22, .35, 0), pa = land(a, I.grape, 6);
-    inside(pa, () => { for(let k = 0; k < 7; k++) band(a, (34 + k * 30) * u, (47 + k * 30) * u, [I.wine, I.blue, I.rust, I.sea][k % 4], zig(per / 104, 11)); band(a, 0, 20 * u, '#8a62b8', zig(per / 104, 13)); });
-    const b = humps(per, Array.from({ length:7 }, (_, i) => [i * per / 7 + 120 + q() * 90, 270, H * (.12 + q() * .10)])), pb = land(b, I.wine, 6);
-    inside(pb, () => { for(let k = 0; k < 6; k++) band(b, (18 + k * 24) * u, (29 + k * 24) * u, [I.rust, I.grape, I.ember, I.wine][k % 4], x => Math.sin(x / per * TAU * 40 + k) * 3); });
-  });
-  bakeTile(hills, H, .24, .862, ({ g, per, base, q, land, band, each, inside }) => {
-    const a = humps(per, Array.from({ length:6 }, (_, i) => [i * per / 6 + q() * 120, 300, H * (.08 + q() * .08)])), pa = land(a, I.sea, 6);
-    inside(pa, () => { for(let r = 0; r < 9; r++) for(let i = 0; i < 70; i++){ const x = (i + (r % 2) * .5) * per / 70, y = base - a(x) + 15 + r * 15; each(x, X => { g.fillStyle = r % 2 ? 'rgba(42,106,52,.9)' : 'rgba(42,81,156,.75)'; g.beginPath(); g.arc(X, y, 13, 0, Math.PI); g.fill(); g.strokeStyle = 'rgba(255,255,255,.16)'; g.lineWidth = 1; g.stroke(); }); } });
-    const cols = [[I.rust, I.ember, I.olive, I.moss, I.sea, I.blue], [I.wine, I.grape, I.blue, I.sea, I.moss, I.olive], [I.ember, I.rust, I.wine, I.grape, I.blue, I.sea]];
-    for(let i = 0; i < 8; i++){                                   // hills like a stack of rainbows
-      const x = (i + .3 + q() * .4) * per / 8, R = (96 + q() * 58) * u, c = cols[i % 3];
-      each(x, X => { if(X > -R - 60 && X < per + R + 60) for(let k = 0; k < 6; k++) sheet(g, snip(oval(X, base + R * .42, R * (1 - k * .155), R * (1 - k * .155), 0, 44), mulberry(i * 9 + k), 1.5), c[k], k ? 1.6 : 4); });
-    }
-    const f = humps(per, Array.from({ length:9 }, (_, i) => [i * per / 9 + q() * 60, 170, H * (.02 + q() * .03)])), pf = land(f, I.moss, 5);
-    inside(pf, () => { for(let r = 0; r < 4; r++) for(let i = 0; i < 90; i++){ const x = (i + (r % 2) * .5) * per / 90, y = base - f(x) + 10 + r * 12; each(x, X => dots(g, ['#b8892e', '#b9487a', '#b98f7a'][(i * 7 + r) % 3], [[X, y, 2.1]])); } });
-  });
-  bakeTile(scene, H, .07, .905, ({ g, per, base, bot, q, land, each, inside }) => {
-    const r = scene.rise = humps(per, Array.from({ length:5 }, (_, i) => [i * per / 5 + q() * 60, 260, H * (.012 + q() * .02)])), p = land(r, I.moss, 5), inks = [[I.rust, I.ember], [I.moss, '#3b7a2c'], [I.wine, '#a03a70'], [I.olive, '#7a7424'], [I.sea, '#1b7a70'], [I.bark, I.grape]];
-    inside(p, () => { const m = 6, w = per / m; for(const i of [0, 2, 4, 1, 3, 5]) for(const k of [-1, 0, 1]){
-      const x0 = (i + k * m) * w - 12, x1 = x0 + w + 24, vx = (x0 + x1) / 2, [a, b] = inks[i], sp = x => vx + (x - vx) * 2.3;
-      const wedge = (s, e) => { const o = new Path2D(); o.moveTo(s, 0); o.quadraticCurveTo(s, base + H * .02, sp(s), bot); o.lineTo(sp(e), bot); o.quadraticCurveTo(e, base + H * .02, e, 0); o.closePath(); return o; };
-      sheet(g, wedge(x0, x1), a, 3); const n = 9, s = (x1 - x0) / n; for(let j = 0; j < n; j++) sheet(g, wedge(x0 + j * s, x0 + (j + .5) * s), b, .9);
-    } });
-  });
-  bakeTile(hedge, H, .06, .948, ({ g, per, base, q, land, each }) => {
-    const r = hedge.rise = humps(per, Array.from({ length:6 }, (_, i) => [i * per / 6 + q() * 50, 180, H * (.004 + q() * .012)]));
-    for(const [c, n, h] of [['#1d6a4a', 90, 30], ['#2f7d3a', 80, 22]]) for(let i = 0; i < n; i++){ const x = q() * per, hh = h * (.5 + q()), l = (q() - .5) * 13, y = base - r(x) + 8; each(x, X => sheet(g, snip([[X - 3.4, y], [X + l, y - hh], [X + 3.4, y]], () => .5), c, 1)); }
-    land(r, '#14513a', 4);
-  });
-  const rnd = mulberry(1967);
-  SLOTS = Array.from({ length:15 }, (_, i) => ({ x:(i + rnd() * .7) * 1700 / 15, s:.62 + rnd() * .5, k:rnd(), role:i % 5 === 2 ? 'home' : 'tree', id:i }));
-  const P = ['p-daisy', 'p-poppy', 'l-fern', 'p-sun', 'm-red', 'p-pink', 'l-teal', 'p-tulip', 'p-blue', 'p-orange', 'l-mag', 'p-purple', 'p-gold', 'm-trio', 'p-tulip2', 'l-lime', 'p-bells', 'p-daisy', 'l-fern', 'p-pink'];
-  BED = Array.from({ length:40 }, (_, i) => ({ x:(i + rnd() * .8) * 1250 / 40, n:P[(i * 7 + (rnd() * 3 | 0)) % P.length], s:.62 + rnd() * .5, ph:rnd() * TAU, id:i, back:i % 3 === 0 })).sort((a, b) => b.back - a.back);
-  const G = ['g-fern', 'g-sun', 'g-red', 'g-pink', 'g-leaf', 'g-daisy', 'g-mag', 'g-poppy', 'g-purple'];
-  GIANTS = G.map((n, i) => ({ n, x:(i + .2 + rnd() * .5) * 1840 / G.length, s:.62 + rnd() * .22, ph:rnd() * TAU, id:i }));
-  /* the air is dealt out like a hand of cards, one to each patch of sky, so no patch is bare */
-  const DAY = ['s-cloud', 's-wheel', 's-sprig', 's-cloud2', 'fly', 's-mand', 'l-mag', 's-cloud', 's-peace', 'fly', 's-sprig', 'bee', 's-cloud2', 'l-teal', 's-wheel', 'fly', 's-mand', 'l-fern'];
-  const DARK = ['s-star', 's-star2', 's-mand', 's-star', 'fly', 's-star2', 's-sprig', 's-star', 's-peace', 's-star2', 'l-mag', 's-star', 's-wheel', 's-star2', 's-star', 'fly', 'l-teal', 's-star2'];
-  AIR = []; const cols = clamp(Math.round(innerWidth / 175), 3, 10), rows = clamp(Math.round(innerHeight * 1.5 / 170), 5, 12);
-  for(let r = 0; r < rows; r++) for(let c = 0; c < cols; c++){ const i = r * cols + c, z = rnd();
-    AIR.push({ x:(c + .5 + (r % 2 ? .22 : -.22) + (rnd() - .5) * .34) / cols, y:(r + .5 + (rnd() - .5) * .4) / rows, d:.05 + z * .16, s:.80 + z * .46, day:DAY[(i * 5 + r) % DAY.length], dark:DARK[(i * 5 + r * 2) % DARK.length], ph:rnd() * TAU, id:i, turn:(rnd() - .5) * .5 }); }
-  CORNER = [['l-fern', 0, 0, 2.5], ['l-mag', .055, 0, 2.95], ['l-teal', 0, .13, 2.0], ['s-sprig', .115, 0, 3.2], ['p-pink', .025, .02, 2.45], ['p-gold', 0, .24, 1.75], ['l-lime', .17, 0, 3.05]];
-}
-
-/* ---- where the words are ---- */
-let WORDS = [], near = [], CARDS = new WeakMap();
-function onCard(el){
-  for(let e = el; e && e !== document.body; e = e.parentElement){
-    if(CARDS.has(e)){ if(CARDS.get(e)) return true; continue; }
-    const s = getComputedStyle(e), m = /rgba?\(([^)]+)\)/.exec(s.backgroundColor), v = m ? m[1].split(',') : [], solid = v.length && (v.length < 4 || +v[3] > .6);
-    CARDS.set(e, !!solid); if(solid) return true;
-  }
-  return false;
-}
-function noteWords(){
-  WORDS = []; CARDS = new WeakMap(); const box = new Map(), r = document.createRange(), page = document.querySelector('.page') || document.body;
-  const walk = document.createTreeWalker(page, NodeFilter.SHOW_TEXT);
-  for(let n = walk.nextNode(); n; n = walk.nextNode()){
-    if(!/\S/.test(n.nodeValue)) continue; let el = n.parentElement; if(!el || el.closest('script,style,noscript,defs,title')) continue;
-    const shut = el.closest('details:not([open])'); if(shut && !el.closest('summary')) continue;
-    if(el.ownerSVGElement) el = el.closest('text') || el; else while(el.parentElement && getComputedStyle(el).display.startsWith('inline')) el = el.parentElement;
-    const btn = onCard(el) && el.closest('a, button'); if(onCard(el) && !btn) continue;
-    if(btn) el = btn; else r.selectNodeContents(n); const q = (btn || r).getBoundingClientRect(); if(q.width < 6 || q.height < 6) continue;
-    const mask = el.closest('.reveal') || n.parentElement.closest('.reveal'), m = mask ? mask.getBoundingClientRect() : q;
-    const v = box.get(el), l = q.left, t = m.top + scrollY, x = q.right, y = m.bottom + scrollY;
-    if(v){ v[0] = Math.min(v[0], l); v[1] = Math.min(v[1], t); v[2] = Math.max(v[2], x); v[3] = Math.max(v[3], y); } else box.set(el, [l, t, x, y, !!btn || !!el.closest('.liquid-glass, .strip, .campnote')]);
-  }
-  WORDS = [...box.values()];
-}
-/* 0 with words on top of it, 1 with a clear margin all round */
-function room(x0, y0, x1, y1, m = 34){
-  let v = 1;
-  for(const w of near){
-    const dx = Math.max(w[0] - x1, 0, x0 - w[2]), dy = Math.max(w[1] - S.y - y1, 0, y0 + S.y - w[3]);
-    if(dx >= m || dy >= m) continue;
-    v = Math.min(v, Math.hypot(dx, dy) / m); if(v <= 0) return 0;
-  }
-  return v;
-}
-/* how tall a thing rooted at y may stand before it touches the copy */
-function headroom(x0, x1, y, h){
-  let free = h;
-  for(const w of near){
-    if(w[2] < x0 - 8 || w[0] > x1 + 8) continue;
-    const t = w[1] - S.y, b = w[3] - S.y; if(t > y + 6 || b < y - h - 12) continue;
-    free = Math.min(free, y - b - 12); if(free <= 0) return 0;
-  }
-  return free / h;
-}
-/* a thread hangs from the flies, or from below the last words over it */
-function thread(x, y){
-  let top = 0; for(const w of near) if(w[0] - 7 < x && w[2] + 7 > x){ const b = w[3] - S.y + 9; if(w[1] - S.y < y) top = Math.max(top, b); }
-  if(top > 0) top = Math.max(top, y - 70);
-  if(top < y - 6){ pc.strokeStyle = 'rgba(251,238,210,.20)'; pc.lineWidth = 1; pc.beginPath(); pc.moveTo(x, top); pc.lineTo(x, y); pc.stroke(); }
-}
-let ROAD = [];
-function noteRoad(){                                    // asking an svg path where it is costs dear, so only the last bends, and only on arrival
-  if(!ROAD.length) for(let l = Math.max(0, PATH_LEN - 2000); l < PATH_LEN; l += 40){ const p = roadBase.getPointAtLength(l); ROAD.push([p.x, p.y]); }
-  return ROAD;
-}
-/* the sun and the moon hang where the sky is open: if the copy arrives
-   they fold away, and come out again in the nearest clear patch */
-const FACES = [[0, 0, 0, 0], [0, 0, 0, 0]], SUNB = { dx:0, dy:0, k:0 }, MOONB = { dx:0, dy:0, k:0 };
-function berth(b, x, y, r, W, H){
-  const free = (X, Y) => room(X - r, Y - r, X + r, Y + r, 26);
-  const onRoad = (X, Y) => noteRoad().some(p => Math.hypot(p[0] - X, p[1] - S.y - Y) < r + 12);
-  let v = free(x + b.dx, y + b.dy); const want = v < .7 || (arrived && onRoad(x + b.dx, y + b.dy));
-  if(want && (b.k < .3 || REDUCED)){
-    let best = 1e9; for(let i = 0; i < 13; i++) for(let j = 0; j < 12; j++){
-      const X = r + 10 + (W - 2 * r - 20) * i / 12, Y = r + 14 + (H * .60 - r) * j / 11, d = Math.hypot(X - x, Y - y);
-      if(d < best && free(X, Y) > .9 && !(arrived && onRoad(X, Y))){ best = d; b.dx = X - x; b.dy = Y - y; v = 1; }
-    }
-    if(best > 1e8 && v < .4) v = 0;
-  } else if(want) v = 0;
-  b.k = REDUCED ? v : v < b.k ? Math.min(free(x + b.dx, y + b.dy), Math.max(v, b.k - .34 * herTick)) : Math.min(v, b.k + .2 * herTick);
-  return b;
-}
-let shadeC = null;
-function shadeWords(H){                                             // a soft lamp-shadow under copy that crosses the bright country
-  if(!shadeC){ shadeC = document.createElement('canvas'); shadeC.width = 160; shadeC.height = 80; const g = shadeC.getContext('2d'); g.shadowColor = '#1d0c40'; g.shadowBlur = 16; g.shadowOffsetX = 400; g.fillStyle = '#000'; g.fillRect(-378, 22, 116, 36); }
-  for(const w of near){ if(w[4]) continue; const y0 = w[1] - S.y, y1 = w[3] - S.y, a = smooth(H * .50, H * .66, y1); if(a < .02) continue;
-    pc.globalAlpha = .66 * a; const pw = 34, ph = 26; pc.drawImage(shadeC, w[0] - pw, y0 - ph, w[2] - w[0] + pw * 2, y1 - y0 + ph * 2); }
-  pc.globalAlpha = 1;
-}
-
-/* ---- the sky: torn strips from top to bottom, tinted by the hour ---- */
-let STRIPS = null, stripW = 0, stripH = 0;
-function cutStrips(W, H){
-  stripW = W; stripH = H; const r = mulberry(12); STRIPS = [];
-  for(let i = 0; i < 9; i++){
-    const y = H * (i * .088 - .01), a = 9 + r() * 13, f = (W < 700 ? 1.6 : 3) + r() * 2, ph = r() * TAU, p = new Path2D(), x1 = W + 140, foot = i === 8 ? H + 10 : y + H * .088 + 70;
-    p.moveTo(-140, foot); for(let x = -140; x <= x1; x += 11){ const u = x / W; p.lineTo(x, y + Math.sin(u * f * TAU / 2 + ph) * a + Math.sin(u * f * 7 + ph) * a * .35 + (r() - .5) * 1.8); } p.lineTo(x1, foot); p.closePath();
-    const pad = 26, y0 = Math.max(-pad, y - a * 1.4 - pad), k = W < 700 ? 1.5 : 1.2, el = document.createElement('canvas'), w = W + 280, h = Math.min(foot, H * .90) - y0; el.width = Math.ceil(w * k); el.height = Math.ceil(h * k);
-    const g = el.getContext('2d'); g.scale(k, k); g.translate(140, -y0);
-    g.fillStyle = 'rgba(16,4,36,.13)'; for(const d of [9, 6, 3.5, 1.5]){ g.translate(0, -d); g.fill(p); g.translate(0, d); }
-    g.globalCompositeOperation = 'destination-out'; g.fillStyle = '#000'; g.fill(p); g.globalCompositeOperation = 'source-over';
-    g.fillStyle = PRINT[i % 3]; g.fill(p); g.strokeStyle = 'rgba(255,240,220,.22)'; g.lineWidth = 1.3; g.stroke(p);
-    STRIPS.push({ el, y0, w, h, p, y:clamp((i * .088 + .04) / .80, 0, 1), dir:i % 2 ? 1 : -1, d:.3 + i * .12 });
-  }
-}
-/* printed paper: little tone-on-tone gardens, so the sky is full even behind the words */
-let PRINT = null;
-function printPaper(){
-  const r = mulberry(31), T = 260; PRINT = [0, 1, 2].map(n => {
-    const c = document.createElement('canvas'); c.width = c.height = T * 1.5; const g = c.getContext('2d'); g.scale(1.5, 1.5); g.lineCap = g.lineJoin = 'round';
-    const at = (x, y, fn) => { for(const a of [-T, 0, T]) for(const b of [-T, 0, T]){ g.save(); g.translate(x + a, y + b); fn(); g.restore(); } };
-    const flower = (R, k) => { for(let i = 0; i < k; i++){ const a = i / k * TAU; g.beginPath(); g.ellipse(Math.cos(a) * R * .62, Math.sin(a) * R * .62, R * .40, R * .24, a, 0, TAU); g.fill(); } g.beginPath(); g.arc(0, 0, R * .17, 0, TAU); g.fill(); };
-    const leaf = R => { for(let i = -3; i <= 3; i++) for(const d of [-1, 1]){ g.beginPath(); g.ellipse(d * R * .24, i * R * .26, R * .25, R * .085, d * -.6, 0, TAU); g.fill(); } g.lineWidth = 1.6; g.beginPath(); g.moveTo(0, -R); g.lineTo(0, R); g.stroke(); };
-    const curl = R => { g.lineWidth = 2.6; g.beginPath(); for(let a = 0; a < 15; a += .3) g.lineTo(Math.cos(a) * R * a / 15, Math.sin(a) * R * a / 15); g.stroke(); };
-    const heart = R => { g.beginPath(); g.moveTo(0, R * .8); g.bezierCurveTo(-R * 1.5, -R * .2, -R * .6, -R * 1.1, 0, -R * .35); g.bezierCurveTo(R * .6, -R * 1.1, R * 1.5, -R * .2, 0, R * .8); g.fill(); };
-    const peace = R => { g.lineWidth = 2.8; g.beginPath(); g.arc(0, 0, R, 0, TAU); g.moveTo(0, -R); g.lineTo(0, R); for(const d of [-1, 1]){ g.moveTo(0, 0); g.lineTo(d * R * .7, R * .7); } g.stroke(); };
-    const shroom = R => { g.beginPath(); g.arc(0, 0, R, Math.PI, TAU); g.fill(); g.fillRect(-R * .22, 0, R * .44, R * .8); };
-    const KIT = [[() => flower(27, 6), () => leaf(28), () => flower(19, 5), () => curl(20), () => heart(13)], [() => flower(24, 8), () => peace(18), () => leaf(24), () => shroom(17), () => curl(17)], [() => flower(30, 7), () => heart(12), () => curl(22), () => leaf(30), () => flower(16, 5)]][n];
-    let i = 0; for(let y = 0; y < 4; y++) for(let x = 0; x < 4; x++){ const px = (x + .5 + (y % 2) * .5) * T / 4 + (r() - .5) * 12, py = (y + .5) * T / 4 + (r() - .5) * 12, turn = r() * TAU, k = KIT[(i++ * 3 + y) % 5]; g.fillStyle = g.strokeStyle = i % 2 ? 'rgba(255,240,215,.15)' : 'rgba(20,4,44,.17)'; at(px, py, () => { g.rotate(turn); k(); }); }
-    const pat = pc.createPattern(c, 'repeat'); if(pat.setTransform && window.DOMMatrix) pat.setTransform(new DOMMatrix([1 / 1.5, 0, 0, 1 / 1.5, 0, n * 37])); return pat;
-  });
-}
-const SKYPOP = [[34, 62, 150], [20, 104, 138], [78, 52, 156], [36, 78, 160], [128, 44, 142], [170, 40, 112], [104, 44, 138], [190, 58, 70], [198, 88, 34]];
-function paperSky(W, H, lamp, px){
-  if(!PRINT) printPaper();
-  if(!STRIPS || stripW !== W || Math.abs(stripH - H) > 140) cutStrips(W, H);
-  const g = E.sky, un = c => rgb(c.map((v, i) => Math.min(255, v / lamp[i] * 255))), hot = (.80 - .42 * E.night) * (1 - .45 * E.storm);
-  pc.fillStyle = un(g.top); pc.fillRect(0, 0, W, H);
-  STRIPS.forEach((s, i) => {
-    const base = s.y < .55 ? mix(g.top, g.mid, s.y / .55) : mix(g.mid, g.low, (s.y - .55) / .45), pop = SKYPOP[i];
-    const x = s.dir * (Math.sin(pose * .16 + i) * 5) - S.swing * 26 * s.d + px * 12 * s.d, y = Math.sin(pose * .21 + i * 1.3) * 2;
-    pc.save(); pc.translate(clamp(x, -120, 120), y);
-    pc.fillStyle = un(mix(base, pop, hot)); pc.fill(s.p); pc.drawImage(s.el, -140, s.y0, s.w, s.h); pc.restore();
-  });
-}
-function sunbeams(x, y, a, R){
-  if(a < .02) return;
-  pc.fillStyle = 'rgba(255,214,140,' + (.10 * a).toFixed(3) + ')'; const n = 14, r0 = pose * .012; pc.beginPath();
-  for(let i = 0; i < n; i++){ const b = r0 + i / n * TAU; pc.moveTo(x, y); pc.lineTo(x + Math.cos(b) * R, y + Math.sin(b) * R); pc.lineTo(x + Math.cos(b + .2) * R, y + Math.sin(b + .2) * R); }
-  pc.fill();
-}
-function rainbow(W, H, a){
-  if(a < .03) return;
-  const R = Math.min(W * .46, H * .46), x = W * (E.narrow ? .5 : .62), y = H * .84, end = Math.PI + Math.PI * notch(a) * .999, cols = [LANDINK.rust, '#a85a18', '#857016', LANDINK.moss, LANDINK.blue, LANDINK.grape], w = R * .075;
-  cols.forEach((c, i) => { const r = R - i * w; for(const [o, k] of [[3, 'rgba(16,4,36,.28)'], [0, c]]){ pc.strokeStyle = k; pc.lineWidth = w + .6; pc.lineCap = 'butt'; pc.beginPath(); pc.arc(x + o * .5, y + o, r, Math.PI, end); pc.stroke(); } pc.strokeStyle = 'rgba(255,255,255,.22)'; pc.lineWidth = 1; pc.beginPath(); pc.arc(x, y, r + w / 2 - .8, Math.PI, end); pc.stroke(); });
-}
-function airborne(t, night, W, H, glide, drift, px, lights){
-  const span = H * 1.5, pick = smooth(.42, .62, night);
-  for(const a of AIR){
-    const n = a.id % 7 / 7 < pick ? a.dark : a.day, star = n === 's-star' || n === 's-star2'; if(star !== lights) continue;
-    const y = wrap(a.y * span - glide * a.d, span) - H * .22, x = a.x * W - drift * a.d * 210 + px * a.d * 160;
-    if(y < -90 || y > H * .74) continue;
-    const s = a.s * (E.narrow ? .74 : 1) * (star ? .8 : 1), r = (star ? 22 : n[0] === 's' ? 52 : 40) * s;
-    const k = notch(room(x - r, y - r, x + r, y + r, star ? 46 : 34) * (1 - smooth(H * .56, H * .72, y)) * (star ? 1 : 1 - .9 * E.storm * (a.id % 3 ? 0 : 1))); if(!k) continue;
-    if(FACES.some(f => f[3] > .1 && Math.hypot(f[0] - x, f[1] - y) < f[2] + r)) continue;
-    const sw = Math.sin(pose * .5 + a.ph);
-    if(star){ thread(x, y - 14 * s); put(n, x + sw * 2, y, s * k, sw * .16, 1, a.id); }
-    else if(n === 'fly'){
-      const fx = x + Math.sin(pose * .23 + a.ph) * 26, fy = y + Math.sin(pose * .37 + a.ph) * 16, w = [1, .62, .22, .62][(pose + a.id) % 4], tilt = Math.sin(pose * .23 + a.ph) * .5;
-      for(const d of [-1, 1]){ const b = BOX['b-wing']; if(!b) break; pc.save(); pc.translate(fx, fy); pc.rotate(tilt); pc.scale(d * w * s * k, s * k); pc.drawImage(b.c[(boil + a.id) % b.c.length], -b.ox, -b.oy, b.w, b.h); pc.restore(); }
-      put('b-body', fx, fy, s * k, tilt, 1, a.id);
-    } else if(n === 'bee') put('bee', x + Math.sin(pose * .31 + a.ph) * 34, y + Math.cos(pose * .47 + a.ph) * 18, s * k, sw * .2, Math.cos(pose * .31 + a.ph) > 0 ? -1 : 1, a.id);
-    else if(n.startsWith('s-cloud')) put(n, x + sw * 5, y + Math.sin(pose * .3 + a.ph) * 2, s * k, sw * .015, a.id % 2 ? 1 : -1, a.id);
-    else if(n === 's-wheel' || n === 's-mand') put(n, x, y, s * k * .92, pose * .05 * (a.id % 2 ? 1 : -1), 1, a.id);
-    else if(n === 's-peace') put(n, x, y, s * k, sw * .1, 1, a.id);
-    else put(n, x, y + (n[0] === 'l' ? 40 * s : 0), s * k, a.turn + sw * .07, 1, a.id);
-  }
-}
-/* doves, two at a time, going the other way */
-const DOVES = [{ x:-1, y:.2, s:.8, w:0 }, { x:-1, y:.3, s:.6, w:5 }];
-let doveT = 0;
-function doves(W, H, ticks, a){
-  for(const d of DOVES){
-    if(d.x < -.12){ d.w -= ticks / 6; if(d.w > 0 || a < .5) continue; d.x = 1.12; d.w = 5 + Math.random() * 7;
-      let best = -1; for(let i = 0; i < 6; i++){ const y = .08 + Math.random() * .42, r = room(W * .55, H * y - 40, W, H * y + 40); if(r > best){ best = r; d.y = y; } } }
-    d.x -= ticks * (E.narrow ? .020 : .0085); const x = d.x * W, y = d.y * H + Math.sin(pose * .5 + d.w) * 9, s = d.s * (E.narrow ? .72 : 1), k = notch(room(x - 60 * s, y - 60 * s, x + 60 * s, y + 34 * s) * a); if(!k) continue;
-    const f = [-.25, .1, .7, 1.25, .7, .1][pose % 6];
-    put('d-wing', x + 2 * s, y - 2 * s, s * k * .9, f + .22, 1, 2); put('d-body', x, y, s * k, Math.sin(pose * .5) * .05); put('d-wing', x - 5 * s, y - 4 * s, s * k, f, 1, 0);
-  }
-}
-/* she comes up wherever there is room for her, as far as the words allow */
-let herAt = 0, herUp = 0, herS = 1;
-function motherNature(W, H){
-  const S0 = Math.min(H / 720 * .92, W / 400), base = H * .845, zc = zones.camp, camp = zc && zc.top - S.y < H * .84, spots = (E.narrow ? [.5, .62, .38] : [.755, .28, .5]).concat(zc ? zc.fx / W : .6);
-  const up = (i, f) => { const s = S0 * f, h = 338 * s, x = W * spots[i], v = headroom(x - 120 * s, x + 120 * s, base - 30 * s, h - 24 * s), u = headroom(x - 325 * s, x + 325 * s, base - 30 * s, h - 40 * s); const r = Math.min(v, u + .10); return r < .36 ? 0 : Math.min(1, r); };
-  const worth = (v, f, i) => v * (.35 + .65 * f) - ((i === 3) !== !!camp ? 1 : 0);
-  let now = up(herAt, herS), move = null;
-  if(now < .97 || (herAt === 3) !== !!camp || herS < 1){ let best = now ? worth(now, herS, herAt) + (camp ? .04 : .12) : 0; for(let i = 0; i < spots.length; i++) for(const f of [1, .88, .76, .64, .52, .46]){ const v = up(i, f), w = worth(v, f, i) - (i === herAt ? 0 : .05); if(v > .5 && w > best){ best = w; move = [i, f, v]; } } }
-  if(move && (herUp < .1 || REDUCED)){ herAt = move[0]; herS = move[1]; now = move[2]; move = null; }
-  if(REDUCED) herUp = now;
-  else { herUp = Math.min(herUp, now); herUp = move ? Math.max(0, herUp - .3 * herTick) : Math.min(now, herUp + .14 * herTick); }
-  if(herUp < .04) return;
-  const s = S0 * herS, h = 338 * s, bob = Math.sin(pose * .26) * 3 * s, wide = arrived || pose % 58 > 47;
-  put(wide && BOX['gaia-up'] ? 'gaia-up' : 'gaia', W * spots[herAt], base + (1 - Math.round(herUp * 14) / 14) * h + bob + 22 * s, s, Math.sin(pose * .17) * .018);
-}
-let herTick = 0;
-
-const WAVES = ['#24498f', '#1a6a8c', '#2c62ab', '#15706f'];
-let wavePath = null, waveW = 0;
-function river(W, H, t){
-  const y0 = H * .846, step = H * .0185;
-  if(!wavePath || waveW !== W){ waveW = W; wavePath = new Path2D(); wavePath.moveTo(-120, 90); for(let x = -120; x <= W + 120; x += 46) for(let j = 0; j <= 5; j++){ const a = Math.PI + j / 5 * Math.PI; wavePath.lineTo(x + 23 + Math.cos(a) * 23, 9 + Math.sin(a) * 10); } wavePath.lineTo(W + 140, 90); wavePath.closePath(); }
-  WAVES.forEach((c, i) => {
-    const x = Math.sin(pose * .34 + i * 1.9) * 15 + (i % 2 ? 23 : 0) - wrap(S.dist * (.12 + i * .02), 46), y = y0 + i * step + Math.sin(pose * .5 + i * 2) * 1.6;
-    if(i === 2){                                              // a fish, every so often, for the joy of it
-      const c = pose % 46; if(c < 9){ const a = c / 8, side = Math.floor(pose / 46) % 3, fx = W * [.63, .3, .84][side] - (a - .5) * 120, fy = y - Math.sin(a * Math.PI) * 58; if(room(fx - 40, fy - 24, fx + 40, fy + 24) > .5) put('fish', fx, fy + 8, .95, (a - .5) * -1.9); }
-      for(let k = 0; k < 4; k++){ const lx = wrap(k * 470 + 160 - S.dist * .15, 1880) - 60; if(lx < W + 60) put('lotus', lx, y + 9 + Math.sin(pose * .5 + k) * 1.5, .8 * notch(room(lx - 30, y - 20, lx + 30, y + 8)), Math.sin(pose * .4 + k) * .05, 1, k); }
-    }
-    pc.save(); pc.translate(x, y - 2.5); pc.fillStyle = 'rgba(14,4,36,.22)'; pc.fill(wavePath); pc.translate(0, 2.5); pc.fillStyle = c; pc.fill(wavePath); pc.strokeStyle = 'rgba(220,240,250,.42)'; pc.lineWidth = 1.4; pc.stroke(wavePath); pc.restore();
-  });
-}
-function lay(L, W, H, off){
-  if(!L.tile) return; if(L.up < 1) L.up = Math.min(1, L.up + .25 * herTick);
-  const d = PDPR, y = (L.y - L.top) * H + (1 - L.up) * (1 - L.up) * L.h * H * .8, h = L.h * H;
-  for(let x = -off; x < W; x += L.per) pc.drawImage(L.tile, Math.round(x * d) / d, y + ((pose >> 1) + L.per / 50) % 3 * .35, L.per + 1 / d, h);
-}
-function showers(W, H, a){                                         // rain on strings, let down from the flies
-  if(a < .03) return; const n = Math.round(W / 62), len = H * .62;
-  for(let i = 0; i < n; i++){ const x = (i + .5) * W / n + ((i * 37) % 23 - 11), k = notch(a * 1.3 - (i * 7 % n) / n * .3); if(!k) continue;
-    for(let j = 0; j < 4; j++){ const y = wrap(j * len / 4 + pose * 9 + i * 61, len); const r = notch(room(x - 9, y - 6, x + 9, y + 40, 22)) * k; if(!r) continue; pc.strokeStyle = 'rgba(200,225,240,.22)'; pc.lineWidth = 1; pc.beginPath(); pc.moveTo(x, y - 26); pc.lineTo(x, y + 4); pc.stroke(); put('drop', x, y, .72 * r, 0, 1, i + j); } }
-}
-function stormClouds(W, H, a){ if(a < .03) return; const n = Math.ceil(W / 150) + 1; for(let i = 0; i < n; i++) put('s-storm', i * 150 + 20 + Math.sin(pose * .3 + i) * 5, -56 + 74 * notch(a) + (i % 2) * 14, 1.12, 0, i % 2 ? 1 : -1, i); }
-function corners(W, H){                                            // leaves let in from the wings of the stage
-  const u = E.narrow ? .62 : 1.12; for(const d of [0, 1]) for(let i = 0; i < CORNER.length; i++){ const [n, cx, cy, rot] = CORNER[i], x = d ? W - cx * W : cx * W, y = cy * H - 6, s = u * (.9 + (i % 3) * .14), L = 96 * s, a = (d ? -rot : rot), ex = x + Math.sin(a) * L, ey = y - Math.cos(a) * L;
-    const k = notch(room(Math.min(x, ex) - 12, Math.min(y, ey), Math.max(x, ex) + 12, Math.max(y, ey) + 8)); put(n, x, y, s * k, a + Math.sin(pose * .4 + i + d) * .05, d ? -1 : 1, i); }
-}
-
 function seedLand(){
-  const first = !tileH;
-  if(!tileH || Math.abs(innerHeight - tileH) > tileH * .22) bakeCountry(innerHeight);
-  else if(AIR.length){ const c = clamp(Math.round(innerWidth / 175), 3, 10); if(AIR.filter(a => a.id < c).length && AIR.cols !== c) bakeCountry(innerHeight); }
-  AIR.cols = clamp(Math.round(innerWidth / 175), 3, 10);
-  if(first) stockBox();
-  openBox(); shot.g = -1e9;
   const rnd = mulberry(1967);
-  FLIES = [];
-  for(let i = 0; i < 26; i++) FLIES.push({ wx: rnd() * 3750, yf: .80 + rnd() * .13, ph: rnd() * 6.28, ph2: rnd() * 6.28, sp: .6 + rnd() * .9 });
-}
-
-/* ---- one frame of the film ---- */
-function paperScene(t, prog, night, ticks){
-  const W = innerWidth, H = innerHeight, drift = S.swing, px = P.x, glide = S.glide, dawn = E.dawn, moonUp = REDUCED ? 1 : smooth(.62, .74, prog);
-  /* the set is lit, not repainted: as the light goes, one blue lamp comes up over all the paper */
-  const dim = night * (1 - .55 * dawn), lamp = mix([255, 255, 255], [96, 92, 176], dim);
-  paperSky(W, H, lamp, px);
-
-  const sx = E.sun.x + (E.narrow ? 0 : W * .135), sy = E.narrow ? E.sun.y - H * .08 : H * (.27 + (E.sun.y / H - .66) * 2.6), sr = E.sun.r / 62 * (E.narrow ? .86 : 1);
-  const sb = berth(SUNB, sx, sy, 88 * sr, W, H), Sx = sx + sb.dx, Sy = sy + sb.dy, mr = E.moon.r / 62, mb = berth(MOONB, E.moon.x, E.moon.y, 74 * mr, W, H), Mx = E.moon.x + mb.dx, My = E.moon.y + mb.dy;
-  FACES[0] = [Sx, Sy, 74 * sr, sb.k * smooth(0, .3, E.sunUp)]; FACES[1] = [Mx, My, 74 * mr, mb.k * moonUp];
-  sunbeams(Sx, Sy, E.sunUp * (1 - .7 * E.storm) * sb.k, Math.hypot(W, H)); sunbeams(Mx, My, moonUp * .55 * mb.k, Math.hypot(W, H));
-  if(dawn > .03) sunbeams(W * .27, H * .82, dawn * .9, Math.hypot(W, H));
-  if(E.sunUp > .02){ const k = notch(sb.k * smooth(0, .3, E.sunUp)); put('sun-b', Sx, Sy, sr * k, -pose * .03); put('sun-a', Sx, Sy, sr * k, pose * .03); put('sun-c', Sx, Sy, sr * k, Math.sin(pose * .3) * .06); }
-  if(dawn > .05){ const k = notch(dawn * room(W * .27 - 60, H * .5, W * .27 + 60, H * .8)), y = H * (.98 - .34 * dawn); put('sun-b', W * .27, y, .9 * k, -pose * .03); put('sun-a', W * .27, y, .9 * k, pose * .03); put('sun-c', W * .27, y, .9 * k, Math.sin(pose * .3) * .06); }
-  airborne(t, night, W, H, glide, drift, px, false);
-  doves(W, H, ticks, Math.max(1 - smooth(.30, .44, prog), dawn) * (1 - E.rain));
-
-  const off = L => wrap(S.dist * L.sp + drift * L.sp * 170 + px * L.sp * 110, L.per), [ridge, hills, scene, hedge, giants] = LAND;
-  lay(ridge, W, H, off(ridge)); rainbow(W, H, E.bow);
-  const byFire = E.narrow && zones.camp && zones.camp.top - S.y < H * .84;      // a phone's hills are tall: by the fire she sits in front of them
-  if(!byFire) motherNature(W, H);
-  lay(hills, W, H, off(hills)); if(byFire) motherNature(W, H); river(W, H, t);
-
-  const lit = [], aPine = smooth(.34, .52, prog), aTent = smooth(.62, .76, prog);
-  if(scene.tile){ const o = off(scene), y0 = H * scene.y; lay(scene, W, H, o); if(scene.up >= 1)
-    for(let k = -1; k * scene.per - o < W + 100; k++) for(const q of SLOTS){
-      const x = q.x + k * scene.per - o; if(x < -70 || x > W + 70) continue;
-      const y = y0 - scene.rise(q.x) + 4, s = q.s * H / 760, r = Math.sin(pose * .4 + q.id) * .02, fit = h => notch(Math.max(0, headroom(x - 34 * s, x + 34 * s, y, h * s) * 1.0));
-      if(q.role === 'tree'){ const late = aPine > q.k; put(late ? 't-pine' : ['t-a', 't-c', 't-leaf', 't-b', 't-d'][q.id % 5], x, y, s * fit(124), r, 1, q.id); if(late && q.id % 4 === 1 && night > .5) put(pose % 30 > 27 ? 'owl-z' : 'owl', x, y - 128 * s * fit(170), .62 * fit(170), 0, 1, q.id); }
-      else { const f = fit(108); put(aTent > q.k ? 't-tipi' : 't-cot', x, y, s * f, 0, 1, q.id); if(f > .8) lit.push(aTent > q.k ? [x, y - 12 * s, 9 * s] : [x - 15 * s, y - 28 * s, 5 * s], aTent > q.k ? [x, y - 5 * s, 6 * s] : [x + 17 * s, y - 28 * s, 5 * s]); }
-    } }
-  if(hedge.tile){ const o = off(hedge), y0 = H * hedge.y, row = back => { for(let k = -1; k * hedge.per - o < W + 80; k++) for(const q of BED){ if(q.back !== back) continue;
-      const x = q.x + k * hedge.per - o; if(x < -60 || x > W + 60) continue; const b = BOX[q.n]; if(!b) continue;
-      const s = q.s * (E.narrow ? .84 : 1) * (back ? 1.16 : 1), y = y0 - hedge.rise(q.x) + 6; put(q.n, x, y, s * notch(headroom(x - b.w * .4 * s, x + b.w * .4 * s, y, b.h * s)), Math.sin(pose * .55 + q.ph) * .055 + E.wind * .07, 1, q.id); } };
-    if(hedge.up >= 1) row(true); lay(hedge, W, H, o); if(hedge.up >= 1) row(false);
-    const snx = wrap(700 - o - pose * .5, hedge.per); if(snx < W + 60) put('snail', snx, y0 + 3, .9 * notch(headroom(snx - 30, snx + 30, y0, 50)), 0, 1 + (pose % 4 < 2 ? .05 : 0)); }
-  { const per = 1840, o = wrap(S.dist * giants.sp + drift * 90 + px * 60, per);
-    for(let k = -1; k * per - o < W + 200; k++) for(const q of GIANTS){ const x = q.x + k * per - o, b = BOX[q.n]; if(x < -150 || x > W + 150 || !b) continue;
-      const s = q.s * (E.narrow ? .56 : .86) * H / 760; const f = headroom(x - b.w * .5 * s, x + b.w * .5 * s, H * .985, b.h * s); put(q.n, x, H * .985, s * (f < .3 ? 0 : notch(f)), Math.sin(pose * .42 + q.ph) * .035 + E.wind * .05, 1, q.id); } }
-  stormClouds(W, H, E.storm); showers(W, H, E.rain); corners(W, H);
-
-  if(dim > .01){ pc.globalCompositeOperation = 'multiply'; let ink = rgb(lamp); const z = zones.camp;
-    if(z && z.fy - S.y < H + 260){            // the fire is the other lamp: paper near it keeps its daytime colours
-      const y = z.fy - S.y, R = Math.min(W * .62, 400) * (.92 + .10 * E.flick), g = pc.createRadialGradient(z.fx, y, 0, z.fx, y, R), warm = [255, 224, 176];
-      g.addColorStop(0, rgb(warm)); g.addColorStop(.35, rgb(mix(warm, lamp, .30))); g.addColorStop(.7, rgb(mix(warm, lamp, .78))); g.addColorStop(1, ink); ink = g;
+  for(const L of LAND){
+    if(L.kind === 'ridge' || L.kind === 'hills'){
+      const n = Math.round(L.per / L.step);
+      L.pts = [];
+      for(let i = 0; i < n; i++) L.pts.push(L.amp[0] + rnd() * (L.amp[1] - L.amp[0]));
+      if(L.kind === 'ridge'){          // a couple of proper peaks on the skyline
+        L.pts[3] = L.amp[1] * 1.25;
+        L.pts[Math.floor(n * 0.6)] = L.amp[1] * 1.1;
+      }
+      L.pts.push(L.pts[0]);            // seamless tile
     }
-    pc.fillStyle = ink; pc.fillRect(0, 0, W, H); pc.globalCompositeOperation = 'source-over'; }
-  /* whatever makes its own light goes on after the lamp */
-  airborne(t, night, W, H, glide, drift, px, true);
-  { const k = notch(moonUp * mb.k); put('moon', Mx, My, mr * k, Math.sin(pose * .2) * .05); }
-  if(night > .25) for(const [x, y, r] of lit){ const a = smooth(.25, .6, night); pc.fillStyle = 'rgba(255,190,80,' + (.20 * a).toFixed(3) + ')'; pc.beginPath(); pc.arc(x, y, r * 2.6, 0, TAU); pc.fill(); pc.fillStyle = 'rgba(255,214,120,' + (.95 * a).toFixed(3) + ')'; pc.beginPath(); pc.arc(x, y, r, 0, TAU); pc.fill(); }
-  shadeWords(H);
-  LINFO.base = H * ridge.y; LINFO.y0 = H * scene.y; LINFO.yb = H * hedge.y;
+    if(L.kind === 'scene'){
+      const n = 7; L.slots = [];
+      for(let i = 0; i < n; i++){
+        L.slots.push({
+          x: i * (L.per / n) + rnd() * 120,
+          role: rnd() < 0.34 ? 'structure' : (rnd() < 0.2 ? 'none' : 'tree'),
+          s: 0.75 + rnd() * 0.6, v: rnd()
+        });
+      }
+    }
+    if(L.kind === 'hedge'){
+      const n = 30; L.bumps = [];
+      for(let i = 0; i < n; i++) L.bumps.push(2 + rnd() * 7);
+      L.bumps.push(L.bumps[0]);
+    }
+    if(L.kind === 'poles'){ L.xs = [140, 660]; }
+  }
+  /* fireflies live in the hedge layer's world, so they stream past with it */
+  FLIES = [];
+  for(let i = 0; i < 26; i++) FLIES.push({
+    wx: rnd() * 3750, yf: .88 + rnd() * .09,
+    ph: rnd() * 6.28, ph2: rnd() * 6.28, sp: .6 + rnd() * .9 });
 }
 
-/* The set is photographed only when something on it has changed: a new
-   pose, or the camera moving. In between, the last picture holds. */
-const shot = { page:-1, acc:0, g:-1e9, d:0, x:0, y:0, s:0 };
-function photograph(t, prog, night, dt){
-  shot.acc += dt; let ticks = 0;
-  while(shot.acc > 1 / 7){ shot.acc -= 1 / 7; ticks++; }
-  pose += ticks; boil = pose >> 1; herTick = ticks;
-  near = WORDS.filter(w => w[3] > S.y - 60 && w[1] < S.y + innerHeight + 60);
-  const moved = Math.abs(S.glide - shot.g) > .3 || S.y !== shot.page || Math.abs(S.dist - shot.d) > .3 || Math.abs(P.x - shot.x) + Math.abs(P.y - shot.y) > .004 || Math.abs(S.swing - shot.s) > .002;
-  if(!ticks && !moved && !REDUCED) return;
-  shot.g = S.glide; shot.page = S.y; shot.d = S.dist; shot.x = P.x; shot.y = P.y; shot.s = S.swing;
-  paperScene(t, prog, night, ticks);
+function drawProp(sl, sx, y0, col, t, aHouse, aBarn, aPine, aTent){
+  fc.fillStyle = col;
+  const s = sl.s;
+  if(sl.role === 'tree'){
+    const aRound = 1 - aPine;
+    if(aRound > .02){
+      fc.globalAlpha = aRound;
+      fc.fillRect(sx - 2.5*s, y0 - 16*s, 5*s, 16*s);
+      fc.beginPath(); fc.arc(sx, y0 - 26*s, 15*s, 0, 6.2832); fc.fill();
+    }
+    if(aPine > .02){
+      fc.globalAlpha = aPine;
+      fc.fillRect(sx - 2*s, y0 - 8*s, 4*s, 8*s);
+      fc.beginPath();
+      fc.moveTo(sx, y0 - 52*s); fc.lineTo(sx - 13*s, y0 - 22*s); fc.lineTo(sx + 13*s, y0 - 22*s);
+      fc.closePath(); fc.fill();
+      fc.beginPath();
+      fc.moveTo(sx, y0 - 34*s); fc.lineTo(sx - 16*s, y0 - 6*s); fc.lineTo(sx + 16*s, y0 - 6*s);
+      fc.closePath(); fc.fill();
+    }
+  } else {
+    if(aHouse > .02){
+      fc.globalAlpha = aHouse;
+      fc.fillRect(sx - 22*s, y0 - 24*s, 44*s, 24*s);
+      fc.beginPath();
+      fc.moveTo(sx - 26*s, y0 - 24*s); fc.lineTo(sx, y0 - 40*s); fc.lineTo(sx + 26*s, y0 - 24*s);
+      fc.closePath(); fc.fill();
+      fc.fillRect(sx + 8*s, y0 - 37*s, 6*s, 12*s);
+    }
+    if(aBarn > .02){
+      fc.globalAlpha = aBarn;
+      const bx = sx + 60*s;
+      fc.fillRect(bx - 30*s, y0 - 26*s, 60*s, 26*s);
+      fc.beginPath();
+      fc.moveTo(bx - 34*s, y0 - 26*s); fc.lineTo(bx, y0 - 44*s); fc.lineTo(bx + 34*s, y0 - 26*s);
+      fc.closePath(); fc.fill();
+      fc.beginPath(); fc.arc(sx - 52*s, y0 - 8*s, 9*s, Math.PI, 0); fc.closePath(); fc.fill();
+    }
+    if(aTent > .02){
+      fc.globalAlpha = aTent;
+      const tx = sx - 44*s;
+      fc.beginPath();
+      fc.moveTo(tx - 26*s, y0); fc.lineTo(tx, y0 - 34*s); fc.lineTo(tx + 26*s, y0);
+      fc.closePath(); fc.fill();
+      // a warm doorway, and a string of festival lights
+      fc.fillStyle = 'rgba(240,169,29,' + (aTent * .85).toFixed(3) + ')';
+      fc.beginPath();
+      fc.moveTo(tx - 7*s, y0); fc.lineTo(tx, y0 - 15*s); fc.lineTo(tx + 7*s, y0);
+      fc.closePath(); fc.fill();
+      if(sl.v > .45){
+        for(let i = 0; i < 6; i++){
+          const lx = sx - 20*s + i * 16*s;
+          const ly = y0 - 40*s + Math.sin(i / 5 * Math.PI) * 10*s;
+          const tw = .5 + .5 * Math.sin(t * .004 + i * 1.7 + sl.v * 9);
+          fc.fillStyle = 'rgba(240,169,29,' + (aTent * tw).toFixed(3) + ')';
+          fc.beginPath(); fc.arc(lx, ly, 2.1, 0, 6.2832); fc.fill();
+        }
+      }
+      fc.fillStyle = col;
+    }
+  }
+  fc.globalAlpha = 1;
 }
-/* fireflies do not pose for anybody */
-function drawFlies(t, prog){
-  const win = smooth(.34, .48, prog) * (1 - smooth(.86, .96, prog)), W = innerWidth, H = innerHeight; if(win < .02) return;
+
+function drawFlies(t, prog, travel, H, W){
+  const win = smooth(.30,.44,prog) * (1 - smooth(.80,.92,prog));
+  if(win < .02) return;
   for(const f of FLIES){
-    const x = wrap(f.wx - S.dist * .46, 3750) + Math.sin(t * .0006 * f.sp + f.ph) * 14; if(x > W + 20) continue;
-    const y = H * f.yf + Math.sin(t * .0009 * f.sp + f.ph2) * 9, a = win * (.3 + .7 * Math.max(0, Math.sin(t * .0023 * f.sp + f.ph))) * room(x - 5, y - 5, x + 5, y + 5, 14); if(a < .02) continue;
-    fc.fillStyle = 'rgba(255,196,60,' + (a * .30).toFixed(3) + ')'; fc.beginPath(); fc.arc(x, y, 6, 0, TAU); fc.fill();
-    fc.fillStyle = 'rgba(255,226,140,' + a.toFixed(3) + ')'; fc.beginPath(); fc.arc(x, y, 2, 0, TAU); fc.fill();
+    const sx = wrap(f.wx - travel, 3750);
+    if(sx > W + 20) continue;
+    const x = sx + Math.sin(t * .0006 * f.sp + f.ph) * 14;
+    const y = H * f.yf + Math.sin(t * .0009 * f.sp + f.ph2) * 9;
+    const a = win * (0.3 + 0.7 * Math.max(0, Math.sin(t * .0023 * f.sp + f.ph)));
+    fc.fillStyle = 'rgba(240,169,29,' + (a * .28).toFixed(3) + ')';
+    fc.beginPath(); fc.arc(x, y, 4.5, 0, 6.2832); fc.fill();
+    fc.fillStyle = 'rgba(255,214,120,' + a.toFixed(3) + ')';
+    fc.beginPath(); fc.arc(x, y, 1.5, 0, 6.2832); fc.fill();
   }
 }
+
+/* what a land layer is told about the band it follows: ridge/hills
+   { base }, scene { y0 }, hedge { yb }, poles { xs, topY, armY, armY2 } */
 const LINFO = { base:0, y0:0, yb:0, xs:null, topY:0, armY:0, armY2:0 };
+function drawLand(t, prog, night){
+  const W = innerWidth, H = innerHeight;
+  const drift = S.swing, px = P.x;
+
+  /* the horizon catches fire as the sun reaches it */
+  const flare = smooth(.20,.33,prog) * (1 - smooth(.40,.52,prog));
+  if(flare > .01){
+    const fy = H * .80;
+    const g = fc.createLinearGradient(0, fy - H*.16, 0, fy + H*.10);
+    g.addColorStop(0,  'rgba(224,69,49,0)');
+    g.addColorStop(.55,'rgba(224,69,49,'  + (0.34*flare).toFixed(3) + ')');
+    g.addColorStop(.8, 'rgba(240,169,29,' + (0.30*flare).toFixed(3) + ')');
+    g.addColorStop(1,  'rgba(240,169,29,0)');
+    fc.fillStyle = g; fc.fillRect(0, fy - H*.16, W, H*.26);
+  }
+
+  /* and at first light it warms again, quietly: a peach band along the
+     skyline, and one low dome rising where the sun would come up — on
+     the far side of the sky from where it went down */
+  const dawn = E.dawn;
+  if(dawn > .01){
+    const fy = H * .80;
+    const g = fc.createLinearGradient(0, fy - H*.40, 0, fy);
+    g.addColorStop(0,   'rgba(226,134,128,0)');
+    g.addColorStop(.55, 'rgba(226,134,128,' + (0.16*dawn).toFixed(3) + ')');
+    g.addColorStop(1,   'rgba(244,184,142,' + (0.34*dawn).toFixed(3) + ')');
+    fc.fillStyle = g; fc.fillRect(0, fy - H*.40, W, H*.50);
+    // the dome is sized off the screen's height, so it clears the ridge
+    // on a tall narrow screen as surely as on a wide one
+    const r = clamp(W * .42, 300, 620);
+    fc.save();
+    fc.translate(W * (.27 - drift * .022 + px * .009), fy + H * (.17 - .13 * dawn));
+    fc.scale(1, H * .36 / r);
+    const d = fc.createRadialGradient(0, 0, 0, 0, 0, r);
+    d.addColorStop(0,   'rgba(250,222,188,' + (0.46*dawn).toFixed(3) + ')');
+    d.addColorStop(.38, 'rgba(244,184,142,' + (0.22*dawn).toFixed(3) + ')');
+    d.addColorStop(1,   'rgba(226,134,128,0)');
+    fc.fillStyle = d; fc.beginPath(); fc.arc(0, 0, r, 0, 6.2832); fc.fill();
+    fc.restore();
+  }
+
+  /* biome dials — what the country outside is doing right now */
+  const aHouse = 1 - smooth(.10,.26,prog);
+  const aBarn  = smooth(.05,.14,prog) * (1 - smooth(.40,.55,prog));
+  const aPine  = smooth(.34,.52,prog);
+  const aTent  = smooth(.68,.82,prog);
+
+  for(const L of LAND){
+    const travel = S.dist * L.sp + drift * L.sp * 170 + px * L.sp * 110;
+    const col = rgb(mix(L.day, L.night, night));
+    const per = L.per, off = wrap(travel, per);
+    fc.fillStyle = col;
+
+    if(L.kind === 'ridge' || L.kind === 'hills'){
+      const base = H * L.base;
+      fc.beginPath();
+      let x0 = 0, first = true;
+      for(let k = -1; k * per - off < W + per; k++){
+        const bx = k * per - off;
+        for(let i = 0; i < L.pts.length; i++){
+          const x = bx + i * L.step, y = base - L.pts[i] * H;
+          if(first){ fc.moveTo(x, y); x0 = x; first = false; } else fc.lineTo(x, y);
+        }
+      }
+      fc.lineTo(W + per, H + 4); fc.lineTo(x0, H + 4); fc.closePath(); fc.fill();
+      LINFO.base = base;
+    }
+
+    else if(L.kind === 'scene'){
+      const y0 = H * L.base;
+      const aCamp = smooth(.70, .86, prog);   // the woods thicken near the site
+      for(let k = -1; k * per - off < W + per; k++){
+        const bx = k * per - off;
+        for(const sl of L.slots){
+          const sx = bx + sl.x;
+          if(sx < -120 || sx > W + 120 || sl.role === 'none') continue;
+          drawProp(sl, sx, y0, col, t, aHouse, aBarn, aPine, aTent);
+        }
+        if(aCamp > .02){
+          fc.globalAlpha = aCamp;
+          fc.fillStyle = col;
+          for(const sl of L.slots){
+            const sx = bx + sl.x + 122;
+            if(sx < -60 || sx > W + 60) continue;
+            const s = sl.s * 0.8;
+            fc.fillRect(sx - 2*s, y0 - 8*s, 4*s, 8*s);
+            fc.beginPath();
+            fc.moveTo(sx, y0 - 46*s); fc.lineTo(sx - 12*s, y0 - 18*s); fc.lineTo(sx + 12*s, y0 - 18*s);
+            fc.closePath(); fc.fill();
+            fc.beginPath();
+            fc.moveTo(sx, y0 - 30*s); fc.lineTo(sx - 15*s, y0 - 5*s); fc.lineTo(sx + 15*s, y0 - 5*s);
+            fc.closePath(); fc.fill();
+          }
+          fc.globalAlpha = 1;
+        }
+      }
+      LINFO.y0 = y0;
+    }
+
+    else if(L.kind === 'hedge'){
+      const yb = H * L.base, n = L.bumps.length - 1, stepx = per / n;
+      fc.beginPath();
+      let xh = 0, firstH = true;
+      for(let k = -1; k * per - off < W + per; k++){
+        const bx = k * per - off;
+        for(let i = 0; i <= n; i++){
+          const x = bx + i * stepx, y = yb - L.bumps[i];
+          if(firstH){ fc.moveTo(x, y); xh = x; firstH = false; } else fc.lineTo(x, y);
+        }
+      }
+      fc.lineTo(W + per, H + 4); fc.lineTo(xh, H + 4); fc.closePath(); fc.fill();
+      // fence posts along the hedge
+      for(let k = -1; k * per - off < W + per; k++){
+        const bx = k * per - off;
+        for(let i = 0; i < n; i += 6){
+          const x = bx + i * stepx;
+          if(x < -20 || x > W + 20) continue;
+          fc.fillRect(x - 2, yb - 19, 4, 19);
+        }
+      }
+      drawFlies(t, prog, travel, H, W);
+      LINFO.yb = yb;
+    }
+
+    else if(L.kind === 'poles'){
+      /* telegraph poles, and the wires swooping between them — the
+         fastest layer. At the end of the road they also paint onto the
+         foreground plane, so the campsite sits behind the wires. */
+      const topY = H * .60, armY = H * .632, armY2 = H * .596;
+      const xs = [];
+      for(let k = -2; k * per - off < W + per * 2; k++){
+        const bx = k * per - off;
+        for(const pxx of L.xs){
+          const x = bx + pxx;
+          if(x > -per && x < W + per) xs.push(x);
+        }
+      }
+      const paintPoles = (g, base) => {
+        g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 1.4;
+        g.globalAlpha = base * 0.9;
+        for(let i = 0; i < xs.length - 1; i++){
+          const a = xs[i], b = xs[i+1], m = (a + b) / 2;
+          g.beginPath(); g.moveTo(a, armY);  g.quadraticCurveTo(m, armY  + 30, b, armY);  g.stroke();
+          g.beginPath(); g.moveTo(a, armY2); g.quadraticCurveTo(m, armY2 + 26, b, armY2); g.stroke();
+        }
+        g.globalAlpha = base;
+        for(const x of xs){
+          if(x < -30 || x > W + 30) continue;
+          g.fillRect(x - 3.5, topY, 7, H - topY + 4);
+          g.fillRect(x - 20, armY - 3, 40, 4.5);
+          g.fillRect(x - 14, armY2 - 3, 28, 4);
+        }
+        g.globalAlpha = 1;
+      };
+      paintPoles(fc, 1);
+      // not until the last of the small print has risen clear of the wires
+      const zs = zones.smallprint;
+      const fgA = zs ? smooth(zs.bot - H * 0.58, zs.bot - H * 0.34, S.y) : smooth(0.90, 0.985, prog);
+      if(fgA > 0.01){
+        paintPoles(fgc, fgA);
+        /* The last words on the page stay in front. The foreground copy
+           of the poles is lifted away around them (feathered), so there
+           the wires run behind the copy, as everywhere else on the
+           drive; the copy behind is identical, so no seam shows. */
+        const zc = zones.close;
+        if(zc){
+          const sy = zc.top - S.y;
+          if(sy < H + 40 && sy + zc.h > -40){
+            fgc.save();
+            fgc.globalCompositeOperation = 'destination-out';
+            fgc.shadowColor = '#000'; fgc.shadowBlur = 26;
+            fgc.fillRect(zc.left - 26, sy - 16, zc.w + 52, zc.h + 34);
+            fgc.restore();
+          }
+        }
+      }
+      LINFO.xs = xs; LINFO.topY = topY; LINFO.armY = armY; LINFO.armY2 = armY2;
+    }
+
+    // whatever lives in this band of country paints straight after it
+    if(WONDER.land.length) paint('land', fc, E, L, travel, col, LINFO);
+  }
+}
 
 /* ---------------------------------------------------------------
    Small lives: birds at golden hour, exhaust from the van,
@@ -3968,11 +3568,113 @@ function drawSparks(dt, t){
 }
 
 function drawFx(t, prog, dt){
-  fc.clearRect(0, 0, innerWidth, innerHeight);
-  fgc.clearRect(0, 0, innerWidth, innerHeight);
-  photograph(t, prog, smooth(0.30, 0.78, prog), dt);
-  paint('sky', fc, E);                     // the fireworks, and she looks up for them
-  drawFlies(t, prog);
+  const W = innerWidth, H = innerHeight;
+  fc.clearRect(0, 0, W, H);
+  fgc.clearRect(0, 0, W, H);
+
+  const night  = smooth(0.30, 0.78, prog);
+  const dawn   = E.dawn;
+  const drift  = S.swing;          // how far the road has swung off centre, -1..1
+  const glide  = S.glide;
+  const px = P.x, py = P.y;
+
+  const showA = smooth(0.42, 0.82, prog);
+  const softVisible = showA > 0.01 || night < 0.995 || WONDER.soft.length > 0;
+  if(softVisible) bgc.clearRect(0, 0, BW, BH);
+
+  /* --- cloud banks, lit by whatever colour the sky is --- */
+  for(const c of (W < 700 ? CLOUDS.slice(0,1) : CLOUDS)){
+    const cw = W * c.w / Q, ch = H * c.h / Q;
+    const base = -glide * c.d + py * c.d * 120;
+    const cy = (wrap(c.y * FH + base, FH) - (FH - H) / 2) / Q;
+    if(cy > -ch && cy < BH + ch){
+      const span = BW + cw;
+      const cx0 = wrap((t * c.sp * W - drift * c.d * 260 + px * c.d * 200) / Q, span) - cw / 2;
+      const al = c.a * (0.35 + 0.65 * (1 - night));
+      for(const cx of [cx0, cx0 - span]){
+        if(cx < -cw || cx > BW + cw) continue;
+        bgc.save();
+        bgc.translate(cx, cy); bgc.scale(1, ch / (cw / 2)); bgc.translate(-cx, -cy);
+        const g = bgc.createRadialGradient(cx, cy, 0, cx, cy, cw / 2);
+        g.addColorStop(0,   'rgba(246,231,200,' + al.toFixed(3) + ')');
+        g.addColorStop(0.45,'rgba(246,231,200,' + (al * 0.45).toFixed(3) + ')');
+        g.addColorStop(1,   'rgba(246,231,200,0)');
+        bgc.fillStyle = g;
+        bgc.beginPath(); bgc.arc(cx, cy, cw / 2, 0, 6.2832); bgc.fill();
+        bgc.restore();
+      }
+    }
+  }
+
+  /* --- nebula, once the light show starts --- */
+  if(showA > 0.01){
+    const span = Math.max(BW, BH);
+    bgc.globalCompositeOperation = 'lighter';
+    for(const b of BLOBS){
+      const x = ((b.ox + Math.sin(t * b.a) * 0.15 + Math.cos(t * b.b * 0.6) * 0.06) * W
+                - drift * b.d * 300 + px * b.d * 260) / Q;
+      const y = ((b.oy + Math.cos(t * b.b) * 0.12 + Math.sin(t * b.a * 0.8) * 0.05) * H
+                - glide * b.d * 0.16 + py * b.d * 200) / Q;
+      const r = span * b.r * (0.82 + 0.18 * Math.sin(t * b.a * 1.7 + b.k));
+      const g = bgc.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0,   'rgba(' + b.hue + ',' + (0.30 * showA).toFixed(3) + ')');
+      g.addColorStop(0.5, 'rgba(' + b.hue + ',' + (0.12 * showA).toFixed(3) + ')');
+      g.addColorStop(1,   'rgba(' + b.hue + ',0)');
+      bgc.fillStyle = g;
+      bgc.beginPath(); bgc.arc(x, y, r, 0, 6.2832); bgc.fill();
+    }
+    bgc.globalCompositeOperation = 'source-over';
+  }
+
+  // light that wants to be soft — rays, aurora, storm — joins the buffer here
+  paint('soft', bgc, E);
+
+  // lift the soft layers up to full size in one blit
+  if(softVisible) fc.drawImage(bg, 0, 0, BW, BH, 0, 0, W, H);
+
+  /* --- the star bands --- */
+  if(night > 0.01){
+    const ox = (FW - W) / 2, oy = (FH - H) / 2;
+    for(const st of stars){
+      const band = BANDS[st.b];
+      const sx = wrap(st.x - drift * band.par * 3.4 + px * band.par, FW) - ox;
+      const sy = wrap(st.y - glide * band.depth + py * band.par * 0.5, FH) - oy;
+      if(sx < -30 || sx > W + 30 || sy < -60 || sy > H + 60) continue;
+
+      // near bands draw out into streaks when the scroll runs fast
+      const streak = clamp(S.rate * band.depth * 0.016, -46, 46);
+      const tw = REDUCED ? 0.85 : 0.55 + 0.45 * Math.sin(st.ph + t * 0.0012 * st.sp);
+      // first light takes the stars from the horizon upward
+      fc.globalAlpha = night * band.a * tw * (1 - dawn * (0.40 + 0.55 * clamp(sy / H, 0, 1)));
+      fc.fillStyle = fc.strokeStyle = st.c;
+      if(Math.abs(streak) > 1.6){
+        fc.lineWidth = st.r * 1.7; fc.lineCap = 'round';
+        fc.beginPath(); fc.moveTo(sx, sy); fc.lineTo(sx, sy - streak); fc.stroke();
+      } else {
+        fc.beginPath(); fc.arc(sx, sy, st.r, 0, 6.2832); fc.fill();
+      }
+    }
+    fc.globalAlpha = 1;
+  }
+
+  /* --- shooting stars --- */
+  if(!REDUCED){
+    updateShooters(dt, night);
+    for(const sh of SHOOTERS){
+      const g = fc.createLinearGradient(sh.x, sh.y, sh.x - sh.vx * 0.16, sh.y - sh.vy * 0.16);
+      g.addColorStop(0, 'rgba(246,231,200,' + (0.9 * sh.life * night).toFixed(3) + ')');
+      g.addColorStop(1, 'rgba(246,231,200,0)');
+      fc.strokeStyle = g; fc.lineWidth = 2; fc.lineCap = 'round';
+      fc.beginPath(); fc.moveTo(sh.x, sh.y);
+      fc.lineTo(sh.x - sh.vx * 0.16, sh.y - sh.vy * 0.16); fc.stroke();
+    }
+  }
+  fc.globalAlpha = 1;
+
+  /* --- the sky's own things, birds, then the country, then the near lives --- */
+  paint('sky', fc, E);
+  updateBirds(dt, prog, t);
+  drawLand(t, prog, night);
   paint('near', fc, E);
   drawPuffs(dt, t);
   drawSparks(dt, t);
