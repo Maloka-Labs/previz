@@ -1,0 +1,162 @@
+/* =========================================================
+   PAPER-CUT — the Magical Mystery Tour, made on a kitchen table
+   in about 1967. Tokens and rules from the geodome style kit.
+   ========================================================= */
+:root{
+  --ink:#14102b; --cream:#f6e7c8; --mari:#f0a91d; --verm:#e04531; --glass:rgba(46,18,78,.60);
+  --serif:"Fraunces",Georgia,"Times New Roman",serif;
+  --body:"Avenir Next","Futura","Jost",system-ui,sans-serif;
+  --mono:"Courier Prime","Space Mono","Courier New",Courier,monospace;
+  --gut:clamp(18px,5vw,64px); --ease:cubic-bezier(.2,.8,.2,1); --tg:#2f9fe0;
+  --rainbow:linear-gradient(90deg,#e5432f,#f0812a,#f5b031,#8fb83a,#17897b,#58a9cf,#5b2f80);
+}
+*{box-sizing:border-box}
+html{background:#2a1450;scroll-padding-top:80px}
+body{margin:0;color:var(--cream);font:17px/1.6 var(--body);background:#2a1450;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+em{font-style:italic}
+
+/* ---------- the paper stage ---------- */
+#stage{position:fixed;left:0;top:0;width:100%;height:100lvh;overflow:hidden;z-index:0;pointer-events:none;background:#223e96}
+#stage > *{position:absolute;left:0;top:0}
+#stage .layer{will-change:transform}
+.layer[data-cut="0"] .cut:not(.c0),.layer[data-cut="1"] .cut:not(.c1),.layer[data-cut="2"] .cut:not(.c2),
+.flame[data-cut="0"] .cut:not(.c0),.flame[data-cut="1"] .cut:not(.c1),.flame[data-cut="2"] .cut:not(.c2){display:none}
+.layer--mtn .eyes-open{display:none}
+.layer--mtn.awake .eyes-open{display:inline}
+.layer--mtn.awake .eyes-closed{display:none}
+.road-dash{stroke:#fbeed2}
+#stage.is-night .road-dash{stroke:#e5432f}
+.thread{stroke:rgba(251,238,210,.75);stroke-width:1.2}
+/* night: a violet-blue lamp over the paper; fire, fireflies, stars and windows glow on top */
+.tint{width:100%;height:100%;background:#605cb0;mix-blend-mode:multiply;opacity:0}
+.glow{border-radius:50%;background:radial-gradient(closest-side,rgba(255,224,176,.8),rgba(255,224,176,0));mix-blend-mode:screen;scale:0;transition:scale .6s steps(4)}
+.glow.lit{scale:1}
+.doorglow{pointer-events:none;opacity:0}
+.doorglow.lit{opacity:1}
+.fibre{width:100%;height:100%;background-size:240px;mix-blend-mode:overlay;opacity:.55}
+/* things arrive by dropping in on strings or popping up — in stop-motion steps, never fades */
+.sun{transition:transform .9s steps(6)}
+.sun.away{transform:translateY(-170%)}
+.moon,.star,.plane{transform:translateY(-150vh);transition:transform 1s steps(7)}
+.moon.in,.star.in,.plane.in{transform:none}
+.star{transition-duration:.8s}
+.flame{transform-origin:50% 100%;scale:0;transition:scale .5s steps(4)}
+.flame.lit{scale:1}
+.flies{width:100%;height:100%}
+.flies i{position:absolute;width:12px;height:12px;margin:-6px;border-radius:50%;background:radial-gradient(circle,#fff8c4 0 22%,rgba(255,226,120,.6) 42%,rgba(255,226,120,0) 70%);scale:0;transition:scale .4s steps(3)}
+.flies.on i{scale:1}
+.camper{will-change:transform}
+.camper .win{fill:#86bde8}
+.camper.lamps .win{fill:#ffd36b}
+.camper .lamp{fill:#f5b031}
+.camper.lamps .lamp{fill:#fff4b8}
+
+/* ---------- words: nothing ever crosses them ---------- */
+#content{position:relative;z-index:1}
+.nav{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) var(--gut) 14px;pointer-events:none}
+.nav > *{pointer-events:auto}
+/* little cream paper tags: words that sit straight on the scene get their own scrap of paper */
+.brand,.cue{display:inline-block;font:700 .74rem/1.2 var(--mono);letter-spacing:.28em;text-transform:uppercase;text-decoration:none;color:var(--ink);background:#fbeed2;padding:.62em .7em .56em .95em;box-shadow:3px 4px 0 rgba(22,6,44,.55);transform:rotate(-1.6deg)}
+.btn{display:inline-flex;align-items:center;gap:.55em;font:600 1.08rem/1 var(--serif);color:var(--ink);background:var(--mari);border:2px solid var(--ink);border-radius:0;padding:.85em 1.35em;box-shadow:7px 7px 0 var(--verm);text-decoration:none;cursor:pointer;transition:transform .14s steps(2),box-shadow .14s steps(2)}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:9px 9px 0 var(--verm)}
+.btn:active{transform:translate(4px,4px);box-shadow:3px 3px 0 var(--verm)}
+.btn:focus-visible{outline:3px solid var(--cream);outline-offset:4px}
+.btn svg{width:1.15em;height:1.15em;flex:none}
+.btn--small{font:700 .72rem/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;padding:.75em 1.05em;box-shadow:5px 5px 0 var(--verm)}
+.btn--ghost{background:rgba(46,18,78,.55);color:var(--cream);border-color:var(--cream);box-shadow:5px 5px 0 var(--ink)}
+.btn--ghost:hover{box-shadow:7px 7px 0 var(--ink)}
+.label{font:700 .72rem/1.6 var(--mono);letter-spacing:.3em;text-transform:uppercase;color:var(--mari);margin:0 0 .9rem}
+h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0}
+h1{font-size:clamp(2.25rem,4.5vw,4rem);line-height:1.03;margin:0 0 .2rem}
+.m{color:var(--mari)}
+.aside{font:italic 500 clamp(1.25rem,2.2vw,1.8rem)/1.25 var(--serif);margin:.55rem 0 1.1rem!important}
+h2{font-size:clamp(1.9rem,4vw,3.2rem);line-height:1.06;margin-bottom:.75rem}
+h3{font-size:1.3rem;line-height:1.15}
+section{min-height:100svh;display:flex;align-items:center;padding:calc(96px + env(safe-area-inset-top)) var(--gut) 96px}
+.wrap{width:100%;max-width:1180px;margin:0 auto}
+.panel{max-width:560px;background:var(--glass);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-radius:22px;border:1px solid rgba(246,231,200,.38);padding:clamp(22px,3vw,38px);box-shadow:0 18px 40px -22px rgba(20,16,43,.8)}
+.panel > :last-child{margin-bottom:0}
+.panel p{margin:0 0 1em}
+.panel--wide{max-width:1080px}
+#deal .panel{max-width:880px}
+.kicker{font:italic 500 1.4rem/1.3 var(--serif);color:var(--mari)}
+.row{display:flex;flex-wrap:wrap;gap:18px 22px;margin-top:1.5rem;align-items:center}
+.cue{margin:2rem 0 0;transform:rotate(1.4deg)}
+.panel--hero{max-width:610px}
+.stops{display:grid;gap:16px;margin-top:1.2rem}
+.stop{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px;align-items:start}
+.stop i{width:14px;height:14px;border:2px solid var(--ink);background:var(--mari);transform:rotate(45deg);margin-top:.45em}
+.stop:last-child i{background:#10907e}
+.stop .label{margin:0}
+.stop h3{grid-column:2}
+.stop p{grid-column:2;margin:.2rem 0 0}
+.seats{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px;margin-top:1.4rem}
+.seat{background:rgba(46,18,78,.78);border:1px solid rgba(246,231,200,.3);border-radius:16px;padding:16px 18px}
+.seat h3{font-size:1.22rem;margin:.1rem 0 .4rem}
+.seat p{font-size:.95rem;line-height:1.5;margin:0;color:#ecdcbd}
+.seat .label{margin:0;font-size:.64rem}
+.seat--shotgun{border:2px solid var(--mari);box-shadow:5px 5px 0 var(--verm)}
+.rung{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:6px 18px;padding:14px 0;border-top:1px dashed rgba(246,231,200,.4)}
+.rung .who{font:600 1.2rem/1.2 var(--serif)}
+.rung .meets{font:700 .66rem/1.6 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--mari);margin:.25rem 0 0}
+.rung p{margin:0;font-size:.98rem}
+.deal{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px 34px;align-items:center}
+.stat{font:600 clamp(3.4rem,9vw,6.5rem)/1 var(--serif);color:var(--mari);text-shadow:4px 4px 0 var(--verm)}
+.stat small{display:block;font:700 .64rem/1.6 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--cream);text-shadow:none;margin-top:.8rem;max-width:16em}
+.finale{text-align:center}
+.finale{align-items:flex-start;padding-top:calc(13vh + env(safe-area-inset-top))}
+.finale .wrap{display:flex;flex-direction:column;align-items:center}
+.finale h2{font-size:clamp(2.2rem,4.6vw,3.9rem);line-height:1.03}
+.finale .panel{text-align:center;max-width:640px}
+.finale .row{justify-content:center}
+.fine{font:700 .58rem/1.8 var(--mono);letter-spacing:.16em;text-transform:uppercase;margin:1.6rem 0 0!important;color:#d9c8e8}
+@media (max-width:760px){
+  body{font-size:16px}
+  section{padding:calc(84px + env(safe-area-inset-top)) var(--gut) 72px;align-items:flex-start}
+  .hero{align-items:flex-start}
+  .rung,.deal{grid-template-columns:minmax(0,1fr)}
+  .brand{font-size:.64rem;letter-spacing:.2em}
+  .finale{padding-top:calc(76px + env(safe-area-inset-top))}
+  .finale h2{font-size:2.05rem}
+  /* the first screen shows the paper world first, the words begin a third of the way down */
+  .hero{padding-top:calc(34svh + env(safe-area-inset-top))}
+  .hero .panel{padding:20px}
+  .hero .row{gap:14px}
+  .cue{display:none}
+}
+
+/* touch screens: the paper world moves under the panels as you scroll, so a live blur would be
+   recomputed every frame — phones get the same plum, solid, with no blur */
+@media (hover:none) and (pointer:coarse){
+  .panel{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(46,18,78,.9)}
+  .seat{background:rgba(32,12,56,.9)}
+}
+
+/* panels arrive by unfolding like a paper flap, in steps */
+html.js [data-pop]{transform:perspective(900px) rotateX(-86deg);transform-origin:50% 0}
+html.js [data-pop].is-in{transform:none;transition:transform .86s steps(6)}
+@media (prefers-reduced-motion:reduce){
+  html.js [data-pop]{transform:none!important;transition:none!important}
+  .sun,.moon,.star,.plane,.flame,.glow,.flies i,.btn{transition:none!important}
+}
+
+/* ---------- intro film ---------- */
+.intro{ position:fixed; inset:0; z-index:90; background:#05040a; opacity:0; transition:opacity .9s var(--ease); }
+.intro[hidden]{ display:none; }
+.intro.is-on{ opacity:1; }
+.intro video{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; background:#05040a; }
+@media (max-aspect-ratio:1/1){ .intro video{ object-fit:contain; } }   /* portrait: show the whole frame, letterboxed */
+.intro__bar{ position:absolute; left:0; right:0; bottom:0; height:3px; background:rgba(255,255,255,.12); }
+.intro__bar span{ display:block; height:100%; background:var(--rainbow); transform-origin:0 50%; transform:scaleX(0); transition:transform .25s linear; }
+.intro__ui{ position:absolute; right:var(--gut); bottom:calc(24px + env(safe-area-inset-bottom)); display:flex; gap:10px; }
+.intro__btn{ font-family:var(--mono); font-size:.72rem; letter-spacing:.14em; text-transform:uppercase; color:#fff; padding:.85em 1.35em; border-radius:999px; cursor:pointer;
+  background:rgba(11,10,20,.42); border:1px solid rgba(255,255,255,.32); backdrop-filter:blur(12px) saturate(160%); -webkit-backdrop-filter:blur(12px) saturate(160%); transition:background .25s, transform .25s var(--ease); }
+.intro__btn:hover{ transform:translateY(-2px); background:rgba(11,10,20,.6); }
+.intro__btn--skip{ background:#fff; color:#0b0a14; border-color:#fff; }
+.intro__btn--skip:hover{ background:#fff; }
+.intro__btn:focus-visible{ outline:2px solid var(--tg); outline-offset:3px; }
+html.intro-open, html.intro-open body{ overflow:hidden; }
+
+html.intro-open,html.intro-open body{overflow:hidden}
+.intro__btn{font-family:var(--mono)}

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#2a1450" />
+  <title>The Magical Mystery Tour — the paper-cut</title>
+  <meta name="claude:search" content="A scrolling landing page made like a 1960s cut-paper stop-motion film: wavy printed paper skies, zigzag mountains, rainbow hills and big paper flowers, with a sticker-style camper van driving down a winding road to a camp by a triangle geodome as day turns to night. Story panels about ten seats on the tour sit over the scene. Also a scroll story, papercraft or collage-style illustrated website." />
+  <meta name="description" content="There's a camper leaving from your neighbourhood, and there's a seat with your name on it. GaiA drives; you steer your practice. Jump on — first stop, Telegram." />
+  <meta property="og:title" content="The Magical Mystery Tour — the camper is leaving" />
+  <meta property="og:description" content="A seat with your name on it. GaiA drives the miles so you can turn around. First stop: Telegram." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://maloka-labs.github.io/previz/site/paper.html" />
+  <meta property="og:image" content="https://maloka-labs.github.io/previz/site/assets/img/social-paper.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://maloka-labs.github.io/previz/site/assets/img/social-paper.jpg" />
+  <link rel="icon" type="image/svg+xml" href="./assets/img/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,500&family=Jost:wght@400;500&family=Courier+Prime:wght@700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles/fonts.css" />
+  <link rel="stylesheet" href="./paper/paper.css" />
+  <script>document.documentElement.classList.add("js")</script>
+</head>
+<body>
+  <div id="stage" aria-hidden="true"></div>
+
+  <div id="intro" class="intro" hidden>
+    <video id="introVideo" playsinline preload="none" poster="./assets/video/intro-poster.jpg"
+      data-src-hd="./assets/video/intro-1080.mp4" data-src-sd="./assets/video/intro-720.mp4"></video>
+    <div class="intro__bar" aria-hidden="true"><span id="introProgress"></span></div>
+    <div class="intro__ui">
+      <button class="intro__btn" id="introSound" type="button" aria-pressed="false">Sound on</button>
+      <button class="intro__btn intro__btn--skip" id="introSkip" type="button">Skip intro <span aria-hidden="true">→</span></button>
+    </div>
+  </div>
+
+  <header class="nav">
+    <a class="brand" href="#top">Good Vybe Gurus</a>
+    <a class="btn btn--small" data-telegram href="#" target="_blank" rel="noopener">Jump on</a>
+  </header>
+
+  <main id="content">
+    <section class="hero" id="top">
+      <div class="wrap">
+        <div class="panel panel--hero" data-pop>
+          <p class="label">Roll up · ten seats · one's yours</p>
+          <h1>There's a camper <span class="m">leaving from your neighbourhood.</span></h1>
+          <p class="aside">And there's a seat with your name on it.</p>
+          <p>You've spent years getting good at helping people come home to themselves — but the reach ends where the day ends. We built a camper, not a factory. Room for ten.</p>
+          <div class="row">
+            <a class="btn" data-telegram href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.3 2.9 11.6c-1 .4-1 1.8 0 2.1l4.7 1.5 1.8 5.6c.3.9 1.4 1 2 .3l2.5-2.6 4.7 3.5c.7.5 1.7.1 1.9-.7l3-16c.2-1-.7-1.9-1.6-1.5Z"/></svg>Jump on the bus</a>
+            <button class="btn btn--ghost" id="heroFilm" type="button">Watch the film · 0:38</button>
+          </div>
+        </div>
+        <p class="cue" data-pop>Come aboard ↓</p>
+      </div>
+    </section>
+
+    <section id="drives">
+      <div class="wrap">
+        <div class="panel" data-pop>
+          <p class="label">01 — She drives herself</p>
+          <h2>GaiA takes the wheel of the miles.</h2>
+          <p>Every other version of this tech automates the human out of the vehicle. GaiA does the opposite — she drives the shared road so the whole crew is freed <em>into</em> the work, not out of it. Not so you can be replaced. So you can turn around. You never touch the wheel; you never stop deciding where your practice is going.</p>
+          <p class="kicker">A guide, never a stand-in.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="route">
+      <div class="wrap">
+        <div class="panel" data-pop>
+          <p class="label">02 — The route</p>
+          <h2>Borrowed road to home ground.</h2>
+          <p>The road is already charted — that's the point of getting on early. We start where people already are, then arrive somewhere that's ours.</p>
+          <div class="stops">
+            <div class="stop"><i></i><p class="label">First stop</p><h3>Telegram</h3><p>No app-store toll booth, no cold start. The crew that boards here starts serving from day one.</p></div>
+            <div class="stop"><i></i><p class="label">Final stop</p><h3>Home ground</h3><p>Season One's close: our own platform. Ride the whole way and you arrive as <em>founding crew</em> — with a tended, teens-only gate held by its own nonprofit.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="seats">
+      <div class="wrap">
+        <div class="panel panel--wide" data-pop>
+          <p class="label">03 — The ten seats</p>
+          <h2>Ten gifts, one van.</h2>
+          <p>Ten verticals board in waves. Yoga rides shotgun — it launches first. The invitation to every seat is the same: <em>GaiA drives, you steer, the crew rides present.</em></p>
+          <div class="seats" id="seatsGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="access">
+      <div class="wrap">
+        <div class="panel" data-pop>
+          <p class="label">04 — Who meets whom</p>
+          <h2>The floor lifts everyone. <span class="m">The human is the ceiling.</span></h2>
+          <div id="accessLadder"></div>
+          <p class="kicker" style="margin-top:1rem">Most of the world meets her twin. The committed few meet her.</p>
+          <p>The Guru fills her studio rather than emptying it.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="deal">
+      <div class="wrap">
+        <div class="panel" data-pop>
+          <p class="label">05 — The deal, plainly</p>
+          <div class="deal">
+            <div class="stat">80/20<small>practitioner / platform · you keep the majority</small></div>
+            <div>
+              <h2>Your twin funds your studio.</h2>
+              <p>The twin does the tireless work, so the real human in the real studio becomes the rarest seat in the house. Income layers: the baseline split on all the Guru activity underneath, <em>and</em> the premium human sessions on top. We don't make you obsolete — we make you sought after.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="finale" id="jump">
+      <div class="wrap">
+        <div class="panel" data-pop>
+          <p class="label">The fire's lit · the camper's leaving soon</p>
+          <h2>From your neighbourhood. <span class="m">Jump on.</span></h2>
+          <p>Ten seats. One's yours if you want it. This isn't a platform asking you to perform — it's a road trip asking you to come as you are.</p>
+          <div class="row">
+            <a class="btn" data-telegram href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.3 2.9 11.6c-1 .4-1 1.8 0 2.1l4.7 1.5 1.8 5.6c.3.9 1.4 1 2 .3l2.5-2.6 4.7 3.5c.7.5 1.7.1 1.9-.7l3-16c.2-1-.7-1.9-1.6-1.5Z"/></svg>Ride to Telegram</a>
+          </div>
+          <p class="fine">© <span id="year"></span> Good Vybe Gurus · Maloka · The Wellness Intelligence Company · GaiA drives, you steer.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="./paper/main.js"></script>
+</body>
+</html>

@@ -58,6 +58,19 @@ can't hold ~40fps after the first few seconds.
 - To add a diamond: drop its page in `assets/diamonds/`, then add its code, title, file and link to `DIAMOND_STONES`
   (codes run A1–A4, B1–B12, C1–C20 … from the crown down; `isCut()` in `diamond-dome.js` decides which ones glow).
 
+## Paper-cut version (`paper.html`)
+- The same tour, copy and Telegram link, made as a 1967 kitchen-table cut-paper stop-motion set
+  instead of WebGL: layered SVG built for the screen it's on (`paper/scene.js`), styles in `paper/paper.css`.
+- No build step: plain ES modules (`paper/main.js` imports `src/camper-content.js` and `src/intro.js`).
+  `node build-standalone.mjs` also stitches them into `Magical-Mystery-Tour-Paper.html`.
+- Every paper piece is cut three slightly different ways; the cuts cycle at 7 poses a second, while
+  scrolling and the camper stay smooth. Night is a violet lamp (multiply); fire, stars, fireflies and
+  lit windows glow untinted. Reduced motion gets the complete still scene.
+- Palette and type follow the geodome style kit (Fraunces headlines, Courier-style labels, plum glass
+  panels, marigold buttons with a hard vermilion shadow). Fonts come from Google Fonts, with Space Mono
+  and Georgia as fallbacks. Share image: `assets/img/social-paper.jpg`.
+- `paper.html?debug`: `__paper.setP(0..1)` jumps the story; the breathing governor is off.
+
 ## Sharing & hosting
 - Link previews use `assets/img/social.jpg` (1200×630). Most scrapers (Telegram, WhatsApp,
   iMessage, X) need an **absolute** URL — once the page has a domain, change `og:image` and
