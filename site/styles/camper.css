@@ -276,3 +276,21 @@ html.explore-open, html.explore-open body{ overflow:hidden; }
 @media (max-width:760px){
   .sheet.sheet--link{ top:auto; bottom:calc(74px + env(safe-area-inset-bottom)); left:var(--gut); right:var(--gut); width:auto; transform:translateY(160%); }
 }
+
+/* ---------- touch screens (iPhone / iPad WebKit) ----------
+   WebKit can paint live backdrop blur, blend-mode overlays and big blurred layers as solid
+   black blocks while they scroll over the moving 3D canvas. On touch screens the scrolling
+   glass goes solid-tinted instead, the grain and glow blobs go, and the nav blends normally.
+   (Fixed overlays — intro film, explore mode — keep their glass: they don't scroll.) */
+@media (hover: none) and (pointer: coarse){
+  .blob, #grain{ display:none; }
+  .decor{ will-change:auto; filter:none; }
+  .nav{ mix-blend-mode:normal; background:linear-gradient(rgba(11,10,20,.55), rgba(11,10,20,0)); }
+  .nav__brand, .nav__mid, .nav__cta, .nav__dome{ text-shadow:0 1px 3px rgba(11,10,20,.6); }
+  .card, .seat, .rung, .film, .finale .fine{ -webkit-backdrop-filter:none; backdrop-filter:none; }
+  .card{ background:linear-gradient(160deg, rgba(40,22,60,.9), rgba(14,11,26,.84)); }
+  .seat, .rung{ background:linear-gradient(160deg, rgba(36,20,56,.9), rgba(14,11,26,.84)); }
+  .seat--shotgun{ background:linear-gradient(rgba(24,12,36,.92), rgba(24,12,36,.92)) padding-box, var(--rainbow) border-box; }
+  .film{ background:rgba(11,10,20,.58); }
+  .finale .fine{ background:rgba(11,10,20,.72); }
+}
